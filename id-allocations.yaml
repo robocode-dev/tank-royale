@@ -3720,6 +3720,11 @@ claims:
       state: reserved
       prefix: RCL
       component: "172"
+    - id: RCL-173
+      kind: numeric
+      state: reserved
+      prefix: RCL
+      component: "173"
     - id: RCV-001
       kind: numeric
       state: reserved
@@ -4951,11 +4956,11 @@ high-water:
       state: reserved
       prefix: PRO
       component: "15"
-    - id: RBC-040
+    - id: RBC-041
       kind: numeric
       state: reserved
       prefix: RBC
-      component: "40"
+      component: "41"
     - id: RBW-026
       kind: numeric
       state: reserved
