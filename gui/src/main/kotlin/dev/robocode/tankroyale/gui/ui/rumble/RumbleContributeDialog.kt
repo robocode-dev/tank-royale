@@ -12,6 +12,7 @@ import dev.robocode.tankroyale.rumble.ContributeFix
 import dev.robocode.tankroyale.rumble.ContributeMode
 import dev.robocode.tankroyale.rumble.ContributeState
 import dev.robocode.tankroyale.rumble.ContributeTexts
+import dev.robocode.tankroyale.rumble.RumbleLinks
 import dev.robocode.tankroyale.rumble.SessionControlRequest
 import dev.robocode.tankroyale.rumble.SessionShow
 import dev.robocode.tankroyale.rumble.SessionStatus
@@ -135,6 +136,9 @@ class RumbleContributeDialog(environmentName: String, private val controller: Co
             if (state.details.isNotBlank()) put(wrapped(text("rumble.contribute.details", state.details)))
         }
         put(wrapped(text("rumble.contribute.intro")))
+        // The session runs the catalog's bots as this user, so the person is told before every start, not once in a dialog.
+        put(wrapped(text("rumble.contribute.warning"), bold = true))
+        put(button("rumble.contribute.button.container") { dev.robocode.tankroyale.gui.util.Browser.browse(RumbleLinks.CONTAINER_GUIDE) })
         val choices = state.choices
 
         heading("rumble.contribute.which")

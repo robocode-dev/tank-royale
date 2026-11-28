@@ -41,8 +41,27 @@ object Fixtures {
             write(dir.resolve("package.json"), packageJson())
             write(dir.resolve("package-lock.json"), packageLock())
         }
+        if (language == "csharp") write(dir.resolve("$name.csproj"), csproj())
         return dir
     }
+
+    /** The bot repository's C# starter project (rumble-bots templates/csharp/StarterBot/StarterBot.csproj). */
+    fun csproj() = """
+        <Project Sdk="Microsoft.NET.Sdk">
+          <PropertyGroup>
+            <OutputType>Exe</OutputType>
+            <TargetFramework>net10.0</TargetFramework>
+            <ImplicitUsings>enable</ImplicitUsings>
+            <Nullable>enable</Nullable>
+            <UseAppHost>false</UseAppHost>
+            <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+          </PropertyGroup>
+          <ItemGroup>
+            <Compile Include="src/**/*.cs" />
+            <PackageReference Include="Robocode.TankRoyale.BotApi" Version="1.3.1" />
+          </ItemGroup>
+        </Project>
+    """.trimIndent() + "\n"
 
     /** A valid team folder named [name]. */
     fun team(parent: Path, name: String = "MyTeam"): Path {

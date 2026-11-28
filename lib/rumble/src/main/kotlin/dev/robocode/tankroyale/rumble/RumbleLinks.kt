@@ -12,6 +12,12 @@ object RumbleLinks {
     const val GUIDE = "https://robocode.dev/rumble/"
 
     /**
+     * The guide to contributing battles in the Rumble's container, which keeps the bots away from the contributor's own
+     * files. The Contribute battles screen opens it next to its warning that the bots are other people's code.
+     */
+    const val CONTAINER_GUIDE = "https://robocode.dev/rumble/client-guide"
+
+    /**
      * The page the Rumble menu's Rankings opens: the dashboard of [environment], as the environment list names it, or
      * null when that is not an https page, so the program never opens anything else. A program that a developer has not
      * set to the development Rumble talks to the public Beta, so it never opens a test page.

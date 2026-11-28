@@ -11,5 +11,7 @@
   "forbiddenSuffixes": [".dll", ".exe", ".jar", ".so", ".dylib", ".pyc", ".class", ".zip", ".tar", ".gz"],
   "forbiddenTokens": ["processbuilder", "runtime.exec", "subprocess", "os.system", "child_process", "system.diagnostics.process", "socket", "ctypes", "dllimport", "eval("],
   "typescriptApi": "@robocode.dev/tank-royale-bot-api",
-  "typescriptRuntimePeers": ["ws"]
+  "typescriptRuntimePeers": ["ws"],
+  "csharpApi": "Robocode.TankRoyale.BotApi",
+  "csharpProperties": ["OutputType", "TargetFramework", "ImplicitUsings", "Nullable", "UseAppHost", "EnableDefaultCompileItems", "RootNamespace", "AssemblyName", "LangVersion", "RollForward", "TreatWarningsAsErrors", "WarningLevel", "Optimize"]
 }

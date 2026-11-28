@@ -294,7 +294,8 @@ class SubmitController(
 
     /** The person makes the copy, installs the App or syncs the copy in the browser, and the wizard finds it by itself. */
     private fun waitsForPerson(readiness: SubmissionReadiness) =
-        readiness is SubmissionReadiness.NoCopy || readiness is SubmissionReadiness.AppNotInstalled || readiness is SubmissionReadiness.CopyBehind
+        readiness is SubmissionReadiness.NoCopy || readiness is SubmissionReadiness.AppNotInstalled ||
+            readiness is SubmissionReadiness.AppOnAllRepositories || readiness is SubmissionReadiness.CopyBehind
 
     private fun prepare(mine: Int, folder: Path, review: ReviewInfo, account: String) {
         val submission = staged ?: return show(SubmitState.Copy(folder, review, SubmissionReadiness.Failed("")))

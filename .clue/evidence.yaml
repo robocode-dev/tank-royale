@@ -45,11 +45,11 @@
         },
         {
           "path": "lib/bot-project/src/test/kotlin/dev/robocode/tankroyale/botproject/BotProjectStagingTest.kt",
-          "sha256": "d3f463441b40517fe3d802f5a61c205d6627e9ff35ed762bb8689b670dca5d8a"
+          "sha256": "0d072debcb9a82b81b82e56eb93417008b22a54bf04ab2d151f325ccb20b9649"
         },
         {
           "path": "lib/bot-project/src/test/kotlin/dev/robocode/tankroyale/botproject/BotProjectValidationTest.kt",
-          "sha256": "ca28621b6d9d4058f648a28090131f2e4cbeac751ac9abd4c3d5f2aa444e9506"
+          "sha256": "786961ce16e6eb16447804c5e2338150e10acd26f13604ccadb9f7a8adeb458b"
         }
       ],
       "references": [
@@ -227,6 +227,20 @@
           "subject": "BotProjectValidationTest.testRBC018_UnitPositive_aFolderWithoutProblemsHasAnEmptyList",
           "type": "Unit",
           "direction": "positive"
+        },
+        {
+          "id": "RBC-041",
+          "path": "lib/bot-project/src/test/kotlin/dev/robocode/tankroyale/botproject/BotProjectValidationTest.kt",
+          "subject": "BotProjectValidationTest.testRBC041_UnitNegative_eachBrokenCsharpProjectRuleIsReportedWithAFix",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "RBC-041",
+          "path": "lib/bot-project/src/test/kotlin/dev/robocode/tankroyale/botproject/BotProjectValidationTest.kt",
+          "subject": "BotProjectValidationTest.testRBC041_UnitPositive_theStarterProjectPassesAndBuildFilesTheCopyLeavesOutAreNotReported",
+          "type": "Unit",
+          "direction": "positive"
         }
       ]
     },
@@ -271,7 +285,7 @@
         },
         {
           "path": "gui/src/test/kotlin/dev/robocode/tankroyale/gui/ui/rumble/RumbleContributeTextsTest.kt",
-          "sha256": "b1cd9ef18c1e82661b11b019e7c337561284515c3bf30c7ccefd20cc1e599f1c"
+          "sha256": "e5f40ec0930c2125a596f1fa456699d2451a24e023f35359a296b4f8153307b0"
         },
         {
           "path": "gui/src/test/kotlin/dev/robocode/tankroyale/gui/ui/rumble/RumbleGetStartedTextsTest.kt",
@@ -465,7 +479,7 @@
         },
         {
           "path": "rumble-cli/src/test/kotlin/dev/robocode/tankroyale/rumble/cli/RumbleCliBotTest.kt",
-          "sha256": "f503f05b7f853b2c60098fe126fa3a8b9bb484f19b8cf76e3925e8bc2b6cec43"
+          "sha256": "a00d41bb5d982b4597cf21d4e9efb1df8595c758a4b980fb661cc0bd0b1badcb"
         },
         {
           "path": "rumble-cli/src/test/kotlin/dev/robocode/tankroyale/rumble/cli/RumbleCliContributeTest.kt",
@@ -505,7 +519,7 @@
         },
         {
           "path": "rumble-cli/src/test/kotlin/dev/robocode/tankroyale/rumble/cli/RumbleCliSubmitTextsTest.kt",
-          "sha256": "27603e4bfbbe9bb2a554c701c96ec35a852ee10dd83345ca9290f40926b1f509"
+          "sha256": "a38181a6197ac15dda1400d8ba9df13ed488a133a1a3fbd6ec964f9e5733a841"
         },
         {
           "path": "rumble-cli/src/test/kotlin/dev/robocode/tankroyale/rumble/cli/RumbleCliTest.kt",
@@ -778,6 +792,27 @@
           "subject": "RumbleCliBotTest.testRCI045_UnitPositive_botCheckStaysOfflineAndSaysWhereTheLaunchersAreCompared",
           "type": "Unit",
           "direction": "positive"
+        },
+        {
+          "id": "RCL-174",
+          "path": "rumble-cli/src/test/kotlin/dev/robocode/tankroyale/rumble/cli/RumbleCliBotTest.kt",
+          "subject": "RumbleCliBotTest.testRCL174_UnitNegative_theCommandLineRefusesAnAppOnAllRepositoriesWithThePageForThatInstallation",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "RCL-174",
+          "path": "rumble-cli/src/test/kotlin/dev/robocode/tankroyale/rumble/cli/RumbleCliBotTest.kt",
+          "subject": "RumbleCliBotTest.testRCL174_UnitPositive_theCommandLineAsksToInstallTheAppOnlyOnTheCopy",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "RCL-175",
+          "path": "rumble-cli/src/test/kotlin/dev/robocode/tankroyale/rumble/cli/RumbleCliBotTest.kt",
+          "subject": "RumbleCliBotTest.testRCL175_UnitNegative_theCommandLineStopsABotThatGotAVersionTodayAndNamesTheNextUtcDay",
+          "type": "Unit",
+          "direction": "negative"
         },
         {
           "id": "RCI-048",
@@ -1683,6 +1718,27 @@
           "direction": "positive"
         },
         {
+          "id": "RCL-174",
+          "path": "rumble-cli/src/test/kotlin/dev/robocode/tankroyale/rumble/cli/RumbleCliSubmitTextsTest.kt",
+          "subject": "RumbleCliSubmitTextsTest.testRCL174_UnitPositive_theStepThatAsksForTheAppSaysToChooseOnlyTheCopyAndTheAllRepositoriesTextIsInEveryLanguage",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "RCL-176",
+          "path": "rumble-cli/src/test/kotlin/dev/robocode/tankroyale/rumble/cli/RumbleCliSubmitTextsTest.kt",
+          "subject": "RumbleCliSubmitTextsTest.testRCL176_UnitNegative_theDailyRuleTextSaysWhenInsteadOfOnlyRefusingAndHasThePlaceholdersTheStepGives",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "RCL-176",
+          "path": "rumble-cli/src/test/kotlin/dev/robocode/tankroyale/rumble/cli/RumbleCliSubmitTextsTest.kt",
+          "subject": "RumbleCliSubmitTextsTest.testRCL176_UnitPositive_theWizardAndTheGuideStateTheDailyRuleWhyThatAResendReplacesTheWaitingVersionAndTheAdvice",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
           "id": "RCI-004",
           "path": "rumble-cli/src/test/kotlin/dev/robocode/tankroyale/rumble/cli/RumbleCliTest.kt",
           "subject": "RumbleCliTest.testRCI004_UnitNegative_theCommandsThatOnlyReadWriteNothingAndCreateNoFolder",
@@ -2162,7 +2218,7 @@
         },
         {
           "path": "lib/rumble/src/test/kotlin/dev/robocode/tankroyale/rumble/RumbleBotSubmissionTest.kt",
-          "sha256": "53e1af46548946a7c21555dcc0a1711500ef74273f4cc9d0721e3117c599a2f2"
+          "sha256": "ad8a7a04a84ff3b9056e44f63e42fdc1a6835bbf990360f25ec55bc0156b4cd0"
         },
         {
           "path": "lib/rumble/src/test/kotlin/dev/robocode/tankroyale/rumble/RumbleCatalogTest.kt",
@@ -2306,7 +2362,7 @@
         },
         {
           "path": "lib/rumble/src/test/kotlin/dev/robocode/tankroyale/rumble/RumbleSubmissionPrecheckTest.kt",
-          "sha256": "4651bff254e174af593c5a1081454bf1c27ebe5175465b2120c668755c176645"
+          "sha256": "fa80e388eeac9500c767351ed5346c192dd0775f2be231aeb95ea92d6f0163bd"
         },
         {
           "path": "lib/rumble/src/test/kotlin/dev/robocode/tankroyale/rumble/RumbleSubmissionProgressTest.kt",
@@ -2318,7 +2374,7 @@
         },
         {
           "path": "lib/rumble/src/test/kotlin/dev/robocode/tankroyale/rumble/RumbleSubmitSendTest.kt",
-          "sha256": "990d60ccd6619a15e851bf05c8e11b28afd8ed2210df32bb898985af2b57e03c"
+          "sha256": "34d95281ace8079f96cdb492dcdb9eb16bca3e5342575cfca957496bf078d436"
         },
         {
           "path": "lib/rumble/src/test/kotlin/dev/robocode/tankroyale/rumble/RumbleTokenSecrecyTest.kt",
@@ -4652,6 +4708,20 @@
           "direction": "positive"
         },
         {
+          "id": "RCL-175",
+          "path": "lib/rumble/src/test/kotlin/dev/robocode/tankroyale/rumble/RumbleSubmissionPrecheckTest.kt",
+          "subject": "RumbleSubmissionPrecheckTest.testRCL175_UnitNegative_aBotThatGotAVersionTodayIsStoppedAndToldTheNextUtcDay",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "RCL-175",
+          "path": "lib/rumble/src/test/kotlin/dev/robocode/tankroyale/rumble/RumbleSubmissionPrecheckTest.kt",
+          "subject": "RumbleSubmissionPrecheckTest.testRCL175_UnitPositive_aBotWhoseLastVersionWasAddedOnAnEarlierDayIsOfferedToSend",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
           "id": "RBC-035",
           "path": "lib/rumble/src/test/kotlin/dev/robocode/tankroyale/rumble/RumbleSubmissionProgressTest.kt",
           "subject": "RumbleSubmissionProgressTest.testRBC035_UnitNegative_readingChangesNothingAndTheTokenAppearsNowhereButTheAuthorizationValue",
@@ -4921,6 +4991,20 @@
           "id": "RCL-100",
           "path": "lib/rumble/src/test/kotlin/dev/robocode/tankroyale/rumble/RumbleSubmitSendTest.kt",
           "subject": "RumbleSubmitSendTest.testRCL100_UnitPositive_aSentBackPullRequestIsSaidOnItsOwnLineWithTheReasonWithoutCodeMarks",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "RCL-174",
+          "path": "lib/rumble/src/test/kotlin/dev/robocode/tankroyale/rumble/RumbleSubmitSendTest.kt",
+          "subject": "RumbleSubmitSendTest.testRCL174_UnitNegative_anInstallationOnAllRepositoriesIsNotReadyAndNamesOnlyGitHubsPageForThatInstallation",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "RCL-174",
+          "path": "lib/rumble/src/test/kotlin/dev/robocode/tankroyale/rumble/RumbleSubmitSendTest.kt",
+          "subject": "RumbleSubmitSendTest.testRCL174_UnitPositive_anInstallationOnSelectedRepositoriesWithTheCopyIsReadyAndTheWizardWaitsWhileThePersonNarrowsAll",
           "type": "Unit",
           "direction": "positive"
         },

@@ -206,4 +206,39 @@ class RumbleSubmissionPrecheckTest {
         }
         assertEquals(emptyList<String>(), problems)
     }
+
+    // RCL-175
+
+    private val today = java.time.LocalDate.parse("2026-11-28")
+
+    private fun addedOn(name: String, version: String, hash: String, day: String) =
+        entry(name, version, hash).replace("\"addedAt\": \"2026-10-01\"", "\"addedAt\": \"$day\"")
+
+    @Test
+    @Tag("RCL-175")
+    @Tag("Unit")
+    @Tag("Positive")
+    fun testRCL175_UnitPositive_aBotWhoseLastVersionWasAddedOnAnEarlierDayIsOfferedToSend() {
+        val yesterday = catalog(addedOn("Scout", "1.0.3", "sha256:old", "2026-11-27"))
+        val report = SubmissionPrecheck.check(staged("Scout", "1.0.4", "sha256:newer"), "bob", yesterday, rules, today)
+        assertTrue(report.problems.none { it.code == SubmissionPrecheck.PUBLISHED_TODAY }, report.toString())
+        // A new bot has nothing published today, and a catalog that cannot be read is an empty one, which stops nothing.
+        assertFalse(SubmissionPrecheck.check(staged("Fresh", "1.0.0"), "carol", catalog(), rules, today).hasProblems)
+    }
+
+    @Test
+    @Tag("RCL-175")
+    @Tag("Unit")
+    @Tag("Negative")
+    fun testRCL175_UnitNegative_aBotThatGotAVersionTodayIsStoppedAndToldTheNextUtcDay() {
+        val published = catalog(addedOn("Scout", "1.0.3", "sha256:old", "2026-11-28"))
+        val report = SubmissionPrecheck.check(staged("Scout", "1.0.4", "sha256:newer"), "bob", published, rules, today)
+        val finding = report.problems.single { it.code == SubmissionPrecheck.PUBLISHED_TODAY }
+        assertEquals(listOf("Scout", "2026-11-29"), finding.values)
+        assertTrue(SubmissionPrecheck.PUBLISHED_TODAY in SubmissionPrecheck.STOPPING, "nothing is offered to send")
+        assertEquals("rumble.submit.rule.published_today", SubmitTexts.forRule(SubmissionPrecheck.PUBLISHED_TODAY))
+        // The version that is in the Rumble with exactly these files is told by the content line, not by the daily rule.
+        val same = SubmissionPrecheck.check(staged("Scout", "1.0.3", "sha256:old"), "bob", published, rules, today)
+        assertTrue(same.problems.none { it.code == SubmissionPrecheck.PUBLISHED_TODAY })
+    }
 }

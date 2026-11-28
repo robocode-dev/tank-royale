@@ -326,4 +326,28 @@ Feature: rumble-bot-catalog — Rumble bot catalog
     Given the active bots of the public Rumble with its owner and ban lists
     When each bot is checked as its own owner and as an unrelated account
     Then as its owner it has no problem other than the identical version already being active, and as the unrelated account it is reported as belonging to another owner
+
+  @RBC-039 @draft
+  Scenario: A bot gets at most one published version per UTC day
+    Test-type: Integration
+    Given a submission of a bot whose folder a merge into main already changed on the same UTC day, and one whose last such merge was on an earlier day
+    When the bot repository checks the submission
+    Then the first is refused with the next UTC day on which it can be sent, and the second goes on to its other checks
+    And a resend that updates the waiting pull request is checked as that pull request, and the rule is not applied when the catalog is regenerated after a merge
+
+  @RBC-040 @draft
+  Scenario: A C# bot's project keeps the template's shape
+    Test-type: Integration
+    Given a C# bot whose project references another package, runs a build step, imports a project, sets a condition or an unknown setting, compiles source outside its folder or names another SDK, or whose folder holds a file that changes how it is built or restored
+    When the bot repository checks the submission
+    Then each is refused with the reason, and the template's project passes
+    And moderation sends a project that differs from the template to a person instead of merging it
+
+  @RBC-041
+  Scenario: The desktop program's check reports the C# project rules
+    Test-type: Unit
+    Given a C# bot folder with the template's project, and folders whose project breaks the bot repository's C# rules or that hold more than one project at the top
+    When it is validated
+    Then the template's project passes, and each broken rule is reported with a stable code, the file it concerns and a change that fixes it
+    And a file that changes how the bot is built or restored, such as `global.json`, is not reported, because the staged copy leaves it out
 ```

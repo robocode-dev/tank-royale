@@ -43,7 +43,8 @@ class RumbleBotSubmissionTest {
     @Tag("Unit")
     @Tag("Positive")
     fun testRBC025_UnitPositive_anAccountWithACopyAndTheAppInstalledIsReadyWithoutChangingAnything() {
-        listOf(FakeBotGitHub.Install.ALL, FakeBotGitHub.Install.SELECTED_WITH_COPY).forEach { install ->
+        // An installation on all repositories is not accepted (RCL-174), so only one on selected repositories is ready.
+        listOf(FakeBotGitHub.Install.SELECTED_WITH_COPY).forEach { install ->
             val github = world { this.install = install }
 
             val readiness = BotSubmission(env, github).checkReadiness(tokens())

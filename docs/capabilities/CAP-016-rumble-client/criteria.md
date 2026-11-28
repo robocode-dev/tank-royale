@@ -1404,4 +1404,36 @@ Feature: rumble-client — Local ranked and practice battle client
     Given the desktop program on the development Rumble and a list of sent batches stopped by a refusal
     When Results and queue is opened and Send again is chosen
     Then the reason, the refused version and the ways on are seen, and after Send again the screen says that sending may go on and the stop is gone
+
+  @RCL-173
+  Scenario: The Contribute battles screen warns before a session starts that it runs other people's code
+    Test-type: Unit
+    Given the Contribute battles screen's texts and behavior
+    When the screen is shown before a session starts
+    Then it says that the bots are other people's code and run with the contributor's rights, that moderation does not make them safe, and that the container is the safer way, with a link that opens only the container instructions
+    And the text is in every language file, and a session can still be started from the screen
+
+  @RCL-174
+  Scenario: An installation of the sign-in App on all of the account's repositories is not accepted
+    Test-type: Unit
+    Given a fake GitHub where the sign-in App is installed on all of the account's repositories, on selected repositories that hold the copy, and on selected repositories without it
+    When the readiness check runs from Submit or update bot and from the command line
+    Then all repositories is not ready, says why and names only GitHub's page for changing that installation, selected with the copy is ready as before, and selected without the copy asks for the App as before
+    And the step that asks for the App says to choose only the copy of the bot repository, in every language
+
+  @RCL-175
+  Scenario: The fifth step of Submit or update bot applies the one-version-a-day rule
+    Test-type: Unit
+    Given a fake Rumble whose catalog gave the bot a version on the same UTC day, on an earlier day, or cannot be read
+    When the fifth step prepares the send
+    Then the same day gives a text with the next UTC day on which it can be sent and nothing is offered to send, an earlier day is offered as before, and a catalog that cannot be read stops nothing
+    And the text is in every language file
+
+  @RCL-176
+  Scenario: Submit or update bot states the one-version-a-day rule, why, and how to make the version good enough first
+    Test-type: Unit
+    Given the Submit or update bot screen's texts and the bot author guide
+    When the screen is shown
+    Then it says that a bot gets at most one published version per UTC day because people moderate the changes, that a version can be sent again until it is published and the new one replaces the waiting one, and that the author should make sure the version is good enough, train against other Rumble bots first and fix bugs before sending
+    And the text is in every language file, and the bot author guide says the same
 ```
