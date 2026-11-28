@@ -1530,6 +1530,11 @@ claims:
       state: reserved
       prefix: CH
       component: "118"
+    - id: CH-119
+      kind: numeric
+      state: reserved
+      prefix: CH
+      component: "119"
     - id: G-001
       kind: numeric
       state: reserved
@@ -4936,11 +4941,11 @@ high-water:
       state: reserved
       prefix: RCI
       component: "58"
-    - id: RCL-171
+    - id: RCL-172
       kind: numeric
       state: reserved
       prefix: RCL
-      component: "171"
+      component: "172"
     - id: RCV-002
       kind: numeric
       state: reserved
