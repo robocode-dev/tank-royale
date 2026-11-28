@@ -1860,6 +1860,8 @@ events:
     - {id: RCL-176, kind: numeric, state: reserved, prefix: RCL, component: "176"}
     - {id: CH-119, kind: numeric, state: live, prefix: CH, component: "119"}
     - {id: CH-119-tasks, kind: opaque, state: live}
+    - {id: ADR-059, kind: numeric, state: live, prefix: ADR, component: "59"}
+    - {id: AN-026, kind: numeric, state: live, prefix: AN, component: "26"}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}

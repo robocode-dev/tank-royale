@@ -8,8 +8,8 @@ title: Tasks for CH-119
 
 # Tasks
 
-- [ ] Add RBC-039, RBC-040 and RBC-041 to the bot catalog criteria and RCL-173 to RCL-176 to the Rumble client criteria
-- [ ] Record the one-version-a-day decision (ADR-059) and the RoboRumble measurements (AN-026)
+- [x] Add RBC-039, RBC-040 and RBC-041 to the bot catalog criteria and RCL-173 to RCL-176 to the Rumble client criteria
+- [x] Record the one-version-a-day decision (ADR-059) and the RoboRumble measurements (AN-026)
 - [ ] Bot repository: refuse a second new version of a bot on the same UTC day when a submission is checked, never when the catalog is regenerated; tests; contributing guide (RBC-039)
 - [ ] Bot repository: tag the C# project tests from 86ba560 with RBC-040
 - [ ] Desktop check: C# project rules with codes, files and fixes, texts in every language (RBC-041)
