@@ -182,6 +182,12 @@ Published source versions are immutable. When the source changes, increase the v
 
 Each owner may have five active catalog entries by default. An individual bot or a TwinDuel team each uses one slot. Updating an existing entry to a new version does not consume another slot.
 
+### One published version per day
+
+People moderate the Rumble's bots, so a bot gets at most one published version per UTC day. Until your version is published, you can send it again as often as you like: the new version replaces the waiting one in the same pull request, and only the last one is moderated. Once a version is published, a pull request for another version of that bot on the same UTC day is refused. The refusal says from when it is checked again, when you close and reopen the pull request or push to it.
+
+Make sure the version is good enough before you send it. Train it against other Rumble bots first, which you can download from the Rumble menu's Download bots, and fix its bugs before you send it.
+
 ## Help your bot get ranked
 
 New entries need battle samples before their ranking means much. Community clients prefer matchups with too few samples, so coverage improves automatically as contributors run battles. You can also [run a Rumble client](client-guide.md) and list your own entries in `myBots`; the client then gives useful matchups involving them priority.

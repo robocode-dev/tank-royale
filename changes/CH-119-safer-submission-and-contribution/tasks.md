@@ -15,6 +15,6 @@ title: Tasks for CH-119
 - [x] Desktop check: C# project rules with codes, files and fixes, texts in every language (RBC-041)
 - [x] Contribute battles: the warning and the link to the container instructions, texts in every language (RCL-173)
 - [x] Readiness: refuse an installation on all repositories with the page for changing it; the App step says to choose only the copy; command line answer; texts in every language (RCL-174)
-- [ ] Fifth step: the one-version-a-day rule from the catalog, texts in every language (RCL-175)
-- [ ] Submit or update bot: the rule, its reason and the advice; bot author guide on robocode.dev (RCL-176)
+- [x] Fifth step: the one-version-a-day rule from the catalog, texts in every language (RCL-175)
+- [x] Submit or update bot: the rule, its reason and the advice; bot author guide on robocode.dev (RCL-176)
 - [ ] Capability designs, the participation design and the changelog

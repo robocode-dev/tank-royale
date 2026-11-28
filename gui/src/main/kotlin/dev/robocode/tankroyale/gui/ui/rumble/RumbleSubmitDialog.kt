@@ -120,6 +120,7 @@ class RumbleSubmitDialog private constructor(private val scheduling: ScheduledEx
     private fun renderChoose(state: SubmitState.Choose) {
         put(wrapped(text(SubmitTexts.forState(state)), bold = true))
         put(wrapped(text("rumble.submit.choose_help")))
+        put(wrapped(text("rumble.submit.one_a_day")))
         put(wrapped(state.folder?.toString() ?: text("rumble.submit.choose_none")))
         put(button("rumble.submit.button.choose") { chooseFolder() })
         state.found?.let { put(status(true, foundText(it))) }
@@ -172,6 +173,7 @@ class RumbleSubmitDialog private constructor(private val scheduling: ScheduledEx
         val ready = state.ready
         put(wrapped(text(SubmitTexts.forState(state)), bold = true))
         put(wrapped(text("rumble.submit.send_intro")))
+        put(wrapped(text("rumble.submit.one_a_day")))
         put(wrapped(text("rumble.submit.public_notice"), bold = true))
         put(toned(text(SubmitTexts.forContent(ready.content)), SubmitTexts.contentTone(state)))
         // What the Rumble's rules would refuse stops the send; a lower version is only a note.

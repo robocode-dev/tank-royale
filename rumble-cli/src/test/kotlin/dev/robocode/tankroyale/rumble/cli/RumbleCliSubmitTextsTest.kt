@@ -125,7 +125,8 @@ class RumbleCliSubmitTextsTest {
             val expected = when (key) {
                 in oneArgument -> 1
                 "rumble.submit.found" -> 3
-                "rumble.submit.found_team", "rumble.submit.review_name", "rumble.submit.rule.owned_by_another", "rumble.submit.rule.lower_version" -> 2
+                "rumble.submit.found_team", "rumble.submit.review_name", "rumble.submit.rule.owned_by_another", "rumble.submit.rule.lower_version",
+                "rumble.submit.rule.published_today" -> 2
                 "rumble.submit.review_language", "rumble.submit.review_files" -> 1
                 else -> 0
             }
@@ -200,5 +201,39 @@ class RumbleCliSubmitTextsTest {
         val signedOut = dialog.substringAfter("is AccountState.SignedOut ->").substringBefore("is AccountState.Unavailable")
         assertTrue(signedOut.contains("create_account"), "the button is in the signed-out screen")
         assertTrue(!dialog.contains("github.com"), "the address comes from the library, not from the dialog")
+    }
+
+    // RCL-176
+
+    @Test
+    @Tag("RCL-176")
+    @Tag("Unit")
+    @Tag("Positive")
+    fun testRCL176_UnitPositive_theWizardAndTheGuideStateTheDailyRuleWhyThatAResendReplacesTheWaitingVersionAndTheAdvice() {
+        val english = properties("Messages.properties").getProperty("rumble.submit.one_a_day")
+        listOf("People moderate", "one published version per UTC day", "send again", "replaces the waiting one", "good enough",
+            "train it against other Rumble bots", "fix its bugs").filter { it !in english }.let { assertEquals(emptyList<String>(), it, english) }
+        for (language in listOf("_da", "_es", "_ca")) {
+            assertTrue(!properties("Messages$language.properties").getProperty("rumble.submit.one_a_day").isNullOrBlank(), language)
+        }
+        // Said where a bot is chosen and again where it is sent.
+        val dialog = code("gui/src/main/kotlin/dev/robocode/tankroyale/gui/ui/rumble/RumbleSubmitDialog.kt")
+        assertEquals(2, Regex.escape("\"rumble.submit.one_a_day\"").toRegex().findAll(dialog).count())
+        val guide = Files.readString(root.resolve("web/docs/rumble/bot-author-guide.md"))
+        listOf("People moderate", "one published version per UTC day", "replaces the waiting one", "Train it against other Rumble bots", "fix its bugs")
+            .filter { it !in guide }.let { assertEquals(emptyList<String>(), it) }
+    }
+
+    @Test
+    @Tag("RCL-176")
+    @Tag("Unit")
+    @Tag("Negative")
+    fun testRCL176_UnitNegative_theDailyRuleTextSaysWhenInsteadOfOnlyRefusingAndHasThePlaceholdersTheStepGives() {
+        val rule = properties("Messages.properties").getProperty("rumble.submit.rule.published_today")
+        assertEquals(2, Regex("%s").findAll(rule).count(), "the bot's name and the next UTC day")
+        assertTrue("UTC" in rule && "People moderate" in rule, rule)
+        for (language in listOf("_da", "_es", "_ca")) {
+            assertEquals(2, Regex("%s").findAll(properties("Messages$language.properties").getProperty("rumble.submit.rule.published_today")).count(), language)
+        }
     }
 }

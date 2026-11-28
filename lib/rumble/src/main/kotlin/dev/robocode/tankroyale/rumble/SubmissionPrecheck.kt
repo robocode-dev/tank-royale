@@ -2,6 +2,8 @@ package dev.robocode.tankroyale.rumble
 
 import dev.robocode.tankroyale.botproject.StagedSubmission
 import java.math.BigInteger
+import java.time.LocalDate
+import java.time.ZoneOffset
 
 /**
  * One thing the pre-check found: a stable [code], what it means in plain words and the [fix] for it, and the [values]
@@ -29,16 +31,25 @@ object SubmissionPrecheck {
     const val SAME_VERSION_DIFFERENT_SOURCE = "same-version-different-source"
     const val ALREADY_PUBLISHED = "already-published"
     const val LOWER_VERSION = "lower-version"
+    const val PUBLISHED_TODAY = "published-today"
 
     /**
-     * The problems that stop a send in the desktop program: who may submit which name. A version already published is
-     * stopped by the content check, which reads the same catalog.
+     * The problems that stop a send in the desktop program: who may submit which name, and a bot that already got a
+     * published version today. A version already published is stopped by the content check, which reads the same catalog.
      */
-    val STOPPING: Set<String> = setOf(ACCOUNT_BANNED, BOT_DISQUALIFIED, OWNED_BY_ANOTHER)
+    val STOPPING: Set<String> = setOf(ACCOUNT_BANNED, BOT_DISQUALIFIED, OWNED_BY_ANOTHER, PUBLISHED_TODAY)
 
     private val PLAIN_VERSION = Regex("\\d+(?:\\.\\d+)*")
 
-    fun check(submission: StagedSubmission, account: String, catalog: Catalog, rules: RumbleRules): PrecheckReport {
+    /**
+     * [today] is the current UTC day. People moderate the Rumble's bots, so a bot gets at most one published version per
+     * UTC day; the catalog dates each version by the UTC day it was added. The bot repository decides from its own merges,
+     * which the catalog follows a little later, so this only tells the author early.
+     */
+    fun check(
+        submission: StagedSubmission, account: String, catalog: Catalog, rules: RumbleRules,
+        today: LocalDate = LocalDate.now(ZoneOffset.UTC),
+    ): PrecheckReport {
         val name = submission.name
         val version = submission.version
         val problems = mutableListOf<PrecheckFinding>()
@@ -64,6 +75,14 @@ object SubmissionPrecheck {
             )
         }
         val active = catalog.activeBots.firstOrNull { it.name == name }
+        val identical = active != null && active.version == version && active.sourceHash == submission.treeHash
+        if (!identical && catalog.bots.any { it.name == name && it.addedAt == today.toString() }) {
+            val next = today.plusDays(1).toString()
+            problems += PrecheckFinding(
+                PUBLISHED_TODAY, "$name already got a published version today. A bot gets at most one published version per UTC day.",
+                "Send it from $next, UTC.", listOf(name, next),
+            )
+        }
         if (active != null && version != null) {
             if (active.version == version) {
                 if (active.sourceHash == submission.treeHash) {

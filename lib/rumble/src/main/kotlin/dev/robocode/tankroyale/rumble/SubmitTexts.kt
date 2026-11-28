@@ -110,6 +110,7 @@ object SubmitTexts {
      */
     val RULE_CODES: List<String> = listOf(
         SubmissionPrecheck.ACCOUNT_BANNED, SubmissionPrecheck.BOT_DISQUALIFIED, SubmissionPrecheck.OWNED_BY_ANOTHER, SubmissionPrecheck.LOWER_VERSION,
+        SubmissionPrecheck.PUBLISHED_TODAY,
     )
 
     /** The key of the text for a pre-check finding, or null when the fifth step leaves it to the content line. */
@@ -152,7 +153,7 @@ object SubmitTexts {
         "rumble.submit.review_no_license", "rumble.submit.review_files", "rumble.submit.public_notice",
         "rumble.submit.confirm_public", "rumble.submit.confirm_author", "rumble.submit.send_intro", "rumble.submit.existing", "rumble.submit.progress_label", "rumble.submit.progress_reading",
         "rumble.submit.progress_reason", "rumble.submit.rules_not_checked", "rumble.submit.rule.account_banned", "rumble.submit.rule.bot_disqualified", "rumble.submit.rule.owned_by_another",
-        "rumble.submit.rule.lower_version",
+        "rumble.submit.rule.lower_version", "rumble.submit.rule.published_today", "rumble.submit.one_a_day", "rumble.submit.button.open_installation",
         "rumble.submit.button.choose", "rumble.submit.button.check", "rumble.submit.button.check_again", "rumble.submit.button.review",
         "rumble.submit.button.back", "rumble.submit.button.next", "rumble.submit.button.close", "rumble.submit.button.open_fork",
         "rumble.submit.button.open_install", "rumble.submit.button.open_copy", "rumble.submit.button.check_now", "rumble.submit.button.send", "rumble.submit.button.update",
