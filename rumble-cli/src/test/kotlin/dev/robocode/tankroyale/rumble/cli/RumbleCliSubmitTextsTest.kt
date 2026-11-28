@@ -236,4 +236,19 @@ class RumbleCliSubmitTextsTest {
             assertEquals(2, Regex("%s").findAll(properties("Messages$language.properties").getProperty("rumble.submit.rule.published_today")).count(), language)
         }
     }
+
+    @Test
+    @Tag("RCL-174")
+    @Tag("Unit")
+    @Tag("Positive")
+    fun testRCL174_UnitPositive_theStepThatAsksForTheAppSaysToChooseOnlyTheCopyAndTheAllRepositoriesTextIsInEveryLanguage() {
+        assertTrue("only your copy" in properties("Messages.properties").getProperty("rumble.submit.copy_app"))
+        for (language in listOf("", "_da", "_es", "_ca")) {
+            val messages = properties("Messages$language.properties")
+            listOf("rumble.submit.copy_app", "rumble.submit.copy_app_all", "rumble.submit.button.open_installation")
+                .filter { messages.getProperty(it).isNullOrBlank() }.let { assertEquals(emptyList<String>(), it, language) }
+            // "Only select repositories" is GitHub's own label, which the texts name as it stands on GitHub's page.
+            assertTrue("Only select repositories" in messages.getProperty("rumble.submit.copy_app_all"), language)
+        }
+    }
 }

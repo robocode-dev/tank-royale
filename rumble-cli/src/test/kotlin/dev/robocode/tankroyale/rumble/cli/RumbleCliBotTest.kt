@@ -416,6 +416,29 @@ class RumbleCliBotTest {
         assertTrue(world.sending.sent.isEmpty())
     }
 
+    // RCL-175
+
+    @Test
+    @Tag("RCL-175")
+    @Tag("Unit")
+    @Tag("Negative")
+    fun testRCL175_UnitNegative_theCommandLineStopsABotThatGotAVersionTodayAndNamesTheNextUtcDay(@TempDir dir: Path) {
+        val world = World(dir.resolve("state"))
+        world.signedIn()
+        val today = java.time.LocalDate.now(java.time.ZoneOffset.UTC)
+        world.source.catalogBody = """{"schemaVersion":1,"generatedAt":"2026-11-01T00:00:00Z","commit":"$head","bots":[
+            {"name":"MyBot","version":"0.9.0","platform":"JVM","path":"bots/java/MyBot","sourceHash":"sha256:old","owner":"alice",
+             "authors":["A. Author"],"addedAt":"$today","status":"active"}]}"""
+
+        val answer = world.test("bot", "send", bot(dir.resolve("work")).toString(), "--certify-license")
+
+        assertEquals(ExitCodes.REFUSED, answer.exit)
+        assertEquals("precheck-failed", answer.outcome)
+        val finding = answer.json["findings"]!!.jsonArray.map { it.jsonObject }.single { it["code"]!!.jsonPrimitive.content == "published-today" }
+        assertTrue(finding.toString().contains(today.plusDays(1).toString()), finding.toString())
+        assertTrue(world.sending.sent.isEmpty())
+    }
+
     // RCL-174
 
     @Test

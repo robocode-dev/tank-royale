@@ -479,7 +479,7 @@
         },
         {
           "path": "rumble-cli/src/test/kotlin/dev/robocode/tankroyale/rumble/cli/RumbleCliBotTest.kt",
-          "sha256": "3b20929847115b5940eaee74ba01bdf19bc663097bc81db58f289cb24030ff48"
+          "sha256": "a00d41bb5d982b4597cf21d4e9efb1df8595c758a4b980fb661cc0bd0b1badcb"
         },
         {
           "path": "rumble-cli/src/test/kotlin/dev/robocode/tankroyale/rumble/cli/RumbleCliContributeTest.kt",
@@ -519,7 +519,7 @@
         },
         {
           "path": "rumble-cli/src/test/kotlin/dev/robocode/tankroyale/rumble/cli/RumbleCliSubmitTextsTest.kt",
-          "sha256": "dfcd78be26e1ea7abd031158c8f324114441dd740b8e0a273807f852bd79d0d1"
+          "sha256": "a38181a6197ac15dda1400d8ba9df13ed488a133a1a3fbd6ec964f9e5733a841"
         },
         {
           "path": "rumble-cli/src/test/kotlin/dev/robocode/tankroyale/rumble/cli/RumbleCliTest.kt",
@@ -806,6 +806,13 @@
           "subject": "RumbleCliBotTest.testRCL174_UnitPositive_theCommandLineAsksToInstallTheAppOnlyOnTheCopy",
           "type": "Unit",
           "direction": "positive"
+        },
+        {
+          "id": "RCL-175",
+          "path": "rumble-cli/src/test/kotlin/dev/robocode/tankroyale/rumble/cli/RumbleCliBotTest.kt",
+          "subject": "RumbleCliBotTest.testRCL175_UnitNegative_theCommandLineStopsABotThatGotAVersionTodayAndNamesTheNextUtcDay",
+          "type": "Unit",
+          "direction": "negative"
         },
         {
           "id": "RCI-048",
@@ -1707,6 +1714,13 @@
           "id": "RCL-073",
           "path": "rumble-cli/src/test/kotlin/dev/robocode/tankroyale/rumble/cli/RumbleCliSubmitTextsTest.kt",
           "subject": "RumbleCliSubmitTextsTest.testRCL073_UnitPositive_everyReadinessCaseEndingProgressStateContentAndLauncherHasANonEmptyTextInEveryLanguageFile",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "RCL-174",
+          "path": "rumble-cli/src/test/kotlin/dev/robocode/tankroyale/rumble/cli/RumbleCliSubmitTextsTest.kt",
+          "subject": "RumbleCliSubmitTextsTest.testRCL174_UnitPositive_theStepThatAsksForTheAppSaysToChooseOnlyTheCopyAndTheAllRepositoriesTextIsInEveryLanguage",
           "type": "Unit",
           "direction": "positive"
         },
