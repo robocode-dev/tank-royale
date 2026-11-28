@@ -59,4 +59,33 @@ class RumbleContributeTextsTest : StringSpec({
         sources.contains("status.boot?.let") shouldBe true
         sources.indexOf("status.boot?.let") shouldBeGreaterThan sources.indexOf("status.battle?.let")
     }
+
+    fun dialogSource() = listOf(Path.of("src", "main", "kotlin"), Path.of("gui", "src", "main", "kotlin")).first { Files.isDirectory(it) }
+        .resolve("dev/robocode/tankroyale/gui/ui/rumble/RumbleContributeDialog.kt").toFile().readText()
+
+    fun properties(name: String) = Properties().apply { File(resources.toFile(), name).reader(Charsets.UTF_8).use { load(it) } }
+
+    "testRCL173_UnitPositive_beforeASessionStartsTheScreenWarnsThatItRunsOtherPeoplesCodeAndLinksToTheContainer" {
+        val choosing = dialogSource().substringAfter("private fun renderChoosing(").substringBefore("\n    private fun ")
+        // The warning and the container button are part of the screen where a session is started, after the introduction.
+        choosing.indexOf("\"rumble.contribute.warning\"") shouldBeGreaterThan choosing.indexOf("\"rumble.contribute.intro\"")
+        choosing.contains("\"rumble.contribute.button.container\"") shouldBe true
+        choosing.contains("RumbleLinks.CONTAINER_GUIDE") shouldBe true
+        dev.robocode.tankroyale.rumble.RumbleLinks.isHttpsPage(dev.robocode.tankroyale.rumble.RumbleLinks.CONTAINER_GUIDE) shouldBe true
+        java.net.URI(dev.robocode.tankroyale.rumble.RumbleLinks.CONTAINER_GUIDE).host shouldBe "robocode.dev"
+        for (language in listOf("", "_da", "_es", "_ca")) {
+            val messages = properties("Messages$language.properties")
+            listOf("rumble.contribute.warning", "rumble.contribute.button.container").filter { messages.getProperty(it).isNullOrBlank() }.shouldBeEmpty()
+        }
+        val english = properties("Messages.properties").getProperty("rumble.contribute.warning")
+        listOf("other people's code", "your rights", "does not make them safe", "container").filter { it !in english }.shouldBeEmpty()
+    }
+
+    "testRCL173_UnitNegative_theWarningIsNotADialogToClickAwayAndDoesNotStopASessionFromStarting" {
+        val choosing = dialogSource().substringAfter("private fun renderChoosing(").substringBefore("\n    private fun ")
+        // Shown on the screen itself each time it opens, not in a message box that is clicked away once.
+        listOf("JOptionPane", "MessageDialog", "showConfirm").filter { it in choosing }.shouldBeEmpty()
+        // The Start button is still there; the warning informs and does not stand in the way.
+        dialogSource().contains("\"rumble.contribute.button.start\"") shouldBe true
+    }
 })
