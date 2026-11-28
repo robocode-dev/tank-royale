@@ -25,6 +25,13 @@ sealed interface SubmissionReadiness {
     /** The account has the copy but the Rumble sign-in App is not installed on it; the person installs it on [installUrl]. */
     data class AppNotInstalled(val account: String, val installUrl: String) : SubmissionReadiness
 
+    /**
+     * The sign-in App is installed on all of the account's repositories. A sign-in that a bot or another program reads on
+     * the person's computer would then reach every one of them, so it is not accepted; the person chooses only the copy
+     * on [settingsUrl], GitHub's page for that installation.
+     */
+    data class AppOnAllRepositories(val account: String, val settingsUrl: String) : SubmissionReadiness
+
     /** The account has a repository of the same name that is not a copy of the Rumble's bot repository. */
     data class NotRumblesRepository(val account: String, val repositoryUrl: String) : SubmissionReadiness
 
@@ -166,8 +173,10 @@ class BotSubmission(
         if (!isCopy) {
             return SubmissionReadiness.NotRumblesRepository(account, repo?.string("html_url") ?: "https://github.com/$account/$repository")
         }
-        if (!appInstalledOnCopy(account, slug, token)) {
-            return SubmissionReadiness.AppNotInstalled(account, "https://github.com/apps/$slug/installations/new")
+        when (val installation = appInstallation(account, slug, token)) {
+            Installation.Missing -> return SubmissionReadiness.AppNotInstalled(account, "https://github.com/apps/$slug/installations/new")
+            is Installation.OnAll -> return SubmissionReadiness.AppOnAllRepositories(account, "https://github.com/settings/installations/${installation.id}")
+            Installation.OnCopy -> {}
         }
         val copyBranch = repo?.string("default_branch") ?: "main"
         return if (compareCopy(account, copyBranch, token, upstreamBranch) == CopyState.LACKS_WORKFLOW_CHANGE) copyBehind(account)
@@ -204,19 +213,31 @@ class BotSubmission(
     private fun copyBranch(copy: String, token: String): String =
         obj(api.get(copy, token).takeIf { it.status == 200 }?.body.orEmpty())?.string("default_branch") ?: "main"
 
-    private fun appInstalledOnCopy(account: String, slug: String, token: String): Boolean {
+    /** Where the sign-in App is installed for the account's copy. */
+    private sealed interface Installation {
+        /** On selected repositories that hold the copy. */
+        data object OnCopy : Installation
+
+        /** On all of the account's repositories, installation [id]. */
+        data class OnAll(val id: Long) : Installation
+
+        data object Missing : Installation
+    }
+
+    private fun appInstallation(account: String, slug: String, token: String): Installation {
         val answer = expect(api.get("/user/installations?per_page=100", token), 200, step = "reading where the Rumble sign-in App is installed")
         val installations = (obj(answer.body)?.get("installations") as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }
             .filter { it.string("app_slug").equals(slug, ignoreCase = true) }
         for (installation in installations) {
             val holder = (installation["account"] as? JsonObject)?.string("login")
-            if (installation.string("repository_selection") == "all" && holder.equals(account, ignoreCase = true)) return true
             val id = (installation["id"] as? JsonPrimitive)?.contentOrNull?.toLongOrNull() ?: continue
+            // An App on every repository would let a sign-in read on the person's computer reach all of them.
+            if (installation.string("repository_selection") == "all" && holder.equals(account, ignoreCase = true)) return Installation.OnAll(id)
             val repositories = expect(api.get("/user/installations/$id/repositories?per_page=100", token), 200, step = "reading where the Rumble sign-in App is installed")
             val names = (obj(repositories.body)?.get("repositories") as? JsonArray).orEmpty().mapNotNull { (it as? JsonObject)?.string("full_name") }
-            if (names.any { it.equals("$account/$repository", ignoreCase = true) }) return true
+            if (names.any { it.equals("$account/$repository", ignoreCase = true) }) return Installation.OnCopy
         }
-        return false
+        return Installation.Missing
     }
 
     // ---- Sending ----

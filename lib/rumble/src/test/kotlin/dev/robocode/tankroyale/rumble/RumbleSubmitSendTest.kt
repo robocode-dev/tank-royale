@@ -787,4 +787,44 @@ class RumbleSubmitSendTest {
         assertEquals(2, sending.lookTokens.size)
         assertNotEquals(sending.lookTokens[0], sending.lookTokens[1])
     }
+
+    // RCL-174
+
+    @Test
+    @Tag("RCL-174")
+    @Tag("Unit")
+    @Tag("Positive")
+    fun testRCL174_UnitPositive_anInstallationOnSelectedRepositoriesWithTheCopyIsReadyAndTheWizardWaitsWhileThePersonNarrowsAll(@TempDir dir: Path) {
+        val github = FakeBotGitHub().apply { install = FakeBotGitHub.Install.SELECTED_WITH_COPY }
+        assertEquals(SubmissionReadiness.Ready("alice", "alice/rumble-bots-test"), BotSubmission(RumbleEnvironments.TEST, github).checkReadiness(tokens()))
+
+        // While the App is on all repositories the wizard says so and looks again by itself, as for a missing App.
+        val all = SubmissionReadiness.AppOnAllRepositories("alice", "https://github.com/settings/installations/77")
+        val wide = screen(dir, FakeSendPort().apply { readiness = all })
+        wide.toReview(); wide.tickBoth(); wide.controller.next()
+        assertEquals(all, (wide.state as SubmitState.Copy).readiness)
+        assertEquals("rumble.submit.copy_app_all", SubmitTexts.forReadiness(all))
+        assertEquals(listOf(5L), wide.clock.open.map { it.seconds })
+        wide.fake.readiness = SubmissionReadiness.Ready("alice", "alice/rumble-bots-test")
+        wide.clock.fire()
+        assertInstanceOf(SubmitState.SendReady::class.java, wide.state, "narrowed to the copy, so it goes on by itself")
+    }
+
+    @Test
+    @Tag("RCL-174")
+    @Tag("Unit")
+    @Tag("Negative")
+    fun testRCL174_UnitNegative_anInstallationOnAllRepositoriesIsNotReadyAndNamesOnlyGitHubsPageForThatInstallation() {
+        val all = FakeBotGitHub().apply { install = FakeBotGitHub.Install.ALL }
+        val readiness = BotSubmission(RumbleEnvironments.TEST, all).checkReadiness(tokens())
+        assertEquals(SubmissionReadiness.AppOnAllRepositories("alice", "https://github.com/settings/installations/77"), readiness)
+        assertTrue(RumbleLinks.isGitHubPage((readiness as SubmissionReadiness.AppOnAllRepositories).settingsUrl))
+        assertTrue(all.writes.isEmpty(), "the check only reads")
+
+        // Selected repositories without the copy still ask for the App, whose step says to choose only the copy.
+        val without = FakeBotGitHub().apply { install = FakeBotGitHub.Install.SELECTED_WITHOUT_COPY }
+        assertInstanceOf(SubmissionReadiness.AppNotInstalled::class.java, BotSubmission(RumbleEnvironments.TEST, without).checkReadiness(tokens()))
+        // A send that meets an installation on all repositories sends nothing.
+        assertEquals(Tone.NEUTRAL, SubmitTexts.toneOf(readiness))
+    }
 }

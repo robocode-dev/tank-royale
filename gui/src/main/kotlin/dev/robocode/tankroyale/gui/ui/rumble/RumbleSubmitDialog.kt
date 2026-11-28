@@ -254,6 +254,7 @@ class RumbleSubmitDialog private constructor(private val scheduling: ScheduledEx
     private fun readinessButton(readiness: SubmissionReadiness?) = when (readiness) {
         is SubmissionReadiness.NoCopy -> pageButton("rumble.submit.button.open_fork", readiness.pageUrl)
         is SubmissionReadiness.AppNotInstalled -> pageButton("rumble.submit.button.open_install", readiness.installUrl)
+        is SubmissionReadiness.AppOnAllRepositories -> pageButton("rumble.submit.button.open_installation", readiness.settingsUrl)
         is SubmissionReadiness.CopyBehind -> pageButton("rumble.submit.button.open_copy", readiness.copyUrl)
         else -> null
     }

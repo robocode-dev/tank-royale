@@ -416,6 +416,40 @@ class RumbleCliBotTest {
         assertTrue(world.sending.sent.isEmpty())
     }
 
+    // RCL-174
+
+    @Test
+    @Tag("RCL-174")
+    @Tag("Unit")
+    @Tag("Negative")
+    fun testRCL174_UnitNegative_theCommandLineRefusesAnAppOnAllRepositoriesWithThePageForThatInstallation(@TempDir dir: Path) {
+        val world = World(dir.resolve("state"))
+        world.signedIn()
+        val folder = bot(dir.resolve("work"))
+        world.sending.readiness = SubmissionReadiness.AppOnAllRepositories("alice", "https://github.com/settings/installations/77")
+
+        val answer = world.test("bot", "send", folder.toString(), "--certify-license")
+
+        assertEquals(ExitCodes.REFUSED, answer.exit)
+        assertEquals("app-on-all-repositories", answer.json["setup"]!!.jsonPrimitive.content)
+        assertEquals("https://github.com/settings/installations/77", answer.json["setupUrl"]!!.jsonPrimitive.content)
+        val message = answer.json["message"]!!.jsonPrimitive.content
+        assertTrue(message.contains("all of your repositories") && message.contains("Only select repositories") && message.contains("only your copy"), message)
+        assertTrue(world.sending.sent.isEmpty())
+    }
+
+    @Test
+    @Tag("RCL-174")
+    @Tag("Unit")
+    @Tag("Positive")
+    fun testRCL174_UnitPositive_theCommandLineAsksToInstallTheAppOnlyOnTheCopy(@TempDir dir: Path) {
+        val world = World(dir.resolve("state"))
+        world.signedIn()
+        world.sending.readiness = SubmissionReadiness.AppNotInstalled("alice", "https://github.com/apps/x/installations/new")
+        val message = world.test("bot", "send", bot(dir.resolve("work")).toString(), "--certify-license").json["message"]!!.jsonPrimitive.content
+        assertTrue(message.contains("Only select repositories") && message.contains("only your copy"), message)
+    }
+
     @Test
     @Tag("RCI-037")
     @Tag("Unit")

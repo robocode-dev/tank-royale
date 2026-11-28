@@ -313,8 +313,12 @@ internal class BotSendCommand(io: Io, services: Services) : BotLeaf("send", io, 
             ) { put("setup", "no-copy"); put("setupUrl", readiness.pageUrl); putNotice(emptyList()) }
             is SubmissionReadiness.AppNotInstalled -> reply(
                 env, ExitCodes.REFUSED, "setup-needed",
-                "The Rumble sign-in App must be installed on your copy. Open ${readiness.installUrl}, install it on your copy of the bot repository, then run this command again. Nothing was changed.",
+                "The Rumble sign-in App must be installed on your copy. Open ${readiness.installUrl}, choose Only select repositories with only your copy of the bot repository, then run this command again. Nothing was changed.",
             ) { put("setup", "app-not-installed"); put("setupUrl", readiness.installUrl); putNotice(emptyList()) }
+            is SubmissionReadiness.AppOnAllRepositories -> reply(
+                env, ExitCodes.REFUSED, "setup-needed",
+                "The Rumble sign-in App is installed on all of your repositories, so a sign-in that a bot or another program reads on this computer could change every one of them. Open ${readiness.settingsUrl}, choose Only select repositories with only your copy of the bot repository, save, then run this command again. Nothing was changed.",
+            ) { put("setup", "app-on-all-repositories"); put("setupUrl", readiness.settingsUrl); putNotice(emptyList()) }
             is SubmissionReadiness.NotRumblesRepository -> reply(
                 env, ExitCodes.REFUSED, "setup-needed",
                 "Your repository ${readiness.repositoryUrl} has the name of the Rumble's bot repository but is not a copy of it. Rename or remove it, make a real copy, then run this command again. Nothing was changed.",

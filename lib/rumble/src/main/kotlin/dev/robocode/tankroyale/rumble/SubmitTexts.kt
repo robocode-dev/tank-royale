@@ -33,6 +33,7 @@ object SubmitTexts {
         is SubmissionReadiness.Ready -> "rumble.submit.copy_ready"
         is SubmissionReadiness.NoCopy -> "rumble.submit.copy_none"
         is SubmissionReadiness.AppNotInstalled -> "rumble.submit.copy_app"
+        is SubmissionReadiness.AppOnAllRepositories -> "rumble.submit.copy_app_all"
         is SubmissionReadiness.NotRumblesRepository -> "rumble.submit.copy_not_rumbles"
         is SubmissionReadiness.CopyBehind -> "rumble.submit.copy_behind"
         is SubmissionReadiness.SignInNeeded -> "rumble.submit.copy_sign_in"
@@ -41,7 +42,8 @@ object SubmitTexts {
 
     fun toneOf(readiness: SubmissionReadiness?): Tone = when (readiness) {
         is SubmissionReadiness.Ready -> Tone.GOOD
-        null, is SubmissionReadiness.NoCopy, is SubmissionReadiness.AppNotInstalled, is SubmissionReadiness.CopyBehind -> Tone.NEUTRAL
+        null, is SubmissionReadiness.NoCopy, is SubmissionReadiness.AppNotInstalled, is SubmissionReadiness.AppOnAllRepositories,
+        is SubmissionReadiness.CopyBehind -> Tone.NEUTRAL
         is SubmissionReadiness.NotRumblesRepository, is SubmissionReadiness.SignInNeeded, is SubmissionReadiness.Failed -> Tone.BAD
     }
 
@@ -175,6 +177,7 @@ object SubmitTexts {
     /** Every case of the look for the account's copy. */
     val ALL_READINESS: List<SubmissionReadiness?> = listOf(
         null, SubmissionReadiness.Ready("", ""), SubmissionReadiness.NoCopy("", ""), SubmissionReadiness.AppNotInstalled("", ""),
+        SubmissionReadiness.AppOnAllRepositories("", ""),
         SubmissionReadiness.NotRumblesRepository("", ""), SubmissionReadiness.CopyBehind("", ""), SubmissionReadiness.SignInNeeded(""), SubmissionReadiness.Failed(""),
     )
 
