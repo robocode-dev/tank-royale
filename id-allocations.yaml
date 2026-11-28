@@ -2425,6 +2425,11 @@ claims:
       state: reserved
       prefix: RBC
       component: "38"
+    - id: RBC-039
+      kind: numeric
+      state: reserved
+      prefix: RBC
+      component: "39"
     - id: RBW-001
       kind: numeric
       state: reserved
@@ -4831,11 +4836,11 @@ high-water:
       state: reserved
       prefix: ADR
       component: "59"
-    - id: AN-025
+    - id: AN-026
       kind: numeric
       state: reserved
       prefix: AN
-      component: "25"
+      component: "26"
     - id: ARCH-029
       kind: numeric
       state: reserved
