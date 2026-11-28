@@ -17,4 +17,4 @@ title: Tasks for CH-119
 - [x] Readiness: refuse an installation on all repositories with the page for changing it; the App step says to choose only the copy; command line answer; texts in every language (RCL-174)
 - [x] Fifth step: the one-version-a-day rule from the catalog, texts in every language (RCL-175)
 - [x] Submit or update bot: the rule, its reason and the advice; bot author guide on robocode.dev (RCL-176)
-- [ ] Capability designs, the participation design and the changelog
+- [x] Capability designs, the participation design and the changelog

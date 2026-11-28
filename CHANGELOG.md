@@ -7,6 +7,10 @@ Tank Royale Rumble, the community-run ranked competition for Tank Royale bots, i
 - Battle Runner: A runner can be given a boot progress listener, `onBootProgress`, which is called while each battle starts with how many of the expected bots have connected, how many are missing, how long the runner has waited and its connect limit. Until now only the handle of a battle that had already started had this, so a caller of the synchronous `runBattle` could not see the bots start.
 - Battle Runner: A battle no longer waits the whole connect limit for a bot whose process ended before it connected, and a `BattleException` names the bots that had not connected in `notConnected`.
 - GUI: Help → Feedback has Report a Problem... and Suggest a New Feature..., which open the issue form on GitHub for a bug report or a feature request.
+- Rumble: A bot gets at most one published version per UTC day, because people moderate the bots. Until a version is published you can send it again, and the new one replaces the waiting one, so make sure your bot is good enough first: train it against other Rumble bots and fix its bugs before you send it.
+- Rumble: A C# bot's project may reference only the official Bot API at one exact version and may not run build steps, because it is built on every contributor's computer. Submit or update bot reports such a project before you send it.
+- Rumble: Contribute battles now says, before a session starts, that the bots are other people's code running with your rights, and links to the container guide, which keeps them away from your files.
+- Rumble: Submit or update bot and `rumble bot send` refuse the Rumble sign-in App when it is installed on all of your repositories. Choose Only select repositories with only your copy of the bot repository on GitHub's page for the installation, which the screen opens.
 - Bot API (Java, .NET, Python, TypeScript): Colour text is now read in all four forms `#RGB`, `#RGBA`, `#RRGGBB` and `#RRGGBBAA`, in capital or small letters, by every Bot API. The short forms double each digit, and a form without transparency is fully opaque.
 
 ### 📚 Documentation
