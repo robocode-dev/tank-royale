@@ -29,6 +29,10 @@ data class ValidationRules(
     val forbiddenTokens: List<String>,
     val typescriptApi: String,
     val typescriptRuntimePeers: List<String>,
+    /** The one package a C# bot's project may reference. */
+    val csharpApi: String,
+    /** The settings a C# bot's project may set; a C# bot is built on every contributor's computer. */
+    val csharpProperties: List<String>,
 ) {
     companion object {
         private const val RESOURCE = "rules.json"

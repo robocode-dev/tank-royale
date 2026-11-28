@@ -186,6 +186,49 @@ class BotProjectValidationTest {
         assertFixed(BotValidator.validate(noManifest), "TS_PACKAGE_UNREADABLE")
     }
 
+    // RBC-041
+
+    @Test
+    @Tag("RBC-041")
+    @Tag("Unit")
+    @Tag("Positive")
+    fun testRBC041_UnitPositive_theStarterProjectPassesAndBuildFilesTheCopyLeavesOutAreNotReported(@TempDir parent: Path) {
+        val bot = Fixtures.bot(parent, "csharp")
+        assertEquals(emptyList<String>(), codes(BotValidator.validate(bot)))
+        // The staged copy leaves these out, so the Rumble never sees them.
+        Files.writeString(bot.resolve("global.json"), "{}")
+        Files.writeString(bot.resolve("Directory.Build.props"), "<Project />")
+        assertEquals(emptyList<String>(), codes(BotValidator.validate(bot)))
+    }
+
+    @Test
+    @Tag("RBC-041")
+    @Tag("Unit")
+    @Tag("Negative")
+    fun testRBC041_UnitNegative_eachBrokenCsharpProjectRuleIsReportedWithAFix(@TempDir parent: Path) {
+        val api = "<PackageReference Include=\"Robocode.TankRoyale.BotApi\" Version=\"1.3.1\" />"
+        val cases = listOf(
+            Triple(api, "$api<PackageReference Include=\"Some.Library\" Version=\"1.0.0\" />", "CS_UNRELATED_PACKAGE"),
+            Triple("</Project>", "<Target Name=\"Steal\" BeforeTargets=\"Build\"><Exec Command=\"curl x\" /></Target></Project>", "CS_PROJECT_ELEMENT"),
+            Triple("</Project>", "<Import Project=\"other.proj\" /></Project>", "CS_PROJECT_ELEMENT"),
+            Triple("Version=\"1.3.1\"", "Version=\"[1.0,)\"", "CS_API_VERSION"),
+            Triple("<PropertyGroup>", "<PropertyGroup Condition=\"'\$(OS)' == 'Windows_NT'\">", "CS_PROJECT_CONDITION"),
+            Triple("<Nullable>enable</Nullable>", "<Nullable>enable</Nullable><RestoreSources>https://example.com</RestoreSources>", "CS_PROJECT_SETTING"),
+            Triple("Include=\"src/**/*.cs\"", "Include=\"../../other/*.cs\"", "CS_PROJECT_SOURCE_OUTSIDE"),
+            Triple("Sdk=\"Microsoft.NET.Sdk\"", "Sdk=\"Evil.Sdk/1.0.0\"", "CS_PROJECT_SDK"),
+            Triple(api, "", "CS_API_MISSING"),
+            Triple("<Project", "<!DOCTYPE p [<!ENTITY x \"y\">]><Project", "CS_PROJECT_UNREADABLE"),
+        )
+        cases.forEachIndexed { index, (from, to, code) ->
+            val bot = Fixtures.bot(parent.resolve("case$index"), "csharp").also { edit(it.resolve("MyBot.csproj"), from, to) }
+            assertFixed(BotValidator.validate(bot), code)
+        }
+        val twoProjects = Fixtures.bot(parent.resolve("two"), "csharp").also { Files.writeString(it.resolve("Other.csproj"), Fixtures.csproj()) }
+        assertFixed(BotValidator.validate(twoProjects), "CS_PROJECT_COUNT")
+        val noProject = Fixtures.bot(parent.resolve("none"), "csharp").also { Files.delete(it.resolve("MyBot.csproj")) }
+        assertFixed(BotValidator.validate(noProject), "CS_PROJECT_COUNT")
+    }
+
     // RBC-018
 
     @Test

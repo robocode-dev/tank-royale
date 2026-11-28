@@ -65,10 +65,8 @@ class BotProjectStagingTest {
         val python = Fixtures.bot(parent.resolve("p"), "python").also { Fixtures.write(it.resolve("requirements.txt"), "robocode-tank-royale==1.3.1\n") }
         assertTrue(staged(BotStaging.stage(python, parent.resolve("stage-p"))).files.any { it.path == "requirements.txt" })
 
-        val csharp = Fixtures.bot(parent.resolve("c"), "csharp").also {
-            Fixtures.write(it.resolve("MyBot.csproj"), "<Project/>")
-            Fixtures.write(it.resolve("LICENSE"), "MIT")
-        }
+        // The fixture's C# bot has the starter project.
+        val csharp = Fixtures.bot(parent.resolve("c"), "csharp").also { Fixtures.write(it.resolve("LICENSE"), "MIT") }
         val cs = staged(BotStaging.stage(csharp, parent.resolve("stage-c")))
         assertTrue(cs.files.any { it.path == "MyBot.csproj" } && cs.files.any { it.path == "LICENSE" })
     }
@@ -90,7 +88,7 @@ class BotProjectStagingTest {
         val result = staged(BotStaging.stage(project, parent.resolve("stage")))
 
         assertFalse(result.files.any { it.path.startsWith("obj/") || it.path.startsWith("node_modules/") })
-        assertEquals(listOf("MyBot.cmd", "MyBot.json", "MyBot.sh", "src/MyBot.cs"), result.files.map { it.path })
+        assertEquals(listOf("MyBot.cmd", "MyBot.csproj", "MyBot.json", "MyBot.sh", "src/MyBot.cs"), result.files.map { it.path })
         assertFalse(filesBelow(result.stagingFolder).any { it.endsWith("outside.cs") || it.endsWith("Linked.cs") })
         if (linked) {
             assertEquals("symbolic link or special file", notIncluded(result, "src/Linked.cs")!!.reason)

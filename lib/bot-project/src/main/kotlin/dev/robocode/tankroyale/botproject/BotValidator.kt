@@ -117,6 +117,7 @@ object BotValidator {
             checkLaunchers(project, findings, notes)
             checkSources(project, language, findings)
             if (language == "typescript") checkTypescript(project.directory)?.let { findings += it }
+            if (language == "csharp") findings += checkCsharp(project)
         }
         checkContent(project, everything, language, findings)
     }
@@ -183,6 +184,103 @@ object BotValidator {
             }
         }
     }
+
+    /**
+     * The bot repository's C# rules for the project at the top of the folder, the only project the staged copy takes. A C#
+     * bot is built on every contributor's computer and building can run code, so the project may only set known settings,
+     * compile its own source and reference the official API at one exact version. Files that change how a project is
+     * built, such as `global.json`, are left out of the staged copy, so they are not reported here.
+     */
+    private fun checkCsharp(project: BotProject): List<Finding> {
+        val name = project.folderName
+        val expected = "$name.csproj"
+        val projects = Files.list(project.directory).use { paths -> paths.map { it.fileName.toString() }.filter { it.endsWith(".csproj") }.sorted().toList() }
+        if (projects != listOf(expected)) {
+            return listOf(Finding(
+                "CS_PROJECT_COUNT", expected, "A C# bot has exactly one project at the top of its folder, $expected; found ${projects.ifEmpty { listOf("none") }.joinToString(", ")}.",
+                "Keep only $expected at the top of the folder, as the starter project has.",
+            ))
+        }
+        val root = readXml(project.directory.resolve(expected)) ?: return listOf(Finding(
+            "CS_PROJECT_UNREADABLE", expected, "$expected could not be read as a project file, or it declares a document type.",
+            "Start again from the starter project's $expected.",
+        ))
+        val found = mutableListOf<Finding>()
+        fun problem(code: String, message: String, fix: String) { found += Finding(code, expected, message, fix) }
+        if (root.tagName != "Project" || attributes(root) != mapOf("Sdk" to "Microsoft.NET.Sdk")) {
+            problem("CS_PROJECT_SDK", "The project must be `<Project Sdk=\"Microsoft.NET.Sdk\">` with no other attributes.", "Use the starter project's first line.")
+        }
+        var references = 0
+        for (group in children(root)) {
+            when {
+                group.tagName != "PropertyGroup" && group.tagName != "ItemGroup" -> problem(
+                    "CS_PROJECT_ELEMENT", "`${group.tagName}` is not allowed in a bot's project; it may run code while the bot is built.",
+                    "Remove `${group.tagName}`. A bot's project holds only settings, its source and the official API.",
+                )
+                attributes(group).isNotEmpty() -> problem(
+                    "CS_PROJECT_CONDITION", "`${group.tagName}` has attributes such as a condition, which a bot's project may not have.",
+                    "Remove the attributes from `${group.tagName}`.",
+                )
+                group.tagName == "PropertyGroup" -> for (setting in children(group)) {
+                    if (setting.tagName !in rules.csharpProperties || attributes(setting).isNotEmpty() || children(setting).isNotEmpty()) problem(
+                        "CS_PROJECT_SETTING", "The setting `${setting.tagName}` is not allowed in a bot's project.",
+                        "Remove `${setting.tagName}`. Allowed are ${rules.csharpProperties.joinToString(", ")}.",
+                    )
+                }
+                else -> for (item in children(group)) {
+                    val include = item.getAttribute("Include")
+                    when {
+                        item.tagName == "Compile" && attributes(item).keys == setOf("Include") && children(item).isEmpty() -> {
+                            if (include.startsWith("/") || include.startsWith("\\") || ':' in include || include.split('/', '\\').any { it == ".." }) problem(
+                                "CS_PROJECT_SOURCE_OUTSIDE", "`Compile` includes source outside the bot's folder: $include.",
+                                "Include only source inside the bot's folder, as `src/**/*.cs` does.",
+                            )
+                        }
+                        item.tagName == "PackageReference" && include == rules.csharpApi && attributes(item).keys == setOf("Include", "Version") && children(item).isEmpty() -> {
+                            references++
+                            if (!Regex("\\d+\\.\\d+\\.\\d+(?:-[A-Za-z0-9.-]+)?").matches(item.getAttribute("Version"))) problem(
+                                "CS_API_VERSION", "${rules.csharpApi} must use one exact version, not ${item.getAttribute("Version")}.",
+                                "Set the version of ${rules.csharpApi} to one release, such as the starter project's.",
+                            )
+                        }
+                        item.tagName == "PackageReference" -> problem(
+                            "CS_UNRELATED_PACKAGE", "The package `$include` is not allowed; a bot may use only ${rules.csharpApi}.",
+                            "Remove the reference to `$include`.",
+                        )
+                        else -> problem(
+                            "CS_PROJECT_ELEMENT", "`${item.tagName}` is not allowed in a bot's project; it may run code while the bot is built.",
+                            "Remove `${item.tagName}`. A bot's project holds only `Compile` and the ${rules.csharpApi} package.",
+                        )
+                    }
+                }
+            }
+        }
+        if (references != 1) problem(
+            "CS_API_MISSING", "The project must reference ${rules.csharpApi} exactly once.",
+            "Keep the starter project's one reference to ${rules.csharpApi}.",
+        )
+        return found
+    }
+
+    /** Reads a project file without following a document type, an entity or an external file; null when it cannot. */
+    private fun readXml(file: Path): org.w3c.dom.Element? = try {
+        val factory = javax.xml.parsers.DocumentBuilderFactory.newInstance().apply {
+            setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
+            setFeature("http://xml.org/sax/features/external-general-entities", false)
+            setFeature("http://xml.org/sax/features/external-parameter-entities", false)
+            isExpandEntityReferences = false
+            isNamespaceAware = false
+        }
+        Files.newInputStream(file).use { factory.newDocumentBuilder().apply { setErrorHandler(null) }.parse(it).documentElement }
+    } catch (e: Exception) {
+        null
+    }
+
+    private fun children(element: org.w3c.dom.Element): List<org.w3c.dom.Element> =
+        (0 until element.childNodes.length).map { element.childNodes.item(it) }.filterIsInstance<org.w3c.dom.Element>()
+
+    private fun attributes(element: org.w3c.dom.Element): Map<String, String> =
+        (0 until element.attributes.length).map { element.attributes.item(it) }.associate { it.nodeName to it.nodeValue }
 
     private fun checkTypescript(directory: Path): Finding? {
         val allowed = setOf(rules.typescriptApi) + rules.typescriptRuntimePeers

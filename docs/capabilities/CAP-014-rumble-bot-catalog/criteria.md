@@ -346,7 +346,8 @@ Feature: rumble-bot-catalog — Rumble bot catalog
   @RBC-041
   Scenario: The desktop program's check reports the C# project rules
     Test-type: Unit
-    Given a C# bot folder with the template's project, and folders whose project or build files break the bot repository's C# rules
+    Given a C# bot folder with the template's project, and folders whose project breaks the bot repository's C# rules or that hold more than one project at the top
     When it is validated
     Then the template's project passes, and each broken rule is reported with a stable code, the file it concerns and a change that fixes it
+    And a file that changes how the bot is built or restored, such as `global.json`, is not reported, because the staged copy leaves it out
 ```
