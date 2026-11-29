@@ -69,6 +69,13 @@ Read `CHANGELOG.md` and find the **first** version heading (the topmost line mat
 - If the version in that heading does **not** match the version from `VERSION`, its date is not a valid `YYYY-MM-DD` calendar date, its title is empty, or it contains `Unreleased`: print `"❌ ERROR: CHANGELOG.md must start with a dated release entry for X.Y.Z: ## [X.Y.Z] - YYYY-MM-DD - Short release title. Replace Unreleased before publishing."` and **STOP**.
 - If it meets these requirements: print `"✅ CHANGELOG.md has a dated release entry for X.Y.Z"`.
 
+### 1.5a — Check whether the engine behavior version changed
+
+Read `CURRENT_BEHAVIOR_VERSION` from `lib/common/src/main/kotlin/dev/robocode/tankroyale/common/rules/RuleDefaults.kt` at `HEAD` and at the latest release tag (`git describe --tags --abbrev=0`).
+
+- If they are the same, print `"📋 Engine behavior version: N (unchanged)"`.
+- If they differ, print `"⚠️ Engine behavior version changed from OLD to NEW: the Rumble's rankings start a new period."` The release entry in `CHANGELOG.md` must say in plain words that the Rumble's live rankings start over with this release while older results are kept. If it does not, print `"❌ ERROR: CHANGELOG.md must tell Rumble contributors that the rankings start a new period with this release."` and **STOP**.
+
 ### 1.6 — Detect platform
 
 Determine whether you are running on Windows or Unix/macOS. This affects the Gradle wrapper command:
@@ -319,6 +326,9 @@ Next steps:
   2. Once the workflow completes, review the draft release on GitHub
   3. Verify platform installers are attached (Windows, Linux, macOS)
   4. Publish the release when ready
+  5. Roll the release out to the Rumble, test Rumble first, as in
+     .agents/instructions/rumble-rollout.md (rumble-client image, moderation image,
+     engine pins, and the trial against the test Rumble)
 ========================================
 ```
 

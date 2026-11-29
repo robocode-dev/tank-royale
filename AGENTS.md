@@ -68,6 +68,7 @@ Load the file(s) matching your task type before starting work:
 | Testing, builds, Gradle | `.agents/instructions/testing-and-build.md` |
 | Documentation, README, Javadoc | `.agents/instructions/documentation.md` |
 | Changelog, release notes | `.agents/instructions/changelog.md` |
+| Releasing, rolling a release out to the Rumble, engine behavior version | `.agents/instructions/rumble-rollout.md` · the `release` skill |
 | Code style, naming, conventions | `.agents/instructions/coding-conventions.md` |
 | File encoding, UTF-8 | `.agents/instructions/standards.md` |
 | Architecture, decisions, C4 | `.agents/instructions/architecture.md` |
