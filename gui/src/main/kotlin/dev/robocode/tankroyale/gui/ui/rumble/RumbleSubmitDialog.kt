@@ -1,5 +1,6 @@
 package dev.robocode.tankroyale.gui.ui.rumble
 
+import dev.robocode.tankroyale.look.StatusColors
 import dev.robocode.tankroyale.botproject.Finding
 import dev.robocode.tankroyale.common.util.UserDataDirectory
 import dev.robocode.tankroyale.gui.settings.ConfigSettings
@@ -145,7 +146,7 @@ class RumbleSubmitDialog private constructor(private val scheduling: ScheduledEx
         put(wrapped(review.license?.let { text("rumble.submit.review_license", it) } ?: text("rumble.submit.review_no_license")))
         put(wrapped(text("rumble.submit.review_files", review.files.size)))
         put(JScrollPane(wrapped(review.files.joinToString("\n"))).apply { preferredSize = Dimension(100, 110) })
-        put(wrapped(text("rumble.submit.public_notice"), bold = true))
+        put(wrapped(text("rumble.submit.public_notice"), bold = true).apply { foreground = StatusColors.bad() })
         put(confirmation(text("rumble.submit.confirm_public"), state.publicConfirmed) { controller.setPublicConfirmed(it) })
         put(confirmation(text("rumble.submit.confirm_author"), state.authorConfirmed) { controller.setAuthorConfirmed(it) })
         put(button("rumble.submit.button.next") { controller.next() }.apply { isEnabled = state.canContinue })
@@ -174,7 +175,7 @@ class RumbleSubmitDialog private constructor(private val scheduling: ScheduledEx
         put(wrapped(text(SubmitTexts.forState(state)), bold = true))
         put(wrapped(text("rumble.submit.send_intro")))
         put(wrapped(text("rumble.submit.one_a_day")))
-        put(wrapped(text("rumble.submit.public_notice"), bold = true))
+        put(wrapped(text("rumble.submit.public_notice"), bold = true).apply { foreground = StatusColors.bad() })
         put(toned(text(SubmitTexts.forContent(ready.content)), SubmitTexts.contentTone(state)))
         // What the Rumble's rules would refuse stops the send; a lower version is only a note.
         // A refusal by the rules is said in red, without the word for a failure, as nothing has been tried yet.
@@ -272,10 +273,10 @@ class RumbleSubmitDialog private constructor(private val scheduling: ScheduledEx
 
     /** One problem: what the code means from the resources, then the file and the library's own sentences as labelled details. */
     /** A bold red line that needs no word for a failure, such as a refusal by the rules before anything is sent. */
-    private fun alert(message: String) = wrapped(message, bold = true).apply { foreground = statusColor(false) }
+    private fun alert(message: String) = wrapped(message, bold = true).apply { foreground = StatusColors.of(false) }
 
     private fun problem(finding: Finding) {
-        put(wrapped(text(SubmitTexts.forCode(finding.code)), bold = true).apply { foreground = statusColor(false) })
+        put(wrapped(text(SubmitTexts.forCode(finding.code)), bold = true).apply { foreground = StatusColors.of(false) })
         if (finding.file.isNotBlank()) put(wrapped(text("rumble.submit.file", finding.file)))
         if (finding.message.isNotBlank()) put(wrapped(text("rumble.submit.details", finding.message)))
         if (finding.fix.isNotBlank() && finding.fix != finding.message) put(wrapped(text("rumble.submit.fix", finding.fix)))
@@ -284,13 +285,8 @@ class RumbleSubmitDialog private constructor(private val scheduling: ScheduledEx
     /** A line that says at a glance whether it is good news or bad: green for success, red for failure, with the word in the text. */
     private fun status(success: Boolean, message: String) =
         wrapped(text(if (success) "rumble.submit.status_success" else "rumble.submit.status_failed", message), bold = true)
-            .apply { foreground = statusColor(success) }
+            .apply { foreground = StatusColors.of(success) }
 
-    /** Colors that can be read on both the light and the dark theme. */
-    private fun statusColor(success: Boolean): Color {
-        val dark = FlatLaf.isLafDark()
-        return if (success) (if (dark) Color(0x6FCF73) else Color(0x1B7F2A)) else (if (dark) Color(0xFF7B72) else Color(0xB3261E))
-    }
 
     private fun foundText(found: FoundBot): String {
         val version = found.version ?: text("rumble.submit.unknown")

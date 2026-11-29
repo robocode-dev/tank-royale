@@ -1,5 +1,6 @@
 package dev.robocode.tankroyale.gui.ui.rumble
 
+import dev.robocode.tankroyale.look.StatusColors
 import com.formdev.flatlaf.FlatLaf
 import dev.robocode.tankroyale.gui.botapi.BotApiPlatform
 import dev.robocode.tankroyale.gui.settings.ConfigSettings
@@ -107,7 +108,7 @@ class RumbleDownloadDialog private constructor(environmentName: String, controll
 
     private fun renderChoosing(state: DownloadState.Choosing) {
         put(wrapped(text("rumble.download.intro")))
-        put(wrapped(text("rumble.download.warning"), bold = true))
+        put(wrapped(text("rumble.download.warning"), bold = true).apply { foreground = StatusColors.bad() })
         folderLine(state.folder)
         when (val setup = state.setup) {
             null -> {}
@@ -278,13 +279,8 @@ class RumbleDownloadDialog private constructor(environmentName: String, controll
     /** A line that says at a glance whether it is good news or bad: green for success, red for failure, with the word in the text. */
     private fun status(success: Boolean, message: String) =
         wrapped(text(if (success) "rumble.download.status_success" else "rumble.download.status_failed", message), bold = true)
-            .apply { foreground = statusColor(success) }
+            .apply { foreground = StatusColors.of(success) }
 
-    /** Colors that can be read on both the light and the dark theme, the same as on the other Rumble screens. */
-    private fun statusColor(success: Boolean): Color {
-        val dark = FlatLaf.isLafDark()
-        return if (success) (if (dark) Color(0x6FCF73) else Color(0x1B7F2A)) else (if (dark) Color(0xFF7B72) else Color(0xB3261E))
-    }
 
     /** A check box or a radio button with a text that wraps; the text can be clicked too. */
     private fun choice(box: AbstractButton, label: String, ticked: Boolean, enabled: Boolean, changed: (Boolean) -> Unit): Component {

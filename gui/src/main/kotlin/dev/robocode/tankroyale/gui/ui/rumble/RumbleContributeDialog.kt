@@ -1,5 +1,6 @@
 package dev.robocode.tankroyale.gui.ui.rumble
 
+import dev.robocode.tankroyale.look.StatusColors
 import com.formdev.flatlaf.FlatLaf
 import dev.robocode.tankroyale.gui.settings.ConfigSettings
 import dev.robocode.tankroyale.gui.ui.MainFrame
@@ -137,7 +138,7 @@ class RumbleContributeDialog(environmentName: String, private val controller: Co
         }
         put(wrapped(text("rumble.contribute.intro")))
         // The session runs the catalog's bots as this user, so the person is told before every start, not once in a dialog.
-        put(wrapped(text("rumble.contribute.warning"), bold = true))
+        put(wrapped(text("rumble.contribute.warning"), bold = true).apply { foreground = StatusColors.bad() })
         put(button("rumble.contribute.button.container") { dev.robocode.tankroyale.gui.util.Browser.browse(RumbleLinks.CONTAINER_GUIDE) })
         val choices = state.choices
 
@@ -225,7 +226,7 @@ class RumbleContributeDialog(environmentName: String, private val controller: Co
     private fun renderDone(state: ContributeState.Choosing, last: SessionStatus) {
         val outcome = last.ended?.outcome.orEmpty()
         val good = !state.lastUnexpected && ContributeTexts.good(outcome)
-        put(headline("\u25CF " + text("rumble.contribute.done"), statusColor(good)))
+        put(headline("\u25CF " + text("rumble.contribute.done"), StatusColors.of(good)))
         put(wrapped(text(if (state.lastUnexpected) "rumble.contribute.ended_unexpectedly" else ContributeTexts.forOutcome(outcome))))
         if (!state.lastUnexpected) {
             last.ended?.message?.takeIf { it.isNotBlank() && !ContributeTexts.ordinary(outcome) }?.let { put(small(text("rumble.contribute.details", it))) }
@@ -363,8 +364,8 @@ class RumbleContributeDialog(environmentName: String, private val controller: Co
                         font = font.deriveFont(Font.BOLD, font.size2D * 1.4f)
                         // Good news in green and bad news in red, but only when there is any: a red zero would alarm for nothing.
                         if (count > 0) when (key) {
-                            "rumble.contribute.tile.accepted" -> foreground = statusColor(true)
-                            "rumble.contribute.tile.rejected", "rumble.contribute.tile.not_kept" -> foreground = statusColor(false)
+                            "rumble.contribute.tile.accepted" -> foreground = StatusColors.of(true)
+                            "rumble.contribute.tile.rejected", "rumble.contribute.tile.not_kept" -> foreground = StatusColors.of(false)
                         }
                     })
                     add(JLabel(text(key)).apply { font = font.deriveFont(font.size2D * 0.9f) })
@@ -388,14 +389,11 @@ class RumbleContributeDialog(environmentName: String, private val controller: Co
     private fun small(message: String) = wrapped(message).apply { font = font.deriveFont(font.size2D * 0.9f) }
 
     /** Colours for the session's states that can be read on both the light and the dark theme. */
-    private fun stateColor(state: String): Color {
-        val dark = FlatLaf.isLafDark()
-        return when (state) {
-            "running", "sending" -> if (dark) Color(0x6FCF73) else Color(0x1B7F2A)
-            "waiting", "pausing", "paused" -> if (dark) Color(0xE6C35C) else Color(0x8A6D00)
-            "stopping", "cancelling" -> if (dark) Color(0xF0A060) else Color(0xA14A00)
-            else -> UIManager.getColor("Label.foreground") ?: Color.GRAY
-        }
+    private fun stateColor(state: String): Color = when (state) {
+        "running", "sending" -> StatusColors.good()
+        "waiting", "pausing", "paused" -> StatusColors.waiting()
+        "stopping", "cancelling" -> StatusColors.stopping()
+        else -> UIManager.getColor("Label.foreground") ?: Color.GRAY
     }
 
     /** Moves the clocks on: how long the battle has run, and how long ago the session was last looked at. */
@@ -441,13 +439,8 @@ class RumbleContributeDialog(environmentName: String, private val controller: Co
 
     /** A line that says at a glance whether it is good news or bad: green for success, red for failure. */
     private fun status(success: Boolean, message: String) =
-        wrapped(message, bold = true).apply { foreground = statusColor(success) }
+        wrapped(message, bold = true).apply { foreground = StatusColors.of(success) }
 
-    /** Colors that can be read on both the light and the dark theme. */
-    private fun statusColor(success: Boolean): Color {
-        val dark = FlatLaf.isLafDark()
-        return if (success) (if (dark) Color(0x6FCF73) else Color(0x1B7F2A)) else (if (dark) Color(0xFF7B72) else Color(0xB3261E))
-    }
 
     private fun act(vararg buttons: JButton) = buttons.forEach { actions.add(it) }
 

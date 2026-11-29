@@ -1,5 +1,6 @@
 package dev.robocode.tankroyale.gui.ui.rumble
 
+import dev.robocode.tankroyale.look.StatusColors
 import com.formdev.flatlaf.FlatLaf
 import dev.robocode.tankroyale.common.util.UserDataDirectory
 import dev.robocode.tankroyale.gui.ui.MainFrame
@@ -83,7 +84,7 @@ class RumbleMyBotsDialog private constructor(environment: RumbleEnvironment, con
                 actions.add(button("rumble.mybots.button.account") { dispose(); RumbleAccountDialog.open() })
             }
             is MyBotsState.Failed -> {
-                put(wrappedText(text("rumble.mybots.failed"), bold = true).apply { foreground = myBotsColor(good = false) })
+                put(wrappedText(text("rumble.mybots.failed"), bold = true).apply { foreground = StatusColors.of(good = false) })
                 details(state.details)
             }
             is MyBotsState.Shown -> {
@@ -199,15 +200,10 @@ private fun standing(row: MyBotRow, text: (String, Array<Any>) -> String): Compo
     val progress = (row.standing as? MyBotStanding.Progress)?.progress
     return wrappedText(line).apply {
         when (progress) {
-            is BotProgress.InCatalog -> foreground = myBotsColor(good = true)
-            is BotProgress.SentBack, BotProgress.Closed, is BotProgress.Failed -> foreground = myBotsColor(good = false)
+            is BotProgress.InCatalog -> foreground = StatusColors.of(good = true)
+            is BotProgress.SentBack, BotProgress.Closed, is BotProgress.Failed -> foreground = StatusColors.of(good = false)
             else -> {}
         }
     }
 }
 
-/** Colours that can be read on both the light and the dark theme, the same as on the other Rumble screens. */
-internal fun myBotsColor(good: Boolean): Color {
-    val dark = FlatLaf.isLafDark()
-    return if (good) (if (dark) Color(0x6FCF73) else Color(0x1B7F2A)) else (if (dark) Color(0xFF7B72) else Color(0xB3261E))
-}

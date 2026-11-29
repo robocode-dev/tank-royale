@@ -1,5 +1,6 @@
 package dev.robocode.tankroyale.gui.ui.rumble
 
+import dev.robocode.tankroyale.look.StatusColors
 import dev.robocode.tankroyale.common.util.UserDataDirectory
 import dev.robocode.tankroyale.gui.ui.Hints
 import dev.robocode.tankroyale.gui.ui.MainFrame
@@ -74,14 +75,14 @@ class RumbleResultsDialog private constructor(environment: RumbleEnvironment, co
         when (state) {
             ResultsState.Reading -> put(wrappedText(text("rumble.results.reading")))
             is ResultsState.Failed -> {
-                put(wrappedText(text("rumble.results.failed"), bold = true).apply { foreground = myBotsColor(good = false) })
+                put(wrappedText(text("rumble.results.failed"), bold = true).apply { foreground = StatusColors.of(good = false) })
                 if (state.details.isNotBlank()) put(wrappedText(text("rumble.results.details", state.details)))
             }
             is ResultsState.Shown -> {
                 val overview = state.overview
                 put(countTiles(overview.counts) { key, arguments -> text(key, *arguments) })
                 overview.refusal?.let { reason ->
-                    put(wrappedText(text("rumble.results.refused", reason), bold = true).apply { foreground = myBotsColor(good = false) })
+                    put(wrappedText(text("rumble.results.refused", reason), bold = true).apply { foreground = StatusColors.of(good = false) })
                     put(wrappedText(text("rumble.results.refused_version", overview.refusedVersion ?: text("rumble.results.refused_version_unknown"))))
                     put(wrappedText(text("rumble.results.refused_ways")))
                     actions.add(JButton(text("rumble.results.button.send_again")).apply { addActionListener { controller.sendAgain() } })
@@ -89,7 +90,7 @@ class RumbleResultsDialog private constructor(environment: RumbleEnvironment, co
                 }
                 state.sentAgain?.let { outcome ->
                     put(wrappedText(text("rumble.results.sent_again." + outcome.name.lowercase())).apply {
-                        foreground = myBotsColor(good = outcome == SendAgainOutcome.LIFTED || outcome == SendAgainOutcome.NOT_STOPPED)
+                        foreground = StatusColors.of(good = outcome == SendAgainOutcome.LIFTED || outcome == SendAgainOutcome.NOT_STOPPED)
                     })
                 }
                 if (ResultsQueue.waitsToBeSent(overview)) put(wrappedText(text("rumble.results.waiting_note", overview.counts.waiting)))
@@ -182,7 +183,7 @@ internal fun resultsBatchTable(rows: List<BatchRow>, text: (String, Array<Any>) 
             add(JLabel(row.sentAt?.let { sentAt(it) } ?: text("rumble.results.not_known", emptyArray())))
             add(wrappedText(standing(row.standing, text)).apply {
                 val answered = row.standing as? BatchStanding.Answered
-                if (answered != null) foreground = myBotsColor(good = answered.rejected == 0 && answered.other == 0)
+                if (answered != null) foreground = StatusColors.of(good = answered.rejected == 0 && answered.other == 0)
             }, "wmin 10")
             add(HintButton(text("rumble.results.button.open", emptyArray())).apply {
                 isEnabled = page != null
@@ -190,7 +191,7 @@ internal fun resultsBatchTable(rows: List<BatchRow>, text: (String, Array<Any>) 
                 addActionListener { page?.let(onOpen) }
             })
             if (row.reasons.isNotEmpty()) {
-                add(wrappedText(text("rumble.results.reasons", arrayOf(row.reasons.joinToString("; ")))).apply { foreground = myBotsColor(good = false) }, "skip 3, span 2, wmin 10")
+                add(wrappedText(text("rumble.results.reasons", arrayOf(row.reasons.joinToString("; ")))).apply { foreground = StatusColors.of(good = false) }, "skip 3, span 2, wmin 10")
             }
         }
     }

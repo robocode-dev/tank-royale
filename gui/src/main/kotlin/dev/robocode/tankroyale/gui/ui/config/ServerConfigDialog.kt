@@ -1,5 +1,6 @@
 package dev.robocode.tankroyale.gui.ui.config
 
+import dev.robocode.tankroyale.look.StatusColors
 import dev.robocode.tankroyale.common.event.Event
 import dev.robocode.tankroyale.gui.settings.ServerSettings
 import dev.robocode.tankroyale.gui.ui.MainFrame
@@ -121,7 +122,7 @@ private class ServerConfigPanel(val owner: RcDialog) : JPanel() {
             override fun createToolTip() = RcToolTip()
         }.apply {
             font = Font(font.family, Font.BOLD, font.size)
-            foreground = Color(0x00, 0x7f, 0x00)
+            foreground = StatusColors.good()
 
             toolTipText = Messages.get("selected_server_is_used")
         }
