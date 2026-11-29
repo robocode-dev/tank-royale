@@ -1,6 +1,6 @@
 ## [Unreleased]
 
-Tank Royale Rumble, the community-run ranked competition for Tank Royale bots, is now built into the GUI as a public Beta. A new **Rumble** menu lets you get started, submit and update your bots, download other people's bots to practise against, contribute battles from your own computer, and follow the rankings and your results. Everything is still in Beta, so please try it and tell us what works and what does not through the [Rumble feedback form](https://github.com/robocode-dev/tank-royale/issues/new?template=rumble_feedback.yml).
+Tank Royale Rumble, the community-run ranked competition for Tank Royale bots, is now built into the GUI as a public Beta. A new **Rumble** menu lets you get started, submit and update your bots, download other people's bots to practice against, contribute battles from your own computer, and follow your results. See which bots are on top on the [live Rumble dashboard](https://robocode-dev.github.io/rumble-data/). Everything is still in Beta, so please try it and tell us what works and what does not through the [Rumble feedback form](https://github.com/robocode-dev/tank-royale/issues/new?template=rumble_feedback.yml). Get in the game! Build the best, destroy the rest!
 
 ### ✨ Features
 

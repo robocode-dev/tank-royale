@@ -19,9 +19,15 @@ The [`rumble-bots` contribution guide](https://github.com/robocode-dev/rumble-bo
 
 ### Why your source code is public
 
-Rumble bots run on community members' computers. Readable source code lets moderators inspect submissions for potentially harmful behavior before those bots are distributed. Source review helps reduce the risk, but it cannot guarantee that a bot is safe; isolation during execution remains important.
+Every bot in the Rumble is published as source code that every other Robocoder can read. There are five reasons:
 
-The catalog is public so community clients can obtain the reviewed source and participants can learn from each other's implementations. This means competitors can read your strategy and may reuse your code under its license. Consider whether you are comfortable publishing your implementation before submitting a bot.
+- **Safety.** Rumble bots run on community members' computers. Readable source code lets moderators inspect submissions for potentially harmful behavior before those bots are distributed. Source review helps reduce the risk, but it cannot guarantee that a bot is safe; isolation during execution remains important.
+- **Originality.** Moderators read the code to judge that a new bot adds something of its own and is not a copy of another Rumble bot. Techniques that are common knowledge, such as those in the [Book of Robocode](https://book.robocode.dev/), are free for everyone to use. What counts is whether the bot as a whole brings something original. The [moderator guide](moderator-guide.md#assess-a-reported-near-duplicate) explains how a reported copy is judged.
+- **Nothing gets lost.** All bots live in one place on GitHub, with every published version kept. In the classic RoboRumble and LiteRumble a bot disappears when its download link stops working; here it stays available.
+- **Credit for being first.** When you are first with a new technique, it is yours, and the Rumble proves it: the catalog and its history show that your bot was published before anyone else's. If others then copy your technique, you know it is a good one. That is what moves the competition forward, since everyone must bring something new and better to beat the bots already there.
+- **Learning and practice.** Anyone can download the Rumble's bots from **Download bots** in the Rumble menu, read them, and test their own bots against them, then see how they all rank on the [live dashboard](https://robocode-dev.github.io/rumble-data/).
+
+This also means competitors can read your strategy and may reuse your code under its license. Consider whether you are comfortable publishing your implementation before submitting a bot.
 
 ## 1. Fork and clone the catalog
 
