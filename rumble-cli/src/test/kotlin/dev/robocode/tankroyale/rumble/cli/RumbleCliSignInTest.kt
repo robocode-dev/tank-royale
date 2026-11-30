@@ -139,7 +139,7 @@ class RumbleCliSignInTest {
         val next: String? get() = json["next"]?.jsonObject?.get("command")?.jsonPrimitive?.content
     }
 
-    private inner class World(val state: Path, val redaction: Redaction? = null, val env: Map<String, String> = emptyMap()) {
+    private inner class World(val state: Path, val redaction: Redaction? = null, val env: Map<String, String> = emptyMap(), val noApp: Boolean = false) {
         val clock = MovableClock()
         val auth = FakeAuth()
         val api = FakeApi()
@@ -157,7 +157,11 @@ class RumbleCliSignInTest {
             val err = ByteArrayOutputStream()
             val printOut = PrintStream(out, true, Charsets.UTF_8)
             val printErr = PrintStream(err, true, Charsets.UTF_8)
-            val io = if (redaction == null) Io(printOut, printErr, { state }) else Io(printOut, printErr, { state }, redaction)
+            // Every real environment has a sign-in App, so one without is made from the chosen one when a test asks for it.
+            val environmentFor: (dev.robocode.tankroyale.rumble.RumbleEnvironment) -> dev.robocode.tankroyale.rumble.RumbleEnvironment =
+                { if (noApp) it.copy(signInClientId = null, signInAppSlug = null) else it }
+            val io = if (redaction == null) Io(printOut, printErr, { state }, environmentFor = environmentFor)
+            else Io(printOut, printErr, { state }, redaction, environmentFor)
             val code = RumbleCli.run(arrayOf(*args), io, services())
             return Run(code, out.toString(Charsets.UTF_8), err.toString(Charsets.UTF_8))
         }
@@ -401,12 +405,14 @@ class RumbleCliSignInTest {
     @Tag("Unit")
     @Tag("Negative")
     fun testRCI019_UnitNegative_noAppIsRefusedFirstAWorkingSignInGivesNoCodeAndARevokedOneGivesANewCode(@TempDir dir: Path) {
-        val world = World(dir)
-        val noApp = world.run("login", "--json")
+        val withoutApp = World(dir, noApp = true)
+        val noApp = withoutApp.run("login", "--json")
         assertEquals(ExitCodes.REFUSED, noApp.exit)
         assertEquals("no-sign-in-app", noApp.outcome)
-        assertTrue(world.auth.codeRequests.isEmpty())
+        assertTrue(withoutApp.auth.codeRequests.isEmpty())
         assertFalse(Files.exists(RumbleEnvironments.PUBLIC.stateRoot(dir)))
+
+        val world = World(dir)
 
         world.signIn()
         world.auth.codeRequests.clear()
@@ -868,7 +874,7 @@ class RumbleCliSignInTest {
     @Tag("Negative")
     fun testRCI025_UnitNegative_registerSaysWhenItCannotBeginIsNotFinishedOrCouldNotKeepSomething(@TempDir dir: Path) {
         val world = World(dir.resolve("a"))
-        val noApp = world.run("register", "--json")
+        val noApp = World(dir.resolve("a"), noApp = true).run("register", "--json")
         assertEquals(ExitCodes.REFUSED, noApp.exit)
         assertEquals("no-sign-in-app", noApp.outcome)
 
@@ -999,14 +1005,15 @@ class RumbleCliSignInTest {
     @Tag("Unit")
     @Tag("Negative")
     fun testRCI027_UnitNegative_noRefusedCommandAndNoRetryIsGivenAsTheNextStep(@TempDir dir: Path) {
-        val world = World(dir)
-        val status = world.run("status", "--json")
+        val withoutApp = World(dir, noApp = true)
+        val status = withoutApp.run("status", "--json")
         assertNull(status.next)
         assertTrue(status.json["message"]!!.jsonPrimitive.content.contains("not available"))
-        assertFalse(world.run("status").out.contains("rumble login"))
-        assertNull(world.run("login", "--json").next)
-        assertNull(world.run("register", "--json").next)
+        assertFalse(withoutApp.run("status").out.contains("rumble login"))
+        assertNull(withoutApp.run("login", "--json").next)
+        assertNull(withoutApp.run("register", "--json").next)
 
+        val world = World(dir)
         world.signIn()
         val pending = world.test("register", "--retry")
         assertEquals("registration-pending", pending.outcome)

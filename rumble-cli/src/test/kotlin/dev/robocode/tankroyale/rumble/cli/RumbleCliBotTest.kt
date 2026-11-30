@@ -125,7 +125,7 @@ class RumbleCliBotTest {
         }
     }
 
-    private inner class World(val state: Path, val redaction: Redaction? = null) {
+    private inner class World(val state: Path, val redaction: Redaction? = null, val noApp: Boolean = false) {
         val auth = Auth()
         val api = Api()
         val source = Source()
@@ -141,7 +141,11 @@ class RumbleCliBotTest {
             val err = ByteArrayOutputStream()
             val printOut = PrintStream(out, true, Charsets.UTF_8)
             val printErr = PrintStream(err, true, Charsets.UTF_8)
-            val io = if (redaction == null) Io(printOut, printErr, { state }) else Io(printOut, printErr, { state }, redaction)
+            // Every real environment has a sign-in App, so one without is made from the chosen one when a test asks for it.
+            val environmentFor: (dev.robocode.tankroyale.rumble.RumbleEnvironment) -> dev.robocode.tankroyale.rumble.RumbleEnvironment =
+                { if (noApp) it.copy(signInClientId = null, signInAppSlug = null) else it }
+            val io = if (redaction == null) Io(printOut, printErr, { state }, environmentFor = environmentFor)
+            else Io(printOut, printErr, { state }, redaction, environmentFor)
             val code = RumbleCli.run(arrayOf(*args), io, services)
             return RunResult(code, out.toString(Charsets.UTF_8), err.toString(Charsets.UTF_8))
         }
@@ -545,10 +549,11 @@ class RumbleCliBotTest {
         world.auth.refuse = true
         assertEquals("sign-in-refused", world.test("bot", "send", folder.toString(), "--certify-license").outcome)
 
-        val publicEnvironment = world.run("bot", "send", folder.toString(), "--certify-license", "--json")
-        assertEquals(ExitCodes.REFUSED, publicEnvironment.exit)
-        assertEquals("no-sign-in-app", publicEnvironment.outcome)
-        assertEquals(ExitCodes.REFUSED, world.run("bot", "status", "MyBot", "--json").exit)
+        val withoutApp = World(world.state, noApp = true)
+        val noAppSend = withoutApp.run("bot", "send", folder.toString(), "--certify-license", "--json")
+        assertEquals(ExitCodes.REFUSED, noAppSend.exit)
+        assertEquals("no-sign-in-app", noAppSend.outcome)
+        assertEquals(ExitCodes.REFUSED, withoutApp.run("bot", "status", "MyBot", "--json").exit)
     }
 
     // RCI-039

@@ -62,9 +62,10 @@ class RumbleAccountPortTest {
     @Tag("Unit")
     @Tag("Negative")
     fun testRCL054_UnitNegative_eachFailureIsThePlainMessageOfTheLibraryAndCancellingForgetsTheCodeOnly(@TempDir dir: Path) {
-        val none = LibraryAccountPort(RumbleEnvironments.PUBLIC, SignInFlow(RumbleEnvironments.PUBLIC, GitHubSignIn(RumbleEnvironments.PUBLIC, FakeTransport()), SignInStore(RumbleEnvironments.PUBLIC, dir), FakeRumbleGitHub()), FakeRumbleGitHub())
-        assertEquals(AccountOpened.Unavailable(RumbleEnvironments.PUBLIC.signInNotAvailable()), none.open())
-        assertEquals(AccountBegun.Unavailable(RumbleEnvironments.PUBLIC.signInNotAvailable()), none.begin())
+        val noApp = RumbleEnvironments.PUBLIC.copy(signInClientId = null, signInAppSlug = null)
+        val none = LibraryAccountPort(noApp, SignInFlow(noApp, GitHubSignIn(noApp, FakeTransport()), SignInStore(noApp, dir), FakeRumbleGitHub()), FakeRumbleGitHub())
+        assertEquals(AccountOpened.Unavailable(noApp.signInNotAvailable()), none.open())
+        assertEquals(AccountBegun.Unavailable(noApp.signInNotAvailable()), none.begin())
 
         val world = World(dir, deviceCodeAnswer(), deviceCodeAnswer(deviceCode = "device-code-2", userCode = "AAAA-BBBB"), answer("error" to "expired_token"))
         assertEquals("F94F-59CF", (world.port.begin() as AccountBegun.Code).code)

@@ -198,6 +198,8 @@ class Io(
     val err: PrintStream,
     val defaultStateFolder: () -> Path = { UserDataDirectory.get().toPath() },
     private val redaction: Redaction = Redaction.forThisComputer(),
+    /** The chosen environment as the commands use it; a test can stand in for one, such as one without a sign-in App. */
+    val environmentFor: (RumbleEnvironment) -> RumbleEnvironment = { it },
 ) {
     /** Writes [reply] as text or as one JSON document, cleaned, and ends the command with its exit code. */
     fun answer(reply: Reply, asJson: Boolean) {

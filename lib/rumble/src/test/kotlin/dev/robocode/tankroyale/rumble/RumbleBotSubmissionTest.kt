@@ -81,7 +81,8 @@ class RumbleBotSubmissionTest {
             )
         }
 
-        assertTrue(BotSubmission(RumbleEnvironments.PUBLIC, world()).checkReadiness(tokens()) is SubmissionReadiness.Failed)
+        val noApp = RumbleEnvironments.PUBLIC.copy(signInClientId = null, signInAppSlug = null)
+        assertTrue(BotSubmission(noApp, world()).checkReadiness(tokens()) is SubmissionReadiness.Failed)
 
         val unready = world { copy = FakeBotGitHub.Copy.NONE }
         val result = send(unready, stagedBot(dir))

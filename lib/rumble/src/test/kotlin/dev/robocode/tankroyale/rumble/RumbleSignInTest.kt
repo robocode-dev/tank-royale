@@ -171,9 +171,11 @@ class RumbleSignInTest {
     @Tag("Negative")
     fun testRCL028_UnitNegative_anEnvironmentWithoutASignInAppRefusesBeforeContactingGitHub() {
         val transport = FakeTransport()
-        val flow = signIn(transport, env = RumbleEnvironments.PUBLIC)
+        // An environment of its own without a sign-in App, as the public Beta was before it got one.
+        val noApp = RumbleEnvironments.PUBLIC.copy(signInClientId = null, signInAppSlug = null)
+        val flow = signIn(transport, env = noApp)
 
-        assertNull(RumbleEnvironments.PUBLIC.signInClientId)
+        assertNull(noApp.signInClientId)
         val refusal = assertThrows(SignInUnavailable::class.java) { flow.start() }
         assertTrue(refusal.message!!.contains("not available"))
         assertTrue(refusal.message!!.contains("Public Beta"))

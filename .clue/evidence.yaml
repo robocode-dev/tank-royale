@@ -479,7 +479,7 @@
         },
         {
           "path": "rumble-cli/src/test/kotlin/dev/robocode/tankroyale/rumble/cli/RumbleCliBotTest.kt",
-          "sha256": "a00d41bb5d982b4597cf21d4e9efb1df8595c758a4b980fb661cc0bd0b1badcb"
+          "sha256": "9db26dfe62abefc9341bdc035f61416bd3018030082d5ba9bce18578f3a0ce44"
         },
         {
           "path": "rumble-cli/src/test/kotlin/dev/robocode/tankroyale/rumble/cli/RumbleCliContributeTest.kt",
@@ -515,7 +515,7 @@
         },
         {
           "path": "rumble-cli/src/test/kotlin/dev/robocode/tankroyale/rumble/cli/RumbleCliSignInTest.kt",
-          "sha256": "d4fb0e9562f2a04defa818ab9f40c092898aa9a9d03cbc717ad780bccb38f2ab"
+          "sha256": "e6a2eabb2745d46848e11a644de9cd9731d90c608edb8d59c396a9d6ab10a6d2"
         },
         {
           "path": "rumble-cli/src/test/kotlin/dev/robocode/tankroyale/rumble/cli/RumbleCliSubmitTextsTest.kt",
@@ -523,7 +523,7 @@
         },
         {
           "path": "rumble-cli/src/test/kotlin/dev/robocode/tankroyale/rumble/cli/RumbleCliTest.kt",
-          "sha256": "5c10a8e5b41a8f3ea67778174d01909491bd971c47864138b169898df11b2710"
+          "sha256": "4ec0b031c59e557831d852be7232839ee349794f09beffbfabdb12e968dea13c"
         },
         {
           "path": "rumble/build.gradle.kts",
@@ -2202,7 +2202,7 @@
         },
         {
           "path": "lib/rumble/src/test/kotlin/dev/robocode/tankroyale/rumble/RumbleAccountPortTest.kt",
-          "sha256": "39549271123b1938385c14d90d4c682107d24b84f37a2dbad27d51f34d76cea2"
+          "sha256": "0cf1672a8a89d4f58d9f25a33eb1bf7e918ef7a207cca6df977e78665e133233"
         },
         {
           "path": "lib/rumble/src/test/kotlin/dev/robocode/tankroyale/rumble/RumbleAccountScreenTest.kt",
@@ -2218,7 +2218,7 @@
         },
         {
           "path": "lib/rumble/src/test/kotlin/dev/robocode/tankroyale/rumble/RumbleBotSubmissionTest.kt",
-          "sha256": "ad8a7a04a84ff3b9056e44f63e42fdc1a6835bbf990360f25ec55bc0156b4cd0"
+          "sha256": "6c3cbf3cba195ca6cfac510338d2cd5e9885f4fb35a1244c8740428ab2eb3dfa"
         },
         {
           "path": "lib/rumble/src/test/kotlin/dev/robocode/tankroyale/rumble/RumbleCatalogTest.kt",
@@ -2358,7 +2358,7 @@
         },
         {
           "path": "lib/rumble/src/test/kotlin/dev/robocode/tankroyale/rumble/RumbleSignInTest.kt",
-          "sha256": "b2de5de9bcc57e0c1bf925dda99eb971442f380d1c38fbc195fc1ee371588617"
+          "sha256": "0b1c7ea6879b99de1dec7f3ab5608f851a2d7c28b87ffb9aac88792f5cfbc47c"
         },
         {
           "path": "lib/rumble/src/test/kotlin/dev/robocode/tankroyale/rumble/RumbleSubmissionPrecheckTest.kt",

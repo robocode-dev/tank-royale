@@ -169,7 +169,7 @@ object RumbleCli {
         private val environmentName by option("-e", "--environment", envvar = ENVIRONMENT_VARIABLE, help = "The Rumble environment. Defaults to the public Rumble.")
             .choice(*RumbleEnvironments.all.map { it.name }.toTypedArray()).default(RumbleEnvironments.PUBLIC.name)
 
-        protected open fun environment(): RumbleEnvironment = RumbleEnvironments.all.first { it.name == environmentName }
+        protected open fun environment(): RumbleEnvironment = io.environmentFor(RumbleEnvironments.all.first { it.name == environmentName })
 
         /** The whole command for [step], naming the environment so it stays in the same place when run as it stands. */
         protected fun nextCommand(step: String): String = "rumble $step -e $environmentName"

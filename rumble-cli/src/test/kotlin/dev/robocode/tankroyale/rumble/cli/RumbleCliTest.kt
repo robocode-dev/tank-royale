@@ -231,7 +231,7 @@ class RumbleCliTest {
         assertFalse(public["resettable"]!!.jsonPrimitive.boolean)
         assertTrue(test["resettable"]!!.jsonPrimitive.boolean)
         assertTrue(test["signInApp"]!!.jsonPrimitive.boolean)
-        assertFalse(public["signInApp"]!!.jsonPrimitive.boolean)
+        assertTrue(public["signInApp"]!!.jsonPrimitive.boolean, "the public Beta has its sign-in App since 2026-11-30")
         assertFalse(public["stateExists"]!!.jsonPrimitive.boolean)
         assertTrue(test["stateExists"]!!.jsonPrimitive.boolean)
     }

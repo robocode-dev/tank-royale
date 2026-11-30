@@ -9,8 +9,8 @@
       "dashboard": "https://robocode-dev.github.io/rumble-data/",
       "resettable": false,
       "development": false,
-      "signInClientId": null,
-      "signInAppSlug": null
+      "signInClientId": "Iv23liOb6CPFt7iz0WlY",
+      "signInAppSlug": "tank-royale-rumble-contrib"
     },
     {
       "name": "test",
