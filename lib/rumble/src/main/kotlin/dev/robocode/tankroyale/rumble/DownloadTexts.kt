@@ -67,7 +67,8 @@ object DownloadTexts {
     /** The keys that are not about a state, a result, a failure or one license. */
     val OTHER: List<String> = listOf(
         "rumble.download.title", "rumble.download.reading", "rumble.download.intro", "rumble.download.warning", "rumble.download.folder",
-        "rumble.download.which", "rumble.download.all", "rumble.download.selected", "rumble.download.platforms", "rumble.download.row",
+        "rumble.download.which", "rumble.download.all", "rumble.download.selected", "rumble.download.platforms", "rumble.download.bots",
+        "rumble.download.column.bot", "rumble.download.column.version", "rumble.download.column.platform", "rumble.download.column.status", "rumble.download.column.license",
         "rumble.download.row_license", "rumble.download.row_here", "rumble.download.replace_changed", "rumble.download.none", "rumble.download.downloading",
         "rumble.download.ended", "rumble.download.result_line", "rumble.download.license_of", "rumble.download.no_license",
         "rumble.download.add_folder_hint", "rumble.download.folder_added", "rumble.download.folder_in_new_battle", "rumble.download.folder_switched_off", "rumble.download.folder_own", "rumble.download.folder_own_switched_off", "rumble.download.folder_added_own", "rumble.download.folder_not_remembered", "rumble.download.folder_comma", "rumble.download.kept_at", "rumble.download.details", "rumble.download.status_success", "rumble.download.status_failed",

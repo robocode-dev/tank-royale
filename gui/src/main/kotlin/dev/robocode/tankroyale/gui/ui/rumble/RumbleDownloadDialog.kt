@@ -58,6 +58,10 @@ import javax.swing.JScrollPane
 import javax.swing.SwingUtilities
 import javax.swing.border.EmptyBorder
 
+
+/** The width of Download bots; its height follows what it shows. */
+private const val WIDTH = 640
+
 /**
  * The Download bots screen. It only shows the state of a [DownloadController], which holds all the behavior and does
  * every read and write away from the event thread. This class runs on the event thread and never waits for anything.
@@ -75,9 +79,10 @@ class RumbleDownloadDialog private constructor(environmentName: String, controll
         title = text("rumble.download.title", title, environmentName)
         contentPane.add(scroll, BorderLayout.CENTER)
         contentPane.add(actions, BorderLayout.SOUTH)
-        setSize(620, 640)
+        setSize(WIDTH, 640)
         setLocationRelativeTo(owner)
         addWindowListener(object : WindowAdapter() {
+            override fun windowOpened(e: WindowEvent) = fitHeight(this@RumbleDownloadDialog, scroll, WIDTH)
             override fun windowClosed(e: WindowEvent) = controller.close()
         })
         render(controller.state)
@@ -103,6 +108,7 @@ class RumbleDownloadDialog private constructor(environmentName: String, controll
         content.repaint()
         actions.revalidate()
         actions.repaint()
+        fitHeight(this, scroll, WIDTH)
         SwingUtilities.invokeLater { scroll.viewport.viewPosition = if (state is DownloadState.Choosing) position else Point(0, 0) }
     }
 
@@ -119,19 +125,32 @@ class RumbleDownloadDialog private constructor(environmentName: String, controll
                 if (setup.details.isNotBlank()) put(wrapped(text("rumble.download.details", setup.details)))
             }
         }
-        put(wrapped(text("rumble.download.which"), bold = true))
+        val which = groupPanel(text("rumble.download.which"))
         val group = ButtonGroup()
-        put(choice(JRadioButton().also { group.add(it) }, text("rumble.download.all"), state.all, true) { if (it) controller.setAll(true) })
-        put(choice(JRadioButton().also { group.add(it) }, text("rumble.download.selected"), !state.all, true) { if (it) controller.setAll(false) })
+        which.add(JPanel(MigLayout("insets 0", "[][]")).apply {
+            add(choice(JRadioButton().also { group.add(it) }, text("rumble.download.all"), state.all, true) { if (it) controller.setAll(true) })
+            add(choice(JRadioButton().also { group.add(it) }, text("rumble.download.selected"), !state.all, true) { if (it) controller.setAll(false) })
+        }, "growx")
         if (state.allPlatforms.isNotEmpty()) {
-            put(wrapped(text("rumble.download.platforms"), bold = true))
-            put(JPanel(MigLayout("insets 0, wrap 2", "[][]")).apply {
+            which.add(JPanel(MigLayout("insets 0", "[]12[][][][]")).apply {
+                add(wrapped(text("rumble.download.platforms"), bold = true))
                 state.allPlatforms.forEach { platform -> add(platformBox(platform, state)) }
-            })
-            if (!state.versionsKnown) put(wrapped(text("rumble.download.platform.versions_unknown")))
+            }, "growx")
+            if (!state.versionsKnown) which.add(wrapped(text("rumble.download.platform.versions_unknown")), "growx, wmin 10")
         }
-        if (state.shown.isEmpty()) put(wrapped(text("rumble.download.none")))
-        state.shown.forEach { put(row(it, state)) }
+        put(which)
+        if (state.shown.isEmpty()) {
+            put(wrapped(text("rumble.download.none")))
+        } else {
+            // The bots in columns; only the table scrolls, so the warning, the folder and the choices stay in sight.
+            val table = RumbleDownloadTable(
+                listOf("", "bot", "version", "platform", "status", "license").map { if (it.isEmpty()) "" else text("rumble.download.column.$it") },
+                state.shown.map { tableRow(it, state) },
+            )
+            put(groupPanel(text("rumble.download.bots")).apply {
+                add(JScrollPane(table).apply { preferredSize = java.awt.Dimension(100, table.heightFor(minOf(state.shown.size, 12))) }, "growx, wmin 10")
+            })
+        }
         act(
             button("rumble.download.licenses") { showLicenses() },
             button("rumble.download.button.download") { controller.download() }.apply { isEnabled = state.toDownload.isNotEmpty() },
@@ -163,23 +182,23 @@ class RumbleDownloadDialog private constructor(environmentName: String, controll
         }
     }
 
-    /** One bot: a box when there is a choice to make for it, and only its line when there is not. */
-    private fun row(row: DownloadRow, state: DownloadState.Choosing): Component {
-        val line = rowText(row)
-        return when (row.state) {
-            DownloadedState.NEW, DownloadedState.UPDATE ->
-                choice(JCheckBox(), line, state.all || row.name in state.chosen, !state.all) { controller.setChosen(row.name, it) }
-            DownloadedState.CHANGED_HERE ->
-                choice(JCheckBox(), line + " " + text("rumble.download.replace_changed"), row.name in state.replaceChanged, true) { controller.setReplaceChanged(row.name, it) }
-            DownloadedState.UP_TO_DATE, DownloadedState.KEPT_APART, DownloadedState.NO_LONGER_ACTIVE -> wrapped(line)
-        }
-    }
-
-    private fun rowText(row: DownloadRow): String {
+    /** One bot in the table: a box when there is a choice to make for it, and an empty cell when there is not. */
+    private fun tableRow(row: DownloadRow, state: DownloadState.Choosing): DownloadTableRow {
         val unknown = text("rumble.download.unknown")
-        val line = text("rumble.download.row", row.name, row.version ?: unknown, row.platform ?: unknown, text(DownloadTexts.forState(row.state)))
         val here = row.versionHere?.takeIf { it != row.version }?.let { " " + text("rumble.download.row_here", it) }.orEmpty()
-        return line + here + row.license?.takeIf { it.isNotBlank() }?.let { " " + text("rumble.download.row_license", it, CopyLevelTexts.wordsOf(it)) }.orEmpty()
+        val status = text(DownloadTexts.forState(row.state)) + here +
+            if (row.state == DownloadedState.CHANGED_HERE) " " + text("rumble.download.replace_changed") else ""
+        val license = row.license?.takeIf { it.isNotBlank() }
+        // A new bot or an update has a box, which All active bots ticks and fixes; a bot changed here can be replaced.
+        val box = row.state in setOf(DownloadedState.NEW, DownloadedState.UPDATE, DownloadedState.CHANGED_HERE)
+        val changedHere = row.state == DownloadedState.CHANGED_HERE
+        val editable = changedHere || (box && !state.all)
+        val ticked = if (changedHere) row.name in state.replaceChanged else box && (state.all || row.name in state.chosen)
+        val onTick: (Boolean) -> Unit = { on -> if (changedHere) controller.setReplaceChanged(row.name, on) else controller.setChosen(row.name, on) }
+        return DownloadTableRow(
+            row.name, box, editable, ticked, row.version ?: unknown, row.platform ?: unknown, status,
+            license ?: "", license?.let { text("rumble.download.row_license", it, CopyLevelTexts.wordsOf(it)) }, onTick,
+        )
     }
 
     private fun renderEnded(state: DownloadState.Ended) {
@@ -224,9 +243,12 @@ class RumbleDownloadDialog private constructor(environmentName: String, controll
         act(button("rumble.download.button.try_again") { controller.start() }, button("rumble.download.button.close") { dispose() })
     }
 
+    /** Where the bots are saved, on one line with the button that changes it. */
     private fun folderLine(folder: Path) {
-        put(wrapped(text("rumble.download.folder", folder.toString())))
-        put(button("rumble.download.button.change_folder") { chooseFolder(folder) })
+        put(JPanel(MigLayout("insets 0", "[grow, fill][]")).apply {
+            add(wrapped(text("rumble.download.folder", folder.toString())), "wmin 10")
+            add(button("rumble.download.button.change_folder") { chooseFolder(folder) })
+        })
     }
 
 

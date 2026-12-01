@@ -40,6 +40,10 @@ import javax.swing.UIManager
 import javax.swing.SwingUtilities
 import javax.swing.Timer
 
+
+/** The width of GitHub account; its height follows what it shows. */
+private const val WIDTH = 480
+
 /**
  * The GitHub account screen of the Rumble menu. It only shows the state of an [AccountController], which holds all the
  * behavior and does every call to GitHub and the disk away from the event thread. This class runs on the event thread
@@ -54,10 +58,12 @@ class RumbleAccountDialog private constructor(private val scheduling: ScheduledE
 
     init {
         contentPane.add(content)
-        setSize(480, 380)
+        setSize(WIDTH, 380)
         isResizable = false
         setLocationRelativeTo(owner)
         addWindowListener(object : WindowAdapter() {
+            override fun windowOpened(e: WindowEvent) = fitPanelHeight(this@RumbleAccountDialog, content, WIDTH)
+
             override fun windowClosed(e: WindowEvent) {
                 countdown?.stop()
                 controller.close()
@@ -97,6 +103,8 @@ class RumbleAccountDialog private constructor(private val scheduling: ScheduledE
         }
         content.revalidate()
         content.repaint()
+        // The window is as tall as what it shows, so a short answer is not lost in an empty window.
+        fitPanelHeight(this, content, WIDTH)
     }
 
     private fun renderWaiting(state: AccountState.WaitingForCode) {

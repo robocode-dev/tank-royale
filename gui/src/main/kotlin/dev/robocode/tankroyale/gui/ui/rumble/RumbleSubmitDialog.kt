@@ -56,6 +56,10 @@ import javax.swing.Scrollable
 import javax.swing.SwingUtilities
 import javax.swing.UIManager
 
+
+/** The width of Submit or update bot; its height follows the step it shows. */
+private const val WIDTH = 560
+
 /**
  * The first three steps of Submit or update bot: choose the project, check it and review what will be published. It
  * only shows the state of a [SubmitController], which holds all the behavior and does every read of the disk away
@@ -75,13 +79,16 @@ class RumbleSubmitDialog private constructor(private val scheduling: ScheduledEx
     }
 
     private val content = TrackingPanel()
+    private val scroll = JScrollPane(content, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER).apply { border = null }
     private val controller: SubmitController = controllerFor(this)
 
     init {
-        contentPane.add(JScrollPane(content, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER).apply { border = null })
-        setSize(560, 520)
+        contentPane.add(scroll)
+        setSize(WIDTH, 520)
         setLocationRelativeTo(owner)
         addWindowListener(object : WindowAdapter() {
+            override fun windowOpened(e: WindowEvent) = fitHeight(this@RumbleSubmitDialog, scroll, WIDTH)
+
             override fun windowClosed(e: WindowEvent) {
                 controller.close()
                 // After the close has run on the event thread, so a result still queued there finds a working timer.
@@ -92,6 +99,9 @@ class RumbleSubmitDialog private constructor(private val scheduling: ScheduledEx
     }
 
     private fun text(key: String, vararg arguments: Any): String = String.format(Messages.get(key), *arguments)
+
+    /** The name of a bot's language as people write it, such as Java, for the code the project library gives, such as java. */
+    private fun languageName(code: String): String = "rumble.language.$code".let { key -> Messages.get(key).takeIf { it != key } ?: code }
 
     /** Shows [state]. Called on the event thread. */
     private fun render(state: SubmitState) {
@@ -116,6 +126,8 @@ class RumbleSubmitDialog private constructor(private val scheduling: ScheduledEx
         }
         content.revalidate()
         content.repaint()
+        // Each step is as tall as what it shows, so a short step is not lost in an empty window.
+        fitHeight(this, scroll, WIDTH)
     }
 
     private fun renderChoose(state: SubmitState.Choose) {
@@ -142,7 +154,7 @@ class RumbleSubmitDialog private constructor(private val scheduling: ScheduledEx
         put(wrapped(text(SubmitTexts.forState(state)), bold = true))
         put(wrapped(text("rumble.submit.review_intro")))
         put(wrapped(text("rumble.submit.review_name", review.name, review.version ?: text("rumble.submit.unknown"))))
-        put(wrapped(text("rumble.submit.review_language", review.language)))
+        put(wrapped(text("rumble.submit.review_language", languageName(review.language))))
         put(wrapped(review.license?.let { text("rumble.submit.review_license", it) } ?: text("rumble.submit.review_no_license")))
         put(wrapped(text("rumble.submit.review_files", review.files.size)))
         put(JScrollPane(wrapped(review.files.joinToString("\n"))).apply { preferredSize = Dimension(100, 110) })
@@ -291,7 +303,7 @@ class RumbleSubmitDialog private constructor(private val scheduling: ScheduledEx
     private fun foundText(found: FoundBot): String {
         val version = found.version ?: text("rumble.submit.unknown")
         return if (found.isTeam) text("rumble.submit.found_team", found.name, version)
-        else text("rumble.submit.found", found.name, version, found.language ?: text("rumble.submit.unknown"))
+        else text("rumble.submit.found", found.name, version, found.language?.let { languageName(it) } ?: text("rumble.submit.unknown"))
     }
 
     private fun chooseFolder() {

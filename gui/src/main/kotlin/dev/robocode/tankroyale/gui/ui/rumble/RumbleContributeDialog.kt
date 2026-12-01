@@ -44,6 +44,10 @@ import javax.swing.SpinnerNumberModel
 import javax.swing.SwingUtilities
 import javax.swing.border.EmptyBorder
 
+
+/** The width of Contribute battles; its height follows what it shows. */
+private const val WIDTH = 620
+
 /**
  * The Contribute battles screen. It only shows the state of the program's [ContributeController], which holds all the
  * behavior; the session itself runs as a program of its own, so closing this screen, or the whole program, does not end
@@ -75,8 +79,11 @@ class RumbleContributeDialog(environmentName: String, private val controller: Co
         isModal = false
         contentPane.add(scroll, BorderLayout.CENTER)
         contentPane.add(actions, BorderLayout.SOUTH)
-        setSize(620, 680)
+        setSize(WIDTH, 680)
         setLocationRelativeTo(owner)
+        addWindowListener(object : java.awt.event.WindowAdapter() {
+            override fun windowOpened(e: java.awt.event.WindowEvent) = fitHeight(this@RumbleContributeDialog, scroll, WIDTH)
+        })
         // The colours of the state and the counts are chosen for the theme, so the screen is drawn again when it changes.
         UIManager.addPropertyChangeListener { event ->
             if (event.propertyName == "lookAndFeel") SwingUtilities.invokeLater {
@@ -126,11 +133,12 @@ class RumbleContributeDialog(environmentName: String, private val controller: Co
         content.repaint()
         actions.revalidate()
         actions.repaint()
+        fitHeight(this, scroll, WIDTH)
         SwingUtilities.invokeLater { scroll.viewport.viewPosition = if (state is ContributeState.Choosing || state is ContributeState.Running) position else Point(0, 0) }
     }
 
     private fun renderChoosing(state: ContributeState.Choosing) {
-        state.last?.let { lastSession(it, state.lastUnexpected) }
+        state.last?.let { group("rumble.contribute.last_session") { lastSession(it, state.lastUnexpected) } }
         state.problem?.let { problem ->
             put(status(false, text(ContributeTexts.forProblem(problem))))
             state.program?.let { put(wrapped(text(ContributeTexts.forProgram(it)))) }
@@ -142,30 +150,56 @@ class RumbleContributeDialog(environmentName: String, private val controller: Co
         put(button("rumble.contribute.button.container") { dev.robocode.tankroyale.gui.util.Browser.browse(RumbleLinks.CONTAINER_GUIDE) })
         val choices = state.choices
 
-        heading("rumble.contribute.which")
-        val modes = ButtonGroup()
-        ContributeMode.entries.forEach { mode ->
-            put(choice(JRadioButton().also { modes.add(it) }, text(ContributeTexts.forMode(mode)), choices.mode == mode, true) { if (it) controller.setMode(mode) })
-        }
         val bots = state.bots
-        if (bots == null) {
-            put(button("rumble.contribute.button.read_again") { controller.readAgain() })
-        } else if (choices.mode != ContributeMode.ALL) {
-            heading("rumble.contribute.bots")
-            if (bots.isEmpty()) put(wrapped(text("rumble.contribute.no_bots")))
-            put(JPanel(MigLayout("insets 0, wrap 2", "[grow, fill][grow, fill]")).apply {
-                bots.forEach { bot -> add(JCheckBox(bot, bot in choices.bots).apply { addActionListener { controller.setBot(bot, isSelected) } }) }
+        group("rumble.contribute.which") {
+            val modes = ButtonGroup()
+            ContributeMode.entries.forEach { mode ->
+                put(choice(JRadioButton().also { modes.add(it) }, text(ContributeTexts.forMode(mode)), choices.mode == mode, true) { if (it) controller.setMode(mode) })
+            }
+            if (bots == null) {
+                put(button("rumble.contribute.button.read_again") { controller.readAgain() })
+            } else if (choices.mode != ContributeMode.ALL) {
+                heading("rumble.contribute.bots")
+                if (bots.isEmpty()) put(wrapped(text("rumble.contribute.no_bots")))
+                put(JPanel(MigLayout("insets 0, wrap 2", "[grow, fill][grow, fill]")).apply {
+                    bots.forEach { bot -> add(JCheckBox(bot, bot in choices.bots).apply { addActionListener { controller.setBot(bot, isSelected) } }) }
+                })
+            }
+        }
+
+        group("rumble.contribute.formats") {
+            put(JPanel(MigLayout("insets 0", "[][][]")).apply {
+                ContributeChoices.RANKED_FORMATS.forEach { format ->
+                    add(JCheckBox(format, format in choices.formats).apply { addActionListener { controller.setFormat(format, isSelected) } })
+                }
             })
         }
 
-        heading("rumble.contribute.formats")
-        put(JPanel(MigLayout("insets 0", "[][][]")).apply {
-            ContributeChoices.RANKED_FORMATS.forEach { format ->
-                add(JCheckBox(format, format in choices.formats).apply { addActionListener { controller.setFormat(format, isSelected) } })
-            }
-        })
+        group("rumble.contribute.how_long") { howLong(choices) }
 
-        heading("rumble.contribute.how_long")
+        // How the running session shows itself; the choice is remembered for the next session.
+        group("rumble.contribute.show") {
+            val shows = ButtonGroup()
+            SessionShow.entries.forEach { show ->
+                put(choice(JRadioButton().also { shows.add(it) }, text("rumble.contribute.show.${show.option}"), choices.show == show, true) {
+                    if (it) {
+                        ConfigSettings.rumbleSessionShow = show.option
+                        controller.setShow(show)
+                    }
+                })
+            }
+        }
+
+        closeSetting()
+        act(
+            button("rumble.contribute.button.start") { controller.startSession(ConfigSettings.rumbleCloseChoice == CloseChoice.KEEP) }
+                .apply { isEnabled = choices.startable && bots != null }.also { startButton = it },
+            button("rumble.contribute.button.close") { isVisible = false },
+        )
+    }
+
+    /** How many battles the session runs, or that it runs until it is stopped. */
+    private fun howLong(choices: ContributeChoices) {
         val length = ButtonGroup()
         val count = JSpinner(SpinnerNumberModel(choices.battles ?: ContributeChoices.DEFAULT_BATTLES, 1, 100_000, 1)).apply {
             isEnabled = choices.battles != null
@@ -180,25 +214,6 @@ class RumbleContributeDialog(environmentName: String, private val controller: Co
         put(JRadioButton(text("rumble.contribute.keep_running"), choices.battles == null).also { length.add(it) }.apply {
             addActionListener { if (isSelected) controller.setBattles(null) }
         })
-
-        // How the running session shows itself; the choice is remembered for the next session.
-        heading("rumble.contribute.show")
-        val shows = ButtonGroup()
-        SessionShow.entries.forEach { show ->
-            put(choice(JRadioButton().also { shows.add(it) }, text("rumble.contribute.show.${show.option}"), choices.show == show, true) {
-                if (it) {
-                    ConfigSettings.rumbleSessionShow = show.option
-                    controller.setShow(show)
-                }
-            })
-        }
-
-        closeSetting()
-        act(
-            button("rumble.contribute.button.start") { controller.startSession(ConfigSettings.rumbleCloseChoice == CloseChoice.KEEP) }
-                .apply { isEnabled = choices.startable && bots != null }.also { startButton = it },
-            button("rumble.contribute.button.close") { isVisible = false },
-        )
     }
 
     /** The summary of the last session: how it ended, what it kept, and where to fix why it could not run. */
@@ -418,8 +433,7 @@ class RumbleContributeDialog(environmentName: String, private val controller: Co
     }
 
     /** The setting of what closing Tank Royale does with a session it started. */
-    private fun closeSetting() {
-        heading("rumble.contribute.close_setting")
+    private fun closeSetting() = group("rumble.contribute.close_setting") {
         val choices = CloseChoice.entries
         put(JComboBox(choices.map { text(ContributeTexts.forClose(it)) }.toTypedArray()).apply {
             selectedIndex = choices.indexOf(ConfigSettings.rumbleCloseChoice)
@@ -444,13 +458,29 @@ class RumbleContributeDialog(environmentName: String, private val controller: Co
 
     private fun act(vararg buttons: JButton) = buttons.forEach { actions.add(it) }
 
-    /** A heading of a group of choices, with room above it so the groups stand apart. */
+    /** A heading inside a group, with room above it. */
     private fun heading(key: String) {
-        content.add(wrapped(text(key), bold = true), "growx, wmin 10, gaptop 12")
+        target.add(wrapped(text(key), bold = true), "growx, wmin 10, gaptop 8")
+    }
+
+    /** Where [put] adds a row: the screen, or the group being built. */
+    private var target: JPanel = content
+
+    /** A group of rows in a titled frame, so the screen's groups stand apart. */
+    private fun group(key: String, rows: () -> Unit) {
+        val frame = groupPanel(text(key))
+        val outer = target
+        target = frame
+        try {
+            rows()
+        } finally {
+            target = outer
+        }
+        outer.add(frame, "growx, wmin 10, gaptop 6")
     }
 
     private fun put(component: Component) {
-        content.add(component, "growx, wmin 10")
+        target.add(component, "growx, wmin 10")
     }
 
     private fun wrapped(text: String, bold: Boolean = false) = wrappedText(text, bold)
