@@ -58,7 +58,7 @@ import javax.swing.UIManager
 
 
 /** The width of Submit or update bot; its height follows the step it shows. */
-private const val WIDTH = 560
+private const val DIALOG_WIDTH = 560
 
 /**
  * The first three steps of Submit or update bot: choose the project, check it and review what will be published. It
@@ -84,11 +84,10 @@ class RumbleSubmitDialog private constructor(private val scheduling: ScheduledEx
 
     init {
         contentPane.add(scroll)
-        setSize(WIDTH, 520)
+        setSize(DIALOG_WIDTH, 520)
         setLocationRelativeTo(owner)
+        fitWhenShown(this) { fitHeight(this, scroll, DIALOG_WIDTH) }
         addWindowListener(object : WindowAdapter() {
-            override fun windowOpened(e: WindowEvent) = fitHeight(this@RumbleSubmitDialog, scroll, WIDTH)
-
             override fun windowClosed(e: WindowEvent) {
                 controller.close()
                 // After the close has run on the event thread, so a result still queued there finds a working timer.
@@ -127,7 +126,7 @@ class RumbleSubmitDialog private constructor(private val scheduling: ScheduledEx
         content.revalidate()
         content.repaint()
         // Each step is as tall as what it shows, so a short step is not lost in an empty window.
-        fitHeight(this, scroll, WIDTH)
+        fitHeight(this, scroll, DIALOG_WIDTH)
     }
 
     private fun renderChoose(state: SubmitState.Choose) {

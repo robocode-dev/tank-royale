@@ -52,6 +52,7 @@ import javax.swing.JButton
 import javax.swing.JCheckBox
 import javax.swing.JFileChooser
 import javax.swing.JOptionPane
+import javax.swing.JLabel
 import javax.swing.JPanel
 import javax.swing.JRadioButton
 import javax.swing.JScrollPane
@@ -60,7 +61,7 @@ import javax.swing.border.EmptyBorder
 
 
 /** The width of Download bots; its height follows what it shows. */
-private const val WIDTH = 640
+private const val DIALOG_WIDTH = 640
 
 /**
  * The Download bots screen. It only shows the state of a [DownloadController], which holds all the behavior and does
@@ -79,10 +80,10 @@ class RumbleDownloadDialog private constructor(environmentName: String, controll
         title = text("rumble.download.title", title, environmentName)
         contentPane.add(scroll, BorderLayout.CENTER)
         contentPane.add(actions, BorderLayout.SOUTH)
-        setSize(WIDTH, 640)
+        setSize(DIALOG_WIDTH, 640)
         setLocationRelativeTo(owner)
+        fitWhenShown(this) { fitHeight(this, scroll, DIALOG_WIDTH) }
         addWindowListener(object : WindowAdapter() {
-            override fun windowOpened(e: WindowEvent) = fitHeight(this@RumbleDownloadDialog, scroll, WIDTH)
             override fun windowClosed(e: WindowEvent) = controller.close()
         })
         render(controller.state)
@@ -108,7 +109,7 @@ class RumbleDownloadDialog private constructor(environmentName: String, controll
         content.repaint()
         actions.revalidate()
         actions.repaint()
-        fitHeight(this, scroll, WIDTH)
+        fitHeight(this, scroll, DIALOG_WIDTH)
         SwingUtilities.invokeLater { scroll.viewport.viewPosition = if (state is DownloadState.Choosing) position else Point(0, 0) }
     }
 
@@ -127,13 +128,14 @@ class RumbleDownloadDialog private constructor(environmentName: String, controll
         }
         val which = groupPanel(text("rumble.download.which"))
         val group = ButtonGroup()
-        which.add(JPanel(MigLayout("insets 0", "[][]")).apply {
+        // Columns that share the width, so the short choices know their width before they are measured.
+        which.add(JPanel(MigLayout("insets 0", "[grow, fill, sg][grow, fill, sg]")).apply {
             add(choice(JRadioButton().also { group.add(it) }, text("rumble.download.all"), state.all, true) { if (it) controller.setAll(true) })
             add(choice(JRadioButton().also { group.add(it) }, text("rumble.download.selected"), !state.all, true) { if (it) controller.setAll(false) })
         }, "growx")
         if (state.allPlatforms.isNotEmpty()) {
             which.add(JPanel(MigLayout("insets 0", "[]12[][][][]")).apply {
-                add(wrapped(text("rumble.download.platforms"), bold = true))
+                add(JLabel(text("rumble.download.platforms")).apply { font = font.deriveFont(java.awt.Font.BOLD) })
                 state.allPlatforms.forEach { platform -> add(platformBox(platform, state)) }
             }, "growx")
             if (!state.versionsKnown) which.add(wrapped(text("rumble.download.platform.versions_unknown")), "growx, wmin 10")

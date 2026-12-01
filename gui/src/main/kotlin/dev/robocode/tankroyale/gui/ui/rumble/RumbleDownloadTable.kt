@@ -58,8 +58,8 @@ internal class RumbleDownloadTable(headers: List<String>, private val rows: List
         columnModel.getColumn(0).apply { maxWidth = 28; minWidth = 28 }
         columnModel.getColumn(1).preferredWidth = 150
         columnModel.getColumn(2).preferredWidth = 70
-        columnModel.getColumn(3).preferredWidth = 70
-        columnModel.getColumn(4).preferredWidth = 190
+        columnModel.getColumn(3).apply { preferredWidth = 90; minWidth = 90 }
+        columnModel.getColumn(4).preferredWidth = 170
         columnModel.getColumn(5).preferredWidth = 90
         // A row without a box shows an empty cell rather than an unticked box it cannot change.
         val box = getDefaultRenderer(java.lang.Boolean::class.java)

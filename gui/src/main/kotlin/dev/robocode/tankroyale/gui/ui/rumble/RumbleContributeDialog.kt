@@ -46,7 +46,7 @@ import javax.swing.border.EmptyBorder
 
 
 /** The width of Contribute battles; its height follows what it shows. */
-private const val WIDTH = 620
+private const val DIALOG_WIDTH = 620
 
 /**
  * The Contribute battles screen. It only shows the state of the program's [ContributeController], which holds all the
@@ -79,11 +79,9 @@ class RumbleContributeDialog(environmentName: String, private val controller: Co
         isModal = false
         contentPane.add(scroll, BorderLayout.CENTER)
         contentPane.add(actions, BorderLayout.SOUTH)
-        setSize(WIDTH, 680)
+        setSize(DIALOG_WIDTH, 680)
         setLocationRelativeTo(owner)
-        addWindowListener(object : java.awt.event.WindowAdapter() {
-            override fun windowOpened(e: java.awt.event.WindowEvent) = fitHeight(this@RumbleContributeDialog, scroll, WIDTH)
-        })
+        fitWhenShown(this) { fitHeight(this, scroll, DIALOG_WIDTH) }
         // The colours of the state and the counts are chosen for the theme, so the screen is drawn again when it changes.
         UIManager.addPropertyChangeListener { event ->
             if (event.propertyName == "lookAndFeel") SwingUtilities.invokeLater {
@@ -133,7 +131,7 @@ class RumbleContributeDialog(environmentName: String, private val controller: Co
         content.repaint()
         actions.revalidate()
         actions.repaint()
-        fitHeight(this, scroll, WIDTH)
+        fitHeight(this, scroll, DIALOG_WIDTH)
         SwingUtilities.invokeLater { scroll.viewport.viewPosition = if (state is ContributeState.Choosing || state is ContributeState.Running) position else Point(0, 0) }
     }
 
