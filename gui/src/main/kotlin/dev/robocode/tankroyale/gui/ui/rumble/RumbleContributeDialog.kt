@@ -444,9 +444,17 @@ class RumbleContributeDialog(environmentName: String, private val controller: Co
     private fun choice(box: AbstractButton, label: String, ticked: Boolean, enabled: Boolean, changed: (Boolean) -> Unit): Component {
         box.isSelected = ticked
         box.isEnabled = enabled
-        box.text = label
         box.addActionListener { changed(box.isSelected) }
-        return box
+        // The words wrap at the window's edge, so a long text in a language with long words is not cut short.
+        val words = wrapped(label).apply {
+            if (enabled) addMouseListener(object : java.awt.event.MouseAdapter() {
+                override fun mouseClicked(e: java.awt.event.MouseEvent) = box.doClick()
+            })
+        }
+        return JPanel(MigLayout("insets 0", "[][grow, fill]", "[top]")).apply {
+            add(box)
+            add(words, "growx, wmin 10")
+        }
     }
 
     /** A line that says at a glance whether it is good news or bad: green for success, red for failure. */
