@@ -141,7 +141,10 @@ class RumbleDownloadFoldersTest {
         val ownFolders = DownloadFolders.ownFolders(folders, labels, ignoreCase = true)
 
         assertEquals(listOf(Path.of("C:/Code/bots/java")), ownFolders, "the download folder and switched-off folders are skipped")
-        assertEquals(Path.of("C:/Code/bots/rumble-bots"), BotDownloads.defaultFolder(ownFolders, Path.of("C:/Users/me")))
+        // The folder beside the first own bot folder; the paths start at the file system's root, so they are absolute on any system.
+        val root = Path.of("").toAbsolutePath().root
+        val firstOwn = root.resolve("Code").resolve("bots").resolve("java")
+        assertEquals(root.resolve("Code").resolve("bots").resolve("rumble-bots"), BotDownloads.defaultFolder(listOf(firstOwn), root.resolve("Users").resolve("me")))
     }
 
     @Test

@@ -35,9 +35,10 @@ class RumbleSessionViewTest {
         // The command that starts the desktop program again: the installed launcher as it is, or Java with its settings
         // and the jar, since Windows does not tell a program's own arguments.
         assertEquals(listOf("C:\\Tank Royale\\Tank Royale.exe"), OpenCommand.of("C:\\Tank Royale\\Tank Royale.exe", listOf("-Xmx1g"), Path.of("C:\\Tank Royale\\app\\gui.jar")))
-        val java = "C:\\Java\\bin\\java.exe"
-        val jar = Path.of("C:\\Code\\gui\\build\\libs\\gui-all.jar")
-        assertEquals(listOf(java, "-Drumble.jar=C:\\r.jar", "-jar", jar.toString()), OpenCommand.of(java, listOf("-Drumble.jar=C:\\r.jar"), jar))
+        // The paths are made by the system the test runs on, so a program is recognised as Java by its file name on any of them.
+        val java = Path.of("Java", "bin", "java.exe").toString()
+        val jar = Path.of("Code", "gui", "build", "libs", "gui-all.jar")
+        assertEquals(listOf(java, "-Drumble.jar=r.jar", "-jar", jar.toString()), OpenCommand.of(java, listOf("-Drumble.jar=r.jar"), jar))
     }
 
     @Test
