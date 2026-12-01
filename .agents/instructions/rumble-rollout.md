@@ -2,7 +2,13 @@
 
 <!-- KEYWORDS: release, Rumble, rumble-client, container image, behavior version, engine pin, engine.json, moderation image, test Rumble, rollout -->
 
-The Rumble runs in four repositories besides this one, and each pins a version of Tank Royale. A release of Tank Royale is not finished for the Rumble until every pin has moved and the release has been tried against the test Rumble. Do this after every release, not only when the engine's behavior changes. The release skill ends by pointing here.
+The Rumble runs in four repositories besides this one, and each pins a version of Tank Royale. After a release of Tank Royale, decide whether the Rumble has to move. **Version numbers matter to people, so a new Tank Royale release is no reason by itself to release `rumble-client` (a new version and image) or to move the moderation image.** Move them only when
+
+- the engine behavior version (`CURRENT_BEHAVIOR_VERSION`) changed, or
+- the release changes what a Rumble battle does and the container needs it (an engine, Battle Runner or Booter fix that decides the outcome or the start of a battle), or
+- the maintainer says so.
+
+Otherwise leave every pin where it is and say in the release summary that the Rumble needs no rollout. The next client release moves `TANK_ROYALE_COMMIT` to the newest Tank Royale commit then. When a rollout is due, follow the order below. The release skill ends by pointing here.
 
 ## Where the pins are
 

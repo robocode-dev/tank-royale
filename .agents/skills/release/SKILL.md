@@ -396,9 +396,11 @@ Next steps:
   2. Once the workflow completes, review the draft release on GitHub
   3. Verify platform installers are attached (Windows, Linux, macOS)
   4. Publish the release when ready
-  5. Roll the release out to the Rumble, test Rumble first, as in
-     .agents/instructions/rumble-rollout.md (rumble-client image, moderation image,
-     engine pins, and the trial against the test Rumble)
+  5. Decide whether the Rumble must move, as in .agents/instructions/rumble-rollout.md:
+     only when the engine behavior version changed, a change the container needs is in the
+     release, or the maintainer says so (then: rumble-client image, moderation image, engine
+     pins, test Rumble first). Otherwise say that no rollout is needed. Do not release
+     rumble-client or move pins just because Tank Royale was released: versions matter to people
 ========================================
 ```
 
