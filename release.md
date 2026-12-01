@@ -16,6 +16,27 @@ For manual publishing or troubleshooting, see the sections below.
 
 ---
 
+## Before you start
+
+- **Choose and write the version.** When `VERSION` is already released (its tag `v<VERSION>` exists), pick the new number and change it
+  everywhere it is written: `VERSION`, `bot-api/typescript/package.json` and `src/version.ts` (run `./gradlew :bot-api:typescript:syncVersion`),
+  both version lines at the top of `bot-api/typescript/package-lock.json`, the install line of `bot-api/typescript/README.md`, the jar names of
+  `DEVELOPMENT.md`, and the `e.g.` examples of the two issue forms. Then date the top entry of `CHANGELOG.md`
+  (`## [X.Y.Z] - YYYY-MM-DD - Short release title`).
+- **Delete build outputs of earlier versions.** Gradle copies and uploads what it finds: delete `*/build/libs/*<old version>*` and the old files
+  in `bot-api/python/dist`, and stop a Rumble session program still running from an old jar. Otherwise the GUI build stops on a duplicate
+  booter jar and the PyPI upload stops on `400 File already exists`.
+- **Let the workflows of `main` be green.** Push first, then wait for Clue, Lint Docs, Deploy Docs and Dependency Submission. A red Clue run
+  after a changed test is a stale evidence export: run the tests of the modules in `.clue/evidence/producers.json`, run
+  `python .clue/evidence/aggregate.py .clue/evidence/producers.json`, and commit `.clue/evidence.yaml`.
+- **Plan the release as a clean machine does.** Run `rm -rf bot-api/python/dist` and then
+  `./gradlew create-release --dry-run -PtankRoyaleGitHubToken=dummy`. It only plans, but Gradle plans the whole build first, and a build script
+  that needs a build output while planning fails on GitHub's clean machine and not on yours.
+- **Test the npmjs token, do not only look for it.** `npm whoami --registry https://registry.npmjs.org` with the token in a temporary
+  `--userconfig` file must print the account name. A `401` means the token is expired or revoked.
+
+---
+
 ## Credentials setup
 
 All Gradle properties go in your **user-level** `gradle.properties` (never commit real values to the repo):
@@ -232,3 +253,15 @@ The release remains a draft until you manually review and publish it on GitHub:
 - If packaging fails on a platform, check `build/ci-gradle.log` attached as a workflow artifact.
 - Ensure the packaging workflow has permissions: `contents: write` and `actions: read`.
 - Ensure you passed `-PtriggerPackageReleaseWorkflow=true` when you want installers created.
+- `create-release` fails with `Could not determine the dependencies of task ... The Python Bot API wheel was not built.`: a build script looks
+  up a build output while Gradle plans the build. Look files up when the task runs (`from(files(Callable { ... }))` with a check in `doFirst`), and
+  reproduce it with an empty `bot-api/python/dist` and `./gradlew create-release --dry-run -PtankRoyaleGitHubToken=dummy`.
+- PyPI says `400 File already exists`: `bot-api/python/dist` still holds a file of an earlier version, which the upload tries first. Delete the old
+  files and run `:bot-api:python:upload-pypi` again; nothing of the new version was sent.
+- npm says `404 ... is not in this registry` when publishing: the token is rejected (publishing answers 404 where `npm whoami` answers 401). Create a
+  new token and put it in `npmjs-api-key`.
+- `:gui:copyBooterJar` says a file `has already been copied there`: an old `booter-<old version>.jar` sits beside the new one in
+  `booter/build/libs`. Delete the build outputs of the old version.
+- The NuGet run waits for its `nuget-publish` environment. Approve it from the command line:
+  `gh api -X POST repos/robocode-dev/tank-royale/actions/runs/<run id>/pending_deployments -F 'environment_ids[]=<environment id>' -f state=approved -f comment="..."`
+  (the ids are in `gh api repos/robocode-dev/tank-royale/actions/runs/<run id>/pending_deployments`).

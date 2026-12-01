@@ -1,5 +1,6 @@
 import build.tasks.FatJar
 import java.io.ByteArrayOutputStream
+import java.util.concurrent.Callable
 
 description = "Robocode Tank Royale Rumble command line (program name: rumble)"
 
@@ -75,13 +76,19 @@ tasks {
         dependsOn(":bot-api:python:build-dist")
         // The wheel just built, which is the newest in the folder: the folder keeps the wheels of earlier versions, and the
         // file name carries the version as Python writes it (1.5.0-rc.1 becomes 1.5.0rc1), so it is found by its age.
-        from(provider {
+        // It is looked up when the task runs. Gradle asks for the files while it plans the build too, and on a machine
+        // that has not built the wheel yet there is none then, so the plan must not fail on a missing wheel.
+        from(files(Callable {
             project(":bot-api:python").file("./dist").listFiles { file -> file.name.matches(Regex("robocode_tank_royale-.+-py3-none-any\\.whl")) }
                 ?.maxByOrNull { it.lastModified() }
-                ?: throw GradleException("The Python Bot API wheel was not built.")
-        })
+                ?.let { listOf(it) }
+                ?: emptyList<File>()
+        }))
         into(layout.buildDirectory.dir("classes/kotlin/main"))
         rename(".*", "robocode-tank-royale-bot-api-python.whl")
+        doFirst {
+            if (source.isEmpty) throw GradleException("The Python Bot API wheel was not built.")
+        }
     }
 
     classes {

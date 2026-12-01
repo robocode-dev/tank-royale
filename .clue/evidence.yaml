@@ -471,7 +471,7 @@
         },
         {
           "path": "rumble-cli/build.gradle.kts",
-          "sha256": "baa2cadc3db14f0891c748e1b05881764d35bca411c82cd5953ef5c76282970f"
+          "sha256": "bbd2fc3af193cf67939aac95c7e958f94f3f87749aa34260d6bfdb7da6747e02"
         },
         {
           "path": "rumble-cli/src/test/kotlin/dev/robocode/tankroyale/rumble/cli/RumbleCliAccountTextsTest.kt",

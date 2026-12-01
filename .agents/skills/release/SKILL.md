@@ -12,6 +12,22 @@ You are executing the Tank Royale release workflow. Follow these phases exactly,
 
 Announce each step clearly before executing it.
 
+## Phase 0 — Prepare the version (only when `VERSION` is already released)
+
+Read `VERSION` and the latest tag (`git describe --tags --abbrev=0`). If `v<VERSION>` is already that tag, the version is
+already released and the next number must be chosen. **Ask the maintainer for the new number** (recommend a minor bump for a new
+feature, a patch bump for fixes only), then do all of this and commit it as one change, pushed only when the maintainer says push:
+
+1. Write the new number to `VERSION` (one line).
+2. Run `./gradlew :bot-api:typescript:syncVersion`, which stamps `bot-api/typescript/package.json` and `src/version.ts`.
+3. Set both `"version"` lines at the top of `bot-api/typescript/package-lock.json`, and the `npm install ...@X.Y.Z` line of `bot-api/typescript/README.md`.
+4. Replace the old number in the jar names of `DEVELOPMENT.md` and in the `e.g.` examples of `.github/ISSUE_TEMPLATE/bug_report.yml` and `rumble_feedback.yml`.
+5. Make the top entry of `CHANGELOG.md` `## [X.Y.Z] - YYYY-MM-DD - Short release title` (today's date, not `Unreleased`). Group related entries under one component heading with sub-points rather than repeating a prefix such as `Rumble:`.
+6. Delete build outputs of the old version (see 1.2a), run the checks of Phase 1, regenerate the evidence export (`python .clue/evidence/aggregate.py .clue/evidence/producers.json` after the tests of the producers' modules) and run `clue validate`.
+7. After the push, wait until the workflows of that commit (Clue, Lint Docs, Deploy Docs, Automatic Dependency Submission) are green (1.2b).
+
+---
+
 ## Phase 1 — Pre-flight Checks
 
 ### 1.1 — Verify branch
@@ -33,6 +49,27 @@ Then run `git fetch origin main --quiet` followed by `git rev-list HEAD..origin/
 - If the local branch is **behind** remote (first count > 0): print `"❌ ERROR: Local 'main' is behind 'origin/main'. Please pull before releasing."` and **STOP**.
 - If the local branch is **ahead** of remote (second count > 0): print `"❌ ERROR: Local 'main' has unpushed commits. Please push before releasing."` and **STOP**.
 - If both counts are 0: print `"✅ Branch is up to date with origin/main"`.
+
+### 1.2a — Remove build outputs and processes of earlier versions
+
+Gradle copies and uploads whatever it finds in these folders, so leftovers of an earlier version break the release (`copyBooterJar`
+fails with "has already been copied there", and the PyPI upload tries the old wheel first and fails with `400 File already exists`).
+They are generated and ignored by git, so deleting them is safe:
+
+- every `*/build/libs/*<old version>*` file (find them with `find . -path '*/build/libs/*<old>*' -type f -not -path '*/node_modules/*'`),
+- every file in `bot-api/python/dist` that is not of the new version.
+
+Stop a Rumble session program that is still running from an old jar (a tray icon from `rumble contribute`) first: it holds that jar open
+(look for `rumble-cli` in `Get-CimInstance Win32_Process`).
+
+### 1.2b — Verify that the workflows of HEAD are green
+
+Run `gh run list -R robocode-dev/tank-royale --branch main --limit 8 --json workflowName,status,conclusion,headSha` and check that every
+workflow of the HEAD commit has completed with success.
+
+- A red **Clue** run is most often a stale evidence export after a test file changed: run the tests of the modules in
+  `.clue/evidence/producers.json`, then `python .clue/evidence/aggregate.py .clue/evidence/producers.json`, and commit `.clue/evidence.yaml`.
+- Do not start publishing while any workflow of HEAD is red or still running.
 
 ### 1.3 — Verify repository root
 
@@ -84,6 +121,20 @@ Determine whether you are running on Windows or Unix/macOS. This affects the Gra
 
 Print: `"📋 Platform: Windows"` or `"📋 Platform: Unix/macOS"`
 
+### 1.6a — Plan the release as a clean machine does
+
+`create-release` runs on a GitHub machine where nothing is built yet, and Gradle plans the whole build before it runs a task, so a
+build script that needs a build output while planning passes on a developer's computer and fails there (this stopped the 1.5.0
+release: the Rumble command line looked up the Python wheel too early). Reproduce it:
+
+```
+rm -rf bot-api/python/dist
+./gradlew create-release --dry-run -PtankRoyaleGitHubToken=dummy
+```
+
+`--dry-run` only plans, so nothing is created. If it fails, print `"❌ ERROR: The release cannot be planned on a clean machine."` and **STOP**:
+fix the build script (look things up when the task runs, not while planning) before publishing anything. The smoke test of 1.7 rebuilds the wheel afterwards.
+
 ### 1.7 — Build and smoke-test executable jars
 
 Run the Gradle command (use the platform-appropriate wrapper):
@@ -133,6 +184,12 @@ At least one of these must be available.
 
 Look for `npmjs-api-key` in the user gradle.properties (falling back to project gradle.properties).
 - Must be present, not empty, and not `dummy`
+- A token that is present may still be expired or revoked. Test it without printing it: write
+  `//registry.npmjs.org/:_authToken=<token>` to a temporary file, run
+  `npm whoami --registry https://registry.npmjs.org --userconfig <that file>`, then delete the file. A `401` means the token is no
+  longer valid: report `❌ npmjs token rejected (401)`, tell the maintainer to create a new token (npmjs.com → Access Tokens, with write
+  access to `@robocode.dev/tank-royale-bot-api` and no one-time code needed to publish) and put it in `npmjs-api-key`, and **STOP**.
+  The publish itself would only say `404 ... is not in this registry`.
 
 ### 2.5 — GitHub CLI authentication
 
@@ -160,6 +217,10 @@ If **any** credential is missing or invalid, show ❌ for that line with a descr
 ---
 
 ## Phase 3 — Publish Artifacts
+
+Judge each step by the exit code of the command itself. When a command runs in the background or its output is piped, write
+`echo "STEPn_EXIT=$?"` to the log right after the command and read that line: the exit code of a pipe or of a wrapper such as `tail`
+says nothing about the build.
 
 ### Step 1 of 4 — Publish Java artifacts to Maven Central
 
@@ -189,12 +250,19 @@ gh run list --workflow=publish-nuget.yml -R robocode-dev/tank-royale --limit 1 -
 gh run watch <databaseId> -R robocode-dev/tank-royale --exit-status
 ```
 
-Note: the workflow requires manual approval via its `nuget-publish` GitHub Environment — `gh run watch` will show the run waiting; the maintainer must approve it in the GitHub Actions UI before it proceeds.
+Note: the workflow waits for approval of its `nuget-publish` GitHub Environment. The maintainer has told the agent to approve release gates
+itself, so do not send them to the Actions page. Get the environment id with
+`gh api repos/robocode-dev/tank-royale/actions/runs/<databaseId>/pending_deployments --jq '.[] | "\(.environment.id) \(.environment.name)"'`
+and approve it with
+`gh api -X POST repos/robocode-dev/tank-royale/actions/runs/<databaseId>/pending_deployments -F 'environment_ids[]=<id>' -f state=approved -f comment="Approved during the release"`.
+(Some `--jq` filters print an odd `expected an object` message for the answer; check the run's status instead.) Approve only gates of the release being run.
 
 - If `gh run watch --exit-status` **succeeds**: print `"✅ Step 2/4: .NET package published to NuGet"`.
 - If it **fails** (non-zero exit): print `"❌ ERROR: Step 2/4 failed — .NET publish to NuGet failed"` and **STOP**.
 
 ### Step 3 of 4 — Publish Python package to PyPI
+
+(`bot-api/python/dist` must hold only the new version's files, see 1.2a. If the upload says `400 File already exists`, it tried an old file: delete the old files and run the step again; nothing of the new version was sent.)
 
 Print: `"📦 Step 3/4: Publishing Python package to PyPI..."`
 
@@ -207,6 +275,8 @@ Run the Gradle command (use the platform-appropriate wrapper):
 - If the command **fails**: print `"❌ ERROR: Step 3/4 failed — Python publish to PyPI failed"` and **STOP**.
 
 ### Step 4 of 4 — Publish TypeScript package to npmjs
+
+(The task prints `+ @robocode.dev/tank-royale-bot-api@X.Y.Z` when it worked. `npm view` can show the old version for a minute because of caching; the verify-publish workflow checks the registry.)
 
 Print: `"📦 Step 4/4: Publishing TypeScript package to npmjs..."`
 
@@ -259,7 +329,7 @@ If `gh` is available, run:
 gh workflow run create-release.yml --ref main -R robocode-dev/tank-royale
 ```
 
-- If the command **succeeds**: print `"✅ Step 4: create-release workflow triggered successfully"`.
+- If the command **succeeds**: print `"✅ Step 4: create-release workflow triggered successfully"`, then follow the run (`gh run view <id> --json status,conclusion,jobs`) until it completes, because dispatching only starts it. It creates the draft release and calls the packaging workflow. If it fails, read `gh run view <id> --log-failed`, fix the cause, push the fix when the maintainer says so, and dispatch it again. A failed run creates no draft, the artifacts of the earlier steps stay published, and the tag then points at the commit of the fix, which is fine when only build scripts changed.
 - If the command **fails**: print `"❌ ERROR: Step 4 failed — could not trigger create-release workflow"` and **STOP**.
 
 If `gh` is **not** available:
