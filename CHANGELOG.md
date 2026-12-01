@@ -1,32 +1,37 @@
-## [Unreleased]
+## [1.5.0] - 2026-12-01 - Rumble Beta
 
 Tank Royale Rumble, the community-run ranked competition for Tank Royale bots, is now built into the GUI as a public Beta. A new **Rumble** menu lets you get started, submit and update your bots, download other people's bots to practice against, contribute battles from your own computer, and follow your results. See which bots are on top on the [live Rumble dashboard](https://robocode-dev.github.io/rumble-data/). Everything is still in Beta, so please try it and tell us what works and what does not through the [Rumble feedback form](https://github.com/robocode-dev/tank-royale/issues/new?template=rumble_feedback.yml). Get in the game! Build the best, destroy the rest!
 
 ### ✨ Features
 
-- Battle Runner: A runner can be given a boot progress listener, `onBootProgress`, which is called while each battle starts with how many of the expected bots have connected, how many are missing, how long the runner has waited and its connect limit. Until now only the handle of a battle that had already started had this, so a caller of the synchronous `runBattle` could not see the bots start.
-- Battle Runner: A battle no longer waits the whole connect limit for a bot whose process ended before it connected, and a `BattleException` names the bots that had not connected in `notConnected`.
+- Rumble:
+    - Submit or update bot: A bot gets at most one published version per UTC day, because people moderate the bots. Until a version is published you can send it again, and the new one replaces the waiting one, so make sure your bot is good enough first: train it against other Rumble bots and fix its bugs before you send it.
+    - Submit or update bot: A C# bot's project may reference only the official Bot API at one exact version and may not run build steps, because it is built on every contributor's computer. The screen reports such a project before you send it.
+    - Submit or update bot and `rumble bot send`: The Rumble sign-in App is refused when it is installed on all of your repositories. Choose Only select repositories with only your copy of the bot repository on GitHub's page for the installation, which the screen opens.
+    - Contribute battles: Before a session starts, the screen says that the bots are other people's code running with your rights, and links to the container guide, which keeps them away from your files.
+- Battle Runner:
+    - A runner can be given a boot progress listener, `onBootProgress`, which is called while each battle starts with how many of the expected bots have connected, how many are missing, how long the runner has waited and its connect limit. Until now only the handle of a battle that had already started had this, so a caller of the synchronous `runBattle` could not see the bots start.
+    - A battle no longer waits the whole connect limit for a bot whose process ended before it connected, and a `BattleException` names the bots that had not connected in `notConnected`.
 - GUI: Help → Feedback has Report a Problem... and Suggest a New Feature..., which open the issue form on GitHub for a bug report or a feature request.
-- Rumble: A bot gets at most one published version per UTC day, because people moderate the bots. Until a version is published you can send it again, and the new one replaces the waiting one, so make sure your bot is good enough first: train it against other Rumble bots and fix its bugs before you send it.
-- Rumble: A C# bot's project may reference only the official Bot API at one exact version and may not run build steps, because it is built on every contributor's computer. Submit or update bot reports such a project before you send it.
-- Rumble: Contribute battles now says, before a session starts, that the bots are other people's code running with your rights, and links to the container guide, which keeps them away from your files.
-- Rumble: Submit or update bot and `rumble bot send` refuse the Rumble sign-in App when it is installed on all of your repositories. Choose Only select repositories with only your copy of the bot repository on GitHub's page for the installation, which the screen opens.
-- Bot API (Java, .NET, Python, TypeScript): Colour text is now read in all four forms `#RGB`, `#RGBA`, `#RRGGBB` and `#RRGGBBAA`, in capital or small letters, by every Bot API. The short forms double each digit, and a form without transparency is fully opaque.
+- Bot API (Java, .NET, Python, TypeScript): Colour text is now read in all four forms `#RGB`, `#RGBA`, `#RRGGBB` and `#RRGGBBAA`, in capital or small letters. The short forms double each digit, and a form without transparency is fully opaque.
 
 ### 📚 Documentation
 
-- Added a Rumble participation rule allowing moderators to reject copied strategies without substantial independent contributions, including rewritten or camouflaged copies, with guidance on legitimate derivatives, evidence and reconsideration.
-- Added copy-and-rename Rumble bot starters for Java, C#, Python and TypeScript, a JSON-only TwinDuel team example, and instructions for smoke checks and executable scripts on Windows and Unix.
-- Documented automatic moderation and merge for clean Rumble bot submissions after a complete isolated battle, with failed or uncertain cases returned to the author or escalated to the Tank Royale Rumble moderators.
-- Added a public path to volunteer as a Rumble moderator, with review skills and conflict-of-interest expectations.
+- Rumble:
+    - Added a participation rule that lets moderators reject copied strategies without substantial independent contributions, including rewritten or camouflaged copies, with guidance on legitimate derivatives, evidence and reconsideration.
+    - Added copy-and-rename bot starters for Java, C#, Python and TypeScript, a JSON-only TwinDuel team example, and instructions for smoke checks and executable scripts on Windows and Unix.
+    - Documented the automatic moderation and merge of clean bot submissions after a complete isolated battle, with failed or uncertain cases returned to the author or escalated to the Tank Royale Rumble moderators.
+    - Added a public path to volunteer as a moderator, with review skills and conflict-of-interest expectations.
 
 ### 🐞 Bug Fixes
 
-- Bot API (Python): Installing the Python Bot API no longer also installs pip, setuptools, PyYAML and mypy, which are only used to build it; it now needs only `websockets` and `pycountry`.
-- Bot API (Java, .NET, Python, TypeScript): Fixed a colour sent in a team message failing to read, or reading wrong, for a teammate on another Bot API. A colour in a team message is now written as `#RRGGBB`, or as `#RRGGBBAA` when it is transparent, so transparency is kept. This changes Java (which dropped transparency), .NET (which always wrote eight digits) and TypeScript (which sent a colour as an object instead of text). A bot built with an older Bot API cannot read a transparent colour written this way, so update all bots in a team together; opaque colours are unaffected.
+- Bot API:
+    - Python: Installing the Python Bot API no longer also installs pip, setuptools, PyYAML and mypy, which are only used to build it; it now needs only `websockets` and `pycountry`.
+    - Java, .NET, Python, TypeScript: Fixed a colour sent in a team message failing to read, or reading wrong, for a teammate on another Bot API. A colour in a team message is now written as `#RRGGBB`, or as `#RRGGBBAA` when it is transparent, so transparency is kept. This changes Java (which dropped transparency), .NET (which always wrote eight digits) and TypeScript (which sent a colour as an object instead of text). A bot built with an older Bot API cannot read a transparent colour written this way, so update all bots in a team together; opaque colours are unaffected.
 - Booter and Battle Runner: A team can now name each member by its bot's name and version, such as `Corners 1.0.0`, as Rumble teams do, besides by the member's folder name. Teams downloaded from the Rumble could not be started before. When two folders next to the team hold the same bot and version, the team is not started and the error names both folders.
-- GUI: Fixed Danish, Catalan and Spanish tooltips showing a question mark in a box instead of letters such as æ, ø, å, á, ç and ñ.
-- GUI: Fixed TwinDuel and custom battles in New Battle. Every member of a team now counts as a participant, as the server counts them, so two teams of two bots can start a TwinDuel, and the minimum and maximum number of participants of every game type now count bots, not teams. The GUI's own server now accepts the TwinDuel and custom game types instead of silently refusing those battles.
+- GUI:
+    - Fixed Danish, Catalan and Spanish tooltips showing a question mark in a box instead of letters such as æ, ø, å, á, ç and ñ.
+    - Fixed TwinDuel and custom battles in New Battle. Every member of a team now counts as a participant, as the server counts them, so two teams of two bots can start a TwinDuel, and the minimum and maximum number of participants of every game type now count bots, not teams. The GUI's own server now accepts the TwinDuel and custom game types instead of silently refusing those battles.
 - Server:
     - Fixed scans reporting stale energy or detecting robots killed during the same turn by applying turn damage before scanning and excluding dead robots.
     - Fixed a bullet hitting multiple bots or bullets in the same turn after it had already been destroyed, causing duplicate hit events, extra damage, and incorrect scores.
