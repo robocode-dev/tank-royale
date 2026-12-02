@@ -3,81 +3,78 @@ Main logo for Robocode Tank Royale
 Copyright ©️ 2022 Flemming Nørnberg Larsen
 -->
 <svg version="1.1" width="870" height="330" viewBox="0 0 870 330"
-     xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-
-    <!--<rect x="0" y="0" width="100%" height="100%" fill="#00000000"/>-->
-
-    <g>
-        <use xlink:href="#robocode-logo"/>
-    </g>
-
+     xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     role="img" aria-labelledby="logo-title">
+    <title id="logo-title">Robocode Tank Royale</title>
     <defs>
-        <symbol id="robocode-logo">
-            <!-- Turret -->
-            <polygon fill="#006" stroke-width="10" stroke="#009" points="225,120 225,80 325,20 500,20 500,120"/>
-            <!-- Cannon -->
-            <polygon fill="#333" stroke-width="10" stroke="#666" points="515,105 515,45 600,45 600,105"/>
-            <polygon fill="#333" stroke-width="10" stroke="#666" points="615,90 615,60 850,60 850,90"/>
+        <linearGradient id="armor" x2="0" y2="1">
+            <stop stop-color="#3359c8"/>
+            <stop offset="1" stop-color="#192f79"/>
+        </linearGradient>
+        <linearGradient id="steel" x2="0" y2="1">
+            <stop stop-color="#acc8df"/>
+            <stop offset=".45" stop-color="#728da7"/>
+            <stop offset="1" stop-color="#465b76"/>
+        </linearGradient>
 
-            <!-- Over Wheels -->
-            <polygon fill="#006" stroke-width="10" stroke="#009"
-                     points="95,135 70,160 170,210 630,210 730,160 705,135"/>
+        <!-- Each rim supplies the silhouette of its letter. The O hubs share the turret accent. -->
+        <g id="wheel">
+            <circle r="49" fill="#121e37" stroke="#516683" stroke-width="2"/>
+        </g>
+        <g id="letter-o">
+            <use xlink:href="#wheel"/>
+            <circle r="33" fill="none" stroke="#c6d9eb" stroke-width="10"/>
+            <circle r="7" fill="#ffbf59"/>
+        </g>
 
-            <!-- Wheels / letters -->
-            <use transform="translate(10, 170)" xlink:href="#letter-r"/>
-            <use transform="translate(100, 220)" xlink:href="#letter-o"/>
-            <use transform="translate(200, 220)" xlink:href="#letter-b"/>
-            <use transform="translate(300, 220)" xlink:href="#letter-o"/>
-            <use transform="translate(400, 220)" xlink:href="#letter-c"/>
-            <use transform="translate(500, 220)" xlink:href="#letter-o"/>
-            <use transform="translate(600, 220)" xlink:href="#letter-d"/>
-            <use transform="translate(690, 170)" xlink:href="#letter-e"/>
-        </symbol>
+        <g id="robocode-logo">
+            <!-- Barrel and mantlet -->
+            <g stroke="#192841" stroke-width="7" stroke-linejoin="round">
+                <path d="M491 66H843L853 72V89H491Z" fill="url(#steel)"/>
+                <path d="M488 48H577L603 60V93L580 104H488Z" fill="url(#steel)"/>
+            </g>
+            <path d="M819 68V86M830 68V86" fill="none" stroke="#354860" stroke-width="4"/>
 
-        <symbol id="letter-r">
-            <circle cx="50" cy="50" r="45" stroke="#666" stroke-width="10" fill="#222"/>
-            <polygon stroke="#666" stroke-width="10" points="60,50 90,50 82,80" stroke-linejoin="round"/>
-            <rect x="20" y="0" width="10" height="100" fill="#222" mask="url(#wheel_hole)"/>
-            <rect x="30" y="10" width="10" height="80" fill="#666"/>
-            <polygon points="70,55 100,55 110,110" fill="#222" mask="url(#wheel_hole)"/>
-            <polygon points="40,110 40,40, 70,110" fill="#222" mask="url(#wheel_hole)"/>
-        </symbol>
+            <!-- Faceted turret with a pair of amber recognition stripes -->
+            <path d="M222 124V82L322 19H483L501 36V124Z" fill="url(#armor)" stroke="#172448" stroke-width="8" stroke-linejoin="round"/>
+            <path d="M228 83L324 24H475L462 36H332L251 83Z" fill="#7295ed"/>
+            <path d="M226 112H462L496 82V120H226Z" fill="#142758"/>
+            <path d="M411 57H425L405 87H391ZM435 57H446L426 87H415Z" fill="#ffbf59"/>
 
-        <mask id="wheel_hole">
-            <circle cx="50" cy="50" r="50" fill="white"/>
-        </mask>
+            <!-- Lower hull and fender -->
+            <path d="M64 164H730L677 258L631 281H161L114 254Z" fill="#253451"/>
+            <path d="M68 158L96 131H701L732 158L638 202H160Z" fill="url(#armor)" stroke="#172448" stroke-width="8" stroke-linejoin="round"/>
+            <path d="M82 153L99 136H698L714 153Z" fill="#5379d9"/>
+            <path d="M103 160H696L678 168H119Z" fill="#162858"/>
+            <path d="M155 181H240M555 181H640" fill="none" stroke="#6587cf" stroke-width="4"/>
 
-        <symbol id="letter-o">
-            <circle cx="50" cy="50" r="45" stroke="#666" stroke-width="10" fill="#222"/>
-            <circle cx="50" cy="50" r="5" stroke="#666" stroke-width="10"/>
-        </symbol>
-
-        <symbol id="letter-b">
-            <circle cx="50" cy="50" r="45" stroke="#666" stroke-width="10" fill="#222"/>
-            <polygon stroke="#666" stroke-width="10" points="68,50 88,25 88,75" stroke-linejoin="round"/>
-            <rect x="20" y="0" width="10" height="100" fill="#222" mask="url(#wheel_hole)"/>
-            <rect x="30" y="10" width="10" height="80" fill="#666"/>
-            <polygon points="73,50 110,10 110,90" fill="#222" mask="url(#wheel_hole)"/>
-        </symbol>
-
-        <symbol id="letter-c">
-            <circle cx="50" cy="50" r="45" stroke="#666" stroke-width="10" fill="#222"/>
-            <polygon points="50,50 110,25 110,75" fill="#222" mask="url(#wheel_hole)"/>
-            <circle cx="50" cy="50" r="5" stroke="#666" stroke-width="10"/>
-        </symbol>
-
-        <symbol id="letter-d">
-            <circle cx="50" cy="50" r="45" stroke="#666" stroke-width="10" fill="#222"/>
-            <rect x="20" y="0" width="10" height="100" fill="#222" mask="url(#wheel_hole)"/>
-            <rect x="30" y="10" width="10" height="80" fill="#666"/>
-            <circle cx="50" cy="50" r="5" stroke="#666" stroke-width="10"/>
-        </symbol>
-
-        <symbol id="letter-e">
-            <circle cx="50" cy="50" r="45" stroke="#666" stroke-width="10" fill="#222"/>
-            <polygon points="50,50 110,25 110,75" fill="#222" mask="url(#wheel_hole)"/>
-            <line x1="5" y1="50" x2="50" y2="50" stroke="#666" stroke-width="10"/>
-            <circle cx="50" cy="50" r="5" stroke="#666" stroke-width="10"/>
-        </symbol>
+            <!-- ROBOCODE, with the end wheels raised along the hull -->
+            <g fill="none" stroke="#c6d9eb" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+                <g transform="translate(60 220)">
+                    <use xlink:href="#wheel" stroke="none"/>
+                    <path d="M-19 29V-30H1C31 -30 32 3 2 3H-18M1 3L24 29"/>
+                </g>
+                <use xlink:href="#letter-o" transform="translate(150 270)" stroke="none"/>
+                <g transform="translate(250 270)">
+                    <use xlink:href="#wheel" stroke="none"/>
+                    <path d="M-19 -30H1C28 -30 30 -2 4 -2H-19ZM-19 -2H4C34 -2 31 30 2 30H-19Z"/>
+                </g>
+                <use xlink:href="#letter-o" transform="translate(350 270)" stroke="none"/>
+                <g transform="translate(450 270)">
+                    <use xlink:href="#wheel" stroke="none"/>
+                    <path d="M23 -23A33 33 0 1 0 23 23"/>
+                </g>
+                <use xlink:href="#letter-o" transform="translate(550 270)" stroke="none"/>
+                <g transform="translate(650 270)">
+                    <use xlink:href="#wheel" stroke="none"/>
+                    <path d="M-20 -30H-4C36 -30 36 30 -4 30H-20Z"/>
+                </g>
+                <g transform="translate(740 220)">
+                    <use xlink:href="#wheel" stroke="none"/>
+                    <path d="M20 -25A33 33 0 1 0 20 25M-32 0H14"/>
+                </g>
+            </g>
+        </g>
     </defs>
+    <use xlink:href="#robocode-logo"/>
 </svg>
