@@ -2,7 +2,7 @@
 id: ARCH-023
 type: architecture
 status: draft
-links: [CAP-016, ADR-049]
+links: [CAP-016, ADR-049, ADR-055]
 title: "Rumble Design: Client Battles and Result Upload"
 provenance: inferred
 reversal-cost: low
@@ -17,7 +17,7 @@ reversal-cost: low
 
 The rumble client: the program community members run on their own machines to fight battles and submit results. Covers battle selection (including own-bot priority), execution, the result record, submission transports, and the trust model as seen from the client side. Server-side validation and ranking live in the [aggregation document](./aggregation-and-dashboard.md).
 
-The accepted [browser-form submission decision](../../decisions/ADR-049-rumble-browser-form-submission.md) governs the contributor handoff: the client prepares complete batches without a submission credential, and the contributor posts them through the form. The [client capability design](../../capabilities/CAP-016-rumble-client/design.md) owns the detailed batch and receipt contract. This design direction does not establish that the replacement path has shipped or passed an outside-account journey.
+This draft describes the original [manual submission path](../../decisions/ADR-049-rumble-browser-form-submission.md). The [signed-in submission decision](../../decisions/ADR-055-signed-in-contributors-send-rumble-results.md) defines the automated path used by the desktop program and CLI. The [client capability design](../../capabilities/CAP-016-rumble-client/design.md) owns the current details.
 
 ## Client Architecture
 
@@ -184,12 +184,12 @@ Replays are the proof behind a result, and they stay **client-side** (uploading 
 
 ## Submission Transports (No Repository Write Access)
 
-The supported outside-contributor path holds no submission credential. The contributor signs in through GitHub in the browser; those browser credentials do not pass to the client. The client must not hold a token that can write code, branches, releases, packages, Pages content, or result projections in any repo (P3, P4). V1 retains issue-ops as its inbox; changing the handoff does not change ingestion or publication-first receipts:
+Both result submission paths use GitHub issues. The signed-in desktop and CLI host may use the contributor’s Issues permission for the chosen result repository. Permissions to write code, branches, releases, packages, Pages content or result projections remain outside this credential boundary.
 
 | Transport | How | Trade-offs |
 |-----------|-----|-----------|
-| **Browser form to issue-ops (primary)** | Client prepares plain-text fenced JSON batches and short form links with unique titles. The signed-in contributor pastes each unchanged batch into the result form, whose template applies the required label. The client reads public receipts without a credential. | One manual posting step per batch; no contributor token, organization membership or push access. Anonymous receipt reads are subject to rate limits. The observed form path is GitHub-specific; other forges require verification. Issue bodies remain transport, not canonical fact state. |
-| **API issue creation (optional privileged convenience)** | An account with push access may create a labeled result issue through the API using an Issues-only credential under the trust-boundary decision. | Not the outside-contributor path and not a required client mode. Outside accounts cannot rely on the API to apply the ingestion label. |
+| **Manual browser form** | The contributor pastes the complete fenced JSON batch into the result form. The template supplies the label. | Each batch requires manual posting. Anonymous receipt reads are subject to rate limits. |
+| **Signed-in desktop or CLI** | The host opens a `[result]` issue and reads the receipt with the contributor’s Issues permission. The receiving workflow applies the label. | Sessions can send results unattended. Battle workers receive no sign-in. |
 | **Fork-PR (deferred)** | A future client could push result files to its own fork and open a PR after `rumble-data` implements that contract. | Pure Git and forge-portable, but unavailable in V1. |
 
 Rejected: `repository_dispatch` (needs a repo-scoped token on every client, exactly the credential we forbid, and forge-proprietary); webhooks into serverless functions (infrastructure, secrets, lock-in, violates P1/P3).

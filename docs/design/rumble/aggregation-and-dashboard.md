@@ -2,7 +2,7 @@
 id: ARCH-024
 type: architecture
 status: draft
-links: [ADR-049, CAP-015, CAP-016]
+links: [ADR-049, ADR-055, CAP-015, CAP-016]
 title: "Rumble Design: Result Aggregation and Dashboard"
 provenance: inferred
 reversal-cost: low
@@ -83,7 +83,7 @@ sequenceDiagram
 ```
 ````
 
-- Under the accepted [browser-form submission decision](../../decisions/ADR-049-rumble-browser-form-submission.md), the client prepares a complete batch as plain text with the fences intact and supplies a short form link with only its unique title prefilled. The registered contributor signs in to GitHub, pastes the unchanged text into the result form and creates the issue. The form supplies the ingestion label; the client holds no submission credential. API issue creation is an optional convenience for accounts with push access, not the outside-contributor path.
+- The [signed-in client](../../decisions/ADR-055-signed-in-contributors-send-rumble-results.md) opens a `[result]` issue with the contributor’s limited Issues permission. The [manual browser form](../../decisions/ADR-049-rumble-browser-form-submission.md) also accepts the same complete batch and applies the ingestion label.
 - The client splits larger journals by serialized body size as well as by the limit of sixty results, keeping each complete fenced envelope below the issue body limit. The result payload is not included in the form link.
 - The drain workflow lists open `result-submission` issues, parses each body, validates each result, commits and pushes accepted ones, and only then **closes every processed issue** with a comment listing per-result outcomes (accepted / rejected + reason). Each successful receipt is therefore published after its fact. Retrying an identical retained result returns the same successful outcome, so receipt-delivery failure is safe. The issue itself is transport, never storage, so losing issues (e.g. in a fork) loses nothing after accepted facts are published.
 
@@ -93,9 +93,9 @@ The issue-inbox architecture can be adapted to GitLab and Forgejo/Gitea, but the
 
 The inbox is a public issue tracker, so it will eventually receive junk. Layers:
 
-- **Scope**: the drain only ever reads issues carrying the `result-submission` label and the strict title prefix; everything else on the tracker is ignored by the pipeline.
+- **Scope**: when a `[result]` issue opens, the receiver applies the `result-submission` label and processes the issue. Scheduled sweeps use that label to find pending submissions.
 - **Strict format**: a body that does not parse as exactly one batch envelope is closed immediately with a form-letter comment; nothing is committed. Malformed spam costs one API call to close.
-- **Registration required (day one)**: results are only accepted from forge accounts that have completed a one-time **onboarding PR** to `rumble-data`, adding a small file under `clients/<forge-account>.json` (declared client ids, optional public key if signing is ever adopted). The PR is reviewed by a moderator like any other, which is exactly the human gate that makes throwaway-account spam uneconomical. Submissions from unregistered accounts are closed unprocessed with a pointer to the onboarding guide.
+- **Registration required**: a `[register]` issue creates or looks up the submitting account’s registration. The receiver checks the result issue’s author and client ID against that registration before accepting results.
 - **Per-account limits**: the drain enforces a per-registered-account budget (issues per hour, results per day); over-budget submissions are closed unprocessed with a rate-limit notice.
 - **Escalation**: a persistently abusive account is added to the ban list (submission document) and, as a last resort, blocked at the forge level from the organization; forge-level blocking is the one tool that actually stops the API calls themselves.
 
@@ -103,7 +103,7 @@ The inbox is a public issue tracker, so it will eventually receive junk. Layers:
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Submitted: contributor posts prepared batch through form
+    [*] --> Submitted: signed-in client or browser form posts batch
     Submitted --> Rejected: validation fails<br/>(schema, engine, plausibility, duplicate)
     Submitted --> Accepted: validation passes,<br/>committed to results/raw/
     Accepted --> Quarantined: submitting client flagged<br/>(consensus outlier, governance)

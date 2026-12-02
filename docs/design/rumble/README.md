@@ -5,7 +5,7 @@ title: Tank Royale Rumble - Umbrella Design Document
 
 # Tank Royale Rumble - Umbrella Design Document
 
-> **Status: DRAFT** - design direction, read alongside the accepted capability contracts and decisions. The original implementation plan is complete; the [replacement participation campaign](../../plans/P-007-rumble-participation.md) retains earlier evidence and plans simpler public-Beta journeys with isolated development testing. The [target participation design](participation.md) separates planned interfaces from the operational browser-form path.
+> **Status: DRAFT**. Read alongside the accepted capability contracts and the [participation plan](../../plans/P-007-rumble-participation.md), which records the delivered Beta flows and the remaining work. The [participation design](participation.md) describes the shared interfaces and environment boundaries.
 
 This is the coordinating umbrella document for the design of an automated, serverless, decentralized, community-driven tournament system for Robocode Tank Royale. It holds the overall idea, the design principles, and the map of the detailed design documents. Details live in the sub-documents; this document should stay short and stable.
 
@@ -26,7 +26,7 @@ These principles apply to every sub-document. A design that violates one of them
 |---|-----------|---------|
 | P1 | **Zero infrastructure cost** | No servers, no paid databases, no cloud functions. Only free-tier forge features (repos, CI, Pages, issues). |
 | P2 | **Forkability** | A fork of the repositories plus "enable CI, enable Pages" is a fully functioning rumble. Nothing canonical may live outside Git. |
-| P3 | **No secrets** | CI uses only the forge's built-in token. The supported contributor client holds no submission credential; the contributor posts complete prepared batches through the browser form. Optional API posting by privileged accounts remains bounded by the [client trust decision](../../decisions/ADR-043-rumble-client-trust-boundary.md). |
+| P3 | **Limited contributor credentials** | The client host uses the contributor’s sign-in to post result issues and read receipts. It embeds no App secret, and the worker receives no sign-in. The browser form remains available for manual posting. [Signed-in submission decision](../../decisions/ADR-055-signed-in-contributors-send-rumble-results.md) |
 | P4 | **Single writer** | Only CI commits to the data repository. Clients and humans never do. Race conditions are eliminated by construction, not by locking. |
 | P5 | **Event sourcing** | Raw match results are immutable, append-only facts. Everything else (leaderboard, pairing stats, match advice) is a derived projection that anyone can recompute locally with one script. |
 | P6 | **Advice, not locks** | Matchmaking files tell clients what battles are *useful*, never reserve battles. Duplicate work produces extra samples, which are statistically welcome. |
