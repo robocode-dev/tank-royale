@@ -197,6 +197,25 @@ class RumbleSessionPlannerTest {
     @Tag("RCL-105")
     @Tag("Unit")
     @Tag("Negative")
+    fun testRCL105_UnitNegative_anEntryIsNeverPutInAFormatItDoesNotDeclare() {
+        val duelsOnly = bot("DuelsOnly").copy(gameTypes = listOf("1v1"))
+        val entries = individuals(5) + duelsOnly
+        val request = request(entries, formats = listOf("1v1", "melee"))
+
+        val battles = run(request, 40)
+
+        assertTrue(battles.filter { it.gameType == "melee" }.none { "DuelsOnly 1.0" in it.participants }, "it is not eligible for melee")
+        assertTrue(battles.any { it.gameType == "melee" }, "melee still runs with the others")
+        assertTrue(battles.any { it.gameType == "1v1" && "DuelsOnly 1.0" in it.participants }, "it plays the format it declares")
+
+        val only = request(entries, selected = setOf("DuelsOnly 1.0"), mode = SelectionMode.ONLY, formats = listOf("melee"))
+        assertEquals(WaitReason.NO_VALID_BATTLE_WITH_SELECTED, waiting(SessionPlanner.next(only, SessionHistory())).reason)
+    }
+
+    @Test
+    @Tag("RCL-105")
+    @Tag("Unit")
+    @Tag("Negative")
     fun testRCL105_UnitNegative_theSameRequestAndHistoryGiveTheSameBattleAndAnotherSeedMayGiveAnother() {
         val entries = individuals(12)
         val one = request(entries, seed = 1)

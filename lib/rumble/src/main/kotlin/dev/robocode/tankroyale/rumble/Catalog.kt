@@ -28,8 +28,13 @@ data class CatalogBot(
     val status: String,
     /** For a team, its members written as `name version`; empty for an individual bot. */
     val teamMembers: List<String> = emptyList(),
+    /** The game formats the entry declares; empty when it declares none, and then it plays every format. */
+    val gameTypes: List<String> = emptyList(),
 ) {
     val isActive: Boolean get() = status == ACTIVE
+
+    /** Whether the entry may be put in a battle of [format]. The Rumble refuses a result with an entry that may not. */
+    fun declares(format: String): Boolean = gameTypes.isEmpty() || format in gameTypes
 
     companion object {
         const val ACTIVE = "active"

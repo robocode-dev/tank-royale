@@ -2326,7 +2326,7 @@
         },
         {
           "path": "lib/rumble/src/test/kotlin/dev/robocode/tankroyale/rumble/RumbleSessionPlannerTest.kt",
-          "sha256": "5b840c3bf02af0a8283c31d83079d002a843be37ea18c1c67185064cf26eac77"
+          "sha256": "4bbca95b1cc7ba0b3ba1ee317ea69a3f394f215090bc188982f1101ca60ad966"
         },
         {
           "path": "lib/rumble/src/test/kotlin/dev/robocode/tankroyale/rumble/RumbleSessionPlatformsTest.kt",
@@ -4125,6 +4125,13 @@
           "subject": "RumbleSessionPlannerTest.testRCL104_UnitPositive_onlySelectedBotsHoldsASelectedEntryInEveryBattle",
           "type": "Unit",
           "direction": "positive"
+        },
+        {
+          "id": "RCL-105",
+          "path": "lib/rumble/src/test/kotlin/dev/robocode/tankroyale/rumble/RumbleSessionPlannerTest.kt",
+          "subject": "RumbleSessionPlannerTest.testRCL105_UnitNegative_anEntryIsNeverPutInAFormatItDoesNotDeclare",
+          "type": "Unit",
+          "direction": "negative"
         },
         {
           "id": "RCL-105",

@@ -173,7 +173,8 @@ object SessionPlanner {
     ): SessionStep.Battle? {
         val count = request.participantCounts[format] ?: return null
         val twinDuel = format == "twinduel"
-        val candidates = if (twinDuel) pool.teams.filter { pool.members(it)?.size == count / 2 } else pool.individuals
+        val ofKind = if (twinDuel) pool.teams.filter { pool.members(it)?.size == count / 2 } else pool.individuals
+        val candidates = ofKind.filter { pool.byKey.getValue(it).declares(format) }
         val perBattle = if (twinDuel) 2 else count
         if (candidates.size < perBattle || perBattle < 2) return null
 
