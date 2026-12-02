@@ -1876,6 +1876,8 @@ events:
     - {id: M-035, kind: numeric, state: retired, prefix: M, component: "35"}
     - {id: M-037, kind: numeric, state: retired, prefix: M, component: "37"}
     - {id: M-038, kind: numeric, state: retired, prefix: M, component: "38"}
+    - {id: CH-120, kind: numeric, state: retired, prefix: CH, component: "120"}
+    - {id: CH-120-tasks, kind: opaque, state: retired}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}
