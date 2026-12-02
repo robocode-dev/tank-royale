@@ -173,8 +173,8 @@ describe("Unit: Console output capture wired into BaseBotInternals", () => {
     const fakePort = { on: vi.fn(), postMessage: vi.fn() };
     const fakeWorker = { on: vi.fn() };
     const fakeWt = {
-      MessageChannel: vi.fn().mockImplementation(() => ({ port1: fakePort, port2: {} })),
-      Worker: vi.fn().mockImplementation(() => fakeWorker),
+      MessageChannel: vi.fn(function () { return { port1: fakePort, port2: {} }; }),
+      Worker: vi.fn(function () { return fakeWorker; }),
     };
     spawning.startAsMain(fakeWt);
     expect((spawning.consoleCapture as unknown as { installed: boolean }).installed).toBe(false);

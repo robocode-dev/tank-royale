@@ -1,3 +1,15 @@
+## [1.5.1] - 2026-12-02 - Packaging fixes and refreshed logo
+
+### 🐞 Bug Fixes
+
+- The desktop app and Battle Runner now include the files they need to start battles when built from a clean checkout. The desktop app also includes the Bot API packages used by Download bots.
+- The Rumble command-line tool now includes its battle worker and Python Bot API when built from a clean checkout.
+
+### 🔧 Changes
+
+- Refreshed the Robocode logo in the desktop app and on the website, with clearer lettering in the tank wheels.
+- The website now has a guide to the Rumble menu with screenshots for light and dark themes.
+
 ## [1.5.0] - 2026-12-01 - Rumble Beta
 
 Tank Royale Rumble, the community-run ranked competition for Tank Royale bots, is now built into the GUI as a public Beta. A new **Rumble** menu lets you get started, submit and update your bots, download other people's bots to practice against, contribute battles from your own computer, and follow your results. See which bots are on top on the [live Rumble dashboard](https://robocode-dev.github.io/rumble-data/). Everything is still in Beta, so please try it and tell us what works and what does not through the [Rumble feedback form](https://github.com/robocode-dev/tank-royale/issues/new?template=rumble_feedback.yml). Get in the game! Build the best, destroy the rest!

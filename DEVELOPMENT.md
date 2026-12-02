@@ -124,17 +124,17 @@ Examples:
 
 ```bash
 # The desktop program from a local build, against the development Rumble, with a locally built session program
-RUMBLE_ENVIRONMENT=test java -Drumble.jar="$PWD/rumble-cli/build/libs/robocode-tankroyale-rumble-cli-1.5.0.jar" \
-  -jar gui/build/libs/robocode-tankroyale-gui-1.5.0-all.jar
+RUMBLE_ENVIRONMENT=test java -Drumble.jar="$PWD/rumble-cli/build/libs/robocode-tankroyale-rumble-cli-1.5.1.jar" \
+  -jar gui/build/libs/robocode-tankroyale-gui-1.5.1-all.jar
 
 # The command line against the development Rumble
-java -jar rumble-cli/build/libs/robocode-tankroyale-rumble-cli-1.5.0.jar session status -e test
+java -jar rumble-cli/build/libs/robocode-tankroyale-rumble-cli-1.5.1.jar session status -e test
 ```
 
 ```bat
 rem An installed desktop program on Windows: its launcher takes Java settings through JAVA_TOOL_OPTIONS
 set RUMBLE_ENVIRONMENT=test
-set JAVA_TOOL_OPTIONS=-Drumble.jar=C:\path\to\robocode-tankroyale-rumble-cli-1.5.0.jar
+set JAVA_TOOL_OPTIONS=-Drumble.jar=C:\path\to\robocode-tankroyale-rumble-cli-1.5.1.jar
 "C:\Program Files\robocode-tank-royale-gui\robocode-tank-royale-gui.exe"
 ```
 
