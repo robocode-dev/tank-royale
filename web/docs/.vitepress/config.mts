@@ -28,7 +28,7 @@ export default withMermaid(defineConfig({
       { text: 'Articles', link: '/articles/intro' },
       { text: 'Tutorial', link: '/tutorial/getting-started' },
       { text: 'API', link: '/api/apis' },
-      { text: 'Rumble', link: '/rumble/' }
+      { text: '🏆 Rumble', link: '/rumble/' }
     ],
 
     sidebar: [
@@ -56,6 +56,18 @@ export default withMermaid(defineConfig({
           { text: 'Viewing Battles and Bot State', link: '/articles/gui-battle-view' },
           { text: 'Recording and Replaying Battles', link: '/articles/gui-recording-and-replay' },
           { text: 'Configuring the GUI', link: '/articles/gui-configuration' },
+        ]
+      },
+      {
+        text: '🏆 Rumble: play ranked',
+        items: [
+          { text: 'Overview', link: '/rumble/' },
+          { text: 'The Rumble in the GUI', link: '/rumble/gui' },
+          { text: 'Submit a Bot', link: '/rumble/bot-author-guide' },
+          { text: 'Download Bots', link: '/rumble/download-bots' },
+          { text: 'Contribute Battles', link: '/rumble/client-guide' },
+          { text: 'Rankings and APS', link: '/rumble/rankings' },
+          { text: 'Moderator Quickstart', link: '/rumble/moderator-guide' },
         ]
       },
       {
@@ -103,16 +115,6 @@ export default withMermaid(defineConfig({
           { text: 'Performance Optimization', link: '/articles/performance-optimization' },
           { text: 'Custom Game Setup', link: '/articles/custom-game-setup' },
           { text: 'Team Strategies', link: '/articles/team-strategies' },
-        ]
-      },
-      {
-        text: 'Rumble',
-        items: [
-          { text: 'Overview', link: '/rumble/' },
-          { text: 'Rankings and APS', link: '/rumble/rankings' },
-          { text: 'Bot Author Quickstart', link: '/rumble/bot-author-guide' },
-          { text: 'Battle Contributor Quickstart', link: '/rumble/client-guide' },
-          { text: 'Moderator Quickstart', link: '/rumble/moderator-guide' },
         ]
       }
     ],

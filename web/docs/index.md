@@ -9,6 +9,20 @@
 Welcome to the Robocode docs. These docs are meant for people who are new to Robocode, as well as a reference guide to
 various aspects of the Robocode Tank Royale programming game.
 
+## 🏆 Play ranked in the Rumble
+
+**The Tank Royale Rumble is the community's ranked competition, and you play it right from the desktop program.** Open the **Rumble** menu to submit your bot, download other bots to practise against, run ranked battles and see how you stand.
+
+<ThemeImage
+  dark-src="/images/gui/dark/rumble-menu.png"
+  light-src="/images/gui/light/rumble-menu.png"
+  alt="The Rumble menu in the Tank Royale GUI"
+/>
+
+- [Get started in the GUI](rumble/gui.md)
+- [Submit a bot](rumble/bot-author-guide.md) or [contribute battles](rumble/client-guide.md)
+- [See the live rankings](https://robocode-dev.github.io/rumble-data/)
+
 ## 🚀 Get Started
 
 On this page you can pick articles on the menu on the left side to read about various topics.
@@ -18,10 +32,6 @@ If you are new to Robocode, you should start with:
 - the [Introduction](articles/intro) to Robocode, and
 - read the [Getting Started](tutorial/getting-started), and then
 - continue to [My First Bot](tutorial/my-first-bot) to create your first bot.
-
-## 🏆 Tank Royale Rumble
-
-Explore the community-ranked competition: learn how to [submit a bot](rumble/bot-author-guide), [run ranked battles](rumble/client-guide), or [view current rankings](https://robocode-dev.github.io/rumble-data/).
 
 <div class="book-spotlight">
   <div class="book-spotlight__eyebrow">Advanced strategies</div>

@@ -5,6 +5,7 @@ The **GUI** is the main desktop interface for Robocode Tank Royale. It helps you
 - connect to local or remote servers
 - select bots and configure battles
 - watch battles live and inspect bot state
+- play ranked in the Tank Royale Rumble: submit bots, download bots and contribute battles
 - record battles and replay them later
 - configure GUI, server, debug, and sound settings
 
@@ -14,6 +15,7 @@ Use this page as the entry point for the GUI documentation:
 - [Viewing battles and bot state](gui-battle-view.md)
 - [Recording and replaying battles](gui-recording-and-replay.md)
 - [Configuring the GUI](gui-configuration.md)
+- [The Rumble in the GUI](../rumble/gui.md)
 
 ## Start window
 
@@ -26,6 +28,16 @@ When launching the GUI, you are greeted by the start window:
 />
 
 The menu bar at the top provides quick access to the main tasks, such as starting a new battle with `Ctrl+B`.
+
+## Rumble
+
+The **Rumble** menu is your way into the ranked competition. Sign in, submit your bot, download other bots to practise against, run ranked battles and follow your results. See [the Rumble in the GUI](../rumble/gui.md).
+
+<ThemeImage
+  dark-src="/images/gui/dark/rumble-menu.png"
+  light-src="/images/gui/light/rumble-menu.png"
+  alt="The Rumble menu"
+/>
 
 ## Starting a battle
 
@@ -81,3 +93,7 @@ For audio settings and sound effect controls, see
 
 For version, runtime, and support information shown in the About dialog, see
 [Configuring the GUI](gui-configuration.md#about-box).
+
+## Help and feedback
+
+The **Help** menu opens these pages. **Help > Feedback** has **Report a Problem...** and **Suggest a New Feature...**, which open the matching form on GitHub.

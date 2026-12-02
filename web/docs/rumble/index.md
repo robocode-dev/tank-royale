@@ -2,37 +2,45 @@
 
 Writing a bot is one thing. Finding out how good it really is takes a lot of battles against a lot of opponents.
 
-Tank Royale Rumble is the community-run ranked competition for Robocode Tank Royale. It follows the tradition of RoboRumble and LiteRumble from classic Robocode: submit your bot, let it fight across the shared ladder, study the results, and come back with a better version. If you are serious about Robocoding, this is where you put your code to the test.
+Tank Royale Rumble is the community-run ranked competition for Robocode Tank Royale. It follows the tradition of RoboRumble and LiteRumble from classic Robocode: submit your bot, let it fight across the shared ladder, study the results, and come back with a better one. **Get in the game! Build the best, destroy the rest!**
 
-> **Public Beta.** The Rumble is open to everyone and its rankings are real, but it is still being finished. Some steps, such as posting battle results, are still manual, and the guides may have gaps. If something is confusing or broken, please [tell us in the Rumble issue tracker](https://github.com/robocode-dev/rumble-bots/issues/new). Your report helps us make the next step easier.
+## Play ranked from the GUI
 
-Rumble clients run the battles automatically and publish the results, so rankings come from the same bot code fighting many different opponents.
+You play ranked directly from the Tank Royale desktop program. The **Rumble** menu takes you through everything: sign in with GitHub, submit your bot, download other bots to practise against, run ranked battles on your computer, and follow your results.
 
-## The Rumble loop
+<ThemeImage
+  dark-src="/images/gui/dark/rumble-menu.png"
+  light-src="/images/gui/light/rumble-menu.png"
+  alt="The Rumble menu in the Tank Royale GUI"
+/>
 
-1. Build a bot with one of the official Tank Royale Bot APIs.
-2. Submit its source code to the reviewed, public Rumble bot catalog. [Why source code is public](bot-author-guide.md#why-your-source-code-is-public).
-3. Community members supply the battle results by running Rumble clients on their own computers. The clients choose useful matchups, run ranked battles, and submit the results.
-4. The dashboard combines the accepted results into rankings.
-5. Learn from the results, improve your bot, and submit a new version.
+Start with [the Rumble in the GUI](gui.md). [Get the latest release](../articles/installation.md) if you do not have it yet.
 
-The rankings depend on these contributed battles. Submitting a bot does not start battles on a central server: volunteers must run Rumble clients to produce new battle results. Tank Royale is a non-commercial project supported by voluntary Buy Me a Coffee contributions, with no budget to keep hosted battle servers running around the clock. It uses the same community computing model as RoboRumble and LiteRumble for classic Robocode: participants contribute computing time by running battles and sharing the results.
-
-To help your bot get more battle results, [run a Rumble client](client-guide.md) and contribute computing time to the shared rankings. Configure your entries in `myBots` so the client prioritizes their matchups when they appear in the matchmaking recommendations. Clients choose battles automatically: your bot can also be selected as an opponent for another contributor's bot or through general matchmaking. You can rely on other contributors to produce results for your bot, but there is no guarantee of how quickly those battles will be played.
-
-The cycle never really ends. A bot that dominates today may meet a smarter opponent tomorrow.
+> **Public Beta.** The Rumble is open to everyone and its rankings are real, but it is still being finished. If something is confusing or broken, please [tell us in the Rumble feedback form](https://github.com/robocode-dev/tank-royale/issues/new?template=rumble_feedback.yml). Never paste a GitHub token, a sign-in code, the `signin.bin` file or any other secret there.
 
 ## Choose how you want to participate
 
 | I want to... | Start here |
 |--------------|------------|
+| Sign in and see what the menu offers | [The Rumble in the GUI](gui.md) |
 | Enter my bot in the rankings | [Submit a bot](bot-author-guide.md) |
-| Donate computer time and run ranked battles | [Run a Rumble client](client-guide.md) |
+| Practise against other people's bots | [Download bots](download-bots.md) |
+| Donate computer time and run ranked battles | [Contribute battles](client-guide.md) |
 | See which bots are winning | [Open the live dashboard](https://robocode-dev.github.io/rumble-data/) |
 | Understand APS and ranking history | [Read how rankings work](rankings.md) |
 | Help review submissions and keep the competition fair | [Moderate the Rumble](moderator-guide.md) |
 
-You can submit a bot without running a client, and you can run a client without owning a bot. Many competitors do both because the client gives matchups involving their own bots priority when more samples are needed.
+You can submit a bot without running battles, and you can run battles without owning a bot.
+
+## The Rumble loop
+
+1. Build a bot with one of the official Tank Royale Bot APIs.
+2. Submit its source code to the reviewed, public Rumble bot catalog. [Why source code is public](bot-author-guide.md#why-your-source-code-is-public).
+3. Community members run ranked battles on their own computers, and the results are sent to the Rumble.
+4. The dashboard combines the accepted results into rankings.
+5. Learn from the results, improve your bot, and submit a new version.
+
+The rankings depend on contributed battles. Submitting a bot does not start battles on a central server, so volunteers must run sessions to produce new results. [Contribute battles](client-guide.md) to help your bot, and everyone else's, get ranked.
 
 ## Ranked game types
 
@@ -51,10 +59,10 @@ TwinDuel is the classic twin-team format, not a general team category. Mini, mic
 The Rumble has three public GitHub repositories:
 
 - [`rumble-bots`](https://github.com/robocode-dev/rumble-bots) is the reviewed, source-only bot catalog.
-- [`rumble-client`](https://github.com/robocode-dev/rumble-client) runs battles on contributors' computers.
+- [`rumble-client`](https://github.com/robocode-dev/rumble-client) is the container client for running battles kept away from your files.
 - [`rumble-data`](https://github.com/robocode-dev/rumble-data) accepts results, calculates the rankings, and publishes the dashboard.
 
-There is no central battle server. Clients download the same pinned bot catalog and game settings, run battles locally, and send completed results through GitHub issues. Automation validates each result before it becomes part of the ranking data. The raw accepted results remain in Git, so the leaderboard can be rebuilt and checked by anyone.
+There is no central battle server. The desktop program, the `rumble` command line and the container client download the same pinned bot catalog and game settings, run battles locally, and send completed results through GitHub issues. Automation validates each result before it becomes part of the ranking data. The raw accepted results remain in Git, so the leaderboard can be rebuilt and checked by anyone.
 
 ### Catalog
 
@@ -75,7 +83,3 @@ A new active bot version starts at APS 0 with no battle samples. Its superseded 
 An incoming result submission starts the ingestion workflow as soon as GitHub applies its `result-submission` label. A scheduled sweep also runs at 17 and 47 minutes past every UTC hour in case an event was delayed. Accepted results regenerate the leaderboard, and changed ranking data explicitly requests a dashboard deployment. An hourly Pages reconciliation repairs a missed deployment without republishing an unchanged site.
 
 The bot catalog is checked at 23 minutes past every UTC hour. An unchanged catalog stops without aggregation or a catalog-driven deployment; a month-end snapshot can still make that run publish history. A newly merged bot or version normally reaches the dashboard after a changed check, then waits for clients to produce its first ranked battles. The dashboard timestamp reports when ranking data changed, not when automation last ran.
-
-## Current availability
-
-Bot submission, ranked battle execution, result ingestion, and the dashboard work end to end. The Rumble client publishes a ready-to-run image at `ghcr.io/robocode-dev/rumble-client`; battle contributors can pull it and use `docker/rumble.sh` or the PowerShell equivalent for configuration validation, runtime checks, synchronization, ranked battles, and result submission with Docker or Podman, including rootless Podman on Linux. Native command-line execution and local image builds remain available as well. The [client guide](client-guide.md) shows the exact supported paths.
