@@ -2455,6 +2455,11 @@ claims:
       state: reserved
       prefix: RBC
       component: "41"
+    - id: RBC-042
+      kind: numeric
+      state: reserved
+      prefix: RBC
+      component: "42"
     - id: RBW-001
       kind: numeric
       state: reserved
@@ -4916,11 +4921,11 @@ high-water:
       state: reserved
       prefix: CAP
       component: "24"
-    - id: CH-120
+    - id: CH-121
       kind: numeric
       state: reserved
       prefix: CH
-      component: "120"
+      component: "121"
     - id: G-004
       kind: numeric
       state: reserved
