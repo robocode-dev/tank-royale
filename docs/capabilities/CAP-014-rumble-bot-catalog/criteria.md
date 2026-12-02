@@ -368,4 +368,13 @@ Feature: rumble-bot-catalog — Rumble bot catalog
     Then moderation verifies each individual bot's source hash and runs its isolated startup battle on that image after a successful reference battle
     And the report separates failed bot battles from infrastructure failures and carries team entries without claiming a team result
     And no catalog status changes or owner notifications are sent
+
+  @RBC-044 @draft
+  Scenario: A catalog recheck starts both pinned members of a TwinDuel team
+    Test-type: Integration
+    Given a pinned active team with two member identities and a pinned Rumble image with TwinDuel support
+    When the read-only recheck runs the team against reference bots with disjoint identities
+    Then it verifies the team and member source hashes and reports a pass only when the team completes a TwinDuel round
+    And a team with two copies of one member retains both roster positions
+    And an invalid roster or failed TwinDuel reference check yields no team startup verdict
 ```

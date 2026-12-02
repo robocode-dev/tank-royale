@@ -11,6 +11,8 @@ title: Prepare and run pinned startup checks for development Rumble bots
 - [x] Run focused fixtures and generate a manifest against the development catalog without executing bots (RBC-042).
 - [x] Record the criterion for running the isolated recheck and separating outcomes (RBC-043).
 - [x] Implement and verify the read-only recheck of individual bots with the pinned image and source commit (RBC-043).
+- [ ] Record and implement the pinned TwinDuel team startup check (RBC-044).
+- [ ] Verify the team check against development catalog entries using a compatible local image (RBC-044).
 - [ ] Integrate the reviewed development implementation and record its published evidence.
 
 The second development commit, `ad7962197b8eaf5e148272b5b170c0287646a410`, was checked with the pinned development catalog and moderation image in Docker Desktop on Windows. The reference battle and all 13 individual checks passed. The report marked three teams as pending. The complete Python suite ran 60 tests with two skips and no failures. Fixture tests cover a rejected battle, an infrastructure error, a failed reference battle and a source hash mismatch. The report includes outcome codes without raw bot output. The run did not change catalog status, send notifications or use the public Rumble.
