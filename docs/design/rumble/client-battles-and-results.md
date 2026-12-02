@@ -2,7 +2,7 @@
 id: ARCH-023
 type: architecture
 status: draft
-links: [CAP-016, ADR-049]
+links: [CAP-016, ADR-049, ADR-055]
 title: "Rumble Design: Client Battles and Result Upload"
 provenance: inferred
 reversal-cost: low
@@ -17,7 +17,7 @@ reversal-cost: low
 
 The rumble client: the program community members run on their own machines to fight battles and submit results. Covers battle selection (including own-bot priority), execution, the result record, submission transports, and the trust model as seen from the client side. Server-side validation and ranking live in the [aggregation document](./aggregation-and-dashboard.md).
 
-The accepted [browser-form submission decision](../../decisions/ADR-049-rumble-browser-form-submission.md) governs the contributor handoff: the client prepares complete batches without a submission credential, and the contributor posts them through the form. The [client capability design](../../capabilities/CAP-016-rumble-client/design.md) owns the detailed batch and receipt contract. This design direction does not establish that the replacement path has shipped or passed an outside-account journey.
+This draft describes the original [manual submission path](../../decisions/ADR-049-rumble-browser-form-submission.md). The [signed-in submission decision](../../decisions/ADR-055-signed-in-contributors-send-rumble-results.md) defines the automated path used by the desktop program and CLI. The [client capability design](../../capabilities/CAP-016-rumble-client/design.md) owns the current details.
 
 ## Client Architecture
 

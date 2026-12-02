@@ -33,7 +33,7 @@ The experiment showed the narrow credential ADR-049 hoped for: Issues on one rep
 ## Consequences
 
 - A session can send and acknowledge its results unattended while the contributor stays signed in; when the sign-in has expired or been revoked, records wait, nothing is lost, and the program says that signing in again is needed.
-- Each environment needs a sign-in App and a receiving workflow that accepts a `[result]` issue by its title. The test Rumble has both. The public Rumble has neither yet, so sending there waits for the maintainer to set them up; until then a public contributor has no supported way to send from the new program.
+- Each environment needs a sign-in App and a receiving workflow that accepts a `[result]` issue by its title. At acceptance on 2026-11-16, only the development Rumble had both. The later public rollout enabled both, and the [public workflow accepted results from a 1.5.0 client](https://github.com/robocode-dev/rumble-data/issues/31).
 - Reading receipts uses the sign-in, so anonymous rate limits do not apply to a signed-in contributor.
 - The client capability's submission criteria and the contributor guides are revised by the change that implements this decision.
 
