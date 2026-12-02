@@ -2,14 +2,14 @@
 id: HIST-001
 type: historical-record
 status: active
-links: [P-007, PDR-019]
+links: [P-007, PDR-020]
 supersedes: [AN-021, AN-022]
 title: Superseded Rumble readiness source archive
 ---
 
 # Superseded Rumble readiness source archive
 
-This active archive preserves historical source; none of the copied records is active guidance. The old plan is superseded by the [participation campaign](../plans/P-007-rumble-participation.md), and its pre-announcement policy by the [public-Beta decision](../decisions/PDR-019-rumble-public-beta-campaign.md). The two old analyses are retired as actionable artifacts. Their requests to close the old walkthrough are quoted history only; that walkthrough was not completed.
+This archive preserves the earlier readiness plan and analyses as historical sources. Current work follows the [Rumble participation plan](../plans/P-007-rumble-participation.md) and its [decision to record evidence for the delivered Beta flows](../decisions/PDR-020-rumble-beta-delivery-evidence.md). The former walkthrough ended before completion.
 
 The complete Markdown sources below are copied from accepted Git revision `e0baa0337a83aee98550ab39d72b3f517619461b`. They can be read offline; their original headers and links are kept verbatim as evidence inside code fences. The archive does not reactivate their identities, historical active statuses, or obsolete instructions. Current work follows the successor plan.
 
@@ -60,7 +60,7 @@ The corpus has no vision document. This plan proceeds under the existing learnin
 
 ## PDR-015 — superseded historical record
 
-Original source: `docs/decisions/PDR-015-rumble-readiness-next-campaign.md`. Current direction: PDR-019.
+Original source: `docs/decisions/PDR-015-rumble-readiness-next-campaign.md`. The current direction is to [record the delivered Beta flows and their verification](../decisions/PDR-020-rumble-beta-delivery-evidence.md).
 
 ````markdown
 ---
