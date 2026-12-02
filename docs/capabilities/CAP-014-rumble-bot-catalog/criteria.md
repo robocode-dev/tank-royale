@@ -350,4 +350,13 @@ Feature: rumble-bot-catalog — Rumble bot catalog
     When it is validated
     Then the template's project passes, and each broken rule is reported with a stable code, the file it concerns and a change that fixes it
     And a file that changes how the bot is built or restored, such as `global.json`, is not reported, because the staged copy leaves it out
+
+  @RBC-042 @draft
+  Scenario: A catalog recheck pins its active bot versions and runtime image
+    Test-type: Integration
+    Given a committed development catalog with active and inactive entries and the digest of a Rumble client image
+    When the maintainer prepares a catalog recheck
+    Then the manifest names the catalog commit, its source commit, the image digest, and each active version with its path, expected source hash and team members
+    And subsequent catalog changes do not change a manifest generated from that same commit
+    And an invalid or unavailable catalog snapshot or a mutable image reference yields no manifest
 ```
