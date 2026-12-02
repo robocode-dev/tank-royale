@@ -359,4 +359,13 @@ Feature: rumble-bot-catalog — Rumble bot catalog
     Then the manifest names the catalog commit, its source commit, the image digest, and each active version with its path, expected source hash and team members
     And subsequent catalog changes do not change a manifest generated from that same commit
     And an invalid or unavailable catalog snapshot or a mutable image reference yields no manifest
+
+  @RBC-043 @draft
+  Scenario: A read-only catalog recheck records isolated startup outcomes for individual bots
+    Test-type: Integration
+    Given the active bot manifest, its source commit and its pinned Rumble client image
+    When the maintainer runs a read-only startup check
+    Then moderation verifies each individual bot's source hash and runs its isolated startup battle on that image after a successful reference battle
+    And the report separates failed bot battles from infrastructure failures and carries team entries without claiming a team result
+    And no catalog status changes or owner notifications are sent
 ```
