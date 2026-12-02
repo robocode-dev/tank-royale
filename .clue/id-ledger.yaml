@@ -1868,6 +1868,14 @@ events:
     - {id: CH-120, kind: numeric, state: reserved, prefix: CH, component: "120"}
     - {id: CH-120, kind: numeric, state: live, prefix: CH, component: "120"}
     - {id: CH-120-tasks, kind: opaque, state: live}
+    - {id: M-030, kind: numeric, state: retired, prefix: M, component: "30"}
+    - {id: M-031, kind: numeric, state: retired, prefix: M, component: "31"}
+    - {id: M-032, kind: numeric, state: retired, prefix: M, component: "32"}
+    - {id: M-033, kind: numeric, state: retired, prefix: M, component: "33"}
+    - {id: M-034, kind: numeric, state: retired, prefix: M, component: "34"}
+    - {id: M-035, kind: numeric, state: retired, prefix: M, component: "35"}
+    - {id: M-037, kind: numeric, state: retired, prefix: M, component: "37"}
+    - {id: M-038, kind: numeric, state: retired, prefix: M, component: "38"}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}
