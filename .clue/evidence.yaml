@@ -277,7 +277,7 @@
         },
         {
           "path": "gui/build.gradle.kts",
-          "sha256": "1a30d7be05f64094b00753adb25c314bcb515b39e67f9c9394e2dc3dd6cfc04f"
+          "sha256": "f12cd7c7c9bf51dbb7396bcf0281402e38d6cbb4874de391eb87577afa778c77"
         },
         {
           "path": "gui/src/test/kotlin/dev/robocode/tankroyale/gui/ui/newbattle/GameTypeDropdownTest.kt",
@@ -471,7 +471,7 @@
         },
         {
           "path": "rumble-cli/build.gradle.kts",
-          "sha256": "bbd2fc3af193cf67939aac95c7e958f94f3f87749aa34260d6bfdb7da6747e02"
+          "sha256": "7c874058fd8bf0f8aa8d250ad17c938d5756e17c4212cc3213605aa167c59ce5"
         },
         {
           "path": "rumble-cli/src/test/kotlin/dev/robocode/tankroyale/rumble/cli/RumbleCliAccountTextsTest.kt",

@@ -1,6 +1,7 @@
 import build.tasks.FatJar
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.Callable
+import java.util.zip.ZipFile
 
 description = "Robocode Tank Royale Rumble command line (program name: rumble)"
 
@@ -60,8 +61,10 @@ tasks {
 
     // The battle worker, carried inside the command line as a jar resource next to the classes, the way the battle
     // runner carries the server and the booter.
+    // Both copies put a file into the folder the Kotlin compiler writes its classes to, and a compile from nothing empties
+    // that folder, so they run after it.
     val copyWorkerJar by registering(Copy::class) {
-        dependsOn(":rumble:fatJar")
+        dependsOn(":rumble:fatJar", "compileKotlin")
         from(project(":rumble").layout.buildDirectory.dir("libs")) {
             include("robocode-tankroyale-rumble-worker-*.jar")
             exclude("*-javadoc.jar", "*-sources.jar")
@@ -73,7 +76,7 @@ tasks {
     // The program's own Python Bot API, built with the engine, which a session installs for its Python bots, the way the
     // desktop program carries it for the Download bots screen.
     val copyBotApiPythonWhl by registering(Copy::class) {
-        dependsOn(":bot-api:python:build-dist")
+        dependsOn(":bot-api:python:build-dist", "compileKotlin")
         // The wheel just built, which is the newest in the folder: the folder keeps the wheels of earlier versions, and the
         // file name carries the version as Python writes it (1.5.0-rc.1 becomes 1.5.0rc1), so it is found by its age.
         // It is looked up when the task runs. Gradle asks for the files while it plans the build too, and on a machine
@@ -119,7 +122,21 @@ tasks {
         systemProperty("rumble.live.send", System.getProperty("rumble.live.send") ?: "false")
     }
 
+    // The command line is useless without the files it carries, and --version alone does not notice one that is missing.
+    val checkCarriedFiles by registering {
+        dependsOn(fatJar)
+        val jarFile = layout.buildDirectory.file("libs/$fatJarName")
+        doLast {
+            ZipFile(jarFile.get().asFile).use { zip ->
+                listOf("robocode-tankroyale-rumble-worker.jar", "robocode-tank-royale-bot-api-python.whl").forEach {
+                    if (zip.getEntry(it) == null) throw GradleException("The Rumble command line does not carry $it.")
+                }
+            }
+        }
+    }
+
     val smokeTest by registering(Exec::class) {
+        dependsOn(checkCarriedFiles)
         dependsOn(fatJar)
         group = "verification"
         description = "Smoke test the distributable JAR with --version"

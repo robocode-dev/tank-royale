@@ -63,6 +63,12 @@ tasks {
         outputs.file(file("./build/classes/kotlin/main/robocode-tankroyale-server.jar"))
     }
 
+    // The copies put files into the folder the compilers write their classes to, and a compile from nothing empties that
+    // folder, so they run after it. Without this a build on a clean machine made a jar without them.
+    listOf(copyBooterJar, copyServerJar).forEach { copy ->
+        copy.configure { dependsOn("compileKotlin", "compileJava") }
+    }
+
     val copyJars = register("copyJars") {
         dependsOn(copyBooterJar, copyServerJar)
         outputs.dir(file("./build/classes/kotlin/main"))

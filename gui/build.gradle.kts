@@ -1,5 +1,6 @@
 import build.tasks.FatJar
 import java.io.OutputStream
+import java.util.zip.ZipFile
 
 description = "Robocode Tank Royale GUI"
 
@@ -157,6 +158,12 @@ tasks {
         rename(".*", "robocode-tank-royale-bot-api-typescript.tgz")
     }
 
+    // The copies put files into the folder the compilers write their classes to, and a compile from nothing empties that
+    // folder, so they run after it. Without this a build on a clean machine made a jar without them.
+    listOf(copyBooterJar, copyServerJar, copyRecorderJar, copyBotApiJavaJar, copyBotApiDotnetNupkg, copyBotApiPythonWhl, copyBotApiTypescriptTgz).forEach { copy ->
+        copy.configure { dependsOn("compileKotlin", "compileJava") }
+    }
+
     val copyJars = register("copyJars") {
         dependsOn(
             copyBooterJar, copyServerJar, copyRecorderJar,
@@ -229,6 +236,14 @@ tasks {
         doFirst {
             if (!file(finalJar).exists()) {
                 throw GradleException("Final JAR not found at: $finalJar")
+            }
+            // --version does not notice a file the program carries and needs later, such as the booter.
+            ZipFile(file(finalJar)).use { zip ->
+                listOf(
+                    "robocode-tankroyale-booter.jar", "robocode-tankroyale-server.jar", "robocode-tankroyale-recorder.jar",
+                    "robocode-tankroyale-bot-api-java.jar", "Robocode.TankRoyale.BotApi.nupkg",
+                    "robocode-tank-royale-bot-api-python.whl", "robocode-tank-royale-bot-api-typescript.tgz",
+                ).forEach { if (zip.getEntry(it) == null) throw GradleException("The GUI jar does not carry $it.") }
             }
         }
     }
