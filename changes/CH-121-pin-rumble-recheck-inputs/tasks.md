@@ -18,9 +18,11 @@ title: Prepare and run pinned startup checks for development Rumble bots
 - [x] Block catalog candidates after a cluster of startup failures on a newly checked image (RBC-047).
 - [x] Route platform failure alerts through the development GitHub workflow (RBC-048).
 - [x] Prepare a runner-local build of the compatible image for the hosted development trial.
-- [ ] Refuse catalog candidates when any entry was skipped (RBC-046).
-- [ ] Alert the operator when a reference check fails and keep the completed hosted report for inspection (RBC-049, RBC-050).
+- [x] Refuse catalog candidates when any entry was skipped (RBC-046).
+- [x] Implement the reference-check alert and retain the completed report for inspection (RBC-049, RBC-050).
 - [ ] Integrate the reviewed development implementation and record its published evidence.
+
+Development commit `8bc81b3` refuses skipped entries in the catalog candidate command and returns a separate alert for failed individual or TwinDuel reference checks. The workflow retains its completed report on both successful and failed evaluations. Regression tests checked skipped outcomes and the CLI's separate reference diagnostic. The Python suite and actionlint passed. The workflow Bash fixtures verified both alert payloads, ordinary and incomplete outcomes, and the report handoff on a failed evaluation. GitHub has yet to deliver a reference alert or upload the artifact in a hosted run.
 
 Development commit `2d2ce053bafd8f96887c99d50e47b71a469c4bad` lets the workflow build the pinned TwinDuel-compatible client on the runner when no published digest is supplied. The client revision previously passed its GitHub build and all 16 development entries were checked locally with an image built from that revision. `actionlint` and local workflow shell fixtures passed for the runner-local build, incomplete battle verdicts, successful catalog candidates, ordinary errors, invalid digests and platform alerts. The workflow is still absent from the protected default branch of the test repository, so it has not been dispatched.
 
