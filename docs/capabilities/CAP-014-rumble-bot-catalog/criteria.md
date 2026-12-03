@@ -386,4 +386,15 @@ Feature: rumble-bot-catalog — Rumble bot catalog
     Then moderation retries once with the same verified source and image in a fresh container
     And the report lists the attempts and reports failure only if both battles fail
     And an infrastructure error stops the entry check without a bot failure verdict
+
+  @RBC-046 @draft
+  Scenario: Confirmed startup results change catalog availability without removing history
+    Test-type: Integration
+    Given a complete trusted report for the pinned current catalog and image
+    When the catalog candidate is generated
+    Then a version that failed both startup battles becomes inactive and dependent teams are ineligible
+    And an inactive version remains available for rechecking and a successful check clears its startup hold
+    And catalog regeneration retains a direct startup hold until the same version or its replacement passes
+    And stale, partial or contradictory reports are refused, and infrastructure failures leave direct holds unchanged
+    And existing retirement, disqualification, ownership and result history are retained
 ```

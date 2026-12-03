@@ -16,4 +16,6 @@ The maintainer directed the read-only startup checks for individuals and then fo
 
 Retry a failed individual or team battle once with the same verified files and image, using a fresh container. Record the attempt outcomes in order. A successful retry clears the failure. An infrastructure error stops the check for that entry without a bot failure verdict. Keep reference checks separate from bot retries.
 
+Generate a catalog candidate from a complete trusted recheck report for the exact catalog revision and image. Record confirmed startup failures as temporary inactivity, keep versions available for future checks, and project inactive members onto dependent teams. A confirmed pass clears a startup hold. Normal catalog regeneration carries a direct hold to a replacement version until that version passes. Preserve retirement, disqualification, ownership and result history. The candidate is written to standard output for review. Hosted publication, owner notifications and the language-wide failure safeguard stay outside this step.
+
 Both branches stay local. The configured Tank Royale allocator records the permanent identity reservations. This work opens no hosted pull request and runs no public recheck.
