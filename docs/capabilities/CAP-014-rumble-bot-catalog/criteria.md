@@ -406,4 +406,13 @@ Feature: rumble-bot-catalog — Rumble bot catalog
     Then no catalog candidate is emitted and the command reports the affected platforms and failure counts for the maintainer
     And team outcomes, already inactive versions and infrastructure errors do not count as active bot failures
     And an unchanged image or a report below the threshold can still produce a catalog candidate
+
+  @RBC-048 @draft
+  Scenario: The development workflow alerts its operator when an image fails a platform check
+    Test-type: Integration
+    Given a manual run on the development bot repository's default branch
+    When the read-only recheck reports a platform failure cluster
+    Then a separate Issues job opens an alert for the operator with the image, platform counts and workflow URL
+    And an ordinary candidate or an unrelated recheck failure does not open a platform alert
+    And neither job can publish catalog changes
 ```
