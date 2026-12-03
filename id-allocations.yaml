@@ -2485,6 +2485,11 @@ claims:
       state: reserved
       prefix: RBC
       component: "47"
+    - id: RBC-048
+      kind: numeric
+      state: reserved
+      prefix: RBC
+      component: "48"
     - id: RBW-001
       kind: numeric
       state: reserved
@@ -5016,11 +5021,11 @@ high-water:
       state: reserved
       prefix: PRO
       component: "15"
-    - id: RBC-046
+    - id: RBC-047
       kind: numeric
       state: reserved
       prefix: RBC
-      component: "46"
+      component: "47"
     - id: RBW-026
       kind: numeric
       state: reserved
