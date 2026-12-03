@@ -377,4 +377,13 @@ Feature: rumble-bot-catalog — Rumble bot catalog
     Then it verifies the team and member source hashes and reports a pass only when the team completes a TwinDuel round
     And a team with two copies of one member retains both roster positions
     And an invalid roster or failed TwinDuel reference check yields no team startup verdict
+
+  @RBC-045 @draft
+  Scenario: A startup failure must recur in the same recheck
+    Test-type: Integration
+    Given a pinned individual bot or team whose reference check passed
+    When the entry's startup battle fails
+    Then moderation retries once with the same verified source and image in a fresh container
+    And the report lists the attempts and reports failure only if both battles fail
+    And an infrastructure error stops the entry check without a bot failure verdict
 ```

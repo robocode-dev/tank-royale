@@ -13,6 +13,7 @@ title: Prepare and run pinned startup checks for development Rumble bots
 - [x] Implement and verify the read-only recheck of individual bots with the pinned image and source commit (RBC-043).
 - [x] Record and implement the pinned TwinDuel team startup check (RBC-044).
 - [x] Verify the team check against development catalog entries using a compatible local image (RBC-044).
+- [ ] Retry a failed startup battle once and record both attempts (RBC-045).
 - [ ] Integrate the reviewed development implementation and record its published evidence.
 
 The TwinDuel implementation is at development commit `10bef31c3fcfc17b46fdb14a7a3e0e97a8e77fdf`. The catalog was `d44fc4dc90e2706d21077315e85dea0c19ffe743` and its source commit was `67bfbbe684c2e0266556431eec8e8cf046524e8d`. Docker Desktop on Windows built local image `sha256:9c25e85de738def690402c44aa23f0f7d745055dab84f80470b98bbbb5a21576` from Rumble client `b5cf6a8b009b0736e4c9c3df47e503b7265460a4`, which pins the Tank Royale 1.5.0 release. The 1v1 and TwinDuel reference battles passed, as did all 13 individuals and all three teams. RetconTwins started two copies of the same version. With the older moderation image, the TwinDuel reference battle failed and the report gave RetconTwins no startup verdict. The Python suite ran 64 tests with two skips and no failures. The runs used the pinned development sources and changed no catalog state.
