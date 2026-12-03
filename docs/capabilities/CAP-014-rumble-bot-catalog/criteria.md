@@ -412,7 +412,7 @@ Feature: rumble-bot-catalog — Rumble bot catalog
     Test-type: Integration
     Given a manual run on the development bot repository's default branch
     When the read-only recheck reports a platform failure cluster
-    Then a separate Issues job opens an alert for the operator with the image, platform counts and workflow URL
+    Then a separate Issues job opens an alert for the configured maintainer or dispatch operator with the image, platform counts and workflow URL
     And an ordinary candidate or an unrelated recheck failure does not open a platform alert
     And neither job can publish catalog changes
 ```

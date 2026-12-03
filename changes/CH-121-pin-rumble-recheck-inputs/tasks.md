@@ -16,8 +16,10 @@ title: Prepare and run pinned startup checks for development Rumble bots
 - [x] Retry a failed startup battle once and record both attempts (RBC-045).
 - [x] Implement and verify the reversible availability projection for pinned startup rechecks (RBC-046).
 - [x] Block catalog candidates after a cluster of startup failures on a newly checked image (RBC-047).
-- [ ] Route platform failure alerts through the development GitHub workflow (RBC-048).
+- [x] Route platform failure alerts through the development GitHub workflow (RBC-048).
 - [ ] Integrate the reviewed development implementation and record its published evidence.
+
+Development commit `fe5c2164f4e8eb0c3bacac4b00db1823bc7ee9ad` adds the manual GitHub workflow. `actionlint` passed. A local Bash fixture used the actual workflow commands and jq with simulated Git, Docker, recheck and GitHub calls. A cluster produced one issue request with the configured assignee, image, failure counts and run link. A normal candidate and an unrelated failure emitted no alert, and an invalid digest stopped before Docker. The Python suite ran 75 tests with two skips and no failures. The workflow has not yet been run on GitHub, and no issue was opened.
 
 Development commit `f1173b9604e2a7a45e4dd7ae0094eda6ea1b8b4a` stops catalog candidate generation when the platform safeguard triggers. Fixtures cover the 50 percent boundary, a smaller share, the same image, an unknown previous image, and teams, inactive entries and infrastructure failures. The Python suite ran 75 tests with two skips and no failures. A fixture replay against the pinned development catalog used eleven JVM failures and a different previous image. The CLI exited with code 3, emitted no catalog JSON and returned a structured alert with 11 confirmed failures out of 11 active JVM individuals. Hosted alert delivery is pending.
 
