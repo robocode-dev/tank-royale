@@ -28,12 +28,22 @@ class TeamMessagePolicyTest : FunSpec({
     fun modelMessage(payload: String) =
         dev.robocode.tankroyale.server.model.TeamMessage(payload, "String", null)
 
-    test("PRO-016: Unit: merged messages fit one turn only within its packet and byte limits").config(tags = setOf(Tag("PRO-016"))) {
+    test("PRO-016: Unit: merged messages fit one turn only within its packet, logical-message and byte limits").config(tags = setOf(Tag("PRO-016"))) {
         TeamMessagePolicy.withinTurnLimits(List(MAX_NUMBER_OF_TEAM_MESSAGES_PER_TURN) { modelMessage("m$it") }) shouldBe true
         TeamMessagePolicy.withinTurnLimits(List(MAX_NUMBER_OF_TEAM_MESSAGES_PER_TURN + 1) { modelMessage("m$it") }) shouldBe false
         val large = "x".repeat(MAX_TEAM_MESSAGE_SIZE)
         val tooManyBytes = List(MAX_TEAM_MESSAGES_BYTES_PER_TURN / MAX_TEAM_MESSAGE_SIZE + 1) { modelMessage(large) }
         TeamMessagePolicy.withinTurnLimits(tooManyBytes) shouldBe false
+
+        val batchOf64 = dev.robocode.tankroyale.server.model.TeamMessage(
+            JsonObject().apply {
+                add("messages", JsonArray().apply { repeat(64) { add(item("\"v$it\"")) } })
+            }.toString(),
+            TeamMessagePolicy.BATCH_MESSAGE_TYPE,
+            null,
+        )
+        TeamMessagePolicy.withinTurnLimits(listOf(batchOf64, batchOf64)) shouldBe true
+        TeamMessagePolicy.withinTurnLimits(listOf(batchOf64, batchOf64, modelMessage("one more"))) shouldBe false
     }
 
     test("Unit: 11 and 64 messages are accepted in order; 65 are rejected") {
