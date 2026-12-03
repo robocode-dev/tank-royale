@@ -430,4 +430,12 @@ Feature: rumble-bot-catalog — Rumble bot catalog
     Given the development workflow has finished writing the recheck report
     When candidate evaluation succeeds or fails
     Then the workflow retains the report as a downloadable artifact with the pinned revisions, image, bot versions and attempt outcomes
+
+  @RBC-051 @draft
+  Scenario: The development recheck publishes temporary inactivity and recovery
+    Test-type: Integration
+    Given the operator enables publication for a development recheck and GitHub requires an up-to-date branch at merge
+    When the complete report for the current catalog supports a startup hold or clears one
+    Then a separate job recomputes and publishes the change through a verified catalog-only pull request without changing source versions, ownership or historical entries
+    And an unchanged catalog, a test drill, an incomplete report, a safeguard stop or a changed base cannot publish a catalog change
 ```

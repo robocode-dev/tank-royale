@@ -1900,6 +1900,9 @@ events:
     - {id: RBC-048, kind: numeric, state: live, prefix: RBC, component: "48"}
     - {id: RBC-049, kind: numeric, state: reserved, prefix: RBC, component: "49"}
     - {id: RBC-050, kind: numeric, state: reserved, prefix: RBC, component: "50"}
+    - {id: CH-122, kind: numeric, state: reserved, prefix: CH, component: "122"}
+    - {id: PRO-016, kind: numeric, state: reserved, prefix: PRO, component: "16"}
+    - {id: RBC-051, kind: numeric, state: reserved, prefix: RBC, component: "51"}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}
@@ -1926,3 +1929,5 @@ high-water:
     - {id: TASKS-008, kind: numeric, state: reserved, prefix: TASKS, component: "8"}
     - {id: RCL-013, kind: numeric, state: reserved, prefix: RCL, component: "13"}
     - {id: PRO-003, kind: numeric, state: reserved, prefix: PRO, component: "3"}
+    - {id: CH-122, kind: numeric, state: reserved, prefix: CH, component: "122"}
+    - {id: PRO-016, kind: numeric, state: reserved, prefix: PRO, component: "16"}
