@@ -89,6 +89,15 @@ Feature: protocol — WebSocket protocol
     And the server SHALL NOT deliver the message
     And a receiver that was not a teammate at game start SHALL still be rejected as a policy violation
 
+  @PRO-016
+  Scenario: Deliver the team messages of every intent a bot sends for one turn
+    Test-type: Unit
+    Given a bot's intent with team messages reached the server after the turn it was meant for
+    And the bot sends a further intent before the server processes the next turn
+    When the server merges the further intent into the stored one
+    Then the stored team messages SHALL be kept, followed by the further intent's team messages in send order
+    And a further intent with an empty or absent team-message list SHALL NOT remove the stored messages
+
   @PRO-008
   Scenario: Reject an oversized incoming WebSocket text message before parsing
     Test-type: Unit

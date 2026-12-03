@@ -1894,6 +1894,7 @@ events:
     - {id: RBC-050, kind: numeric, state: reserved, prefix: RBC, component: "50"}
     - {id: PRO-016, kind: numeric, state: reserved, prefix: PRO, component: "16"}
     - {id: CH-122, kind: numeric, state: live, prefix: CH, component: "122"}
+    - {id: PRO-016, kind: numeric, state: live, prefix: PRO, component: "16"}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}

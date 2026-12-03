@@ -46,6 +46,20 @@ data class BotIntent(
 
     ) : IBotIntent {
     /**
+     * Merges a later intent the bot sent before the server processed the turn into this stored intent.
+     * Every field is updated as by [update], except that the team messages of both intents are kept, the
+     * stored ones first, so a message is not lost when a late intent is followed by the next one.
+     * @param later the intent the bot sent after this one.
+     */
+    fun mergeLater(later: IBotIntent) {
+        val pending = teamMessages
+        update(later)
+        if (!pending.isNullOrEmpty()) {
+            teamMessages = pending + later.teamMessages.orEmpty()
+        }
+    }
+
+    /**
      * Updates this [BotIntent] with new updated values from another [BotIntent].
      * @param update contains the fields that must be updated. Fields that are `null` are being ignored, meaning
      * that the corresponding fields on this intent are left unchanged.

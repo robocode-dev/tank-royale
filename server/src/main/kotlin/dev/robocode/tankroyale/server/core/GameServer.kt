@@ -716,7 +716,7 @@ class GameServer(
             if (existingIntent == null) {
                 botIntents[conn] = BotIntentMapper.map(intent)
             } else {
-                existingIntent.update(BotIntentMapper.mapForMerge(intent))
+                existingIntent.mergeLater(BotIntentMapper.mapForMerge(intent))
             }
             botsThatSentIntent += conn
 
