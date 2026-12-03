@@ -14,8 +14,10 @@ title: Prepare and run pinned startup checks for development Rumble bots
 - [x] Record and implement the pinned TwinDuel team startup check (RBC-044).
 - [x] Verify the team check against development catalog entries using a compatible local image (RBC-044).
 - [x] Retry a failed startup battle once and record both attempts (RBC-045).
-- [ ] Implement and verify the reversible availability projection for pinned startup rechecks (RBC-046).
+- [x] Implement and verify the reversible availability projection for pinned startup rechecks (RBC-046).
 - [ ] Integrate the reviewed development implementation and record its published evidence.
+
+Development commit `8193698f229bc6ce41c31858e5204d03e17d87d4` produces a candidate catalog from a complete, verified-input report. Fixtures exercised same-version recovery, a replacement version, team dependency holds, infrastructure errors, stale inputs and partial reports. The Python suite ran 72 tests with two skips and no failures. A fixture report for the pinned development snapshot marked Corners and CornersCrazy inactive while retaining their entries and source commit. Rumble Data normalized that candidate and counted 14 remaining active entries. No candidate was published.
 
 The development commit `4f1214fee2404dada88928c67c28ef7c5b4c7a09` records each attempt in order. Fixtures exercised two consecutive battle failures, recovery on the second attempt, and an infrastructure error at either attempt. The team retry kept the same roster, reference opponent and image. The Python suite ran 67 tests with two skips and no failures. In a separate local Docker run of RetconTwins on the same development snapshot and Tank Royale 1.5.0 image, the reference and team passed, and the report contained exactly one attempt for the team.
 
