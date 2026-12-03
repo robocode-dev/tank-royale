@@ -15,6 +15,7 @@ title: Prepare and run pinned startup checks for development Rumble bots
 - [x] Verify the team check against development catalog entries using a compatible local image (RBC-044).
 - [x] Retry a failed startup battle once and record both attempts (RBC-045).
 - [x] Implement and verify the reversible availability projection for pinned startup rechecks (RBC-046).
+- [ ] Block catalog candidates after a cluster of startup failures on a newly checked image (RBC-047).
 - [ ] Integrate the reviewed development implementation and record its published evidence.
 
 Development commit `8193698f229bc6ce41c31858e5204d03e17d87d4` produces a candidate catalog from a complete, verified-input report. Fixtures exercised same-version recovery, a replacement version, team dependency holds, infrastructure errors, stale inputs and partial reports. The Python suite ran 72 tests with two skips and no failures. A fixture report for the pinned development snapshot marked Corners and CornersCrazy inactive while retaining their entries and source commit. Rumble Data normalized that candidate and counted 14 remaining active entries. No candidate was published.

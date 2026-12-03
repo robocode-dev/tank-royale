@@ -397,4 +397,13 @@ Feature: rumble-bot-catalog — Rumble bot catalog
     And catalog regeneration retains a direct startup hold until the same version or its replacement passes
     And stale, partial or contradictory reports are refused, and infrastructure failures leave direct holds unchanged
     And existing retirement, disqualification, ownership and result history are retained
+
+  @RBC-047 @draft
+  Scenario: A cluster of startup failures blocks catalog changes after an image change
+    Test-type: Integration
+    Given a complete trusted recheck report for a pinned image and the digest of the previous image if known
+    When the image is different or the previous image is unknown and at least two active individual bots on one platform fail twice, covering at least half of its active individuals
+    Then no catalog candidate is emitted and the command reports the affected platforms and failure counts for the maintainer
+    And team outcomes, already inactive versions and infrastructure errors do not count as active bot failures
+    And an unchanged image or a report below the threshold can still produce a catalog candidate
 ```
