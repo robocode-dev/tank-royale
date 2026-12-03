@@ -415,4 +415,19 @@ Feature: rumble-bot-catalog — Rumble bot catalog
     Then a separate Issues job opens an alert for the configured maintainer or dispatch operator with the image, platform counts and workflow URL
     And an ordinary candidate or an unrelated recheck failure does not open a platform alert
     And neither job can publish catalog changes
+
+  @RBC-049 @draft
+  Scenario: A failed development reference check alerts the operator
+    Test-type: Integration
+    Given a manual run on the development bot repository's default branch
+    When the individual or TwinDuel reference check fails
+    Then the run stops before returning a catalog candidate and the Issues job opens a reference-check alert with the image, failed reference checks and run link
+    And the alert attributes the failure to the reference check and gives no bot failure verdict
+
+  @RBC-050 @draft
+  Scenario: A hosted development recheck keeps its completed report
+    Test-type: Integration
+    Given the development workflow has finished writing the recheck report
+    When candidate evaluation succeeds or fails
+    Then the workflow retains the report as a downloadable artifact with the pinned revisions, image, bot versions and attempt outcomes
 ```

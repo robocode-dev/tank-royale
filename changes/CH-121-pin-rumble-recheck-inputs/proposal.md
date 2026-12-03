@@ -25,3 +25,5 @@ Connect the safeguard to a manually dispatched workflow on the development repos
 Work continues on the existing change branches. The configured Tank Royale allocator records permanent identity reservations. Publication follows the maintainer's explicit direction.
 
 The hosted development trial needs the TwinDuel-compatible client. Until a compatible image is published, the development workflow can build the already tested client revision on its own runner and use the resulting immutable image ID. A run with unchecked entries cannot report a successful trial.
+
+The review of the development workflow found that the candidate command could still accept skipped entries, a failed reference battle could stop the run without notifying the operator, and the hosted report was lost with the runner. Refuse skipped checks in the candidate command. Route reference failures to a distinct operator issue without attributing them to individual bots. Retain the completed report as a workflow artifact, including when candidate evaluation stops.
