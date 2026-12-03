@@ -4,6 +4,7 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import dev.robocode.tankroyale.schema.TeamMessage
 import dev.robocode.tankroyale.server.model.BotId
+import dev.robocode.tankroyale.server.rules.MAX_NUMBER_OF_TEAM_MESSAGES_PER_TURN
 import dev.robocode.tankroyale.server.rules.MAX_TEAM_MESSAGE_SIZE
 import dev.robocode.tankroyale.server.rules.MAX_TEAM_MESSAGES_BYTES_PER_TURN
 import dev.robocode.tankroyale.server.rules.MAX_LOGICAL_TEAM_MESSAGES_PER_TURN
@@ -23,6 +24,17 @@ class TeamMessagePolicyTest : FunSpec({
     }
 
     fun intent(messages: JsonArray) = JsonObject().apply { add("teamMessages", messages) }
+
+    fun modelMessage(payload: String) =
+        dev.robocode.tankroyale.server.model.TeamMessage(payload, "String", null)
+
+    test("PRO-016: Unit: merged messages fit one turn only within its packet and byte limits").config(tags = setOf(Tag("PRO-016"))) {
+        TeamMessagePolicy.withinTurnLimits(List(MAX_NUMBER_OF_TEAM_MESSAGES_PER_TURN) { modelMessage("m$it") }) shouldBe true
+        TeamMessagePolicy.withinTurnLimits(List(MAX_NUMBER_OF_TEAM_MESSAGES_PER_TURN + 1) { modelMessage("m$it") }) shouldBe false
+        val large = "x".repeat(MAX_TEAM_MESSAGE_SIZE)
+        val tooManyBytes = List(MAX_TEAM_MESSAGES_BYTES_PER_TURN / MAX_TEAM_MESSAGE_SIZE + 1) { modelMessage(large) }
+        TeamMessagePolicy.withinTurnLimits(tooManyBytes) shouldBe false
+    }
 
     test("Unit: 11 and 64 messages are accepted in order; 65 are rejected") {
         val messages = JsonArray()

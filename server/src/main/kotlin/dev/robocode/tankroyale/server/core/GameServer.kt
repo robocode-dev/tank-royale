@@ -716,7 +716,12 @@ class GameServer(
             if (existingIntent == null) {
                 botIntents[conn] = BotIntentMapper.map(intent)
             } else {
-                existingIntent.mergeLater(BotIntentMapper.mapForMerge(intent))
+                val dropped = existingIntent.mergeLater(
+                    BotIntentMapper.mapForMerge(intent), TeamMessagePolicy::withinTurnLimits
+                )
+                if (dropped > 0) {
+                    log.warn("Dropped $dropped team message(s) from a bot's later intent: with its late intent's messages they exceed one turn's team-message limits")
+                }
             }
             botsThatSentIntent += conn
 

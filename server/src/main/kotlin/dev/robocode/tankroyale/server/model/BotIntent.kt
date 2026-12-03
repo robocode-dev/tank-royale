@@ -48,15 +48,28 @@ data class BotIntent(
     /**
      * Merges a later intent the bot sent before the server processed the turn into this stored intent.
      * Every field is updated as by [update], except that the team messages of both intents are kept, the
-     * stored ones first, so a message is not lost when a late intent is followed by the next one.
+     * stored ones first, so a message is not lost when a late intent is followed by the next one. The later
+     * intent's messages are appended in send order only while the whole list stays within one turn's limits;
+     * from the first one that does not fit, the rest are dropped.
      * @param later the intent the bot sent after this one.
+     * @param withinTurnLimits whether a list of team messages fits within one turn's limits.
+     * @return the number of the later intent's team messages that were dropped.
      */
-    fun mergeLater(later: IBotIntent) {
+    fun mergeLater(later: IBotIntent, withinTurnLimits: (List<TeamMessage>) -> Boolean): Int {
         val pending = teamMessages
         update(later)
-        if (!pending.isNullOrEmpty()) {
-            teamMessages = pending + later.teamMessages.orEmpty()
+        if (pending.isNullOrEmpty()) return 0
+        val merged = pending.toMutableList()
+        val laterMessages = later.teamMessages.orEmpty()
+        for ((index, message) in laterMessages.withIndex()) {
+            if (!withinTurnLimits(merged + message)) {
+                teamMessages = merged
+                return laterMessages.size - index
+            }
+            merged += message
         }
+        teamMessages = merged
+        return 0
     }
 
     /**
