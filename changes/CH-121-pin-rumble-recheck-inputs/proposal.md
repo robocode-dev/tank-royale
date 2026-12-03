@@ -23,3 +23,5 @@ Before preparing catalog changes for a new image, stop if at least two active in
 Connect the safeguard to a manually dispatched workflow on the development repository's default branch. The recheck job can read the pinned catalog. Only a separate Issues job can send the alert, and only after the safeguard reports a platform failure cluster. Assign the issue to the configured maintainer or the operator who dispatched the run, and record a link to the run. The workflow never publishes a catalog candidate. Scheduled runs, catalog publication and bot-owner notifications remain separate work.
 
 Work continues on the existing change branches. The configured Tank Royale allocator records permanent identity reservations. Publication follows the maintainer's explicit direction.
+
+The hosted development trial needs the TwinDuel-compatible client. Until a compatible image is published, the development workflow can build the already tested client revision on its own runner and use the resulting immutable image ID. A run with unchecked entries cannot report a successful trial.
