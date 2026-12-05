@@ -1,5 +1,9 @@
 ## [1.5.1] - 2026-12-02 - Packaging fixes and refreshed logo
 
+### ✨ Features
+
+- GUI: **Battle > Classic Robocode Robots...** brings robots written for Classic Robocode into Tank Royale through the [Robocode API bridge](https://github.com/robocode-dev/robocode-api-bridge). It downloads and checks the bridge when you ask, imports a folder of robot jars or a Classic Robocode installation, adds the imported robots to the bot root directories, and opens the bridge's problem form prefilled for a robot that fails.
+
 ### 🐞 Bug Fixes
 
 - The desktop app and Battle Runner now include the files they need to start battles when built from a clean checkout. The desktop app also includes the Bot API packages used by Download bots.

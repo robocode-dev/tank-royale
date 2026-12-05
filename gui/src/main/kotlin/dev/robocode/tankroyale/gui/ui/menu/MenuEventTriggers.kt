@@ -7,6 +7,7 @@ object MenuEventTriggers {
     val onStartBattle = MenuEvent()
     val onReplayFromFile = MenuEvent()
     val onSetupRules = MenuEvent()
+    val onClassicRobots = MenuEvent()
     val onShowServerLog = MenuEvent()
     val onStartServer = MenuEvent()
     val onStopServer = MenuEvent()

@@ -1,0 +1,242 @@
+package dev.robocode.tankroyale.gui.ui.bridge
+
+import dev.robocode.tankroyale.common.util.Version
+import dev.robocode.tankroyale.gui.bridge.BridgeDocument
+import dev.robocode.tankroyale.gui.bridge.BridgeFetch
+import dev.robocode.tankroyale.gui.bridge.BridgeImport
+import dev.robocode.tankroyale.gui.bridge.BridgeJar
+import dev.robocode.tankroyale.gui.bridge.BridgeJava
+import dev.robocode.tankroyale.gui.bridge.BridgePlan
+import dev.robocode.tankroyale.gui.bridge.BridgeProblemForm
+import dev.robocode.tankroyale.gui.bridge.BridgeProgram
+import dev.robocode.tankroyale.gui.bridge.BridgeStatus
+import dev.robocode.tankroyale.gui.bridge.ClassicRobotsImport
+import dev.robocode.tankroyale.gui.bridge.ProcessBridgeRunner
+import dev.robocode.tankroyale.gui.bridge.RunnerVersionAsking
+import dev.robocode.tankroyale.gui.settings.ConfigSettings
+import dev.robocode.tankroyale.gui.ui.MainFrame
+import dev.robocode.tankroyale.gui.ui.Messages
+import dev.robocode.tankroyale.gui.ui.components.RcDialog
+import dev.robocode.tankroyale.gui.util.Browser
+import dev.robocode.tankroyale.common.util.UserDataDirectory
+import dev.robocode.tankroyale.rumble.HttpGitHubApi
+import dev.robocode.tankroyale.rumble.HttpProgramDownload
+import net.miginfocom.swing.MigLayout
+import java.awt.BorderLayout
+import java.nio.file.Files
+import java.nio.file.Path
+import java.util.concurrent.Executors
+import javax.swing.JButton
+import javax.swing.JFileChooser
+import javax.swing.JLabel
+import javax.swing.JOptionPane
+import javax.swing.JPanel
+import javax.swing.JScrollPane
+import javax.swing.JTable
+import javax.swing.JTextArea
+import javax.swing.JTextField
+import javax.swing.ListSelectionModel
+import javax.swing.SwingUtilities
+import javax.swing.table.DefaultTableModel
+
+/**
+ * The Classic Robocode robots screen: fetches the Robocode API bridge when the person asks, imports a folder of
+ * Classic robot jars or a Classic Robocode installation through it into the program's own bot root, adds that bot root
+ * to the bot root directories, and opens the bridge's problem form prefilled. The work runs off the event thread;
+ * what decides each step is in the `gui.bridge` package.
+ */
+class ClassicRobotsDialog private constructor() : RcDialog(MainFrame, "classic_robots_dialog") {
+
+    private val userData: Path = UserDataDirectory.get().toPath()
+    private val background = Executors.newSingleThreadExecutor { Thread(it, "classic-robots").apply { isDaemon = true } }
+    private val program = BridgeProgram(
+        userData, Version.version, HttpGitHubApi(), HttpProgramDownload(releases = BridgeProgram.RELEASES),
+        RunnerVersionAsking { ProcessBridgeRunner(it) },
+    )
+
+    private val statusLabel = JLabel(text("bridge.status.looking"))
+    private val installButton = JButton(text("bridge.button.install"))
+    private val sourceField = JTextField(lastSource ?: "", 40)
+    private val browseButton = JButton(text("bridge.button.browse"))
+    private val importButton = JButton(text("bridge.button.import"))
+    private val reportButton = JButton(text("bridge.button.report"))
+    private val message = wrapped("")
+    private val results = object : DefaultTableModel(arrayOf(text("bridge.column.jar"), text("bridge.column.result"), text("bridge.column.details")), 0) {
+        override fun isCellEditable(row: Int, column: Int) = false
+    }
+    private val table = JTable(results).apply { selectionModel.selectionMode = ListSelectionModel.SINGLE_SELECTION }
+
+    private var status: BridgeStatus? = null
+    private var lastImport: BridgeImport? = null
+
+    init {
+        val content = JPanel(MigLayout("insets 12, wrap 3, fillx", "[][grow, fill][]", "[][][][grow, fill][]")).apply {
+            add(wrapped(text("bridge.intro")), "span 3, growx, wmin 10")
+            add(statusLabel, "span 2, growx")
+            add(installButton, "growx")
+            add(JLabel(text("bridge.label.source")))
+            add(sourceField, "growx")
+            add(browseButton, "growx")
+            add(JScrollPane(table), "span 3, grow, hmin 160")
+            add(message, "span 2, growx, wmin 10")
+            add(JPanel(MigLayout("insets 0", "[][]")).apply {
+                add(reportButton)
+                add(importButton)
+            }, "right")
+        }
+        contentPane.add(content, BorderLayout.CENTER)
+        installButton.addActionListener { install() }
+        browseButton.addActionListener { browse() }
+        importButton.addActionListener { import() }
+        reportButton.addActionListener { report() }
+        setSize(760, 480)
+        setLocationRelativeTo(owner)
+        refreshStatus()
+    }
+
+    private fun refreshStatus() {
+        busy(true)
+        background.execute {
+            val looked = program.look()
+            later {
+                status = looked
+                statusLabel.text = when (looked) {
+                    is BridgeStatus.Ready -> text("bridge.status.ready", looked.version.version)
+                    is BridgeStatus.Missing -> text("bridge.status.missing")
+                    is BridgeStatus.Unusable -> text("bridge.status.unusable")
+                }
+                installButton.text = text(if (looked is BridgeStatus.Missing) "bridge.button.install" else "bridge.button.update")
+                busy(false)
+            }
+        }
+    }
+
+    private fun install() {
+        busy(true)
+        show(text("bridge.status.checking"))
+        background.execute {
+            val plan = program.plan()
+            later {
+                when (plan) {
+                    is BridgePlan.Current -> { show(text("bridge.message.current", plan.status.version.version)); busy(false) }
+                    is BridgePlan.Unavailable -> { show(plan.reason.message); busy(false) }
+                    is BridgePlan.Needed -> confirmAndFetch(plan)
+                }
+            }
+        }
+    }
+
+    private fun confirmAndFetch(plan: BridgePlan.Needed) {
+        val megabytes = "%.1f".format(plan.size / (1024.0 * 1024.0))
+        val answer = JOptionPane.showConfirmDialog(this, text("bridge.confirm.fetch", plan.version, megabytes), title, JOptionPane.OK_CANCEL_OPTION)
+        if (answer != JOptionPane.OK_OPTION) { show(""); busy(false); return }
+        show(text("bridge.status.fetching", plan.version))
+        background.execute {
+            val fetched = program.fetch(plan)
+            later {
+                when (fetched) {
+                    is BridgeFetch.Fetched -> show(text("bridge.message.fetched", fetched.status.version.version))
+                    is BridgeFetch.Failed -> show(fetched.reason.message)
+                }
+                refreshStatus()
+            }
+        }
+    }
+
+    private fun browse() {
+        val chooser = JFileChooser(sourceField.text.ifBlank { null }).apply {
+            fileSelectionMode = JFileChooser.DIRECTORIES_ONLY
+            dialogTitle = text("bridge.label.source")
+        }
+        if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) sourceField.text = chooser.selectedFile.path
+    }
+
+    private fun import() {
+        val ready = status as? BridgeStatus.Ready ?: run { show(text("bridge.message.install_first")); return }
+        val source = sourceField.text.trim()
+        if (source.isEmpty() || !Files.isDirectory(Path.of(source))) { show(text("bridge.message.choose_source")); return }
+        lastSource = source
+        busy(true)
+        results.rowCount = 0
+        show(text("bridge.status.importing"))
+        val botRoot = ClassicRobotsImport.botRoot(userData)
+        background.execute {
+            val result = ProcessBridgeRunner(ready.jar).run(ClassicRobotsImport.arguments(Path.of(source), botRoot))
+            later {
+                when (val document = result.document) {
+                    is BridgeDocument.Import -> imported(document.value)
+                    is BridgeDocument.Error -> show(text(ClassicRobotsImport.messageKey(document.value.code), document.value.message))
+                    else -> show(text("bridge.error.failed", text("bridge.message.no_document", result.exitCode)))
+                }
+                busy(false)
+            }
+        }
+    }
+
+    private fun imported(import: BridgeImport) {
+        lastImport = import
+        for (jar in import.jars) {
+            val name = jar.path.substringAfterLast('/').substringAfterLast('\\')
+            results.addRow(arrayOf(name, text("bridge.result.${jar.status}"), jar.error ?: jar.bots.joinToString(", ")))
+        }
+        val folders = ClassicRobotsImport.withBotRoot(ConfigSettings.botFolders, import.botRoot)
+        ConfigSettings.saveBotFolders(folders, ConfigSettings.botDirectoryLabels + (import.botRoot to text("bridge.bot_root_label")))
+        val failed = import.jars.count { it.status == "failed" }
+        show(if (failed == 0) text("bridge.message.imported", import.jars.size) else text("bridge.message.imported_with_failures", import.jars.size - failed, failed))
+    }
+
+    private fun report() {
+        val selected = table.selectedRow.takeIf { it >= 0 }?.let { row -> lastImport?.jars?.getOrNull(row) }
+        val bridgeVersion = (status as? BridgeStatus.Ready)?.version?.version
+        busy(true)
+        background.execute {
+            val javaVersion = javaVersion()
+            val address = BridgeProblemForm.address(
+                bridgeVersion, Version.version, javaVersion,
+                "${System.getProperty("os.name")} ${System.getProperty("os.version")}",
+                selected, lastImport?.let { BridgeProblemForm.summary(it) } ?: "",
+            )
+            later { Browser.browse(address); busy(false) }
+        }
+    }
+
+    /** The first line of `java -version` for the Java the bridge runs with, or "unknown". */
+    private fun javaVersion(): String = try {
+        val process = ProcessBuilder(BridgeJava.executable(), "-version").redirectErrorStream(true).start()
+        process.outputStream.close()
+        val first = process.inputStream.bufferedReader().readLine()
+        process.waitFor()
+        first?.trim() ?: "unknown"
+    } catch (e: Exception) {
+        "unknown"
+    }
+
+    private fun busy(working: Boolean) {
+        listOf(installButton, browseButton, importButton, reportButton).forEach { it.isEnabled = !working }
+    }
+
+    private fun show(text: String) {
+        message.text = text
+    }
+
+    private fun later(action: () -> Unit) = SwingUtilities.invokeLater(action)
+
+    private fun wrapped(value: String) = JTextArea(value).apply {
+        isEditable = false
+        lineWrap = true
+        wrapStyleWord = true
+        isOpaque = false
+        border = null
+    }
+
+    private fun text(key: String, vararg arguments: Any): String = String.format(Messages.get(key), *arguments)
+
+    companion object {
+        /** The source the person imported last in this run of the program. */
+        private var lastSource: String? = null
+
+        fun open() {
+            ClassicRobotsDialog().isVisible = true
+        }
+    }
+}
