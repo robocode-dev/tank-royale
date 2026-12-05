@@ -37,11 +37,19 @@ sealed interface BridgePlan {
     /** The installed bridge is the latest release. */
     data class Current(val status: BridgeStatus.Ready) : BridgePlan
 
-    /** The release [version] holds [fileName] of [size] bytes with the SHA-256 [sha256], at [url]. */
-    data class Needed(val version: String, val fileName: String, val size: Long, val sha256: String, val url: String) : BridgePlan
+    /** Releases newer than the installed bridge, newest first; the first that runs with this Tank Royale is kept. */
+    data class Needed(val candidates: List<BridgeCandidate>) : BridgePlan {
+        init { require(candidates.isNotEmpty()) }
+
+        /** The newest release, which the person is asked about. */
+        val newest: BridgeCandidate get() = candidates.first()
+    }
 
     data class Unavailable(val reason: BridgeUnavailable) : BridgePlan
 }
+
+/** The release [version] holds [fileName] of [size] bytes with the SHA-256 [sha256], at [url]. */
+data class BridgeCandidate(val version: String, val fileName: String, val size: Long, val sha256: String, val url: String)
 
 /** How fetching ended. Only [Fetched] leaves anything at the bridge's place. */
 sealed interface BridgeFetch {
@@ -83,11 +91,15 @@ class BridgeProgram(
         else BridgeStatus.Unusable(jar, version)
     }
 
-    /** What fetching the latest release would involve. Nothing is downloaded or written; GitHub is asked. */
+    /**
+     * What fetching would involve: the bridge's published releases newer than the installed bridge, newest first, each
+     * with its file, size and SHA-256. Which of them runs with this Tank Royale is only known by asking the file, so
+     * [fetch] tries them in that order. Nothing is downloaded or written; GitHub is asked.
+     */
     fun plan(): BridgePlan {
         val status = look()
         val answer = try {
-            api.get("/repos/$REPOSITORY/releases/latest", null)
+            api.get("/repos/$REPOSITORY/releases?per_page=$RELEASES_ASKED", null)
         } catch (e: IOException) {
             return unavailable(BridgeProblem.OFFLINE, "GitHub could not be reached, so the Robocode API bridge could not be looked up.")
         } catch (e: RuntimeException) {
@@ -98,30 +110,57 @@ class BridgeProgram(
             404 -> return unavailable(BridgeProblem.NO_RELEASE, "The Robocode API bridge has no published release yet.")
             403, 429 -> return unavailable(BridgeProblem.RATE_LIMITED, "GitHub refused the request (HTTP ${answer.status}), most often because of its limit on requests. Try again later.")
             in 500..599 -> return unavailable(BridgeProblem.OFFLINE, "GitHub is not answering properly right now (HTTP ${answer.status}). Try again later.")
-            else -> return unavailable(BridgeProblem.BAD_ANSWER, "GitHub gave an unexpected answer (HTTP ${answer.status}) about the bridge's latest release.")
+            else -> return unavailable(BridgeProblem.BAD_ANSWER, "GitHub gave an unexpected answer (HTTP ${answer.status}) about the bridge's releases.")
         }
-        val release = try {
-            Json.parseToJsonElement(answer.body) as? JsonObject
+        val releases = try {
+            Json.parseToJsonElement(answer.body) as? JsonArray
         } catch (e: IllegalArgumentException) {
             null
-        } ?: return unavailable(BridgeProblem.BAD_ANSWER, "GitHub's answer about the bridge's latest release could not be understood.")
-        val version = text(release["tag_name"])?.removePrefix("v")?.takeIf { VERSION.matches(it) }
-            ?: return unavailable(BridgeProblem.BAD_ANSWER, "The bridge's latest release has no version tag that can be read.")
-        if (status is BridgeStatus.Ready && status.version.version == version) return BridgePlan.Current(status)
-        val fileName = "robocode-api-bridge-$version.jar"
-        val asset = (release["assets"] as? JsonArray)?.mapNotNull { it as? JsonObject }?.firstOrNull { text(it["name"]) == fileName }
-            ?: return unavailable(BridgeProblem.NO_FILE, "The bridge's release v$version holds no $fileName.")
-        val digest = text(asset["digest"])
-        val sha256 = digest?.removePrefix("sha256:")?.takeIf { digest.startsWith("sha256:") && SHA256.matches(it) }
-            ?: return unavailable(BridgeProblem.NO_HASH, "GitHub reports no SHA-256 for $fileName, so it cannot be checked and is not fetched.")
-        val size = (asset["size"] as? JsonPrimitive)?.longOrNull?.takeIf { it > 0 }
-            ?: return unavailable(BridgeProblem.BAD_ANSWER, "GitHub reports no size for $fileName.")
-        if (size > sizeCeiling) return unavailable(BridgeProblem.TOO_BIG, "$fileName is larger than a bridge can be, so it is not fetched.")
-        return BridgePlan.Needed(version, fileName, size, sha256, "https://github.com/$REPOSITORY/releases/download/v$version/$fileName")
+        } ?: return unavailable(BridgeProblem.BAD_ANSWER, "GitHub's answer about the bridge's releases could not be understood.")
+        val installed = (status as? BridgeStatus.Ready)?.version?.version
+        val candidates = releases.mapNotNull { it as? JsonObject }
+            .filter { (it["draft"] as? JsonPrimitive)?.contentOrNull != "true" && (it["prerelease"] as? JsonPrimitive)?.contentOrNull != "true" }
+            .mapNotNull { release -> candidate(release) }
+            .filter { installed == null || BridgeDocuments.compareVersions(it.version, installed) > 0 }
+            .sortedWith { a, b -> BridgeDocuments.compareVersions(b.version, a.version) }
+            .take(MAX_TRIED)
+        if (candidates.isEmpty()) {
+            if (status is BridgeStatus.Ready) return BridgePlan.Current(status)
+            return unavailable(BridgeProblem.NO_RELEASE, "The Robocode API bridge has no published release with a file that can be checked.")
+        }
+        return BridgePlan.Needed(candidates)
     }
 
-    /** Fetches what [plan] names. The person was asked first. Runs off the event thread. */
+    /** The bridge file of [release], or null when the release has no readable version, file, hash or size within the limit. */
+    private fun candidate(release: JsonObject): BridgeCandidate? {
+        val version = text(release["tag_name"])?.removePrefix("v")?.takeIf { VERSION.matches(it) } ?: return null
+        val fileName = "robocode-api-bridge-$version.jar"
+        val asset = (release["assets"] as? JsonArray)?.mapNotNull { it as? JsonObject }?.firstOrNull { text(it["name"]) == fileName } ?: return null
+        val digest = text(asset["digest"]) ?: return null
+        val sha256 = digest.removePrefix("sha256:").takeIf { digest.startsWith("sha256:") && SHA256.matches(it) } ?: return null
+        val size = (asset["size"] as? JsonPrimitive)?.longOrNull?.takeIf { it in 1..sizeCeiling } ?: return null
+        return BridgeCandidate(version, fileName, size, sha256, "https://github.com/$REPOSITORY/releases/download/v$version/$fileName")
+    }
+
+    /**
+     * Fetches the newest of [plan]'s releases that runs with this Tank Royale. The person was asked first. A release
+     * that needs a later or another major Tank Royale is left for the next older one; any other failure stops. Runs
+     * off the event thread.
+     */
     fun fetch(plan: BridgePlan.Needed): BridgeFetch {
+        val refused = mutableListOf<String>()
+        for (candidate in plan.candidates) {
+            val result = fetchOne(candidate)
+            if (result is BridgeFetch.Failed && result.reason.problem == BridgeProblem.INCOMPATIBLE) {
+                refused += candidate.version
+                continue
+            }
+            return result
+        }
+        return failed(BridgeProblem.INCOMPATIBLE, "None of the bridge releases ${refused.joinToString(", ")} runs with Tank Royale $tankRoyaleVersion, so the installed bridge was kept.")
+    }
+
+    private fun fetchOne(plan: BridgeCandidate): BridgeFetch {
         val folder = jar.parent
         try {
             Files.createDirectories(folder)
@@ -184,6 +223,8 @@ class BridgeProgram(
         private const val FOLDER = "bridge"
         private const val FILE = "robocode-api-bridge.jar"
         private const val SIZE_CEILING = 100L * 1024 * 1024
+        private const val RELEASES_ASKED = 30
+        private const val MAX_TRIED = 5
         private val VERSION = Regex("\\d+\\.\\d+\\.\\d+")
         private val SHA256 = Regex("[0-9a-fA-F]{64}")
     }

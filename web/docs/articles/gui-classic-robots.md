@@ -10,7 +10,7 @@ Robots written for Classic Robocode can fight in Tank Royale through the [Roboco
 ## Import your robots
 
 1. Choose **Battle > Classic Robocode Robots...**.
-2. Press **Install Bridge...** the first time. Tank Royale asks GitHub for the bridge's latest release, shows its size and asks before it downloads it. It checks the file's size, SHA-256 and version before it keeps it, and it refuses a bridge that does not support this version of Tank Royale. **Check for Update...** fetches a newer release later in the same way.
+2. Press **Install Bridge...** the first time. Tank Royale asks GitHub for the bridge's releases, shows the size of the newest and asks before it downloads it. It checks the file's size, SHA-256 and version before it keeps it, and it keeps the newest bridge that supports this version of Tank Royale. **Check for Update...** fetches a newer bridge later in the same way and then imports your robots again, so they all use the new bridge; what they have learned is kept.
 3. Choose the folder of robot jars or the Classic Robocode installation, and press **Import**.
 
 The table shows each robot jar's result: imported, already imported, or failed with the reason. Tank Royale adds its folder of imported robots to the bot root directories, so the robots appear among the bots when you start a battle. Importing the same folder again updates the robots and keeps what they have learned.

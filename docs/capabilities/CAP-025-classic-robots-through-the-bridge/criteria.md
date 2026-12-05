@@ -11,12 +11,12 @@ ac-prefix: CRB
 Feature: classic-robots-through-the-bridge — Classic Robocode robots through the Robocode API bridge
 
   @CRB-001
-  Scenario: The bridge is kept only when it checks out
+  Scenario: The newest bridge that runs with this Tank Royale is kept only when it checks out
     Test-type: Unit
-    Given the bridge's latest release on GitHub
+    Given the bridge's published releases on GitHub
     When the program plans and fetches the bridge
-    Then it reads only the release's `robocode-api-bridge-<version>.jar`, downloads it under a temporary name, compares its size and SHA-256 with what GitHub reports, asks it for its version and compatibility, and only then keeps it
-    And a missing release, file or hash, a file that is too big, larger or smaller than reported, a wrong hash, a file that does not answer as that bridge version, and a bridge whose minimum Tank Royale is later or whose compatible major differs are refused with a plain message, leaving no file and an earlier good copy untouched
+    Then it considers only published releases newer than the installed bridge, newest first, and for each reads only its `robocode-api-bridge-<version>.jar`, downloads it under a temporary name, compares its size and SHA-256 with what GitHub reports, asks it for its version and compatibility, and keeps the newest one whose minimum Tank Royale is no later than this one and whose compatible major is this one's
+    And a release that needs a later or another major Tank Royale is passed over for the next older one, while a missing release, file or hash, a file that is too big, larger or smaller than reported, a wrong hash and a file that does not answer as that bridge version are refused with a plain message, leaving no file and an earlier good copy untouched, and an installed bridge newer than every release is not replaced
 
   @CRB-002
   Scenario: The bridge's documents are read by format
@@ -32,7 +32,7 @@ Feature: classic-robots-through-the-bridge — Classic Robocode robots through t
     Given an import into the program's own bot root
     When the import reports its bot root
     Then that bot root is among the bot root directories and enabled, whether it was missing, already there or disabled, and no other bot root directory changes
-    And the bridge is started with the source, the program's own bot root and `--json`, with the Java generated bots start with
+    And the bridge is started with the source, the program's own bot root and `--json`, with the Java generated bots start with, and after a bridge update a bot root imported before is imported again from its remembered sources, so its shared runtime library is the new bridge's
 
   @CRB-004
   Scenario: A bridge failure is told in plain words

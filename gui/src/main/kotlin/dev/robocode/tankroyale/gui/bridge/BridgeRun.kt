@@ -69,6 +69,16 @@ object ClassicRobotsImport {
     fun arguments(source: Path, botRoot: Path): List<String> = listOf(source.toString(), "--output", botRoot.toString())
 
     /**
+     * The arguments that import [botRoot]'s remembered sources again. After a bridge update this replaces the shared
+     * runtime libraries in `lib`, which every bot loads from the folder above it, and regenerates the bots' own files where
+     * the new bridge needs it; learned data is kept.
+     */
+    fun refreshArguments(botRoot: Path): List<String> = listOf("--output", botRoot.toString())
+
+    /** Whether robots were imported into [botRoot] before, so a bridge update should import them again. */
+    fun imported(botRoot: Path): Boolean = java.nio.file.Files.isRegularFile(botRoot.resolve(".bridge-state.properties"))
+
+    /**
      * The bot directories with [botRoot] among them and enabled, so the imported robots can be chosen for a battle.
      * An existing entry for the same folder is enabled in place; nothing else changes.
      */

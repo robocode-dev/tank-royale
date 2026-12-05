@@ -127,17 +127,22 @@ class ClassicRobotsDialog private constructor() : RcDialog(MainFrame, "classic_r
     }
 
     private fun confirmAndFetch(plan: BridgePlan.Needed) {
-        val megabytes = "%.1f".format(plan.size / (1024.0 * 1024.0))
-        val answer = JOptionPane.showConfirmDialog(this, text("bridge.confirm.fetch", plan.version, megabytes), title, JOptionPane.OK_CANCEL_OPTION)
+        val megabytes = "%.1f".format(plan.newest.size / (1024.0 * 1024.0))
+        val answer = JOptionPane.showConfirmDialog(this, text("bridge.confirm.fetch", plan.newest.version, megabytes), title, JOptionPane.OK_CANCEL_OPTION)
         if (answer != JOptionPane.OK_OPTION) { show(""); busy(false); return }
-        show(text("bridge.status.fetching", plan.version))
+        show(text("bridge.status.fetching", plan.newest.version))
+        val botRoot = ClassicRobotsImport.botRoot(userData)
         background.execute {
             val fetched = program.fetch(plan)
+            // An updated bridge brings its runtime library; importing the bot root again puts it in place for every bot.
+            val refreshed = (fetched as? BridgeFetch.Fetched)?.takeIf { ClassicRobotsImport.imported(botRoot) }
+                ?.let { ProcessBridgeRunner(it.status.jar).run(ClassicRobotsImport.refreshArguments(botRoot)) }
             later {
                 when (fetched) {
                     is BridgeFetch.Fetched -> show(text("bridge.message.fetched", fetched.status.version.version))
                     is BridgeFetch.Failed -> show(fetched.reason.message)
                 }
+                if (refreshed != null) shown(refreshed, text("bridge.message.fetched", (fetched as BridgeFetch.Fetched).status.version.version) + " ")
                 refreshStatus()
             }
         }
@@ -163,24 +168,31 @@ class ClassicRobotsDialog private constructor() : RcDialog(MainFrame, "classic_r
         background.execute {
             val result = ProcessBridgeRunner(ready.jar).run(ClassicRobotsImport.arguments(Path.of(source), botRoot))
             later {
-                when (val document = result.document) {
-                    is BridgeDocument.Import -> imported(document.value)
-                    is BridgeDocument.Error -> show(text(ClassicRobotsImport.messageKey(document.value.code), document.value.message))
-                    else -> show(text("bridge.error.failed", text("bridge.message.no_document", result.exitCode)))
-                }
+                shown(result, "")
                 busy(false)
             }
         }
     }
 
+    /** Shows what an import gave, after [prefix]. */
+    private fun shown(result: dev.robocode.tankroyale.gui.bridge.BridgeRunResult, prefix: String) {
+        when (val document = result.document) {
+            is BridgeDocument.Import -> { imported(document.value); show(prefix + message.text) }
+            is BridgeDocument.Error -> show(prefix + text(ClassicRobotsImport.messageKey(document.value.code), document.value.message))
+            else -> show(prefix + text("bridge.error.failed", text("bridge.message.no_document", result.exitCode)))
+        }
+    }
+
     private fun imported(import: BridgeImport) {
+        results.rowCount = 0
         lastImport = import
         for (jar in import.jars) {
             val name = jar.path.substringAfterLast('/').substringAfterLast('\\')
             results.addRow(arrayOf(name, text("bridge.result.${jar.status}"), jar.error ?: jar.bots.joinToString(", ")))
         }
         val folders = ClassicRobotsImport.withBotRoot(ConfigSettings.botFolders, import.botRoot)
-        ConfigSettings.saveBotFolders(folders, ConfigSettings.botDirectoryLabels + (import.botRoot to text("bridge.bot_root_label")))
+        // Labels mark special folders, such as the Rumble's downloads, so the bridge's bot root keeps none.
+        ConfigSettings.saveBotFolders(folders, ConfigSettings.botDirectoryLabels)
         val failed = import.jars.count { it.status == "failed" }
         show(if (failed == 0) text("bridge.message.imported", import.jars.size) else text("bridge.message.imported_with_failures", import.jars.size - failed, failed))
     }

@@ -111,6 +111,17 @@ object BridgeDocuments {
         return true
     }
 
+    /** Compares two versions number by number; a version that cannot be read sorts first. */
+    fun compareVersions(a: String, b: String): Int {
+        val x = numbers(a) ?: return if (numbers(b) == null) 0 else -1
+        val y = numbers(b) ?: return 1
+        for (i in 0 until maxOf(x.size, y.size)) {
+            val c = x.getOrElse(i) { 0 }.compareTo(y.getOrElse(i) { 0 })
+            if (c != 0) return c
+        }
+        return 0
+    }
+
     private fun numbers(version: String): List<Int>? =
         Regex("(\\d+(?:\\.\\d+)*)").find(version)?.groupValues?.get(1)?.split('.')?.map { it.toIntOrNull() ?: return null }
 }
