@@ -49,10 +49,7 @@ class ClassicRobotsDialog private constructor() : RcDialog(MainFrame, "classic_r
 
     private val userData: Path = UserDataDirectory.get().toPath()
     private val background = Executors.newSingleThreadExecutor { Thread(it, "classic-robots").apply { isDaemon = true } }
-    private val program = BridgeProgram(
-        userData, Version.version, HttpGitHubApi(), HttpProgramDownload(releases = BridgeProgram.RELEASES),
-        RunnerVersionAsking { ProcessBridgeRunner(it) },
-    )
+    private val program = newProgram(userData)
 
     private val statusLabel = JLabel(text("bridge.status.looking"))
     private val installButton = JButton(text("bridge.button.install"))
@@ -203,7 +200,7 @@ class ClassicRobotsDialog private constructor() : RcDialog(MainFrame, "classic_r
         val bridgeVersion = (status as? BridgeStatus.Ready)?.version?.version
         busy(true)
         work {
-            val javaVersion = javaVersion()
+            val javaVersion = bridgeJavaVersion()
             val address = BridgeProblemForm.address(
                 bridgeVersion, Version.version, javaVersion,
                 "${System.getProperty("os.name")} ${System.getProperty("os.version")}",
@@ -213,16 +210,6 @@ class ClassicRobotsDialog private constructor() : RcDialog(MainFrame, "classic_r
         }
     }
 
-    /** The first line of `java -version` for the Java the bridge runs with, or "unknown". */
-    private fun javaVersion(): String = try {
-        val process = ProcessBuilder(BridgeJava.executable(), "-version").redirectErrorStream(true).start()
-        process.outputStream.close()
-        val first = process.inputStream.bufferedReader().readLine()
-        process.waitFor()
-        first?.trim() ?: "unknown"
-    } catch (e: Exception) {
-        "unknown"
-    }
 
     private fun busy(working: Boolean) {
         listOf(installButton, browseButton, importButton, reportButton).forEach { it.isEnabled = !working }
@@ -257,8 +244,48 @@ class ClassicRobotsDialog private constructor() : RcDialog(MainFrame, "classic_r
         /** The source the person imported last in this run of the program. */
         private var lastSource: String? = null
 
+        /** Opens the screen. */
         fun open() {
             ClassicRobotsDialog().isVisible = true
+        }
+
+        /** Opens the screen and checks GitHub for a newer bridge that runs with this Tank Royale. */
+        fun openAndCheckForUpdate() {
+            ClassicRobotsDialog().apply {
+                isVisible = true
+                install()
+            }
+        }
+
+        /** Opens the bridge's problem form prefilled with the versions, for no robot in particular. */
+        fun reportProblem() {
+            Thread({
+                val bridgeVersion = (newProgram(UserDataDirectory.get().toPath()).look() as? BridgeStatus.Ready)?.version?.version
+                val address = BridgeProblemForm.address(
+                    bridgeVersion, Version.version, bridgeJavaVersion(),
+                    "${System.getProperty("os.name")} ${System.getProperty("os.version")}", null, "",
+                )
+                SwingUtilities.invokeLater { Browser.browse(address) }
+            }, "classic-robots-report").apply { isDaemon = true }.start()
+        }
+
+        /** The bridge's own guide, for using it without this screen and for what is not yet as in Classic Robocode. */
+        const val GUIDE = "https://github.com/robocode-dev/robocode-api-bridge/blob/main/guide/README.md"
+
+        private fun newProgram(userData: Path) = BridgeProgram(
+            userData, Version.version, HttpGitHubApi(), HttpProgramDownload(releases = BridgeProgram.RELEASES),
+            RunnerVersionAsking { ProcessBridgeRunner(it) },
+        )
+
+        /** The first line of `java -version` for the Java the bridge runs with, or "unknown". */
+        private fun bridgeJavaVersion(): String = try {
+            val process = ProcessBuilder(BridgeJava.executable(), "-version").redirectErrorStream(true).start()
+            process.outputStream.close()
+            val first = process.inputStream.bufferedReader().readLine()
+            process.waitFor()
+            first?.trim() ?: "unknown"
+        } catch (e: Exception) {
+            "unknown"
         }
     }
 }

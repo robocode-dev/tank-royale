@@ -2,7 +2,8 @@
 
 ### ✨ Features
 
-- GUI: **Battle > Classic Robocode Robots...** brings robots written for Classic Robocode into Tank Royale through the [Robocode API bridge](https://github.com/robocode-dev/robocode-api-bridge). It downloads and checks the bridge when you ask, imports a folder of robot jars or a Classic Robocode installation, adds the imported robots to the bot root directories, and opens the bridge's problem form prefilled for a robot that fails.
+- GUI: A new **Classic** menu brings robots written for Classic Robocode into Tank Royale through the [Robocode API bridge](https://github.com/robocode-dev/robocode-api-bridge). It downloads and checks the bridge when you ask, imports a folder of robot jars or a Classic Robocode installation, adds the imported robots to the bot root directories, and opens the bridge's problem form prefilled for a robot that fails. The menu also checks for a newer bridge, reports a bridge problem and opens the bridge's guide.
+- GUI: **Rumble > Report a Rumble Problem...** opens the Rumble feedback form, so a problem with the Rumble can be reported from the menu used for it.
 
 ### 🐞 Bug Fixes
 

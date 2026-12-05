@@ -4,7 +4,10 @@ import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onBotDirConfig
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onDebugConfig
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onServerConfig
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onSetupRules
-import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onClassicRobots
+import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onClassicGuide
+import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onClassicImport
+import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onClassicReport
+import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onClassicUpdate
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onShowServerLog
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onReplayFromFile
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onStartBattle
@@ -21,6 +24,7 @@ import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onRumbleContribute
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onRumbleDownload
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onRumbleGetStarted
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onRumbleHelp
+import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onRumbleReport
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onRumbleMyBots
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onRumbleRankings
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onRumbleResults
@@ -49,6 +53,7 @@ object Menu : JMenuBar() {
         setupBattleMenu()
         setupServerMenu()
         setupConfigMenu()
+        setupClassicMenu()
         setupRumbleMenu()
         setupHelpMenu()
 
@@ -69,9 +74,6 @@ object Menu : JMenuBar() {
             addNewMenuItem("item.replay_from_file", onReplayFromFile).apply {
                 mnemonic = KeyEvent.VK_F
                 accelerator = ctrlDown(KeyEvent.VK_O)
-            }
-            addNewMenuItem("item.classic_robots", onClassicRobots).apply {
-                mnemonic = KeyEvent.VK_C
             }
             addSeparator()
             addNewMenuItem("item.setup_rules", onSetupRules).apply {
@@ -139,6 +141,26 @@ object Menu : JMenuBar() {
         })
     }
 
+    /** The Classic menu: robots written for Classic Robocode, brought in through the Robocode API bridge. */
+    private fun setupClassicMenu() {
+        add(JMenu(MenuTitles.get("menu.classic")).apply {
+            mnemonic = KeyEvent.VK_L
+            addNewMenuItem("item.classic_import", onClassicImport).apply {
+                mnemonic = KeyEvent.VK_I
+            }
+            addNewMenuItem("item.classic_update", onClassicUpdate).apply {
+                mnemonic = KeyEvent.VK_U
+            }
+            addSeparator()
+            addNewMenuItem("item.classic_report", onClassicReport).apply {
+                mnemonic = KeyEvent.VK_P
+            }
+            addNewMenuItem("item.classic_guide", onClassicGuide).apply {
+                mnemonic = KeyEvent.VK_G
+            }
+        })
+    }
+
     /** The Rumble menu, with every entry of the mockups. */
     private fun setupRumbleMenu() {
         add(JMenu(MenuTitles.get("menu.rumble")).apply {
@@ -175,6 +197,9 @@ object Menu : JMenuBar() {
             }
             addNewMenuItem("item.rumble_help", onRumbleHelp).apply {
                 mnemonic = KeyEvent.VK_H
+            }
+            addNewMenuItem("item.rumble_report", onRumbleReport).apply {
+                mnemonic = KeyEvent.VK_P
             }
         })
     }

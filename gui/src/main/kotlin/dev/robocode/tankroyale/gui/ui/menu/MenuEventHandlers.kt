@@ -25,6 +25,7 @@ import dev.robocode.tankroyale.gui.ui.server.Server
 import dev.robocode.tankroyale.gui.ui.server.ServerEventTriggers
 import dev.robocode.tankroyale.gui.ui.server.ServerLogFrame
 import dev.robocode.tankroyale.gui.util.Browser
+import dev.robocode.tankroyale.rumble.GetStarted
 import dev.robocode.tankroyale.gui.util.MessageDialog
 import dev.robocode.tankroyale.gui.util.isRemoteEndpoint
 
@@ -43,8 +44,20 @@ object MenuEventHandlers {
             onSetupRules.on(this) {
                 SetupRulesDialog.isVisible = true
             }
-            onClassicRobots.on(this) {
+            onRumbleReport.on(this) {
+                Browser.browse(GetStarted.FEEDBACK_PAGE)
+            }
+            onClassicImport.on(this) {
                 ClassicRobotsDialog.open()
+            }
+            onClassicUpdate.on(this) {
+                ClassicRobotsDialog.openAndCheckForUpdate()
+            }
+            onClassicReport.on(this) {
+                ClassicRobotsDialog.reportProblem()
+            }
+            onClassicGuide.on(this) {
+                Browser.browse(ClassicRobotsDialog.GUIDE)
             }
             onStartBattle.on(this) {
                 startBattle()
