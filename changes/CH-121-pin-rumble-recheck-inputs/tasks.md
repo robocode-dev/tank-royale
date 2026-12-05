@@ -25,8 +25,10 @@ title: Prepare and run pinned startup checks for development Rumble bots
 - [x] Exercise publication and recovery on the hosted development catalog (RBC-051).
 - [x] Implement and verify one owner notice per directly held bot version in development Rumble (RBC-052).
 - [x] Exercise owner notice delivery and repetition on hosted development Rumble (RBC-052).
-- [ ] Dispatch the development catalog check on client image publication and schedule a monthly check (RBC-053).
+- [x] Implement the development catalog dispatch on client image publication and the monthly check (RBC-053).
 - [ ] Exercise the automatic triggers on hosted development Rumble with a published image (RBC-053).
+
+The maintainer requested closure of the [Orbit owner-notice test issue](https://github.com/robocode-dev/rumble-bots-test/issues/31), which GitHub now records as completed. The automatic trigger candidates are local in `rumble-bots-test` at `59c8e38` and `rumble-client` at `2bb2c12`. Shell fixtures exercised immutable digest selection for each trigger, rejected malformed or missing digests and mixed drill inputs, stopped stale-image and stale-catalog publication, and checked the request sent by the release job. The existing Python suite passed with its two platform-dependent skips. A live GHCR lookup resolved the published package to the known 0.5.0 digest. This image fails the TwinDuel reference, so the complete hosted positive check still needs a compatible published image. The hosted dispatch credential and alert assignee have not been configured.
 
 Development commit `8bc81b3` refuses skipped entries in the catalog candidate command and returns a separate alert for failed individual or TwinDuel reference checks. The workflow retains its completed report on both successful and failed evaluations. Regression tests checked skipped outcomes and the CLI's separate reference diagnostic. The Python suite and actionlint passed. The workflow Bash fixtures verified both alert payloads, ordinary and incomplete outcomes, and the report handoff on a failed evaluation. GitHub has yet to deliver a reference alert or upload the artifact in a hosted run.
 
