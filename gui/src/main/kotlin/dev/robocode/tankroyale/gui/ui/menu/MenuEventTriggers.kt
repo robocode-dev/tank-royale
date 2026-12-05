@@ -8,6 +8,8 @@ object MenuEventTriggers {
     val onReplayFromFile = MenuEvent()
     val onSetupRules = MenuEvent()
     val onRumbleReport = MenuEvent()
+    val onRumbleSuggest = MenuEvent()
+    val onClassicSuggest = MenuEvent()
     val onClassicImport = MenuEvent()
     val onClassicUpdate = MenuEvent()
     val onClassicReport = MenuEvent()

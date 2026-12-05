@@ -26,6 +26,8 @@ import dev.robocode.tankroyale.gui.ui.server.ServerEventTriggers
 import dev.robocode.tankroyale.gui.ui.server.ServerLogFrame
 import dev.robocode.tankroyale.gui.util.Browser
 import dev.robocode.tankroyale.rumble.GetStarted
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
 import dev.robocode.tankroyale.gui.util.MessageDialog
 import dev.robocode.tankroyale.gui.util.isRemoteEndpoint
 
@@ -36,6 +38,9 @@ object MenuEventHandlers {
     /** The repository's issue form for a bug report. */
     private const val REPORT_PROBLEM_URL = "https://github.com/robocode-dev/tank-royale/issues/new?template=bug_report.yml"
 
+    /** The Robocode API bridge's issue form for a feature request. */
+    private const val BRIDGE_SUGGEST_FEATURE_URL = "https://github.com/robocode-dev/robocode-api-bridge/issues/new?template=feature_request.yml"
+
     /** The repository's issue form for a feature request. */
     private const val SUGGEST_FEATURE_URL = "https://github.com/robocode-dev/tank-royale/issues/new?template=feature_request.yml"
 
@@ -45,7 +50,13 @@ object MenuEventHandlers {
                 SetupRulesDialog.isVisible = true
             }
             onRumbleReport.on(this) {
-                Browser.browse(GetStarted.FEEDBACK_PAGE)
+                Browser.browse(GetStarted.FEEDBACK_PAGE + "&kind=" + URLEncoder.encode("Something went wrong", StandardCharsets.UTF_8))
+            }
+            onRumbleSuggest.on(this) {
+                Browser.browse(GetStarted.FEEDBACK_PAGE + "&kind=" + URLEncoder.encode("An idea for something better", StandardCharsets.UTF_8))
+            }
+            onClassicSuggest.on(this) {
+                Browser.browse(BRIDGE_SUGGEST_FEATURE_URL)
             }
             onClassicImport.on(this) {
                 ClassicRobotsDialog.open()

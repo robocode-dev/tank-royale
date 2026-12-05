@@ -25,6 +25,8 @@ import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onRumbleDownload
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onRumbleGetStarted
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onRumbleHelp
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onRumbleReport
+import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onRumbleSuggest
+import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onClassicSuggest
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onRumbleMyBots
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onRumbleRankings
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onRumbleResults
@@ -151,14 +153,26 @@ object Menu : JMenuBar() {
             addNewMenuItem("item.classic_update", onClassicUpdate).apply {
                 mnemonic = KeyEvent.VK_U
             }
-            addSeparator()
-            addNewMenuItem("item.classic_report", onClassicReport).apply {
-                mnemonic = KeyEvent.VK_P
-            }
             addNewMenuItem("item.classic_guide", onClassicGuide).apply {
                 mnemonic = KeyEvent.VK_G
             }
+            addSeparator()
+            add(feedbackMenu(onClassicReport, onClassicSuggest))
         })
+    }
+
+    /**
+     * A Feedback submenu like the Help menu's, with Report a Problem... and Suggest a New Feature..., for the area of
+     * the menu it is in, so feedback is found in the same place in every menu that has its own form.
+     */
+    private fun feedbackMenu(onReport: MenuEvent, onSuggest: MenuEvent) = JMenu(MenuTitles.get("menu.feedback")).apply {
+        mnemonic = KeyEvent.VK_F
+        addNewMenuItem("item.report_problem", onReport).apply {
+            mnemonic = KeyEvent.VK_R
+        }
+        addNewMenuItem("item.suggest_feature", onSuggest).apply {
+            mnemonic = KeyEvent.VK_S
+        }
     }
 
     /** The Rumble menu, with every entry of the mockups. */
@@ -198,9 +212,8 @@ object Menu : JMenuBar() {
             addNewMenuItem("item.rumble_help", onRumbleHelp).apply {
                 mnemonic = KeyEvent.VK_H
             }
-            addNewMenuItem("item.rumble_report", onRumbleReport).apply {
-                mnemonic = KeyEvent.VK_P
-            }
+            addSeparator()
+            add(feedbackMenu(onRumbleReport, onRumbleSuggest))
         })
     }
 

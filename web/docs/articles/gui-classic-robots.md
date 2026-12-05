@@ -21,6 +21,6 @@ A team jar becomes a team entry with its members. Select the team entry in the b
 
 The screen explains the bridge's errors in plain words. The most common is a Java without a compiler: install a JDK, set `JAVA_HOME` to it and restart Tank Royale.
 
-If a robot fails to import or behaves differently than in Classic Robocode, select it and press **Report a Problem...** on the screen; for a problem with no particular robot, choose **Classic > Report a Bridge Problem...**. Your browser opens the bridge's problem form with the bridge, Tank Royale and Java versions, the operating system and the robot jar's name filled in. No folder names from your computer are filled in, and you can read and change everything before you submit it.
+If a robot fails to import or behaves differently than in Classic Robocode, select it and press **Report a Problem...** on the screen; for a problem with no particular robot, choose **Classic > Feedback > Report a Problem...**. **Classic > Feedback > Suggest a New Feature...** opens the bridge's form for ideas. Your browser opens the bridge's problem form with the bridge, Tank Royale and Java versions, the operating system and the robot jar's name filled in. No folder names from your computer are filled in, and you can read and change everything before you submit it.
 
 **Classic > Bridge Guide** opens the bridge's own [guide](https://github.com/robocode-dev/robocode-api-bridge/blob/main/guide/README.md), which explains how to use it without Tank Royale's screen and lists what does not yet behave exactly as in Classic Robocode.
