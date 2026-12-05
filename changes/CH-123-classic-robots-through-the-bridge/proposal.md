@@ -16,7 +16,7 @@ The Robocode API bridge 1.0.0 was published on 2026-12-05. It turns compiled Cla
 
 ## What changes
 
-- **A Classic Robocode robots screen**, opened from a new menu item. It shows whether the bridge is installed and which version, lets the person choose a folder of robot jars or a Classic Robocode installation, and imports it.
+- **A Classic Robocode robots screen**, opened from a new item in the Battle menu. It shows whether the bridge is installed and which version, lets the person choose a folder of robot jars or a Classic Robocode installation, and imports it.
 - **Fetching the bridge.** At first use, and when the person asks to check for an update, the program asks GitHub for the bridge's latest release, takes the one file `robocode-api-bridge-<version>.jar`, downloads it under a temporary name, compares its size and SHA-256 with what GitHub reports, asks it for its version and compatibility with `--version --json`, and only then moves it into place under the user's data folder. It accepts a bridge only when its Tank Royale minimum is at most this program's version and its compatible major version is this program's major version. Any failure leaves no file and keeps an earlier good copy. This follows the desktop program's fetching of the Rumble program, and the person is asked before anything is downloaded, with the size shown.
 - **Importing.** The program runs the bridge with the chosen source, a bot root of its own under the user's data folder, and `--json`, with the Java the program uses to start bots, off the event thread. It shows each robot jar's result: imported, reused or failed with its error. It adds the bot root to the bot root directories, enabled, so the imported robots appear in the battle dialog like other bots. The bridge's error codes become plain messages, such as a missing full JDK, which also says how to fix it.
 - **Reporting a problem.** For a robot that failed or that behaves differently than in Classic, the screen opens the bridge's problem form in the browser, prefilled with the bridge, Tank Royale and Java versions, the operating system, the robot jar's name and SHA-256 and the import summary. The person reviews and edits everything in the browser before submitting. Paths are not prefilled, and long logs are not put in the address.
@@ -34,6 +34,6 @@ The cheapest useful test is unit tests of the fetch with a fake GitHub (missing 
 
 An implementation could pass these tests and still fail the person: an import that succeeds but whose robots never appear in the battle dialog because the bot root was not added or not enabled. The criteria therefore require the imported robots to be selectable for a battle, and the trial checks it.
 
-## Open choice for the maintainer
+## Direction supplied by the maintainer
 
-Where the menu item lives. The proposal puts "Classic Robocode Robots…" in the Config menu next to Bot Root Directories, because its result is a bot root. The Battle menu or a new top-level entry are alternatives.
+On 2026-12-05 the maintainer chose the Battle menu for the screen's menu item, and asked to implement the change without a further review of the proposal.
