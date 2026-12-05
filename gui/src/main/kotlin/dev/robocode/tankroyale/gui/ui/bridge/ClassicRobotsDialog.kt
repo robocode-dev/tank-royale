@@ -96,7 +96,7 @@ class ClassicRobotsDialog private constructor() : RcDialog(MainFrame, "classic_r
 
     private fun refreshStatus() {
         busy(true)
-        background.execute {
+        work {
             val looked = program.look()
             later {
                 status = looked
@@ -114,7 +114,7 @@ class ClassicRobotsDialog private constructor() : RcDialog(MainFrame, "classic_r
     private fun install() {
         busy(true)
         show(text("bridge.status.checking"))
-        background.execute {
+        work {
             val plan = program.plan()
             later {
                 when (plan) {
@@ -127,12 +127,12 @@ class ClassicRobotsDialog private constructor() : RcDialog(MainFrame, "classic_r
     }
 
     private fun confirmAndFetch(plan: BridgePlan.Needed) {
-        val megabytes = "%.1f".format(plan.newest.size / (1024.0 * 1024.0))
+        val megabytes = "%.1f".format(plan.candidates.maxOf { it.size } / (1024.0 * 1024.0))
         val answer = JOptionPane.showConfirmDialog(this, text("bridge.confirm.fetch", plan.newest.version, megabytes), title, JOptionPane.OK_CANCEL_OPTION)
         if (answer != JOptionPane.OK_OPTION) { show(""); busy(false); return }
         show(text("bridge.status.fetching", plan.newest.version))
         val botRoot = ClassicRobotsImport.botRoot(userData)
-        background.execute {
+        work {
             val fetched = program.fetch(plan)
             // An updated bridge brings its runtime library; importing the bot root again puts it in place for every bot.
             val refreshed = (fetched as? BridgeFetch.Fetched)?.takeIf { ClassicRobotsImport.imported(botRoot) }
@@ -159,14 +159,15 @@ class ClassicRobotsDialog private constructor() : RcDialog(MainFrame, "classic_r
     private fun import() {
         val ready = status as? BridgeStatus.Ready ?: run { show(text("bridge.message.install_first")); return }
         val source = sourceField.text.trim()
-        if (source.isEmpty() || !Files.isDirectory(Path.of(source))) { show(text("bridge.message.choose_source")); return }
+        val sourcePath = runCatching { Path.of(source) }.getOrNull()
+        if (source.isEmpty() || sourcePath == null || !Files.isDirectory(sourcePath)) { show(text("bridge.message.choose_source")); return }
         lastSource = source
         busy(true)
         results.rowCount = 0
         show(text("bridge.status.importing"))
         val botRoot = ClassicRobotsImport.botRoot(userData)
-        background.execute {
-            val result = ProcessBridgeRunner(ready.jar).run(ClassicRobotsImport.arguments(Path.of(source), botRoot))
+        work {
+            val result = ProcessBridgeRunner(ready.jar).run(ClassicRobotsImport.arguments(sourcePath, botRoot))
             later {
                 shown(result, "")
                 busy(false)
@@ -201,7 +202,7 @@ class ClassicRobotsDialog private constructor() : RcDialog(MainFrame, "classic_r
         val selected = table.selectedRow.takeIf { it >= 0 }?.let { row -> lastImport?.jars?.getOrNull(row) }
         val bridgeVersion = (status as? BridgeStatus.Ready)?.version?.version
         busy(true)
-        background.execute {
+        work {
             val javaVersion = javaVersion()
             val address = BridgeProblemForm.address(
                 bridgeVersion, Version.version, javaVersion,
@@ -232,6 +233,15 @@ class ClassicRobotsDialog private constructor() : RcDialog(MainFrame, "classic_r
     }
 
     private fun later(action: () -> Unit) = SwingUtilities.invokeLater(action)
+
+    /** Runs [task] off the event thread; an unexpected failure is shown and leaves the screen usable. */
+    private fun work(task: () -> Unit) = background.execute {
+        try {
+            task()
+        } catch (e: Exception) {
+            later { show(text("bridge.error.failed", e.message ?: e.javaClass.simpleName)); busy(false) }
+        }
+    }
 
     private fun wrapped(value: String) = JTextArea(value).apply {
         isEditable = false

@@ -66,9 +66,10 @@ fun interface BridgeVersionAsking {
  * Finds, plans the fetching of, and fetches the Robocode API bridge for this Tank Royale [tankRoyaleVersion]. The
  * bridge is kept at `<userData>/bridge/robocode-api-bridge.jar`.
  *
- * It reads the latest release of the bridge's repository and the one file `robocode-api-bridge-<version>.jar` on it.
- * The file is downloaded under a temporary name, compared with the size and SHA-256 that GitHub reports for it, asked
- * for its version and compatibility, and only then moved into place. A bridge whose minimum Tank Royale is later than
+ * It reads the bridge's published releases newer than the installed bridge, newest first, and keeps the newest that runs
+ * with this Tank Royale, taking only the one file `robocode-api-bridge-<version>.jar` of a release. The file is
+ * downloaded under a temporary name, compared with the size and SHA-256 that GitHub reports for it, asked for its
+ * version and compatibility, and only then moved into place. A bridge whose minimum Tank Royale is later than
  * this one, or whose compatible major version differs, is refused. Any failure leaves no file and never touches an
  * earlier good copy. The hash protects against a broken or changed file, not against a release that has been taken over.
  */
@@ -167,7 +168,13 @@ class BridgeProgram(
         } catch (e: IOException) {
             return failed(BridgeProblem.NOT_WRITABLE, "The folder $folder cannot be written, so the bridge cannot be kept there.")
         }
-        val partial = Files.createTempFile(folder, "robocode-api-bridge-", ".part")
+        // A download cut off when the program ended leaves its partial file; it is never a bridge, so it goes.
+        Files.newDirectoryStream(folder, "robocode-api-bridge-*.part").use { stale -> stale.forEach { runCatching { Files.deleteIfExists(it) } } }
+        val partial = try {
+            Files.createTempFile(folder, "robocode-api-bridge-", ".part")
+        } catch (e: IOException) {
+            return failed(BridgeProblem.NOT_WRITABLE, "The folder $folder cannot be written, so the bridge cannot be kept there.")
+        }
         try {
             val digest = MessageDigest.getInstance("SHA-256")
             var written = 0L
@@ -201,7 +208,11 @@ class BridgeProgram(
             try {
                 Files.move(partial, jar, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
             } catch (e: AtomicMoveNotSupportedException) {
-                Files.move(partial, jar, StandardCopyOption.REPLACE_EXISTING)
+                try {
+                    Files.move(partial, jar, StandardCopyOption.REPLACE_EXISTING)
+                } catch (e: IOException) {
+                    return failed(BridgeProblem.NOT_WRITABLE, "The bridge could not be put in place at $jar. Close anything that uses it and try again.")
+                }
             } catch (e: IOException) {
                 return failed(BridgeProblem.NOT_WRITABLE, "The bridge could not be put in place at $jar. Close anything that uses it and try again.")
             }

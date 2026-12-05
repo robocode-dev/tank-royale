@@ -93,7 +93,13 @@ class BridgeRunTest : FunSpec({
         val decoded = URLDecoder.decode(BridgeProblemForm.address("1.0.0", "1.5.1", "21", "Windows", import.jars[1], BridgeProblemForm.summary(import)), StandardCharsets.UTF_8)
         decoded shouldNotContain "Jane"
         decoded shouldNotContain "C:\\"
-        BridgeProblemForm.withoutPaths("see /home/jane/robots/x.jar and C:/Users/Jane/a.jar") shouldBe "see <path> and <path>"
+        BridgeProblemForm.withoutPaths("see /home/jane/robots/x.jar and C:/Users/Jane/a.jar") shouldBe "see <path>/x.jar and <path>\\a.jar"
+        BridgeProblemForm.withoutPaths("Refusing to replace C:\\Users\\Jane Doe\\OneDrive - Acme\\bots\\x.jar") shouldBe "Refusing to replace <path>\\x.jar"
+        BridgeProblemForm.withoutPaths("no robot in /home/jane doe/my robots/x.jar") shouldBe "no robot in <path>/x.jar"
+        BridgeProblemForm.withoutPaths("from \\\\server\\Jane Doe\\x.jar") shouldBe "from <path>\\x.jar"
+        val spaced = BridgeJar("C:\\Users\\Jane Doe\\robots\\broken.jar", "bb", "failed", emptyList(), "Unsafe generated filename: C:\\Users\\Jane Doe\\out\\x")
+        val summary = BridgeProblemForm.summary(BridgeImport("failed-jars", "C:\\Users\\Jane Doe\\bots", emptyList(), listOf(spaced)))
+        URLDecoder.decode(BridgeProblemForm.address("1.0.0", "1.5.1", "21", "Windows", spaced, summary), StandardCharsets.UTF_8) shouldNotContain "Doe"
         val long = BridgeProblemForm.address(null, "1.5.1", "21", "Windows", null, "x".repeat(100_000))
         (long.length < 5000) shouldBe true
     }

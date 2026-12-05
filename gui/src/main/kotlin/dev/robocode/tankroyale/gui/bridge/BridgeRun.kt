@@ -42,13 +42,19 @@ class ProcessBridgeRunner(private val jar: Path, private val java: String = Brid
         val reader = Thread { runCatching { process.errorStream.bufferedReader().forEachLine { synchronized(progress) { if (progress.length < 1_000_000) progress.appendLine(it) } } } }
         reader.isDaemon = true
         reader.start()
-        val output = process.inputStream.bufferedReader(StandardCharsets.UTF_8).readText()
+        // Standard output is read on a thread of its own too, so the timeout below holds even when the bridge hangs.
+        val output = StringBuilder()
+        val outputReader = Thread { runCatching { output.append(process.inputStream.bufferedReader(StandardCharsets.UTF_8).readText()) } }
+        outputReader.isDaemon = true
+        outputReader.start()
         if (!process.waitFor(timeoutMinutes, TimeUnit.MINUTES)) {
+            process.descendants().forEach { it.destroyForcibly() }
             process.destroyForcibly()
-            return BridgeRunResult(-1, BridgeDocument.Error(BridgeError("timeout", "The bridge did not finish within $timeoutMinutes minutes.")), progress.toString())
+            return BridgeRunResult(-1, BridgeDocument.Error(BridgeError("timeout", "The bridge did not finish within $timeoutMinutes minutes.")), synchronized(progress) { progress.toString() })
         }
+        outputReader.join(5000)
         reader.join(5000)
-        return BridgeRunResult(process.exitValue(), BridgeDocuments.read(output), synchronized(progress) { progress.toString() })
+        return BridgeRunResult(process.exitValue(), BridgeDocuments.read(output.toString()), synchronized(progress) { progress.toString() })
     }
 }
 
@@ -134,7 +140,12 @@ object BridgeProblemForm {
         "$name: ${jar.status}" + (jar.error?.let { " (${withoutPaths(it)})" } ?: "")
     }
 
-    /** [text] with absolute Windows and Unix paths replaced by `<path>`, so no folder or account name leaves the computer. */
-    fun withoutPaths(text: String): String =
-        text.replace(Regex("[A-Za-z]:[\\\\/][^\\s,;)\\]]*"), "<path>").replace(Regex("(?<![\\w.])/(?:[^\\s/,;)\\]]+/)+[^\\s,;)\\]]*"), "<path>")
+    /**
+     * [text] with every folder of an absolute Windows, UNC or Unix path replaced by `<path>`, keeping only the final
+     * name, so no folder or account name leaves the computer. Folder names may hold spaces, so a path runs to the last
+     * separator on its line; masking a little too much is preferred to leaking a folder name.
+     */
+    fun withoutPaths(text: String): String = text
+        .replace(Regex("""(?:[A-Za-z]:|\\\\[^\\/\r\n]+)[\\/](?:[^\\/\r\n]*[\\/])*"""), "<path>\\\\")
+        .replace(Regex("""(?<![\w.<>])/(?:[^/\r\n]*/)+"""), "<path>/")
 }
