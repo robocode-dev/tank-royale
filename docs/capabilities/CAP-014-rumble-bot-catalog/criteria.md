@@ -438,4 +438,13 @@ Feature: rumble-bot-catalog — Rumble bot catalog
     When the complete report for the current catalog supports a startup hold or clears one
     Then a separate job recomputes and publishes the change through a verified catalog-only pull request without changing source versions, ownership or historical entries
     And an unchanged catalog, a test drill, an incomplete report, a safeguard stop or a changed base cannot publish a catalog change
+
+  @RBC-052 @draft
+  Scenario: A confirmed startup hold notifies the affected bot owner once
+    Test-type: Integration
+    Given the development workflow has confirmed a repeated startup failure and the same version has a direct hold in the published catalog
+    When the workflow checks for an earlier notice for that bot version
+    Then it creates one issue for the catalog owner with the image, runtime versions, reproduction command, failure code and sanitized startup evidence
+    And it identifies the last retained successful image and runtime versions when available
+    And retries, earlier notices for the same version, dependency-only holds, and test drills do not send another owner notice
 ```

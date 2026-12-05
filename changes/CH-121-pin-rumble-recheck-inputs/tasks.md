@@ -23,6 +23,8 @@ title: Prepare and run pinned startup checks for development Rumble bots
 - [x] Integrate the reviewed development implementation and record its published evidence.
 - [x] Implement and verify the development workflow's optional publication of startup holds and recoveries (RBC-051).
 - [x] Exercise publication and recovery on the hosted development catalog (RBC-051).
+- [ ] Implement and verify one owner notice per directly held bot version in development Rumble (RBC-052).
+- [ ] Exercise owner notice delivery and repetition on hosted development Rumble (RBC-052).
 
 Development commit `8bc81b3` refuses skipped entries in the catalog candidate command and returns a separate alert for failed individual or TwinDuel reference checks. The workflow retains its completed report on both successful and failed evaluations. Regression tests checked skipped outcomes and the CLI's separate reference diagnostic. The Python suite and actionlint passed. The workflow Bash fixtures verified both alert payloads, ordinary and incomplete outcomes, and the report handoff on a failed evaluation. GitHub has yet to deliver a reference alert or upload the artifact in a hosted run.
 
