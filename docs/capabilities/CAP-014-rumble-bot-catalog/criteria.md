@@ -447,4 +447,13 @@ Feature: rumble-bot-catalog — Rumble bot catalog
     Then it creates one issue for the catalog owner with the image, runtime versions, reproduction command, failure code and sanitized startup evidence
     And it identifies the last retained successful image and runtime versions when available
     And retries, earlier notices for the same version, dependency-only holds, and test drills do not send another owner notice
+
+  @RBC-053 @draft
+  Scenario: Published client images and the monthly schedule trigger development rechecks
+    Test-type: Integration
+    Given the development recheck is connected to client image publication
+    When the client publishes an image or the monthly schedule fires
+    Then the development workflow checks every active entry using one immutable digest from the published client package
+    And only a report for the current recommended image and current catalog can automatically publish availability changes
+    And the reference checks and platform failure safeguard still apply
 ```
