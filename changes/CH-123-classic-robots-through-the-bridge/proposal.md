@@ -37,3 +37,13 @@ An implementation could pass these tests and still fail the person: an import th
 ## Direction supplied by the maintainer
 
 On 2026-12-05 the maintainer chose the Battle menu for the screen's menu item, and asked to implement the change without a further review of the proposal.
+
+## Human evidence
+
+CRB-006, the trial on Windows, was carried out on 2026-12-05 on the maintainer's Windows 11 machine with Eclipse Temurin JDK 25 as `JAVA_HOME`, the desktop program built from this change in Danish, and the published bridge 1.0.0. At the maintainer's direction ("du må gerne styre skærmen", and "go" for the last part), a Claude Code agent operated the program while the maintainer watched; the maintainer's settings were backed up before and restored after.
+
+- Kamp > Classic Robocode-robotter... opened the screen, which said the bridge was not installed. Installér broen... asked "Hent Robocode API-broen 1.0.0 (2,8 MB) fra GitHub?", and after OK the screen said "Robocode API-broen 1.0.0 er installeret" and offered Søg efter opdatering....
+- Importing `C:\Code\M-149 walkthrough\inputs\robot jars` listed all four jars as imported, MyFirstTeam with its team entry and members, and said "4 robot-jar(s) er klar".
+- Rapportér et problem... with the team jar selected opened the bridge's problem form with the robot jar's name and SHA-256, bridge version 1.0.0 and the import summary filled in, and no path from the computer. It was not submitted.
+- New Battle first showed no bots in its folder list, because the list is scrolled to its right end and the long path of the imported bots pushed every shorter path out of view. With the paths right-aligned, fixed in this change, the list showed the maintainer's own bots and the imported ones.
+- Walls, SpinBot and the MyFirstTeam entry booted; the five team members joined as MyFirstTeam 1.0. In the battle the team's leader scanned and its droids fired, alongside Walls and SpinBot, until the battle was stopped at turn 450 of round 1.

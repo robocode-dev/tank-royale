@@ -12,4 +12,4 @@ title: Classic Robocode robots through the bridge
 - [x] Add the Classic Robocode robots screen and its menu item, and add the bridge's bot root to the bot root directories.
 - [x] Open the bridge's problem form prefilled, with unit tests of the address.
 - [x] Add the texts in all four languages, the user documentation page and the changelog entry under 1.5.1.
-- [ ] The maintainer's trial on Windows, recorded as human evidence.
+- [x] The maintainer's trial on Windows, recorded as human evidence.
