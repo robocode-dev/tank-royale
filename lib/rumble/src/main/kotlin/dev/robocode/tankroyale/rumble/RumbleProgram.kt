@@ -257,15 +257,17 @@ class RumbleProgram(
 }
 
 /**
- * Downloads over HTTPS from the Tank Royale releases on github.com. GitHub serves a release file from its own storage,
+ * Downloads over HTTPS from the releases of one repository on github.com, the Tank Royale releases unless
+ * [releases] names another, such as the Robocode API bridge's. GitHub serves a release file from its own storage,
  * so up to five redirects are followed, each only over HTTPS and only to github.com or githubusercontent.com. The
  * file is trusted for nothing but its size and hash, which are checked by the caller.
  */
 class HttpProgramDownload(
     private val client: HttpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15)).followRedirects(HttpClient.Redirect.NEVER).build(),
+    private val releases: String = "https://github.com/robocode-dev/tank-royale/releases/download/",
 ) : ProgramDownload {
     override fun open(url: String): InputStream {
-        if (!url.startsWith("https://github.com/robocode-dev/tank-royale/releases/download/")) throw IOException("Only the Tank Royale releases on github.com are downloaded from.")
+        if (!url.startsWith(releases)) throw IOException("Only the releases at $releases are downloaded from.")
         var address = url
         repeat(MAX_REDIRECTS + 1) {
             val request = HttpRequest.newBuilder(URI.create(address)).timeout(Duration.ofMinutes(10)).header("User-Agent", "robocode-tank-royale").build()

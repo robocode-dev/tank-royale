@@ -32,4 +32,5 @@ Each capability folder holds `README.md` (what and why), `criteria.md` (acceptan
 - [CAP-022-rumble-fixture-check/](CAP-022-rumble-fixture-check/README.md)
 - [CAP-023-rumble-legacy-client-import/](CAP-023-rumble-legacy-client-import/README.md)
 - [CAP-024-rumble-command-line/](CAP-024-rumble-command-line/README.md)
+- [CAP-025-classic-robots-through-the-bridge/](CAP-025-classic-robots-through-the-bridge/README.md)
 <!-- clue:index:end -->

@@ -4,6 +4,7 @@ import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onBotDirConfig
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onDebugConfig
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onServerConfig
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onSetupRules
+import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onClassicRobots
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onShowServerLog
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onReplayFromFile
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onStartBattle
@@ -68,6 +69,9 @@ object Menu : JMenuBar() {
             addNewMenuItem("item.replay_from_file", onReplayFromFile).apply {
                 mnemonic = KeyEvent.VK_F
                 accelerator = ctrlDown(KeyEvent.VK_O)
+            }
+            addNewMenuItem("item.classic_robots", onClassicRobots).apply {
+                mnemonic = KeyEvent.VK_C
             }
             addSeparator()
             addNewMenuItem("item.setup_rules", onSetupRules).apply {

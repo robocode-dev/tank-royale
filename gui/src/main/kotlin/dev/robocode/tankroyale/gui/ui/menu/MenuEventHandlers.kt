@@ -3,6 +3,7 @@ package dev.robocode.tankroyale.gui.ui.menu
 import dev.robocode.tankroyale.gui.settings.ServerSettings
 import dev.robocode.tankroyale.gui.ui.Messages
 import dev.robocode.tankroyale.gui.ui.about.AboutBox
+import dev.robocode.tankroyale.gui.ui.bridge.ClassicRobotsDialog
 import dev.robocode.tankroyale.gui.ui.config.BotRootDirectoriesConfigDialog
 import dev.robocode.tankroyale.gui.ui.config.DebugConfigDialog
 import dev.robocode.tankroyale.gui.ui.config.ServerConfigDialog
@@ -41,6 +42,9 @@ object MenuEventHandlers {
         MenuEventTriggers.apply {
             onSetupRules.on(this) {
                 SetupRulesDialog.isVisible = true
+            }
+            onClassicRobots.on(this) {
+                ClassicRobotsDialog.open()
             }
             onStartBattle.on(this) {
                 startBattle()
