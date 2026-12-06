@@ -9,6 +9,7 @@ title: Verify and activate public Rumble startup checks
 - [x] Record the report-only public rollout criterion before changing workflow behavior (RBC-054).
 - [x] Prepare the report-only public workflow and run its shell against the public catalog locally (RBC-054).
 - [x] Deploy the report-only workflow and verify it on GitHub (RBC-054).
+- [x] Prepare and test public availability publication and owner notices locally (RBC-055 and RBC-056).
 - [ ] Confirm the public merge rule rejects stale catalog branches before enabling publication.
 - [ ] Verify image dispatch, the monthly schedule, and the publication and notification safeguards before closing the milestone.
 
@@ -19,3 +20,5 @@ The public catalog candidate `7140e6b` runs the previously verified checker from
 After [public catalog PR #42](https://github.com/robocode-dev/rumble-bots/pull/42) merged, the [hosted manual check](https://github.com/robocode-dev/rumble-bots/actions/runs/47665361884) resolved client 0.5.1 and retained a report for catalog commit `7343669ae8eacc9fcfb887315e5e316b5a625005`. Both reference checks and all 12 active entries passed, and the published catalog blob stayed unchanged. Verification of the public monthly schedule and direct client release dispatch remains open.
 
 The client workflow was integrated as `99445d0` and enabled with a separate Actions credential for the public repository. A [manual replay with that credential and the existing 0.5.1 digest](https://github.com/robocode-dev/rumble-bots/actions/runs/47667130118) passed both reference checks and all 12 active entries. The retained report pinned the supplied digest, and the catalog blob was unchanged. This exercised the dispatch operation without publishing another image. The release job itself remains to be observed.
+
+Public catalog candidate `0b487d4` prepares reversible startup holds, subsequent checks of held entries, and one owner issue per bot version. The 113-test suite passed with two skips. A fixture replay against the 17-entry public snapshot passed Rumble Data catalog normalization during a hold and restored the original catalog exactly after recovery. GitHub currently reports that the bot moderation rule permits an out-of-date branch. The candidate requires the stricter rule and explicit configuration before it can publish an availability update or send owner notices. Platform-wide failure blocks publication and appears in the failed workflow log. A separate public maintainer issue has yet to be verified. No public catalog entry or owner issue was changed.
