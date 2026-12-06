@@ -1976,6 +1976,8 @@ events:
     - {id: M-043, kind: numeric, state: live, prefix: M, component: "43"}
     - {id: M-044, kind: numeric, state: live, prefix: M, component: "44"}
     - {id: CH-125-tasks, kind: opaque, state: live}
+    - {id: CH-125, kind: numeric, state: retired, prefix: CH, component: "125"}
+    - {id: CH-125-tasks, kind: opaque, state: retired}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}
