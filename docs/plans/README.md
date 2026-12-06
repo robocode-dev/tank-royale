@@ -18,4 +18,5 @@ Every change proposal names the plan item it serves, or explicitly declares itse
 - [P-004 — Rumble hardening](P-004-rumble-hardening.md) · `completed` — Follow-up hardening for the Tank Royale Rumble launched by P-003, which closed as `completed` when its sixth milestone landed.
 - [P-005 — TypeScript bot console output reaches the GUI](P-005-typescript-bot-console-output.md) · `completed` — TypeScript console output reaches the GUI with cross-platform capture evidence.
 - [P-007 — Simple Rumble participation, public Beta, and isolated development testing](P-007-rumble-participation.md) · `active` — This campaign serves bot authors, computing-time contributors, and the maintainer who tests Rumble.
+- [P-008 — Automated desktop GUI tests](P-008-automated-desktop-gui-tests.md) · `draft` — Give maintainers a repeatable way to catch regressions in the desktop workflows people use to start battles and participate in Rumble.
 <!-- clue:index:end -->
