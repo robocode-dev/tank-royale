@@ -1,5 +1,6 @@
 package dev.robocode.tankroyale.server.connection
 
+import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import dev.robocode.tankroyale.schema.TeamMessage
@@ -40,6 +41,29 @@ internal object TeamMessagePolicy {
             return "A batch recipient does not support team-message-batch-v1"
         }
         return null
+    }
+
+    /**
+     * Whether [messages], already validated intent by intent, together fit within one turn's limits on
+     * packets, logical messages and the UTF-8 bytes of their compact array.
+     */
+    fun withinTurnLimits(messages: List<dev.robocode.tankroyale.server.model.TeamMessage>): Boolean {
+        if (messages.size > MAX_NUMBER_OF_TEAM_MESSAGES_PER_TURN) return false
+        val array = JsonArray()
+        messages.forEach { message ->
+            array.add(JsonObject().apply {
+                addProperty("message", message.message)
+                addProperty("messageType", message.messageType)
+                message.receiverId?.let { addProperty("receiverId", it.value) }
+            })
+        }
+        if (array.toString().toByteArray(StandardCharsets.UTF_8).size > MAX_TEAM_MESSAGES_BYTES_PER_TURN) return false
+        val logicalMessageCount = messages.sumOf { message ->
+            if (message.messageType == BATCH_MESSAGE_TYPE) {
+                JsonParser.parseString(message.message).asJsonObject.getAsJsonArray("messages").size()
+            } else 1
+        }
+        return logicalMessageCount <= MAX_LOGICAL_TEAM_MESSAGES_PER_TURN
     }
 
     fun validate(intent: JsonObject) {

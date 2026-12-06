@@ -54,6 +54,7 @@ export default withMermaid(defineConfig({
           { text: 'Setting up and Starting a Battle', link: '/articles/gui-battle-setup' },
           { text: 'Viewing Battles and Bot State', link: '/articles/gui-battle-view' },
           { text: 'Recording and Replaying Battles', link: '/articles/gui-recording-and-replay' },
+          { text: 'Classic Robocode Robots', link: '/articles/gui-classic-robots' },
           { text: 'Configuring the GUI', link: '/articles/gui-configuration' },
         ]
       },

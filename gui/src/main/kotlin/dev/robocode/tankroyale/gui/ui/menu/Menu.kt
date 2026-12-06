@@ -4,6 +4,10 @@ import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onBotDirConfig
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onDebugConfig
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onServerConfig
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onSetupRules
+import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onClassicGuide
+import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onClassicImport
+import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onClassicReport
+import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onClassicUpdate
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onShowServerLog
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onReplayFromFile
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onStartBattle
@@ -20,6 +24,9 @@ import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onRumbleContribute
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onRumbleDownload
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onRumbleGetStarted
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onRumbleHelp
+import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onRumbleReport
+import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onRumbleSuggest
+import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onClassicSuggest
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onRumbleMyBots
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onRumbleRankings
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onRumbleResults
@@ -48,6 +55,7 @@ object Menu : JMenuBar() {
         setupBattleMenu()
         setupServerMenu()
         setupConfigMenu()
+        setupClassicMenu()
         setupRumbleMenu()
         setupHelpMenu()
 
@@ -135,6 +143,38 @@ object Menu : JMenuBar() {
         })
     }
 
+    /** The Classic menu: robots written for Classic Robocode, brought in through the Robocode API bridge. */
+    private fun setupClassicMenu() {
+        add(JMenu(MenuTitles.get("menu.classic")).apply {
+            mnemonic = KeyEvent.VK_L
+            addNewMenuItem("item.classic_import", onClassicImport).apply {
+                mnemonic = KeyEvent.VK_I
+            }
+            addNewMenuItem("item.classic_update", onClassicUpdate).apply {
+                mnemonic = KeyEvent.VK_U
+            }
+            addNewMenuItem("item.classic_guide", onClassicGuide).apply {
+                mnemonic = KeyEvent.VK_G
+            }
+            addSeparator()
+            add(feedbackMenu(onClassicReport, onClassicSuggest))
+        })
+    }
+
+    /**
+     * A Feedback submenu like the Help menu's, with Report a Problem... and Suggest a New Feature..., for the area of
+     * the menu it is in, so feedback is found in the same place in every menu that has its own form.
+     */
+    private fun feedbackMenu(onReport: MenuEvent, onSuggest: MenuEvent) = JMenu(MenuTitles.get("menu.feedback")).apply {
+        mnemonic = KeyEvent.VK_F
+        addNewMenuItem("item.report_problem", onReport).apply {
+            mnemonic = KeyEvent.VK_R
+        }
+        addNewMenuItem("item.suggest_feature", onSuggest).apply {
+            mnemonic = KeyEvent.VK_S
+        }
+    }
+
     /** The Rumble menu, with every entry of the mockups. */
     private fun setupRumbleMenu() {
         add(JMenu(MenuTitles.get("menu.rumble")).apply {
@@ -172,6 +212,8 @@ object Menu : JMenuBar() {
             addNewMenuItem("item.rumble_help", onRumbleHelp).apply {
                 mnemonic = KeyEvent.VK_H
             }
+            addSeparator()
+            add(feedbackMenu(onRumbleReport, onRumbleSuggest))
         })
     }
 

@@ -1,9 +1,16 @@
 ## [1.5.1] - 2026-12-02 - Packaging fixes and refreshed logo
 
+### ✨ Features
+
+- GUI: A new **Classic** menu brings robots written for Classic Robocode into Tank Royale through the [Robocode API bridge](https://github.com/robocode-dev/robocode-api-bridge). It downloads and checks the bridge when you ask, imports a folder of robot jars or a Classic Robocode installation, adds the imported robots to the bot root directories, and opens the bridge's problem form prefilled for a robot that fails. The menu also checks for a newer bridge and opens the bridge's guide.
+- GUI: The Rumble and Classic menus end with a **Feedback** submenu like the Help menu's, with **Report a Problem...** and **Suggest a New Feature...** for the Rumble and for the Robocode API bridge.
+
 ### 🐞 Bug Fixes
 
+- GUI: The bot folders in New Battle show every bot's folder name again. A bot whose path was shorter than the longest one in the list was scrolled out of view and looked missing.
 - The desktop app and Battle Runner now include the files they need to start battles when built from a clean checkout. The desktop app also includes the Bot API packages used by Download bots.
 - The Rumble command-line tool now includes its battle worker and Python Bot API when built from a clean checkout.
+- Server: A team message is no longer lost when a bot sends its intent too late for a turn and its next intent reaches the server before the following turn. The server kept only the newest intent's team messages, and every Bot API sends that list with each intent, so the late messages were dropped without an error. Bots that skip turns now still reach their teammates, as in Classic Robocode, within the per-turn team-message limits; the server logs a warning when it must drop messages beyond them.
 - Rumble: A contribution session no longer puts a bot or team into a game format it has not declared, such as a 1v1-only bot into melee. The Rumble refused the result of every such battle.
 
 ### 🔧 Changes
