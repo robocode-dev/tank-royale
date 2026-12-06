@@ -437,7 +437,7 @@ Feature: rumble-bot-catalog — Rumble bot catalog
     Given the operator enables publication for a development recheck and GitHub requires an up-to-date branch at merge
     When the complete report for the current catalog supports a startup hold or clears one
     Then a separate job recomputes and publishes the change through a verified catalog-only pull request without changing source versions, ownership or historical entries
-    And an unchanged catalog, a test drill, an incomplete report, a safeguard stop or a changed base cannot publish a catalog change
+    And an unchanged catalog, the platform-alert drill, an incomplete report, a safeguard stop or a changed base cannot publish a catalog change
 
   @RBC-052 @draft
   Scenario: A confirmed startup hold notifies the affected bot owner once
@@ -446,7 +446,8 @@ Feature: rumble-bot-catalog — Rumble bot catalog
     When the workflow checks for an earlier notice for that bot version
     Then it creates one issue for the catalog owner with the image, runtime versions, reproduction command, failure code and sanitized startup evidence
     And it identifies the last retained successful image and runtime versions when available
-    And retries, earlier notices for the same version, dependency-only holds, and test drills do not send another owner notice
+    And retries, earlier notices for the same version and dependency-only holds do not send another owner notice
+    And a drill sends a separate test notice only when the affected owner explicitly requests one for that drill identifier
 
   @RBC-053 @draft
   Scenario: Published client images and the monthly schedule trigger development rechecks
