@@ -20,6 +20,12 @@ Each bot entry contains `name`, `version`, `platform`, `path`, `sourceHash`, `ow
 
 The catalog schema is additive within a schema version: readers ignore fields they do not understand, while a breaking structural change requires a new `schemaVersion`. Readers treat an absent `teamMembers` field as an empty list for compatibility. A client verifies every selected entry's source-tree hash after obtaining the cataloged source and must reject a mismatch.
 
+## Automatic startup rechecks
+
+The public catalog workflow rechecks bot startup monthly and when the Rumble client publishes an image. It pins the catalog commit and image digest in the retained report. Two startup failures in one run put a bot on hold. The entry stays in the catalog with status `inactive` and an `inactiveReason`, and its prior results remain in the ranking history. Later checks include held entries. A successful check clears the hold, and a team returns when both members and the team itself pass.
+
+The workflow checks the current catalog and the client image digest immediately before preparing the availability pull request. GitHub requires the update branch to be current with main and the moderation check to pass. GHCR can publish a newer image between the digest check and the merge. The draft criterion for preventing publication from an outdated report stays unverified for that interval. When a platform-wide failure on a new or unverified image trips the safeguard, the workflow blocks publication and opens an issue for the moderators with the digest, failure counts, and a link to the report. An individual startup hold can open one owner issue per bot version after the public catalog confirms the hold.
+
 ## Runnable submission starters
 
 The bot repository's `templates/` directory sits outside the active `bots/` tree. Individual starters contain matching configuration and launcher names, an official API source entry point and pinned dependency declarations. Authors copy and rename those inputs; JSON-only TwinDuel starters contain two explicit active member identities and no source or launchers. Shell scripts are committed executable, including when prepared on Windows.

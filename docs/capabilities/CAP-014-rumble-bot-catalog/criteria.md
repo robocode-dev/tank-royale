@@ -457,4 +457,30 @@ Feature: rumble-bot-catalog — Rumble bot catalog
     Then the development workflow checks every active entry using one immutable digest from the published client package
     And only a report for the current recommended image and current catalog can automatically publish availability changes
     And the reference checks and platform failure safeguard still apply
+
+  @RBC-054 @draft
+  Scenario: The public rollout checks the catalog without publishing availability changes
+    Test-type: Integration
+    Given the public catalog check operates in report-only mode
+    When the monthly schedule fires or a maintainer or the client publication workflow dispatches a check
+    Then it retains the outcome for every active entry at one exact catalog revision and one published client image digest
+    And a failed or incomplete check is visible in the workflow result
+    And the check cannot change the published catalog or notify bot owners
+
+  @RBC-055 @draft
+  Scenario: Verified public startup checks publish temporary holds and recoveries
+    Test-type: Integration
+    Given public availability publication is enabled and GitHub requires an up-to-date branch at merge
+    When the complete report for the current catalog and recommended image supports a temporary hold or recovery
+    Then a separate job publishes the verified availability changes while preserving source versions, ownership and history
+    And a safeguard stop, incomplete report, stale base or outdated image cannot change availability
+    And catalog regeneration preserves existing startup holds and permanent exclusions
+
+  @RBC-056 @draft
+  Scenario: Public startup holds notify affected owners once per bot version
+    Test-type: Integration
+    Given a repeated startup failure is reflected as a direct hold in the public catalog
+    When the notification workflow checks the current entry and its notice history
+    Then it sends the owner one issue with the image, runtime details and sanitized diagnostic evidence
+    And retries and dependency-only holds do not send another owner notice
 ```
