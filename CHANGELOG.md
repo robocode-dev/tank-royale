@@ -1,4 +1,4 @@
-## [1.5.1] - 2026-12-02 - Packaging fixes and refreshed logo
+## [1.5.1] - 2026-12-02 - Classic Robocode robots and reliable team messages
 
 ### ✨ Features
 
