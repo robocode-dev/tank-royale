@@ -12,11 +12,15 @@ You are executing the Tank Royale release workflow. Follow these phases exactly,
 
 Announce each step clearly before executing it.
 
-## Phase 0 — Prepare the version (only when `VERSION` is already released)
+## Version selection
 
-Read `VERSION` and the latest tag (`git describe --tags --abbrev=0`). If `v<VERSION>` is already that tag, the version is
-already released and the next number must be chosen. **Ask the maintainer for the new number** (recommend a minor bump for a new
-feature, a patch bump for fixes only), then do all of this and commit it as one change, pushed only when the maintainer says push:
+Tank Royale uses [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html). Use a major bump for incompatible public API changes, a minor bump for backward-compatible new functionality or public API deprecations, and a patch bump for backward-compatible fixes only. Tank Royale counts new user-facing desktop functionality in the minor-version decision.
+
+Compare the full release contents with the latest stable release, even if `VERSION` already contains an unpublished number. If the planned release contents change, check the selected number again before publishing any artifacts.
+
+## Phase 0 — Prepare the version when needed
+
+Read `VERSION` and the latest stable release tag. If that version is already released or the prepared number does not fit the release contents, **ask the maintainer for the version number** using the guidance above. Once agreed, complete these steps and commit them as one change. Push only when the maintainer asks.
 
 1. Write the new number to `VERSION` (one line).
 2. Run `./gradlew :bot-api:typescript:syncVersion`, which stamps `bot-api/typescript/package.json` and `src/version.ts`.
@@ -395,7 +399,7 @@ Next steps:
   1. Monitor the create-release workflow: https://github.com/robocode-dev/tank-royale/actions/workflows/create-release.yml
   2. Once the workflow completes, review the draft release on GitHub
   3. Verify platform installers are attached (Windows, Linux, macOS)
-  4. Publish the release when ready
+  4. Publish the release when ready. For a stable version, verify that GitHub shows it as a regular release. The installer workflow can publish a draft while leaving its prerelease flag set.
   5. Decide whether the Rumble must move, as in .agents/instructions/rumble-rollout.md:
      only when the engine behavior version changed, a change the container needs is in the
      release, or the maintainer says so (then: rumble-client image, moderation image, engine
