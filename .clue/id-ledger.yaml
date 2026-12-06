@@ -1943,6 +1943,8 @@ events:
     - {id: CH-124, kind: numeric, state: live, prefix: CH, component: "124"}
     - {id: CH-124-tasks, kind: opaque, state: live}
     - {id: RBC-054, kind: numeric, state: reserved, prefix: RBC, component: "54"}
+    - {id: RBC-055, kind: numeric, state: reserved, prefix: RBC, component: "55"}
+    - {id: RBC-056, kind: numeric, state: reserved, prefix: RBC, component: "56"}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}
