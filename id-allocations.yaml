@@ -1970,6 +1970,26 @@ claims:
       state: reserved
       prefix: M
       component: "40"
+    - id: M-041
+      kind: numeric
+      state: reserved
+      prefix: M
+      component: "41"
+    - id: M-042
+      kind: numeric
+      state: reserved
+      prefix: M
+      component: "42"
+    - id: M-043
+      kind: numeric
+      state: reserved
+      prefix: M
+      component: "43"
+    - id: M-044
+      kind: numeric
+      state: reserved
+      prefix: M
+      component: "44"
     - id: OQ-001
       kind: numeric
       state: reserved
@@ -5111,11 +5131,11 @@ high-water:
       state: reserved
       prefix: OQ
       component: "9"
-    - id: P-007
+    - id: P-008
       kind: numeric
       state: reserved
       prefix: P
-      component: "7"
+      component: "8"
     - id: PBA-013
       kind: numeric
       state: reserved
