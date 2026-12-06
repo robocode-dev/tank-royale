@@ -457,4 +457,13 @@ Feature: rumble-bot-catalog — Rumble bot catalog
     Then the development workflow checks every active entry using one immutable digest from the published client package
     And only a report for the current recommended image and current catalog can automatically publish availability changes
     And the reference checks and platform failure safeguard still apply
+
+  @RBC-054 @draft
+  Scenario: The public rollout checks the catalog without publishing availability changes
+    Test-type: Integration
+    Given the public catalog check operates in report-only mode
+    When the monthly schedule fires or a maintainer or the client publication workflow dispatches a check
+    Then it retains the outcome for every active entry at one exact catalog revision and one published client image digest
+    And a failed or incomplete check is visible in the workflow result
+    And the check cannot change the published catalog or notify bot owners
 ```
