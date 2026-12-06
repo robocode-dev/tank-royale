@@ -2050,6 +2050,11 @@ claims:
       state: reserved
       prefix: P
       component: "7"
+    - id: P-008
+      kind: numeric
+      state: reserved
+      prefix: P
+      component: "8"
     - id: PBA-001
       kind: numeric
       state: reserved
@@ -5051,11 +5056,11 @@ high-water:
       state: reserved
       prefix: CAP
       component: "25"
-    - id: CH-124
+    - id: CH-125
       kind: numeric
       state: reserved
       prefix: CH
-      component: "124"
+      component: "125"
     - id: CRB-006
       kind: numeric
       state: reserved
