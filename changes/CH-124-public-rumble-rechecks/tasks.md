@@ -6,9 +6,12 @@ links: [CH-124]
 title: Verify and activate public Rumble startup checks
 ---
 
-- [ ] Record the public rollout criteria before changing workflow behavior.
-- [ ] Adapt the verified development workflow and exercise a read-only check on the public catalog.
+- [x] Record the report-only public rollout criterion before changing workflow behavior (RBC-054).
+- [x] Prepare the report-only public workflow and run its shell against the public catalog locally (RBC-054).
+- [ ] Deploy the report-only workflow and verify it on GitHub (RBC-054).
 - [ ] Confirm the public merge rule rejects stale catalog branches before enabling publication.
 - [ ] Verify image dispatch, the monthly schedule, and the publication and notification safeguards before closing the milestone.
 
 A local read-only run used the development recheck implementation to verify public catalog commit `4438e35d1ac82e0aef3b8f4aec3e17e2b1bc2ff7` with Rumble client 0.5.1 at `sha256:720e73dac0b8e95265c474ba61ce741fb0203c8a7371ae349b16192e96793447`. Both reference checks and all 12 active entries passed. The public catalog still had blob `7a1dc15e15de34b03a211bbb926f54e28b1ed445` after the run. The public workflow itself remains to be implemented and verified.
+
+The local public catalog candidate `7140e6b` runs the previously verified checker from a pinned test repository revision. Its monthly path resolved the current GHCR image and passed both references and all 12 public catalog entries. Fixtures rejected malformed digests, missing or duplicate verdicts, reference failures and failed bot checks. Completed reports are retained even when the outcome fails. Client candidate `3749aea` requests the public report with the exact published digest. Its shell fixtures verified the target, digest validation and missing-credential failure. GitHub verification remains pending deployment of the public workflow and configuration of the client dispatch credential.
