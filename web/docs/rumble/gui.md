@@ -19,6 +19,7 @@ Everything you need for the Rumble is in the **Rumble** menu of the Tank Royale 
 | **Rankings** | Opens the [live dashboard](https://robocode-dev.github.io/rumble-data/) in your browser | No |
 | **GitHub Account** | Signs you in and out | |
 | **Help** | Opens these pages in your browser | No |
+| **Feedback** | Opens the Rumble feedback form for a problem or feature suggestion | No, to open the form |
 
 ## Get started
 
@@ -56,4 +57,6 @@ The client ID names your computer in the results you send. Your sign-in is kept 
 
 ## Feedback
 
-**Help > Feedback** opens a problem report or a feature request on GitHub, and **Get started > Give feedback** opens the Rumble feedback form.
+Choose **Rumble > Feedback > Report a Problem...** if something went wrong, or **Rumble > Feedback > Suggest a New Feature...** if you have an idea. Both open the [Rumble feedback form](https://github.com/robocode-dev/tank-royale/issues/new?template=rumble_feedback.yml) in your browser with the matching category selected. **Rumble > Get started > Give feedback** opens the same form so you can choose a category yourself.
+
+GitHub sign-in is required to submit the form. Keep tokens, sign-in codes and other secrets out of your feedback. For general Tank Royale feedback, use **Help > Feedback**.

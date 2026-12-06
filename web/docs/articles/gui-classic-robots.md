@@ -2,6 +2,13 @@
 
 Robots written for Classic Robocode can fight in Tank Royale through the [Robocode API bridge](https://github.com/robocode-dev/robocode-api-bridge). The bridge turns a compiled Classic robot jar into a Tank Royale bot, and the robot then runs through a reproduction of the Classic robot API, so it does not need to be changed or recompiled.
 
+
+<ThemeImage
+  dark-src="/images/gui/dark/classic-menu.png"
+  light-src="/images/gui/light/classic-menu.png"
+  alt="The Classic menu with import, update, guide and feedback commands"
+/>
+
 ## What you need
 
 - A full JDK 11 or newer. The bridge's bots start as Java source, which needs the compiler that only a JDK has; a Java runtime (JRE) alone is not enough. Tank Royale uses the Java in `JAVA_HOME` when it is set, otherwise `java` on the path.
@@ -9,11 +16,48 @@ Robots written for Classic Robocode can fight in Tank Royale through the [Roboco
 
 ## Import your robots
 
-1. Choose **Classic > Import Robots...**.
-2. Press **Install Bridge...** the first time. Tank Royale asks GitHub for the bridge's releases, shows the size of the newest and asks before it downloads it. It checks the file's size, SHA-256 and version before it keeps it, and it keeps the newest bridge that supports this version of Tank Royale. **Check for Update...** on the screen, or **Classic > Check for Bridge Update...**, fetches a newer bridge later in the same way and then imports your robots again, so they all use the new bridge; what they have learned is kept.
-3. Choose the folder of robot jars or the Classic Robocode installation, and press **Import**.
+### Open the import dialog
+
+Choose **Classic > Import Robots...**.
+
+<ThemeImage
+  dark-src="/images/gui/dark/classic-import.png"
+  light-src="/images/gui/light/classic-import.png"
+  alt="The Classic Robocode Robots dialog before installing the bridge"
+/>
+
+### Install or update the bridge
+
+Press **Install Bridge...** the first time. Tank Royale asks GitHub for the newest bridge compatible with this version of Tank Royale and shows the download size before you confirm. It checks the file size, SHA-256 and version before keeping the download.
+
+<ThemeImage
+  dark-src="/images/gui/dark/classic-bridge-confirmation.png"
+  light-src="/images/gui/light/classic-bridge-confirmation.png"
+  alt="Confirmation showing the bridge version and download size"
+/>
+
+To update later, use **Check for Update...** in the dialog or **Classic > Check for Bridge Update...**. The update uses the same confirmation dialog. Tank Royale imports your existing robots again so that they use the new bridge and retain what they have learned.
+
+### Choose a folder and import
+
+Press **Browse...** and select the folder of robot JARs or the Classic Robocode installation. You can also enter the folder path directly. Then press **Import**.
+
+<ThemeImage
+  dark-src="/images/gui/dark/classic-folder-picker.png"
+  light-src="/images/gui/light/classic-folder-picker.png"
+  alt="The Robot folder picker with an example folder selected"
+/>
+
+### Review the results
 
 The table shows each robot jar's result: imported, already imported, or failed with the reason. Tank Royale adds its folder of imported robots to the bot root directories, so the robots appear among the bots when you start a battle. Importing the same folder again updates the robots and keeps what they have learned.
+
+
+<ThemeImage
+  dark-src="/images/gui/dark/classic-import-results.png"
+  light-src="/images/gui/light/classic-import-results.png"
+  alt="The import results table showing two successfully imported sample robots"
+/>
 
 A team jar becomes a team entry with its members. Select the team entry in the battle dialog to let the members play as a team.
 

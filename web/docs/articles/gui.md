@@ -14,6 +14,7 @@ Use this page as the entry point for the GUI documentation:
 - [Setting up and starting a battle](gui-battle-setup.md)
 - [Viewing battles and bot state](gui-battle-view.md)
 - [Recording and replaying battles](gui-recording-and-replay.md)
+- [Classic Robocode robots](gui-classic-robots.md)
 - [Configuring the GUI](gui-configuration.md)
 - [The Rumble in the GUI](../rumble/gui.md)
 
@@ -28,6 +29,10 @@ When launching the GUI, you are greeted by the start window:
 />
 
 The menu bar at the top provides quick access to the main tasks, such as starting a new battle with `Ctrl+B`.
+
+## Classic
+
+Use **Classic > Import Robots...** to bring Classic Robocode robots into Tank Royale with the Robocode API Bridge. **Check for Bridge Update...** checks for a newer compatible bridge, and **Bridge Guide** opens the bridge documentation. Use **Classic > Feedback** to report a bridge problem or suggest a feature. See [Classic Robocode robots](gui-classic-robots.md) for the Java requirements and import steps.
 
 ## Rumble
 
