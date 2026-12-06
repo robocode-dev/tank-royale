@@ -350,4 +350,111 @@ Feature: rumble-bot-catalog — Rumble bot catalog
     When it is validated
     Then the template's project passes, and each broken rule is reported with a stable code, the file it concerns and a change that fixes it
     And a file that changes how the bot is built or restored, such as `global.json`, is not reported, because the staged copy leaves it out
+
+  @RBC-042 @draft
+  Scenario: A catalog recheck pins its active bot versions and runtime image
+    Test-type: Integration
+    Given a committed development catalog with active and inactive entries and the digest of a Rumble client image
+    When the maintainer prepares a catalog recheck
+    Then the manifest names the catalog commit, its source commit, the image digest, and each active version with its path, expected source hash and team members
+    And subsequent catalog changes do not change a manifest generated from that same commit
+    And an invalid or unavailable catalog snapshot or a mutable image reference yields no manifest
+
+  @RBC-043 @draft
+  Scenario: A read-only catalog recheck records isolated startup outcomes for individual bots
+    Test-type: Integration
+    Given the active bot manifest, its source commit and its pinned Rumble client image
+    When the maintainer runs a read-only startup check
+    Then moderation verifies each individual bot's source hash and runs its isolated startup battle on that image after a successful reference battle
+    And the report separates failed bot battles from infrastructure failures, and individual battles do not establish team results
+    And no catalog status changes or owner notifications are sent
+
+  @RBC-044 @draft
+  Scenario: A catalog recheck starts both pinned members of a TwinDuel team
+    Test-type: Integration
+    Given a pinned active team with two member identities and a pinned Rumble image with TwinDuel support
+    When the read-only recheck runs the team against reference bots with disjoint identities
+    Then it verifies the team and member source hashes and reports a pass only when the team completes a TwinDuel round
+    And a team with two copies of one member retains both roster positions
+    And an invalid roster or failed TwinDuel reference check yields no team startup verdict
+
+  @RBC-045 @draft
+  Scenario: A startup failure must recur in the same recheck
+    Test-type: Integration
+    Given a pinned individual bot or team whose reference check passed
+    When the entry's startup battle fails
+    Then moderation retries once with the same verified source and image in a fresh container
+    And the report lists the attempts and reports failure only if both battles fail
+    And an infrastructure error stops the entry check without a bot failure verdict
+
+  @RBC-046 @draft
+  Scenario: Confirmed startup results change catalog availability without removing history
+    Test-type: Integration
+    Given a complete trusted report for the pinned current catalog and image
+    When the catalog candidate is generated
+    Then a version that failed both startup battles becomes inactive and dependent teams are ineligible
+    And an inactive version remains available for rechecking and a successful check clears its startup hold
+    And catalog regeneration retains a direct startup hold until the same version or its replacement passes
+    And stale, partial or contradictory reports are refused, and infrastructure failures leave direct holds unchanged
+    And existing retirement, disqualification, ownership and result history are retained
+
+  @RBC-047 @draft
+  Scenario: A cluster of startup failures blocks catalog changes after an image change
+    Test-type: Integration
+    Given a complete trusted recheck report for a pinned image and the digest of the previous image if known
+    When the image is different or the previous image is unknown and at least two active individual bots on one platform fail twice, covering at least half of its active individuals
+    Then no catalog candidate is emitted and the command reports the affected platforms and failure counts for the maintainer
+    And team outcomes, already inactive versions and infrastructure errors do not count as active bot failures
+    And an unchanged image or a report below the threshold can still produce a catalog candidate
+
+  @RBC-048 @draft
+  Scenario: The development workflow alerts its operator when an image fails a platform check
+    Test-type: Integration
+    Given a manual run on the development bot repository's default branch
+    When the read-only recheck reports a platform failure cluster
+    Then a separate Issues job opens an alert for the configured maintainer or dispatch operator with the image, platform counts and workflow URL
+    And an ordinary candidate or an unrelated recheck failure does not open a platform alert
+    And neither job can publish catalog changes
+
+  @RBC-049 @draft
+  Scenario: A failed development reference check alerts the operator
+    Test-type: Integration
+    Given a manual run on the development bot repository's default branch
+    When the individual or TwinDuel reference check fails
+    Then the run stops before returning a catalog candidate and the Issues job opens a reference-check alert with the image, failed reference checks and run link
+    And the alert attributes the failure to the reference check and gives no bot failure verdict
+
+  @RBC-050 @draft
+  Scenario: A hosted development recheck keeps its completed report
+    Test-type: Integration
+    Given the development workflow has finished writing the recheck report
+    When candidate evaluation succeeds or fails
+    Then the workflow retains the report as a downloadable artifact with the pinned revisions, image, bot versions and attempt outcomes
+
+  @RBC-051 @draft
+  Scenario: The development recheck publishes temporary inactivity and recovery
+    Test-type: Integration
+    Given the operator enables publication for a development recheck and GitHub requires an up-to-date branch at merge
+    When the complete report for the current catalog supports a startup hold or clears one
+    Then a separate job recomputes and publishes the change through a verified catalog-only pull request without changing source versions, ownership or historical entries
+    And an unchanged catalog, the platform-alert drill, an incomplete report, a safeguard stop or a changed base cannot publish a catalog change
+
+  @RBC-052 @draft
+  Scenario: A confirmed startup hold notifies the affected bot owner once
+    Test-type: Integration
+    Given the development workflow has confirmed a repeated startup failure and the same version has a direct hold in the published catalog
+    When the workflow checks for an earlier notice for that bot version
+    Then it creates one issue for the catalog owner with the image, runtime versions, reproduction command, failure code and sanitized startup evidence
+    And it identifies the last retained successful image and runtime versions when available
+    And retries, earlier notices for the same version and dependency-only holds do not send another owner notice
+    And a drill sends a separate test notice only when the affected owner explicitly requests one for that drill identifier
+
+  @RBC-053 @draft
+  Scenario: Published client images and the monthly schedule trigger development rechecks
+    Test-type: Integration
+    Given the development recheck is connected to client image publication
+    When the client publishes an image or the monthly schedule fires
+    Then the development workflow checks every active entry using one immutable digest from the published client package
+    And only a report for the current recommended image and current catalog can automatically publish availability changes
+    And the reference checks and platform failure safeguard still apply
 ```

@@ -1882,6 +1882,30 @@ events:
     - {id: PDR-020, kind: numeric, state: live, prefix: PDR, component: "20"}
     - {id: PDR-019, kind: numeric, state: retired, prefix: PDR, component: "19"}
     - {id: CH-121, kind: numeric, state: reserved, prefix: CH, component: "121"}
+    - {id: RBC-042, kind: numeric, state: reserved, prefix: RBC, component: "42"}
+    - {id: CH-121, kind: numeric, state: live, prefix: CH, component: "121"}
+    - {id: CH-121-tasks, kind: opaque, state: live}
+    - {id: RBC-042, kind: numeric, state: live, prefix: RBC, component: "42"}
+    - {id: RBC-043, kind: numeric, state: reserved, prefix: RBC, component: "43"}
+    - {id: RBC-043, kind: numeric, state: live, prefix: RBC, component: "43"}
+    - {id: RBC-044, kind: numeric, state: reserved, prefix: RBC, component: "44"}
+    - {id: RBC-044, kind: numeric, state: live, prefix: RBC, component: "44"}
+    - {id: RBC-045, kind: numeric, state: reserved, prefix: RBC, component: "45"}
+    - {id: RBC-045, kind: numeric, state: live, prefix: RBC, component: "45"}
+    - {id: RBC-046, kind: numeric, state: reserved, prefix: RBC, component: "46"}
+    - {id: RBC-046, kind: numeric, state: live, prefix: RBC, component: "46"}
+    - {id: RBC-047, kind: numeric, state: reserved, prefix: RBC, component: "47"}
+    - {id: RBC-047, kind: numeric, state: live, prefix: RBC, component: "47"}
+    - {id: RBC-048, kind: numeric, state: reserved, prefix: RBC, component: "48"}
+    - {id: RBC-048, kind: numeric, state: live, prefix: RBC, component: "48"}
+    - {id: RBC-049, kind: numeric, state: reserved, prefix: RBC, component: "49"}
+    - {id: RBC-050, kind: numeric, state: reserved, prefix: RBC, component: "50"}
+    - {id: CH-122, kind: numeric, state: reserved, prefix: CH, component: "122"}
+    - {id: PRO-016, kind: numeric, state: reserved, prefix: PRO, component: "16"}
+    - {id: RBC-051, kind: numeric, state: reserved, prefix: RBC, component: "51"}
+    - {id: RBC-052, kind: numeric, state: reserved, prefix: RBC, component: "52"}
+    - {id: CAP-025, kind: numeric, state: reserved, prefix: CAP, component: "25"}
+    - {id: CH-123, kind: numeric, state: reserved, prefix: CH, component: "123"}
     - {id: CH-122, kind: numeric, state: reserved, prefix: CH, component: "122"}
     - {id: RBC-042, kind: numeric, state: reserved, prefix: RBC, component: "42"}
     - {id: RBC-043, kind: numeric, state: reserved, prefix: RBC, component: "43"}
@@ -1907,6 +1931,7 @@ events:
     - {id: CRB-004, kind: numeric, state: reserved, prefix: CRB, component: "4"}
     - {id: CRB-005, kind: numeric, state: reserved, prefix: CRB, component: "5"}
     - {id: CRB-006, kind: numeric, state: reserved, prefix: CRB, component: "6"}
+    - {id: RBC-053, kind: numeric, state: reserved, prefix: RBC, component: "53"}
     - {id: CRB-001, kind: numeric, state: live, prefix: CRB, component: "1"}
     - {id: CRB-002, kind: numeric, state: live, prefix: CRB, component: "2"}
     - {id: CRB-003, kind: numeric, state: live, prefix: CRB, component: "3"}
@@ -1940,6 +1965,11 @@ high-water:
     - {id: TASKS-008, kind: numeric, state: reserved, prefix: TASKS, component: "8"}
     - {id: RCL-013, kind: numeric, state: reserved, prefix: RCL, component: "13"}
     - {id: PRO-003, kind: numeric, state: reserved, prefix: PRO, component: "3"}
+    - {id: CH-122, kind: numeric, state: reserved, prefix: CH, component: "122"}
+    - {id: PRO-016, kind: numeric, state: reserved, prefix: PRO, component: "16"}
+    - {id: CAP-025, kind: numeric, state: reserved, prefix: CAP, component: "25"}
+    - {id: CH-123, kind: numeric, state: reserved, prefix: CH, component: "123"}
+    - {id: CRB-006, kind: numeric, state: reserved, prefix: CRB, component: "6"}
     - {id: CH-121, kind: numeric, state: reserved, prefix: CH, component: "121"}
     - {id: RBC-050, kind: numeric, state: reserved, prefix: RBC, component: "50"}
     - {id: RBC-052, kind: numeric, state: reserved, prefix: RBC, component: "52"}
