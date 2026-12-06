@@ -26,7 +26,7 @@ npm install @robocode.dev/tank-royale-bot-api
 To install a specific version:
 
 ```bash
-npm install @robocode.dev/tank-royale-bot-api@1.5.1
+npm install @robocode.dev/tank-royale-bot-api@1.6.0
 ```
 
 The `ws` package is required at runtime in a Node.js environment:

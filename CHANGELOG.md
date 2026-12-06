@@ -1,4 +1,4 @@
-## [1.5.1] - 2026-12-06 - Classic Robocode robots and reliable team messages
+## [1.6.0] - 2026-12-06 - Classic Robocode robots and reliable team messages
 
 ### ✨ Features
 

@@ -40,7 +40,7 @@ class BridgeProgramTest : FunSpec({
     /** A program whose downloads serve each release's own bytes, and whose bridge files answer [answers] by version. */
     fun program(dir: Path, api: GitHubApi, answers: Map<String, BridgeVersion?> = emptyMap(), content: ((String) -> ByteArray)? = null) =
         BridgeProgram(
-            dir, "1.5.1", api,
+            dir, "1.6.0", api,
             ProgramDownload { url -> val v = Regex("v([0-9.]+)/").find(url)!!.groupValues[1]; ByteArrayInputStream(content?.invoke(v) ?: jarBytes(v)) },
             BridgeVersionAsking { jar ->
                 val text = String(Files.readAllBytes(jar))
@@ -52,14 +52,14 @@ class BridgeProgramTest : FunSpec({
     test("CRB-001: Positive: the newest release that runs with this Tank Royale is kept once it checks out, and only a newer one is offered").config(tags = setOf(Tag("CRB-001"))) {
         val dir = Files.createTempDirectory("bridge-program")
         val bridge = program(dir, api(200, release("1.0.0"), release("1.1.0-rc1".replace("-rc1", ""), prerelease = true), release("1.2.1"), release("1.3.0")),
-            answers = mapOf("1.3.0" to version("1.3.0", minimum = "1.6.0")))
+            answers = mapOf("1.3.0" to version("1.3.0", minimum = "1.7.0")))
 
         val plan = bridge.plan().shouldBeInstanceOf<BridgePlan.Needed>()
         plan.candidates.map { it.version } shouldBe listOf("1.3.0", "1.2.1", "1.0.0")
         plan.newest.url shouldBe "https://github.com/robocode-dev/robocode-api-bridge/releases/download/v1.3.0/robocode-api-bridge-1.3.0.jar"
         val fetched = bridge.fetch(plan).shouldBeInstanceOf<BridgeFetch.Fetched>()
 
-        // 1.3.0 needs Tank Royale 1.6.0, so the newest one that runs with 1.5.1 is kept.
+        // 1.3.0 needs Tank Royale 1.7.0, so the newest one that runs with 1.6.0 is kept.
         fetched.status.version.version shouldBe "1.2.1"
         fetched.status.jar shouldBe dir.resolve("bridge/robocode-api-bridge.jar")
         Files.list(dir.resolve("bridge")).use { it.count() } shouldBe 1L
@@ -105,7 +105,7 @@ class BridgeProgramTest : FunSpec({
         // An earlier good copy survives an update that no release can satisfy, and an older release is never offered.
         program(dir, api(200)).fetch(plan).shouldBeInstanceOf<BridgeFetch.Fetched>()
         val newer = program(dir, api(200, release("1.1.0"))).plan().shouldBeInstanceOf<BridgePlan.Needed>()
-        program(dir, api(200), answers = mapOf("1.1.0" to version("1.1.0", minimum = "1.6.0"))).fetch(newer)
+        program(dir, api(200), answers = mapOf("1.1.0" to version("1.1.0", minimum = "1.7.0"))).fetch(newer)
             .shouldBeInstanceOf<BridgeFetch.Failed>().reason.problem shouldBe BridgeProblem.INCOMPATIBLE
         Files.readAllBytes(dir.resolve("bridge/robocode-api-bridge.jar")).contentEquals(jarBytes("1.0.0")) shouldBe true
         program(dir, api(200, release("0.9.0"))).plan().shouldBeInstanceOf<BridgePlan.Current>()

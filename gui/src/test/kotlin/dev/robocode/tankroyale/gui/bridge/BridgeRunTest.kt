@@ -24,7 +24,7 @@ class BridgeRunTest : FunSpec({
     test("CRB-002: Positive: version, import and error documents of format 1 are read, ignoring unknown fields").config(tags = setOf(Tag("CRB-002"))) {
         val version = BridgeDocuments.read(versionDocument).shouldBeInstanceOf<BridgeDocument.Version>().value
         version shouldBe BridgeVersion("1.0.0", "43988c7", "1.5.0", "1.4.0", "1", "11")
-        BridgeDocuments.compatible(version, "1.5.1") shouldBe true
+        BridgeDocuments.compatible(version, "1.6.0") shouldBe true
         BridgeDocuments.compatible(version, "1.4.0") shouldBe true
         BridgeDocuments.compatible(version, "1.3.9") shouldBe false
         BridgeDocuments.compatible(version, "2.0.0") shouldBe false
@@ -78,11 +78,11 @@ class BridgeRunTest : FunSpec({
 
     test("CRB-005: Positive: the problem form is prefilled with versions, the robot and a summary").config(tags = setOf(Tag("CRB-005"))) {
         val import = (BridgeDocuments.read(importDocument) as BridgeDocument.Import).value
-        val address = BridgeProblemForm.address("1.0.0", "1.5.1", "openjdk version \"21\"", "Windows 11 10.0", import.jars[1], BridgeProblemForm.summary(import))
+        val address = BridgeProblemForm.address("1.0.0", "1.6.0", "openjdk version \"21\"", "Windows 11 10.0", import.jars[1], BridgeProblemForm.summary(import))
         address shouldContain "https://github.com/robocode-dev/robocode-api-bridge/issues/new?template=bridge_problem.yml"
         val decoded = URLDecoder.decode(address, StandardCharsets.UTF_8)
         decoded shouldContain "bridge-version=1.0.0"
-        decoded shouldContain "tank-royale=1.5.1"
+        decoded shouldContain "tank-royale=1.6.0"
         decoded shouldContain "robot=broken.jar (SHA-256 bb)"
         decoded shouldContain "sample.Walls_1.0.jar: imported"
         decoded shouldContain "broken.jar: failed"
@@ -90,7 +90,7 @@ class BridgeRunTest : FunSpec({
 
     test("CRB-005: Negative: no absolute path is prefilled and the summary is bounded").config(tags = setOf(Tag("CRB-005"))) {
         val import = (BridgeDocuments.read(importDocument) as BridgeDocument.Import).value
-        val decoded = URLDecoder.decode(BridgeProblemForm.address("1.0.0", "1.5.1", "21", "Windows", import.jars[1], BridgeProblemForm.summary(import)), StandardCharsets.UTF_8)
+        val decoded = URLDecoder.decode(BridgeProblemForm.address("1.0.0", "1.6.0", "21", "Windows", import.jars[1], BridgeProblemForm.summary(import)), StandardCharsets.UTF_8)
         decoded shouldNotContain "Jane"
         decoded shouldNotContain "C:\\"
         BridgeProblemForm.withoutPaths("see /home/jane/robots/x.jar and C:/Users/Jane/a.jar") shouldBe "see <path>/x.jar and <path>\\a.jar"
@@ -99,8 +99,8 @@ class BridgeRunTest : FunSpec({
         BridgeProblemForm.withoutPaths("from \\\\server\\Jane Doe\\x.jar") shouldBe "from <path>\\x.jar"
         val spaced = BridgeJar("C:\\Users\\Jane Doe\\robots\\broken.jar", "bb", "failed", emptyList(), "Unsafe generated filename: C:\\Users\\Jane Doe\\out\\x")
         val summary = BridgeProblemForm.summary(BridgeImport("failed-jars", "C:\\Users\\Jane Doe\\bots", emptyList(), listOf(spaced)))
-        URLDecoder.decode(BridgeProblemForm.address("1.0.0", "1.5.1", "21", "Windows", spaced, summary), StandardCharsets.UTF_8) shouldNotContain "Doe"
-        val long = BridgeProblemForm.address(null, "1.5.1", "21", "Windows", null, "x".repeat(100_000))
+        URLDecoder.decode(BridgeProblemForm.address("1.0.0", "1.6.0", "21", "Windows", spaced, summary), StandardCharsets.UTF_8) shouldNotContain "Doe"
+        val long = BridgeProblemForm.address(null, "1.6.0", "21", "Windows", null, "x".repeat(100_000))
         (long.length < 5000) shouldBe true
     }
 })
