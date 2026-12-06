@@ -1570,6 +1570,11 @@ claims:
       state: reserved
       prefix: CH
       component: "123"
+    - id: CH-124
+      kind: numeric
+      state: reserved
+      prefix: CH
+      component: "124"
     - id: CRB-001
       kind: numeric
       state: reserved
@@ -5101,11 +5106,11 @@ high-water:
       state: reserved
       prefix: PRO
       component: "16"
-    - id: RBC-052
+    - id: RBC-053
       kind: numeric
       state: reserved
       prefix: RBC
-      component: "52"
+      component: "53"
     - id: RBW-026
       kind: numeric
       state: reserved
