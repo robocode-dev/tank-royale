@@ -1939,6 +1939,9 @@ events:
     - {id: CRB-005, kind: numeric, state: live, prefix: CRB, component: "5"}
     - {id: CRB-006, kind: numeric, state: live, prefix: CRB, component: "6"}
     - {id: CAP-025-criteria, kind: opaque, state: live}
+    - {id: CH-124, kind: numeric, state: reserved, prefix: CH, component: "124"}
+    - {id: CH-124, kind: numeric, state: live, prefix: CH, component: "124"}
+    - {id: CH-124-tasks, kind: opaque, state: live}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}
