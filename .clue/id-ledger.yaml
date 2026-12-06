@@ -1963,6 +1963,13 @@ events:
     - {id: RCL-174, kind: numeric, state: live, prefix: RCL, component: "174"}
     - {id: RCL-175, kind: numeric, state: live, prefix: RCL, component: "175"}
     - {id: RCL-176, kind: numeric, state: live, prefix: RCL, component: "176"}
+    - {id: CH-125, kind: numeric, state: reserved, prefix: CH, component: "125"}
+    - {id: P-008, kind: numeric, state: reserved, prefix: P, component: "8"}
+    - {id: M-041, kind: numeric, state: reserved, prefix: M, component: "41"}
+    - {id: M-042, kind: numeric, state: reserved, prefix: M, component: "42"}
+    - {id: M-043, kind: numeric, state: reserved, prefix: M, component: "43"}
+    - {id: M-044, kind: numeric, state: reserved, prefix: M, component: "44"}
+    - {id: CH-125, kind: numeric, state: live, prefix: CH, component: "125"}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}
