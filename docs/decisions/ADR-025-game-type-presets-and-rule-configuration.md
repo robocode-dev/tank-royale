@@ -48,7 +48,7 @@ Define a **game type preset system** with four named presets and a `GameSetup` d
 > allows more for casual/local play. The Battle Runner API should follow the same approach — `min=10, max=unlimited` —
 > since users may want larger melees outside competition contexts.
 
-All presets share common defaults: `gunCoolingRate=0.1`, `maxInactivityTurns=450`, `turnTimeout=5ms` (server) / `30ms` (GUI), `readyTimeout=10s`, `defaultTurnsPerSecond=30`.
+All presets share common defaults: `gunCoolingRate=0.1`, `maxInactivityTurns=450`, `turnTimeout=5ms` (server) / `30ms` (GUI), `firstTurnTimeout=300ms` (never below `turnTimeout`), `readyTimeout=10s`, `defaultTurnsPerSecond=30`.
 
 ### GameSetup Data Class
 
@@ -73,6 +73,8 @@ DEFAULT_TURNS_PER_SECOND = 30
 ```
 
 > **Note:** `DEFAULT_READY_TIMEOUT` was raised from 1 second to 10 seconds. See [ADR-040](./ADR-040-ready-timeout-default.md).
+
+> **Note:** The first turn of every round has its own timeout, `DEFAULT_FIRST_TURN_TIMEOUT_MICROS = 300_000` in `RuleDefaults.kt`, carried by every preset as `firstTurnTimeoutMicros`. A game setup without one gets the larger of that default and its turn timeout. See [ADR-060](./ADR-060-first-turn-timeout.md).
 
 ### Preset Definitions
 

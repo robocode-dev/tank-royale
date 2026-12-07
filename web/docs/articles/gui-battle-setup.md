@@ -177,6 +177,7 @@ Available game types include `classic`, `melee`, `1v1`, and `custom`.
 | Max. Inactivity Turns       | The number of turns allowed where no bots are hit before the remaining bots are punished by losing energy each turn.                                                                    |
 | Ready timeout               | The maximum number of microseconds allowed before the server must receive a Bot Ready message from the bot. Otherwise, the bot is automatically kicked from the battle.                |
 | Turn timeout                | The maximum number of microseconds allowed before the server must receive a Bot Intent message from the bot. Otherwise, the bot skips the turn. [^skip-turn]                           |
+| First-turn timeout          | The same as the turn timeout, but for the first turn of every round, so bots have time to start up. It is 300,000 microseconds by default and can never be lower than the turn timeout. |
 
 [^skip-turn]: ? "When a bot is skipping a turn, it is unable to change its speed or turning rates, and will continue using the speed and turn rates from the last commands successfully sent to the server."
 

@@ -609,6 +609,10 @@ sequenceDiagram
 
 **Event ordering (internal before bot):** `internalEventHandlers.onRoundStarted` fires before `botEventHandlers.onRoundStarted` — ensuring internal state is reset before user code sees the new round.
 
+### The First-Turn Timeout
+
+The pre-warm thread removes thread-creation latency, but not the cost of a bot's first real turn: class loading, JIT compilation and round setup in the bot's own code. Turn 1 of every round therefore has its own deadline, the game setup's `firstTurnTimeout` (default 300 ms, never below `turnTimeout`). The server arms the turn timer with `GameSetup.turnTimeoutFor(turnNumber)`, which returns the first-turn timeout for turn 1 and the turn timeout for every later turn. See [ADR-060](../../../decisions/ADR-060-first-turn-timeout.md).
+
 ---
 
 ### Per-Bot Response Time

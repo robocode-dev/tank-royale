@@ -1,3 +1,15 @@
+## [Unreleased]
+
+### ✨ Features
+
+- Server: The first turn of every round has its own, longer deadline, the first-turn timeout, so a bot that starts up slowly no longer skips that turn. It is 300,000 microseconds (300 ms) by default, or the turn timeout when that is longer, and it can never be lower than the turn timeout.
+- Bot API (Java, .NET, Python, TypeScript): The game setup reports the first-turn timeout. With an older server that does not send one, it reports the turn timeout, which is what that server applies to the first turn.
+- GUI: The rules setup has a **First-turn timeout** field, and Battle Runner has a `firstTurnTimeoutMicros` setting.
+
+### 🔧 Changes
+
+- Rumble: The longer first turn can change battle outcomes, so it starts a new behavior version, and the current Rumble ranking uses only results from battles played with it.
+
 ## [1.6.0] - 2026-12-06 - Classic Robocode robots and reliable team messages
 
 ### ✨ Features

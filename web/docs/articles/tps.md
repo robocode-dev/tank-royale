@@ -36,6 +36,14 @@ TPS controls the **maximum rate at which turns are displayed** to observers. It 
 
 Regardless of TPS setting, every turn gives bots the full turn timeout to compute.
 
+### The First Turn of a Round
+
+The first turn of every round has its own, longer deadline: the _first-turn timeout_. It is 300,000 µs (300 ms) by
+default, or the turn timeout when that is longer. A bot does a lot of work for the first time in that turn, such as
+loading code and setting up its state for the round, and the extra time keeps that cold start from costing it the
+turn. Every later turn of the round uses the turn timeout. The first-turn timeout is part of the game rules and can
+never be lower than the turn timeout.
+
 ## Maximum Turn Rate
 
 The maximum turn rate is determined by the turn timeout:
