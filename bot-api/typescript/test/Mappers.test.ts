@@ -175,6 +175,20 @@ describe("Unit: GameSetupMapper", () => {
   });
 });
 
+describe("PRO-019", () => {
+  it("testPRO019_UnitPositive_firstTurnTimeoutIsReportedFromTheGameSetup", () => {
+    const result = GameSetupMapper.map({ ...schemaGameSetup, turnTimeout: 30007, firstTurnTimeout: 300011 });
+    expect(result.firstTurnTimeout).toBe(300011);
+    expect(result.turnTimeout).toBe(30007);
+    expect(result.readyTimeout).toBe(1000000);
+  });
+
+  it("testPRO019_UnitNegative_absentFirstTurnTimeoutIsReportedAsTheTurnTimeout", () => {
+    const result = GameSetupMapper.map({ ...schemaGameSetup, turnTimeout: 30007 });
+    expect(result.firstTurnTimeout).toBe(30007);
+  });
+});
+
 // ---------------------------------------------------------------------------
 // ResultsMapper
 // ---------------------------------------------------------------------------

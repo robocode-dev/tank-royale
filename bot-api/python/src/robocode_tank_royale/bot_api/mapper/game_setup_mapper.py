@@ -19,4 +19,6 @@ class GameSetupMapper:
             source.max_inactivity_turns,
             source.turn_timeout,
             source.ready_timeout,
+            # A server without a first-turn timeout applies the turn timeout to the first turn too
+            source.first_turn_timeout if source.first_turn_timeout is not None else source.turn_timeout,
         )
