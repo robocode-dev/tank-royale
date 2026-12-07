@@ -108,7 +108,7 @@ The Rumble also needs its sign-in app to be installed on your copy. The screen o
 
 ## Step 6: Follow the pull request
 
-The screen shows where it stands. The checks run your bot for one round in an isolated container. A clean bot can merge automatically. For a first bot a moderator must approve the run, and cases that need judgement go to the moderators. When the moderation sends a bot back, it says why: fix it and send it again. See [how moderation works](moderator-guide.md).
+The screen shows the submission's status. The checks run your bot for one round in an isolated container. First submissions and updates can both merge automatically if they pass the checks and meet GitHub's merge requirements. The App calls in moderators when a submission needs their judgment. If the App requests changes, read the reason, fix the problem, and send the bot again. See [how moderation works](moderator-guide.md).
 
 When the pull request is merged, the bot is added to the catalog. A new version starts with no battles and ranks once [contributors](client-guide.md) have run some.
 

@@ -4,7 +4,7 @@ The Tank Royale Rumble Moderator GitHub App handles routine bot submissions. The
 
 ## What the moderator App does
 
-The App checks submissions in [`rumble-bots`](https://github.com/robocode-dev/rumble-bots). When a pull request changes exactly one bot directory, passes source and security screening, and completes a full round against a trusted reference bot in an isolated container, the App approves and merges it automatically.
+The App checks submissions in [`rumble-bots`](https://github.com/robocode-dev/rumble-bots). A pull request is eligible for automatic approval and merge when it is ready for review, changes exactly one bot directory, passes source and security screening, and completes a full round against a trusted reference bot in an isolated container. The assessed head and base must still be current, and GitHub's branch rules apply.
 
 If the bot fails to run, the App requests changes and reports the failure. If a submission needs a moderator's judgment, the App explains why on the pull request and leaves the required `bot-moderation` check pending.
 
@@ -27,7 +27,7 @@ If a pending case is acceptable, comment `/moderation approve <commit> <reason>`
 
 ## Assess a reported near-duplicate
 
-When a Java submission has a `similarity` job, open the JPlag similarity report in the GitHub Actions run summary. It compares the submitted commit with other active Java bots in the base catalog, accounts for shared starter code, and links the longest matches on both sides. The trial is report-only, so matches and scan failures leave the merge decision unchanged.
+If the `similarity` job publishes a JPlag report for a Java submission, open it in the GitHub Actions run summary. It compares the submitted commit with other active Java bots in the base catalog, accounts for shared starter code, and links the longest matches on both sides. The trial is report-only, so matches and scan failures leave the merge decision unchanged. See the [JPlag rollout proposal](https://github.com/robocode-dev/rumble-bots/pull/47).
 
 Read both linked blocks before drawing a conclusion. Shared starter code, standard battle techniques and implementations of the same engine rules can produce overlap. A substantial rewrite, a port to another language or reuse from outside the active Java catalog can escape this comparison. Use the report to identify source worth reviewing, then assess reuse rights and strategic contribution using the process below.
 
