@@ -15,4 +15,4 @@ title: Add a first-turn timeout to the game rules
 - [x] Client library, runner `BattleSetup`, and GUI presets and rules dialog: carry and edit the field, with tests.
 - [x] Bot APIs (Java, .NET, Python, TypeScript): expose the value beside the turn timeout in `GameSetup` and its mapper, with tests updated alike; the mocked servers need no change, since a game setup without the field must report the turn timeout.
 - [x] Documentation: the turn timing and game rules pages, ADR-025's defaults, and a changelog entry that says in plain words that the new behavior version starts a new Rumble ranking period.
-- [ ] Measure: repeat the bridge's real-conditions run of AN-727 against a local build pair of this change and record the result in an analysis; revise the default if heavy robots still skip turn 1.
+- [x] Measure: repeat the bridge's real-conditions run of AN-727 against a local build pair of this change and record the result in an analysis; revise the default if heavy robots still skip turn 1. Done in AN-027: no turn-1 skips remained, so the default stays.
