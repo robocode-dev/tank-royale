@@ -1,22 +1,16 @@
 # Moderate the Rumble
 
-The Tank Royale Rumble moderators protect a fair, reviewable competition. They are a team in the `robocode-dev` GitHub organization. GitHub automatically assesses routine bot submissions; human moderators handle uncertain submissions, client registrations, disputes and automation health. There is no hidden admin panel: moderation happens through pull requests and the policy files in `rumble-bots` and `rumble-data`.
+The Tank Royale Rumble Moderator GitHub App handles routine bot submissions. The volunteer moderator team in the `robocode-dev` organization reviews escalations, handles disputes and client registrations, and maintains the automation.
 
-This guide states the participation rule for distinct ranked entries and explains the normal moderation workflow. The repository policies govern moderation commands, permissions and dispute procedures.
+## What the moderator App does
 
-## Volunteer as a moderator
+The App checks submissions in [`rumble-bots`](https://github.com/robocode-dev/rumble-bots). When a pull request changes exactly one bot directory, passes source and security screening, and completes a full round against a trusted reference bot in an isolated container, the App approves and merges it automatically.
 
-Open a [moderator volunteer request](https://github.com/robocode-dev/rumble-bots/issues/new?template=moderator-volunteer.yml) in `rumble-bots`. The request is public. Describe your experience with Robocode or Tank Royale, the languages you can review, your experience reviewing GitHub pull requests, and the time you can offer. Do not post credentials or private information.
-
-Moderators must be able to read bot source and check logs, understand the Rumble's bot and result rules, and explain decisions with evidence. Familiarity with at least one official Bot API language is sufficient if you ask another reviewer for help with unfamiliar code. You must keep untrusted bot code away from privileged credentials, leave required checks and branch rules in place, and handle bans, exclusions and appeals through reviewed pull requests. Disclose conflicts of interest and let another moderator decide cases involving your own bots or account.
-
-Existing moderators review the request and may ask you to assess an example submission before access is granted. A team maintainer or organization owner adds accepted volunteers to the moderator team after the team has the repository permissions needed for the role. Team membership can be removed when a volunteer steps down or no longer follows these rules.
+If the bot fails to run, the App requests changes and reports the failure. If a submission needs a moderator's judgment, the App explains why on the pull request and leaves the required `bot-moderation` check pending.
 
 ## Review a bot submission
 
-Bot submissions arrive as pull requests in [`rumble-bots`](https://github.com/robocode-dev/rumble-bots). A PR that changes exactly one bot directory, passes source and security screening, and completes a full round against a trusted reference is approved and merged by the moderator App. No human action is needed for that result.
-
-When the `bot-moderation` check stays pending, GitHub comments with the reason and calls for the moderator team. Review that case as follows:
+When the App escalates a submission, review the pull request and its assessment log.
 
 1. Read the stated uncertainty and the assessment log. Never merge a submission with a failing check.
 2. Confirm that the pull request changes only the author's bot or team entry and does not edit generated catalog files.
@@ -32,6 +26,10 @@ A bot gets at most one published version per UTC day, because moderators like yo
 If a pending case is acceptable, comment `/moderation approve <commit> <reason>` on the PR, naming the exact commit you reviewed. This records the human decision and turns the required check green. An eligible moderator must then submit an approving GitHub PR review; changes to protected paths also need an approval from a code owner. Ask another moderator to decide and approve a PR you authored or one involving your own bot or account, since GitHub does not count an author's approval of their own PR. Merge manually only after the required status and reviews pass. A new commit requires a new assessment and review. If the bot does not run, GitHub requests changes from its author; do not override that failure. Team metadata and non-bot changes always take the human path. The exact permissions and recovery steps live in [`rumble-bots/GOVERNANCE.md`](https://github.com/robocode-dev/rumble-bots/blob/main/GOVERNANCE.md).
 
 ## Assess a reported near-duplicate
+
+When a Java submission has a `similarity` job, open the JPlag similarity report in the GitHub Actions run summary. It compares the submitted commit with other active Java bots in the base catalog, accounts for shared starter code, and links the longest matches on both sides. The trial is report-only, so matches and scan failures leave the merge decision unchanged.
+
+Read both linked blocks before drawing a conclusion. Shared starter code, standard battle techniques and implementations of the same engine rules can produce overlap. A substantial rewrite, a port to another language or reuse from outside the active Java catalog can escape this comparison. Use the report to identify source worth reviewing, then assess reuse rights and strategic contribution using the process below.
 
 Bots derived from existing catalog entries are welcome when they make a substantial independent contribution to battle strategy. You may reject a derivative that retains substantially the same strategy without such a contribution. This includes copies disguised by extensive rewriting, code reorganization or translation to another language; rejection is not limited to cosmetic changes. A new name, different colors, renamed variables, formatting changes or small parameter adjustments do not qualify when the underlying strategy remains substantially unchanged. License permission to reuse code does not guarantee eligibility for a separate entry.
 
@@ -84,3 +82,13 @@ Once a month, follow the `rumble-data` compaction procedure for facts older than
 Once each quarter, run the fork drill: fork the repositories, enable their workflows and Pages, run validation and aggregation locally, and record the result in a governance issue. The drill proves that another maintainer can recover the Rumble from its public repositories and documentation.
 
 Operational details and decision authority live in [`rumble-data/GOVERNANCE.md`](https://github.com/robocode-dev/rumble-data/blob/main/GOVERNANCE.md) and [`rumble-bots/GOVERNANCE.md`](https://github.com/robocode-dev/rumble-bots/blob/main/GOVERNANCE.md).
+
+## Volunteer as a moderator
+
+The App clears routine submissions automatically. Volunteers take the cases where someone needs to read the code, check the evidence or hear from the author. For example, if two bots share targeting code, a moderator can ask where it came from and decide whether the new bot changes the strategy enough to earn its own ranking entry. Volunteers also handle copyright complaints and appeals. Having more than one moderator gives authors someone else to turn to when the original reviewer has a conflict of interest or made the decision under appeal.
+
+Open a [moderator volunteer request](https://github.com/robocode-dev/rumble-bots/issues/new?template=moderator-volunteer.yml) in `rumble-bots`. The request is public. Describe your experience with Robocode or Tank Royale, the languages you can review, your experience reviewing GitHub pull requests, and the time you can offer. Do not post credentials or private information.
+
+Moderators must be able to read bot source and check logs, understand the Rumble's bot and result rules, and explain decisions with evidence. Familiarity with at least one official Bot API language is sufficient if you ask another reviewer for help with unfamiliar code. You must keep untrusted bot code away from privileged credentials, leave required checks and branch rules in place, and handle bans, exclusions and appeals through reviewed pull requests. Disclose conflicts of interest and let another moderator decide cases involving your own bots or account.
+
+Existing moderators review the request and may ask you to assess an example submission before access is granted. A team maintainer or organization owner adds accepted volunteers to the moderator team after the team has the repository permissions needed for the role. Team membership can be removed when a volunteer steps down or no longer follows these rules.
