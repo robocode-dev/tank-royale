@@ -6,7 +6,7 @@ links: [CH-126]
 title: Add a first-turn timeout to the game rules
 ---
 
-- [ ] Spec-first pause: the maintainer reviews this proposal before implementation starts (requested practice for large builds, 2026-12-07).
+- [x] Spec-first pause: the maintainer reviews this proposal before implementation starts (requested practice for large builds, 2026-12-07); the maintainer told implementation to start on 2026-12-07.
 - [ ] Record the first-turn allowance as a decision: every round, absolute microseconds, 300 ms default, the omitted-field rule, and the rejected alternatives, linked from ADR-012 and ADR-025.
 - [ ] Add protocol criteria in CAP-006 before implementation: turn 1 of every round uses `firstTurnTimeout` and later turns use `turnTimeout`; an omitted field gives the larger of the default and `turnTimeout`; a setup with `firstTurnTimeout` below `turnTimeout` is rejected.
 - [ ] Add `firstTurnTimeout` and `isFirstTurnTimeoutLocked` to `game-setup.schema.yaml` and regenerate the schema classes for every language.
