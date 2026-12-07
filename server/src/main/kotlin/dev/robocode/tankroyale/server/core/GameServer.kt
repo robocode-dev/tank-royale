@@ -213,6 +213,9 @@ class GameServer(
     private fun startGame() {
         log.info("Starting game")
         nextTickDeadlineNanos = null
+        // No tick of this game has been sent yet; a previous game's last turn must not choose this deadline.
+        lastTickTurnNumber = 0
+        lastTickRoundNumber = 0
         participantRegistry.clearReadyParticipants()
         participantRegistry.populateParticipantMap()
         participantRegistry.restorePersistedPolicies()
@@ -277,8 +280,12 @@ class GameServer(
         )
     }
 
+    /**
+     * Schedules the deadline for the turn whose tick was sent last. Turn 1 of every round gets the first-turn
+     * timeout (ADR-060); before the first tick of a game, [lastTickTurnNumber] is 0 and the turn timeout applies.
+     */
     private fun resetTurnTimeout() {
-        val maxDelayNanos = gameSetup.turnTimeout.inWholeNanoseconds
+        val maxDelayNanos = gameSetup.turnTimeoutFor(lastTickTurnNumber).inWholeNanoseconds
         lifecycleManager.turnTimeoutTimer?.schedule(
             minDelayNanos = 0L,
             maxDelayNanos = maxDelayNanos

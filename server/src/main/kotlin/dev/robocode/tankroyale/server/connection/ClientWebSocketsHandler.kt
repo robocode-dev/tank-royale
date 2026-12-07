@@ -347,6 +347,7 @@ class ClientWebSocketsHandler(
         if ((gameSetup.minNumberOfParticipants ?: 0) < 1) return "minNumberOfParticipants must be >= 1"
         if ((gameSetup.turnTimeout ?: 0) <= 0) return "turnTimeout must be > 0"
         if ((gameSetup.readyTimeout ?: 0) <= 0) return "readyTimeout must be > 0"
+        firstTurnTimeoutError(gameSetup)?.let { return it }
         if (gameSetup.gameType !in setup.gameTypes) return "unsupported gameType: ${gameSetup.gameType}"
         return null
     }

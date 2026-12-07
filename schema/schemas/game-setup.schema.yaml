@@ -58,6 +58,14 @@ properties:
   isTurnTimeoutLocked:
     description: Flag specifying if the turn timeout is fixed for this game type
     type: boolean
+  firstTurnTimeout:
+    description: Timeout duration in microseconds (µs) (where 1 microsecond equals 1/1,000,000 of a second) for sending
+      intent after receiving the 'tick' message of the first turn of each round. It is never lower than the turn
+      timeout. When it is absent, the server applies the larger of its default and the turn timeout.
+    type: integer
+  isFirstTurnTimeoutLocked:
+    description: Flag specifying if the first-turn timeout is fixed for this game type
+    type: boolean
   readyTimeout:
     description: Time limit in microseconds (µs) (where 1 microsecond equals 1/1,000,000 of a second) for sending a
       'ready' message after receiving a 'new battle' message.

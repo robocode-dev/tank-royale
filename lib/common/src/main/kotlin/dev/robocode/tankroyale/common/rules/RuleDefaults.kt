@@ -4,7 +4,7 @@ package dev.robocode.tankroyale.common.rules
 const val DEFAULT_GAME_TYPE = "classic"
 
 /** Current server-owned behavior compatibility version. */
-const val CURRENT_BEHAVIOR_VERSION = 2
+const val CURRENT_BEHAVIOR_VERSION = 3
 
 /** Default comma-separated list of game types supported by the server. */
 const val DEFAULT_GAME_TYPES = "classic,1v1,twinduel,melee,custom"
@@ -29,6 +29,12 @@ const val DEFAULT_INACTIVITY_TURNS = 450
 
 /** Default turn timeout in microseconds (5 ms). */
 const val DEFAULT_TURN_TIMEOUT_MICROS = 5_000
+
+/**
+ * Default first-turn timeout in microseconds (300 ms): the deadline for turn 1 of every round, which
+ * covers a bot's cold start and round setup (ADR-060).
+ */
+const val DEFAULT_FIRST_TURN_TIMEOUT_MICROS = 300_000
 
 /** Default ready timeout in microseconds (10 seconds). */
 const val DEFAULT_READY_TIMEOUT_MICROS = 10_000_000

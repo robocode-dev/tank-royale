@@ -17,6 +17,7 @@ object GameSetupMapper {
             setup.maxInactivityTurns = maxInactivityTurns
             setup.turnTimeout = turnTimeout.inWholeMicroseconds.toInt()
             setup.readyTimeout = readyTimeout.inWholeMicroseconds.toInt()
+            setup.firstTurnTimeout = effectiveFirstTurnTimeout.inWholeMicroseconds.toInt()
             setup.defaultTurnsPerSecond = defaultTurnsPerSecond
             setup.isArenaWidthLocked = isArenaWidthLocked
             setup.isArenaHeightLocked = isArenaHeightLocked
@@ -27,6 +28,7 @@ object GameSetupMapper {
             setup.isMaxInactivityTurnsLocked = isMaxInactivityTurnsLocked
             setup.isTurnTimeoutLocked = isTurnTimeoutLocked
             setup.isReadyTimeoutLocked = isReadyTimeoutLocked
+            setup.isFirstTurnTimeoutLocked = isFirstTurnTimeoutLocked
             return setup
         }
     }
@@ -44,6 +46,7 @@ object GameSetupMapper {
                 maxInactivityTurns = maxInactivityTurns,
                 turnTimeout = turnTimeout.microseconds,
                 readyTimeout = readyTimeout.microseconds,
+                firstTurnTimeout = firstTurnTimeout?.microseconds,
                 defaultTurnsPerSecond = defaultTurnsPerSecond,
                 isArenaWidthLocked = isArenaWidthLocked,
                 isArenaHeightLocked = isArenaHeightLocked,
@@ -54,6 +57,7 @@ object GameSetupMapper {
                 isMaxInactivityTurnsLocked = isMaxInactivityTurnsLocked,
                 isTurnTimeoutLocked = isTurnTimeoutLocked,
                 isReadyTimeoutLocked = isReadyTimeoutLocked,
+                isFirstTurnTimeoutLocked = isFirstTurnTimeoutLocked ?: false,
             )
         }
     }
