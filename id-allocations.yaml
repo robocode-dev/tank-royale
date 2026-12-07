@@ -1580,6 +1580,11 @@ claims:
       state: reserved
       prefix: CH
       component: "125"
+    - id: CH-126
+      kind: numeric
+      state: reserved
+      prefix: CH
+      component: "126"
     - id: CRB-001
       kind: numeric
       state: reserved
@@ -5121,11 +5126,11 @@ high-water:
       state: reserved
       prefix: LOG
       component: "1"
-    - id: M-040
+    - id: M-044
       kind: numeric
       state: reserved
       prefix: M
-      component: "40"
+      component: "44"
     - id: OQ-009
       kind: numeric
       state: reserved
