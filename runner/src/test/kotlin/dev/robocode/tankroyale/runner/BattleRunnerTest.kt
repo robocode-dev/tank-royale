@@ -49,6 +49,7 @@ class BattleRunnerTest {
         assertThat(gs.turnTimeout).isEqualTo(setup.turnTimeoutMicros)
         assertThat(gs.readyTimeout).isEqualTo(setup.readyTimeoutMicros)
         assertThat(gs.defaultTurnsPerSecond).isEqualTo(setup.defaultTurnsPerSecond)
+        assertThat(gs.firstTurnTimeout).isEqualTo(setup.firstTurnTimeoutMicros)
     }
 
     @Tag("Unit")

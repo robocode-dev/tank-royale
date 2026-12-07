@@ -29,6 +29,8 @@ object GamesSettings : PropertiesStore("Robocode Games Setups", "game-setups.pro
         readyTimeout = readyTimeoutMicros,
         isReadyTimeoutLocked = isReadyTimeoutLocked,
         defaultTurnsPerSecond = defaultTurnsPerSecond,
+        firstTurnTimeout = firstTurnTimeoutMicros,
+        isFirstTurnTimeoutLocked = isFirstTurnTimeoutLocked,
     )
 
     val defaultGameSetup: Map<String, GameSetup>

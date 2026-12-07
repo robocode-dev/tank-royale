@@ -25,6 +25,16 @@ interface IGameSetup {
     val isReadyTimeoutLocked: Boolean
     val defaultTurnsPerSecond: Int
 
+    /**
+     * Deadline in microseconds for turn 1 of every round, or null to let the server apply the larger of its default
+     * and the turn timeout (ADR-060).
+     */
+    val firstTurnTimeout: Int?
+        get() = null
+
+    val isFirstTurnTimeoutLocked: Boolean
+        get() = false
+
     fun toGameSetup(): GameSetup {
         return GameSetup(
             gameType,
@@ -46,7 +56,9 @@ interface IGameSetup {
             isTurnTimeoutLocked,
             readyTimeout,
             isReadyTimeoutLocked,
-            defaultTurnsPerSecond
+            defaultTurnsPerSecond,
+            firstTurnTimeout,
+            isFirstTurnTimeoutLocked,
         )
     }
 }

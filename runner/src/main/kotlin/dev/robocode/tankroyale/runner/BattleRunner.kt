@@ -628,6 +628,8 @@ class BattleRunner private constructor(
             readyTimeout = setup.readyTimeoutMicros,
             isReadyTimeoutLocked = false,
             defaultTurnsPerSecond = setup.defaultTurnsPerSecond,
+            firstTurnTimeout = setup.firstTurnTimeoutMicros,
+            isFirstTurnTimeoutLocked = false,
         )
 
         /**

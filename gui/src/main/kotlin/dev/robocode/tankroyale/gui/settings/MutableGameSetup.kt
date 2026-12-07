@@ -23,7 +23,9 @@ data class MutableGameSetup(
     override var isTurnTimeoutLocked: Boolean,
     override var readyTimeout: Int,
     override var isReadyTimeoutLocked: Boolean,
-    override var defaultTurnsPerSecond: Int
+    override var defaultTurnsPerSecond: Int,
+    override var firstTurnTimeout: Int? = null,
+    override var isFirstTurnTimeoutLocked: Boolean = false,
 ) : IGameSetup {
 
     fun copyFields(other: IGameSetup) {
@@ -47,6 +49,8 @@ data class MutableGameSetup(
         readyTimeout = other.readyTimeout
         isReadyTimeoutLocked = other.isReadyTimeoutLocked
         defaultTurnsPerSecond = other.defaultTurnsPerSecond
+        firstTurnTimeout = other.firstTurnTimeout
+        isFirstTurnTimeoutLocked = other.isFirstTurnTimeoutLocked
     }
 }
 
@@ -71,6 +75,8 @@ fun GameSetup.toMutableGameSetup(): MutableGameSetup {
         isTurnTimeoutLocked,
         readyTimeout,
         isReadyTimeoutLocked,
-        defaultTurnsPerSecond
+        defaultTurnsPerSecond,
+        firstTurnTimeout,
+        isFirstTurnTimeoutLocked,
     )
 }
