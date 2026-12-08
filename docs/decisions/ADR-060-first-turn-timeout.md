@@ -28,8 +28,6 @@ The game setup has a `firstTurnTimeout`, in microseconds, with an `isFirstTurnTi
 - Bots can read the value. The Bot APIs report it beside the turn timeout, and report the turn timeout when the server sent no first-turn timeout, which is what an older server applies. The time left that a Bot API reports during turn 1 is counted from the first-turn timeout, so a bot that budgets its work by it gets the longer turn.
 - Fewer skipped turns can change a battle's outcome, so this decision raises the server's behavior version from 2 to 3 under the [behavior version decision](ADR-042-behavior-version-epochs.md).
 
-The maintainer chose on 2026-12-07 that the allowance applies to every round and that the default is 300 ms.
-
 ## Alternatives
 
 - **Round 1 only.** The cold runtime and Bot API cost appears only in round 1, but bots also do setup at the start of every round, and Classic gives its allowance every round. Rejected by the maintainer.

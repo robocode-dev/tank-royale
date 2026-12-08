@@ -409,7 +409,7 @@ classDiagram
   "isMaxInactivityTurnsLocked": false,
   "turnTimeout": 30000,
   "isTurnTimeoutLocked": false,
-  "readyTimeout": 10000,
+  "readyTimeout": 10000000,
   "isReadyTimeoutLocked": false
 }
 ```
@@ -426,8 +426,8 @@ classDiagram
 | `numberOfRounds` | integer | 10 | Number of rounds |
 | `gunCoolingRate` | number | 0.1 | Gun heat decrease per turn |
 | `maxInactivityTurns` | integer | 450 | Turns before inactivity timeout |
-| `turnTimeout` | integer | 30000 | Bot response timeout (milliseconds) |
-| `readyTimeout` | integer | 10000 | Bot ready timeout (milliseconds) |
+| `turnTimeout` | integer | 30000 | Bot response timeout (microseconds) |
+| `readyTimeout` | integer | 10000000 | Bot ready timeout (microseconds) |
 | `firstTurnTimeout` | integer | 300000 | Bot response timeout in turn 1 of every round (microseconds); optional, never lower than `turnTimeout`, and the larger of 300,000 and `turnTimeout` when absent |
 
 **Lock Fields:** `is*Locked` fields indicate if the value is fixed for this game type.

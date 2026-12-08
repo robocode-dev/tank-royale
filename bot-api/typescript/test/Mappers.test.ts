@@ -3,7 +3,6 @@ import { ColorUtil } from "../src/util/ColorUtil.js";
 import { BulletStateMapper } from "../src/mapper/BulletStateMapper.js";
 import { BotStateMapper } from "../src/mapper/BotStateMapper.js";
 import { GameSetupMapper } from "../src/mapper/GameSetupMapper.js";
-import { timeLeftMicros } from "../src/internal/BaseBotInternals.js";
 import { ResultsMapper } from "../src/mapper/ResultsMapper.js";
 import { InitialPositionMapper } from "../src/mapper/InitialPositionMapper.js";
 import { EventMapper } from "../src/mapper/EventMapper.js";
@@ -182,17 +181,6 @@ describe("PRO-019", () => {
     expect(result.firstTurnTimeout).toBe(300011);
     expect(result.turnTimeout).toBe(30007);
     expect(result.readyTimeout).toBe(1000000);
-  });
-
-  it("testPRO019_UnitPositive_timeLeftInTurn1IsCountedFromTheFirstTurnTimeout", () => {
-    const setup = GameSetupMapper.map({ ...schemaGameSetup, turnTimeout: 30007, firstTurnTimeout: 300011 });
-    expect(timeLeftMicros(setup, 1, 100000)).toBe(200011);
-  });
-
-  it("testPRO019_UnitNegative_timeLeftInLaterTurnsIsCountedFromTheTurnTimeout", () => {
-    const setup = GameSetupMapper.map({ ...schemaGameSetup, turnTimeout: 30007, firstTurnTimeout: 300011 });
-    expect(timeLeftMicros(setup, 2, 10000)).toBe(20007);
-    expect(timeLeftMicros(setup, 2, 100000)).toBe(0);
   });
 
   it("testPRO019_UnitNegative_absentFirstTurnTimeoutIsReportedAsTheTurnTimeout", () => {

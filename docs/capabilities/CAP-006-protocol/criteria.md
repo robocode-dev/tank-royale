@@ -133,6 +133,8 @@ Feature: protocol — WebSocket protocol
     When the bot reads the first-turn timeout from its game setup
     Then Java, .NET, Python, and TypeScript APIs SHALL return the game setup's first-turn timeout
     And when the game setup has no first-turn timeout they SHALL return its turn timeout
+    And during turn 1 of any round the time left they report SHALL be counted from the first-turn timeout
+    And during every later turn it SHALL be counted from the turn timeout
 
   # Requirement: Team Bot Identity
   # The server SHALL provide team bots with their own and teammate names without exposing opponent names.
