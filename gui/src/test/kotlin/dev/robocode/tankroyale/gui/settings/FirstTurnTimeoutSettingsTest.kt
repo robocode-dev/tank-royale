@@ -48,6 +48,18 @@ class FirstTurnTimeoutSettingsTest : StringSpec({
         equal.firstTurnTimeout shouldBe 30_000
     }
 
+    "loading saved settings raises a saved first turn that is shorter than the saved turn timeout" {
+        // Saved before the first-turn timeout existed: only the turn timeout is in the file
+        val loaded = gameSetupsFromSaved(mapOf("classic.turnTimeout" to "500000"))
+        loaded["classic"]?.turnTimeout shouldBe 500_000
+        loaded["classic"]?.firstTurnTimeout shouldBe 500_000
+    }
+
+    "loading saved settings keeps a saved first turn that is at least the saved turn timeout" {
+        val loaded = gameSetupsFromSaved(mapOf("classic.turnTimeout" to "30000", "classic.firstTurnTimeout" to "400000"))
+        loaded["classic"]?.firstTurnTimeout shouldBe 400_000
+    }
+
     "an absent first-turn timeout stays absent, so the server fills it in" {
         val absent = setup(turnTimeout = 500_000, firstTurnTimeout = null)
         absent.keepFirstTurnTimeoutAtLeastTurnTimeout()

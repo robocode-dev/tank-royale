@@ -31,11 +31,13 @@ class FirstTurnTimeoutTest : FunSpec({
 
     tags(Tag("Unit"))
 
-    fun schemaSetup(turnTimeoutMicros: Int, firstTurnTimeoutMicros: Int?, rounds: Int = 3) = GameSetup().apply {
+    fun schemaSetup(
+        turnTimeoutMicros: Int, firstTurnTimeoutMicros: Int?, rounds: Int = 3, participants: Int = 2,
+    ) = GameSetup().apply {
         gameType = "classic"
         arenaWidth = 800
         arenaHeight = 600
-        minNumberOfParticipants = 2
+        minNumberOfParticipants = participants
         maxNumberOfParticipants = 10
         numberOfRounds = rounds
         gunCoolingRate = 0.1
@@ -95,7 +97,7 @@ class FirstTurnTimeoutTest : FunSpec({
         }.toMap()
         try {
             gameServer.handleStartGame(
-                schemaSetup(turnTimeoutMicros, firstTurnTimeoutMicros, rounds),
+                schemaSetup(turnTimeoutMicros, firstTurnTimeoutMicros, rounds, participants = botCount),
                 bots.map { mockk<BotAddress>() }
             )
             bots.forEach { gameServer.handleBotReady(it) }
