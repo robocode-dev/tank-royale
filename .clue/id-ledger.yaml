@@ -1948,6 +1948,21 @@ events:
     - {id: M-040, kind: numeric, state: retired, prefix: M, component: "40"}
     - {id: CH-124, kind: numeric, state: retired, prefix: CH, component: "124"}
     - {id: CH-124-tasks, kind: opaque, state: retired}
+    - {id: RBC-039, kind: numeric, state: live, prefix: RBC, component: "39"}
+    - {id: RBC-040, kind: numeric, state: live, prefix: RBC, component: "40"}
+    - {id: RBC-041, kind: numeric, state: live, prefix: RBC, component: "41"}
+    - {id: RBC-049, kind: numeric, state: live, prefix: RBC, component: "49"}
+    - {id: RBC-050, kind: numeric, state: live, prefix: RBC, component: "50"}
+    - {id: RBC-051, kind: numeric, state: live, prefix: RBC, component: "51"}
+    - {id: RBC-052, kind: numeric, state: live, prefix: RBC, component: "52"}
+    - {id: RBC-053, kind: numeric, state: live, prefix: RBC, component: "53"}
+    - {id: RBC-054, kind: numeric, state: live, prefix: RBC, component: "54"}
+    - {id: RBC-055, kind: numeric, state: live, prefix: RBC, component: "55"}
+    - {id: RBC-056, kind: numeric, state: live, prefix: RBC, component: "56"}
+    - {id: RCL-173, kind: numeric, state: live, prefix: RCL, component: "173"}
+    - {id: RCL-174, kind: numeric, state: live, prefix: RCL, component: "174"}
+    - {id: RCL-175, kind: numeric, state: live, prefix: RCL, component: "175"}
+    - {id: RCL-176, kind: numeric, state: live, prefix: RCL, component: "176"}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}

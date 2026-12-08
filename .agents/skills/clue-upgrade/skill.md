@@ -1,6 +1,6 @@
 ---
 cliewen-skill: true
-version: 0.33.1
+version: 0.34.0
 type: skill
 title: clue-upgrade
 name: clue-upgrade

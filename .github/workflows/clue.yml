@@ -42,10 +42,10 @@ permissions:
 jobs:
   validate:
     name: validate
-    uses: cliewen/cliewen/.github/workflows/clue-validation.yml@f70e97c63236f640b58202448cbf921274972fe5
+    uses: cliewen/cliewen/.github/workflows/clue-validation.yml@54eca07354aabdd42f94cea3b1e8713a98e22efc
     with:
       runner: '["ubuntu-latest"]'
-      clue-version: 0.33.1
+      clue-version: 0.34.0
       clue-source: release
       clue-install-directory: ''
       draft-aware: true
