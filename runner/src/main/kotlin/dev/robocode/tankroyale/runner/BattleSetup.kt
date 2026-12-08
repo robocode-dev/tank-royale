@@ -1,9 +1,9 @@
 package dev.robocode.tankroyale.runner
 
-import dev.robocode.tankroyale.common.rules.DEFAULT_FIRST_TURN_TIMEOUT_MICROS
 import dev.robocode.tankroyale.common.rules.GAME_TYPE_PRESETS
 import dev.robocode.tankroyale.common.rules.GameType
 import dev.robocode.tankroyale.common.rules.GameTypePreset
+import dev.robocode.tankroyale.common.rules.effectiveFirstTurnTimeoutMicros
 import java.util.function.Consumer
 
 /**
@@ -54,7 +54,7 @@ data class BattleSetup(
     val turnTimeoutMicros: Int,
     val readyTimeoutMicros: Int,
     val defaultTurnsPerSecond: Int = -1,
-    val firstTurnTimeoutMicros: Int = maxOf(DEFAULT_FIRST_TURN_TIMEOUT_MICROS, turnTimeoutMicros),
+    val firstTurnTimeoutMicros: Int = effectiveFirstTurnTimeoutMicros(null, turnTimeoutMicros),
 ) {
     /**
      * Builder for creating a [BattleSetup] from a preset with optional field overrides.
@@ -115,7 +115,7 @@ data class BattleSetup(
             turnTimeoutMicros = turnTimeoutMicros,
             readyTimeoutMicros = readyTimeoutMicros,
             defaultTurnsPerSecond = defaultTurnsPerSecond,
-            firstTurnTimeoutMicros = (firstTurnTimeoutMicros ?: maxOf(presetFirstTurnTimeoutMicros, turnTimeoutMicros))
+            firstTurnTimeoutMicros = effectiveFirstTurnTimeoutMicros(firstTurnTimeoutMicros, turnTimeoutMicros, presetFirstTurnTimeoutMicros)
                 .also {
                     require(it >= turnTimeoutMicros) {
                         "firstTurnTimeoutMicros ($it) must be >= turnTimeoutMicros ($turnTimeoutMicros)"

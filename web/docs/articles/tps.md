@@ -8,15 +8,18 @@ speed_ for observers watching a battle. It does **not** affect how much time bot
 ## Turn Timeout
 
 The game has a _turn timeout_ defined as a part of the game rules. The turn timeout is specified in microseconds (µs),
-where a microsecond (µs) is a millionth of a second. The turn timeout is the **fixed duration** of every turn in a battle.
+where a microsecond (µs) is a millionth of a second. The turn timeout is the **deadline** of every turn in a battle,
+except the first turn of a round, which has its own [first-turn timeout](#the-first-turn-of-a-round).
 
 ### Important: Deterministic Battles
 
-**Every turn takes exactly the turn timeout duration**, regardless of when bots send their intents. This ensures that:
+**A turn ends when every bot has sent its intent, or at the latest when the turn's deadline expires**, whatever the TPS
+is. This ensures that:
 
-- Battle outcomes depend **only** on turn timeout, not on TPS settings
+- Battle outcomes depend **only** on the game rules, such as the turn timeout and the first-turn timeout, not on TPS settings
 - Running the same battle at different TPS values produces **identical results**
-- All bots get the **same computation time** in every turn
+- All bots get the **same deadline** in every turn: the first-turn timeout in the first turn of a round, and the turn
+  timeout in every later turn
 
 This deterministic behavior is critical for competitive play and reproducible simulations.
 

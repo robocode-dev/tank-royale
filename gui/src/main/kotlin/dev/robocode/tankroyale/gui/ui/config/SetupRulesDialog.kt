@@ -2,7 +2,7 @@ package dev.robocode.tankroyale.gui.ui.config
 
 import dev.robocode.tankroyale.client.model.IGameSetup
 import dev.robocode.tankroyale.common.event.Event
-import dev.robocode.tankroyale.common.rules.DEFAULT_FIRST_TURN_TIMEOUT_MICROS
+import dev.robocode.tankroyale.common.rules.effectiveFirstTurnTimeoutMicros
 import dev.robocode.tankroyale.gui.settings.GameType
 import dev.robocode.tankroyale.gui.settings.GamesSettings
 import dev.robocode.tankroyale.gui.settings.MutableGameSetup
@@ -230,7 +230,7 @@ class SetupRulesPanel : JPanel(MigLayout("fill")) {
 
     /** The first-turn timeout the server will apply: the stored value, or what it fills in when none is stored. */
     private fun effectiveFirstTurnTimeout(): Int =
-        gameSetup.firstTurnTimeout ?: maxOf(DEFAULT_FIRST_TURN_TIMEOUT_MICROS, gameSetup.turnTimeout)
+        effectiveFirstTurnTimeoutMicros(gameSetup.firstTurnTimeout, gameSetup.turnTimeout)
 
     private fun widthVerifier(): Boolean {
         val width: Int? = try {

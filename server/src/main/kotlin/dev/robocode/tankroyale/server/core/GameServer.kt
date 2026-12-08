@@ -337,7 +337,16 @@ class GameServer(
         }
 
         val nextTickDurationNanos = 1_000_000_000L / currentTps
-        val nextTickDeadline = (nextTickDeadlineNanos ?: updateCompletedAtNanos) + nextTickDurationNanos
+        // The schedule is cumulative, so small delays are caught up and the average rate matches the TPS. A turn that
+        // runs more than a tick behind, such as turn 1 waiting for its first-turn timeout (ADR-060), restarts the
+        // schedule from now; otherwise the following turns would run without any visual delay to catch up.
+        val previousDeadline = nextTickDeadlineNanos
+        val base = if (previousDeadline == null || previousDeadline < updateCompletedAtNanos - nextTickDurationNanos) {
+            updateCompletedAtNanos
+        } else {
+            previousDeadline
+        }
+        val nextTickDeadline = base + nextTickDurationNanos
         nextTickDeadlineNanos = nextTickDeadline
         return nextTickDeadline
     }

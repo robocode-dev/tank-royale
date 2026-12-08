@@ -15,6 +15,7 @@ import dev.robocode.tankroyale.server.core.ParticipantRegistry
 import dev.robocode.tankroyale.server.core.ServerConfig
 import dev.robocode.tankroyale.server.core.ServerState
 import dev.robocode.tankroyale.server.mapper.GameSetupMapper
+import io.kotest.assertions.withClue
 import io.kotest.core.Tag
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -65,6 +66,7 @@ class FirstTurnTimeoutTest : FunSpec({
         botCount: Int,
         rounds: Int,
         until: Pair<Int, Int>,
+        tps: Int = -1,
     ): Map<Pair<Int, Int>, Long> {
         val connectionHandler = mockk<ConnectionHandler>(relaxed = true)
         val participantRegistry = ParticipantRegistry(connectionHandler)
@@ -78,7 +80,7 @@ class FirstTurnTimeoutTest : FunSpec({
         val gameServer = GameServer(
             config = ServerConfig(
                 port = 7654, gameTypes = setOf("classic"), controllerSecrets = emptySet(), botSecrets = emptySet(),
-                initialPositionEnabled = false, tps = -1
+                initialPositionEnabled = false, tps = tps
             ),
             connectionHandler = connectionHandler,
             participantRegistry = participantRegistry,
@@ -138,6 +140,20 @@ class FirstTurnTimeoutTest : FunSpec({
             val round3Gap = (times.getValue(4 to 1) - times.getValue(3 to 1)) / 1_000_000.0
             (round2Gap >= 280.0) shouldBe true
             (round3Gap >= 280.0) shouldBe true
+        }
+
+    test("PRO-017: Positive: at a finite TPS the turns after a long turn 1 keep their visual delay")
+        .config(tags = setOf(Tag("PRO-017"))) {
+            // At 20 TPS a tick lasts 50 ms. Turn 1 waits 300 ms for its first-turn timeout; the turns after it must
+            // still be paced near 50 ms apart instead of running at once to catch up with the schedule.
+            val times = tickTimes(
+                turnTimeoutMicros = 10_000, firstTurnTimeoutMicros = 300_000, botCount = 2, rounds = 1,
+                until = 1 to 6, tps = 20,
+            )
+            val gaps = (2..5).map { (times.getValue(1 to it + 1) - times.getValue(1 to it)) / 1_000_000.0 }
+            withClue("gaps in ms between the ticks of turns 2 to 6: $gaps") {
+                gaps.all { it >= 35.0 } shouldBe true
+            }
         }
 
     test("PRO-017: Positive: turn 1 of every round gets the first-turn timeout and later turns the turn timeout")

@@ -574,7 +574,7 @@ Turn 1 has special handling to prevent the first-turn skip described in [issue #
 
 ### The Problem
 
-The 30ms turn timeout is the same for turn 1 as for every other turn. However, bots need time to start their `run()` loop before they can respond with an intent. On a loaded OS, the scheduler may not grant the bot thread CPU time within the window — causing a spurious `SkippedTurnEvent` on turn 1.
+Before the first-turn timeout (see [The First-Turn Timeout](#the-first-turn-timeout) below), turn 1 had the same 30ms turn timeout as every other turn. However, bots need time to start their `run()` loop before they can respond with an intent. On a loaded OS, the scheduler may not grant the bot thread CPU time within the window — causing a spurious `SkippedTurnEvent` on turn 1.
 
 ### The Fix: Pre-Warm Thread on RoundStarted
 

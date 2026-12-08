@@ -41,3 +41,13 @@ const val DEFAULT_READY_TIMEOUT_MICROS = 10_000_000
 
 /** Default turns per second (TPS). */
 const val DEFAULT_TURNS_PER_SECOND = 30
+
+/**
+ * The first-turn timeout a game applies, in microseconds (ADR-060): [firstTurnTimeoutMicros] when it is given, otherwise
+ * the larger of [defaultMicros] and [turnTimeoutMicros], so that a filled-in value is never below the turn timeout.
+ */
+fun effectiveFirstTurnTimeoutMicros(
+    firstTurnTimeoutMicros: Int?,
+    turnTimeoutMicros: Int,
+    defaultMicros: Int = DEFAULT_FIRST_TURN_TIMEOUT_MICROS,
+): Int = firstTurnTimeoutMicros ?: maxOf(defaultMicros, turnTimeoutMicros)

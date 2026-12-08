@@ -80,7 +80,10 @@ data class GameSetup(
      * the default first-turn timeout and the turn timeout.
      */
     val effectiveFirstTurnTimeout: Duration
-        get() = firstTurnTimeout ?: maxOf(DEFAULT_FIRST_TURN_TIMEOUT_MICROS.microseconds, turnTimeout)
+        get() = effectiveFirstTurnTimeoutMicros(
+            firstTurnTimeout?.inWholeMicroseconds?.toInt(),
+            turnTimeout.inWholeMicroseconds.toInt(),
+        ).microseconds
 
     /** The deadline for bot intents in turn [turnNumber] of any round: turn 1 gets the first-turn timeout. */
     fun turnTimeoutFor(turnNumber: Int): Duration =
