@@ -718,12 +718,19 @@ export class BaseBotInternals {
 
   private waitForNextTurnWorker(currentTurnNumber: number, generation: number): void {
     this.stopRogueThread();
-    while (this.running && generation === this.ownerGeneration && (this.tickEvent?.turnNumber ?? 0) === currentTurnNumber) {
+    const waiting = () =>
+      this.running && generation === this.ownerGeneration && (this.tickEvent?.turnNumber ?? 0) === currentTurnNumber;
+    while (waiting()) {
       this.stopRogueThread();
       if (this.sharedView == null) break;
+      // Read the counter, then drain, then wait. The main thread posts a message before it
+      // increments the counter, so a message that arrives after the drain has also changed the
+      // counter and ends the wait at once. Waiting before draining would sleep on a tick that is
+      // already queued.
       const curVal = Atomics.load(this.sharedView, SAB_SLOT_TURN);
-      Atomics.wait(this.sharedView, SAB_SLOT_TURN, curVal, 500);
       this.drainWorkerMessages();
+      if (!waiting()) break;
+      Atomics.wait(this.sharedView, SAB_SLOT_TURN, curVal, 500);
     }
     this.stopRogueThread();
   }
@@ -801,11 +808,15 @@ export class BaseBotInternals {
   // Only applicable in worker mode — in legacy (non-worker) mode, returns immediately.
   private waitUntilFirstTickArrived(generation: number): void {
     if (!this.workerMode || this.sharedView == null) return;
-    while (this.tickEvent == null && this.running && generation === this.ownerGeneration) {
+    const waiting = () => this.tickEvent == null && this.running && generation === this.ownerGeneration;
+    while (waiting()) {
+      // Drain before waiting, as in waitForNextTurnWorker(): tick 1 often arrives while the
+      // round-started message is still being handled.
       const curVal = Atomics.load(this.sharedView, SAB_SLOT_TURN);
-      Atomics.wait(this.sharedView, SAB_SLOT_TURN, curVal, 500);
       this.drainWorkerMessages();
       this.stopRogueThread();
+      if (!waiting()) break;
+      Atomics.wait(this.sharedView, SAB_SLOT_TURN, curVal, 500);
     }
     // NOTE: Do NOT dispatch events here. Events are dispatched in go() → dispatchEvents()
     // which is called from the first blocking bot method (forward, turnLeft, etc.) in run().

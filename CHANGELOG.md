@@ -9,6 +9,7 @@
 ### 🐞 Bug Fixes
 
 - Bot API (TypeScript): The time left of a turn now counts the time already used in microseconds. It counted milliseconds as microseconds, so it reported almost the whole turn as left.
+- Bot API (TypeScript): A bot no longer skips the first turn of a round when the first tick arrives while the bot is still handling the start of the round. The bot could wait up to 500 ms with the tick already received, which is longer than the first-turn timeout. The wait between later turns had the same flaw and is fixed as well.
 
 ### 🔧 Changes
 
