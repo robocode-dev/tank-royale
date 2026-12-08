@@ -2,7 +2,7 @@
 id: ADR-060
 type: decision
 status: inferred
-links: [CAP-006, ADR-012, ADR-025, ADR-042]
+links: [CAP-006, ADR-012, ADR-025, ADR-042, AN-028]
 title: The first turn of every round has its own timeout, 300 ms by default
 author: agent
 accepted-by: []
@@ -33,7 +33,7 @@ The game setup has a `firstTurnTimeout`, in microseconds, with an `isFirstTurnTi
 - **Round 1 only.** The cold runtime and Bot API cost appears only in round 1, but bots also do setup at the start of every round, and Classic gives its allowance every round. Rejected by the maintainer.
 - **A hidden allowance with no setting.** It would surprise bot authors and tools, which show and test the turn timeout, and could not be switched off or checked.
 - **A multiple of `turnTimeout`, as Classic's ten times.** Lowering the turn timeout for fast testing would shrink the allowance below what a cold start needs.
-- **Warming up the Bot APIs only.** By the bridge's measurement this recovers about 20 ms, which is not enough for the heaviest bots. It remains worth doing separately.
+- **Warming up the Bot APIs only.** By the bridge's measurement this recovers about 20 ms, which is not enough for the heaviest bots. Nor is it needed beside the first-turn timeout: the cold start of every Bot API fits easily in the first turn ([AN-028](../analysis/AN-028-first-turn-cold-start-in-the-four-bot-apis.md)).
 - **Starting a bot's main loop before turn 1 with an initial state sent at round start.** That would match Classic more closely but changes the protocol and every Bot API's round lifecycle, for little gain over a longer first turn.
 
 ## Consequences
