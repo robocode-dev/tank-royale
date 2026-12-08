@@ -122,6 +122,7 @@ classDiagram
         +int maxInactivityTurns
         +int turnTimeout
         +int readyTimeout
+        +int firstTurnTimeout
     }
 
     class Participant {
@@ -380,6 +381,8 @@ classDiagram
         +boolean isMaxInactivityTurnsLocked
         +int turnTimeout
         +boolean isTurnTimeoutLocked
+        +int firstTurnTimeout
+        +boolean isFirstTurnTimeoutLocked
         +int readyTimeout
         +boolean isReadyTimeoutLocked
     }
@@ -425,6 +428,7 @@ classDiagram
 | `maxInactivityTurns` | integer | 450 | Turns before inactivity timeout |
 | `turnTimeout` | integer | 30000 | Bot response timeout (milliseconds) |
 | `readyTimeout` | integer | 10000 | Bot ready timeout (milliseconds) |
+| `firstTurnTimeout` | integer | 300000 | Bot response timeout in turn 1 of every round (microseconds); optional, never lower than `turnTimeout`, and the larger of 300,000 and `turnTimeout` when absent |
 
 **Lock Fields:** `is*Locked` fields indicate if the value is fixed for this game type.
 

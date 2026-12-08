@@ -54,6 +54,16 @@ data class MutableGameSetup(
     }
 }
 
+/**
+ * Raises a stored first-turn timeout that is lower than the turn timeout up to the turn timeout, since the server
+ * refuses a game setup whose first turn is shorter than its other turns. A setup saved before the first-turn timeout
+ * existed keeps the preset's value with its own, possibly longer, turn timeout, and would otherwise not start.
+ */
+fun MutableGameSetup.keepFirstTurnTimeoutAtLeastTurnTimeout() {
+    val firstTurnTimeout = firstTurnTimeout ?: return
+    if (firstTurnTimeout < turnTimeout) this.firstTurnTimeout = turnTimeout
+}
+
 fun GameSetup.toMutableGameSetup(): MutableGameSetup {
     return MutableGameSetup(
         gameType,

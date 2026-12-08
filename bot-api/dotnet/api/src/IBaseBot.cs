@@ -152,7 +152,8 @@ public interface IBaseBot
 
     /// <summary>
     /// The number of microseconds left of this turn before the bot will skip the turn. Make sure
-    /// to call <see cref="Go"/> before the time runs out.
+    /// to call <see cref="Go"/> before the time runs out. The first turn of each round has the longer first-turn
+    /// timeout (<see cref="GameSetup.FirstTurnTimeout"/>), and the time left in that turn is counted from it.
     /// </summary>
     /// <value>The amount of time left in microseconds.</value>
     /// <seealso cref="TurnTimeout"/>

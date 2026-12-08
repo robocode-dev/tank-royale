@@ -133,6 +133,7 @@ classDiagram
         +int maxInactivityTurns
         +int turnTimeout
         +int readyTimeout
+        +int firstTurnTimeout
     }
 
     class BotAddress {

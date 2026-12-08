@@ -28,13 +28,15 @@ import kotlin.time.Duration.Companion.milliseconds
 
 class FirstTurnTimeoutTest : FunSpec({
 
-    fun schemaSetup(turnTimeoutMicros: Int, firstTurnTimeoutMicros: Int?) = GameSetup().apply {
+    tags(Tag("Unit"))
+
+    fun schemaSetup(turnTimeoutMicros: Int, firstTurnTimeoutMicros: Int?, rounds: Int = 3) = GameSetup().apply {
         gameType = "classic"
         arenaWidth = 800
         arenaHeight = 600
         minNumberOfParticipants = 2
         maxNumberOfParticipants = 10
-        numberOfRounds = 3
+        numberOfRounds = rounds
         gunCoolingRate = 0.1
         maxInactivityTurns = 450
         turnTimeout = turnTimeoutMicros
@@ -53,18 +55,25 @@ class FirstTurnTimeoutTest : FunSpec({
     }
 
     /**
-     * Runs a game with two bots that never send an intent, so every turn lasts its full deadline, and returns the
-     * milliseconds between the ticks of turns 1 and 2, 2 and 3, and 3 and 4 of the first round.
+     * Runs a game with bots that never send an intent, so every turn lasts its full deadline, and returns the
+     * nanosecond time each (round, turn) tick was sent, until [until] has been sent or five seconds have passed.
+     * With a single bot every round ends in its turn 1, so each tick is the turn 1 of a new round.
      */
-    fun tickGapsMillis(turnTimeoutMicros: Int, firstTurnTimeoutMicros: Int): List<Double> {
+    fun tickTimes(
+        turnTimeoutMicros: Int,
+        firstTurnTimeoutMicros: Int,
+        botCount: Int,
+        rounds: Int,
+        until: Pair<Int, Int>,
+    ): Map<Pair<Int, Int>, Long> {
         val connectionHandler = mockk<ConnectionHandler>(relaxed = true)
         val participantRegistry = ParticipantRegistry(connectionHandler)
         val lifecycleManager = GameLifecycleManager()
         val broadcaster = mockk<MessageBroadcaster>(relaxed = true)
-        val tickSentAt = ConcurrentHashMap<Int, Long>()
+        val tickSentAt = ConcurrentHashMap<Pair<Int, Int>, Long>()
         every { broadcaster.send(any(), any<Message>()) } answers {
             val msg = secondArg<Message>()
-            if (msg is TickEventForBot && msg.roundNumber == 1) tickSentAt.putIfAbsent(msg.turnNumber, System.nanoTime())
+            if (msg is TickEventForBot) tickSentAt.putIfAbsent(msg.roundNumber to msg.turnNumber, System.nanoTime())
         }
         val gameServer = GameServer(
             config = ServerConfig(
@@ -77,29 +86,32 @@ class FirstTurnTimeoutTest : FunSpec({
             broadcaster = broadcaster,
             resultsBuilder = mockk(relaxed = true)
         )
-        val bot1 = mockk<WebSocket>(relaxed = true)
-        val bot2 = mockk<WebSocket>(relaxed = true)
-        every { connectionHandler.mapToBotSockets(any()) } returns listOf(bot1, bot2)
-        every { connectionHandler.getBotHandshakes() } returns mapOf(
-            bot1 to BotHandshake().also { it.name = "Bot1"; it.version = "1.0"; it.gameTypes = listOf("classic") },
-            bot2 to BotHandshake().also { it.name = "Bot2"; it.version = "1.0"; it.gameTypes = listOf("classic") },
-        )
+        val bots = (1..botCount).map { mockk<WebSocket>(relaxed = true) }
+        every { connectionHandler.mapToBotSockets(any()) } returns bots
+        every { connectionHandler.getBotHandshakes() } returns bots.mapIndexed { i, bot ->
+            bot to BotHandshake().also { it.name = "Bot${i + 1}"; it.version = "1.0"; it.gameTypes = listOf("classic") }
+        }.toMap()
         try {
             gameServer.handleStartGame(
-                schemaSetup(turnTimeoutMicros, firstTurnTimeoutMicros),
-                listOf(mockk<BotAddress>(), mockk<BotAddress>())
+                schemaSetup(turnTimeoutMicros, firstTurnTimeoutMicros, rounds),
+                bots.map { mockk<BotAddress>() }
             )
-            gameServer.handleBotReady(bot1)
-            gameServer.handleBotReady(bot2)
+            bots.forEach { gameServer.handleBotReady(it) }
             lifecycleManager.serverState shouldBe ServerState.GAME_RUNNING
 
             val giveUpAt = System.nanoTime() + 5_000_000_000L
-            while (tickSentAt[4] == null && System.nanoTime() < giveUpAt) Thread.sleep(5)
+            while (tickSentAt[until] == null && System.nanoTime() < giveUpAt) Thread.sleep(5)
         } finally {
             gameServer.handleAbortGame()
         }
-        tickSentAt[4] shouldNotBe null
-        return (1..3).map { (tickSentAt.getValue(it + 1) - tickSentAt.getValue(it)) / 1_000_000.0 }
+        tickSentAt[until] shouldNotBe null
+        return tickSentAt
+    }
+
+    /** Milliseconds between the ticks of turns 1 and 2, 2 and 3, and 3 and 4 of round 1 in a two-bot game. */
+    fun tickGapsMillis(turnTimeoutMicros: Int, firstTurnTimeoutMicros: Int): List<Double> {
+        val times = tickTimes(turnTimeoutMicros, firstTurnTimeoutMicros, botCount = 2, rounds = 3, until = 1 to 4)
+        return (1..3).map { (times.getValue(1 to it + 1) - times.getValue(1 to it)) / 1_000_000.0 }
     }
 
     test("PRO-017: Positive: the server waits for the first-turn timeout in turn 1 and the turn timeout after it")
@@ -114,6 +126,18 @@ class FirstTurnTimeoutTest : FunSpec({
         .config(tags = setOf(Tag("PRO-017"))) {
             val (turn1, _, _) = tickGapsMillis(turnTimeoutMicros = 10_000, firstTurnTimeoutMicros = 10_000)
             (turn1 < 200.0) shouldBe true
+        }
+
+    test("PRO-017: Positive: the server waits for the first-turn timeout in turn 1 of a later round too")
+        .config(tags = setOf(Tag("PRO-017"))) {
+            // A single bot ends every round in its turn 1, so the gap after each tick is that round's turn-1 deadline
+            val times = tickTimes(
+                turnTimeoutMicros = 10_000, firstTurnTimeoutMicros = 300_000, botCount = 1, rounds = 4, until = 4 to 1
+            )
+            val round2Gap = (times.getValue(3 to 1) - times.getValue(2 to 1)) / 1_000_000.0
+            val round3Gap = (times.getValue(4 to 1) - times.getValue(3 to 1)) / 1_000_000.0
+            (round2Gap >= 280.0) shouldBe true
+            (round3Gap >= 280.0) shouldBe true
         }
 
     test("PRO-017: Positive: turn 1 of every round gets the first-turn timeout and later turns the turn timeout")

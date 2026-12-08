@@ -25,7 +25,7 @@ The game setup has a `firstTurnTimeout`, in microseconds, with an `isFirstTurnTi
 - The deadline semantics of [turn timing](ADR-012-turn-timing-semantics.md) are unchanged: the turn ends as soon as every bot has sent its intent, and a bot that misses the deadline gets a skipped-turn event. A longer first turn therefore costs time only when a bot is slow.
 - The default is 300,000 µs (300 ms) on the server and in every game type preset. The value is absolute, not a multiple of `turnTimeout`, because what it covers (a cold runtime, a cold Bot API and a bot's own setup) does not shrink when the turn timeout is lowered.
 - The field is optional on the wire. When a game setup omits it, as one from an older controller does, the server uses the larger of the default and `turnTimeout`. A setup whose `firstTurnTimeout` is lower than its `turnTimeout` is rejected. Setting it equal to `turnTimeout` switches the allowance off.
-- Bots can read the value. The Bot APIs report it beside the turn timeout, and report the turn timeout when the server sent no first-turn timeout, which is what an older server applies.
+- Bots can read the value. The Bot APIs report it beside the turn timeout, and report the turn timeout when the server sent no first-turn timeout, which is what an older server applies. The time left that a Bot API reports during turn 1 is counted from the first-turn timeout, so a bot that budgets its work by it gets the longer turn.
 - Fewer skipped turns can change a battle's outcome, so this decision raises the server's behavior version from 2 to 3 under the [behavior version decision](ADR-042-behavior-version-epochs.md).
 
 The maintainer chose on 2026-12-07 that the allowance applies to every round and that the default is 300 ms.

@@ -145,7 +145,8 @@ public interface IBaseBot {
 
     /**
      * The number of microseconds left of this turn before the bot will skip the turn. Make sure to
-     * call {@link #go} before the time runs out.
+     * call {@link #go} before the time runs out. The first turn of each round has the longer first-turn timeout
+     * ({@link GameSetup#getFirstTurnTimeout}), and the time left in that turn is counted from it.
      *
      * @return The amount of time left in microseconds.
      * @see #getTurnTimeout

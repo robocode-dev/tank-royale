@@ -956,8 +956,9 @@ export class BaseBotInternals {
 
   getTimeLeft(): number {
     if (this.tickEvent == null) return this.getTurnTimeout();
-    const elapsed = Date.now() - this.tickStartTime;
-    return Math.max(0, this.getTurnTimeout() - elapsed);
+    // The tick start time is in milliseconds and the timeouts in microseconds
+    const elapsedMicros = (Date.now() - this.tickStartTime) * 1000;
+    return timeLeftMicros(this.getGameSetup(), this.tickEvent.turnNumber, elapsedMicros);
   }
 
   getCurrentTickOrNull(): TickEvent | null { return this.tickEvent; }
@@ -1230,4 +1231,10 @@ export class BaseBotInternals {
   setEventPriority(eventType: string, priority: number): void {
     this.eventPriorities.setPriority(eventType, priority);
   }
+}
+
+/** The time left of a turn: turn 1 of a round has the first-turn timeout and every later turn the turn timeout. */
+export function timeLeftMicros(gameSetup: GameSetup, turnNumber: number, elapsedMicros: number): number {
+  const timeout = turnNumber === 1 ? gameSetup.firstTurnTimeout : gameSetup.turnTimeout;
+  return Math.max(0, timeout - elapsedMicros);
 }

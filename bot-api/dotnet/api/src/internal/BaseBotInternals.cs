@@ -612,8 +612,17 @@ sealed class BaseBotInternals
                 return GameSetup.TurnTimeout;
 
             var elapsedMicros = (Stopwatch.GetTimestamp() - _ticksStart.Value) * 1_000_000L / Stopwatch.Frequency;
-            return Math.Max(0, (int)(_gameSetup.TurnTimeout - elapsedMicros));
+            return TimeLeftMicros(_gameSetup, _tickEvent.TurnNumber, elapsedMicros);
         }
+    }
+
+    /// <summary>
+    /// The time left of a turn: turn 1 of a round has the first-turn timeout and every later turn the turn timeout.
+    /// </summary>
+    internal static int TimeLeftMicros(GameSetup gameSetup, int turnNumber, long elapsedMicros)
+    {
+        var timeout = turnNumber == 1 ? gameSetup.FirstTurnTimeout : gameSetup.TurnTimeout;
+        return (int)Math.Max(0, timeout - elapsedMicros);
     }
 
     internal bool SetFire(double firepower)

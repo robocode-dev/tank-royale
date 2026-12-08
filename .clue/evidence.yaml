@@ -2322,7 +2322,7 @@
         },
         {
           "path": "lib/rumble/src/test/kotlin/dev/robocode/tankroyale/rumble/RumbleSessionPinTest.kt",
-          "sha256": "90ab71c05fc9a701d8214b6fc518f4669be6a4fde9111f7240ad821dccd5f7ba"
+          "sha256": "79c16a14ce359f49aa4d921b24a3822a59d3392fde528cd902c8d0d256c1e221"
         },
         {
           "path": "lib/rumble/src/test/kotlin/dev/robocode/tankroyale/rumble/RumbleSessionPlannerTest.kt",

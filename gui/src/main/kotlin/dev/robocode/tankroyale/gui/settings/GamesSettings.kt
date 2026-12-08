@@ -80,6 +80,8 @@ object GamesSettings : PropertiesStore("Robocode Games Setups", "game-setups.pro
             }
         }
 
+        gameSetups.values.forEach { it?.keepFirstTurnTimeoutAtLeastTurnTimeout() }
+
         // Ensure all properties are saved to file
         setProperties(gameSetups as Map<String, IGameSetup?>)
     }

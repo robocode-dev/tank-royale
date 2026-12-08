@@ -608,7 +608,15 @@ public final class BaseBotInternals {
             return getGameSetup().getTurnTimeout();
         }
         long passesMicroSeconds = (System.nanoTime() - tickStartNanoTime) / 1000;
-        return (int) Math.max(0, getGameSetup().getTurnTimeout() - passesMicroSeconds);
+        return timeLeftMicros(getGameSetup(), tickEvent.getTurnNumber(), passesMicroSeconds);
+    }
+
+    /**
+     * The time left of a turn: turn 1 of a round has the first-turn timeout and every later turn the turn timeout.
+     */
+    static int timeLeftMicros(GameSetup gameSetup, int turnNumber, long elapsedMicros) {
+        int timeout = turnNumber == 1 ? gameSetup.getFirstTurnTimeout() : gameSetup.getTurnTimeout();
+        return (int) Math.max(0, timeout - elapsedMicros);
     }
 
     public boolean setFire(double firepower) {

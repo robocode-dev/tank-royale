@@ -38,11 +38,7 @@ Regardless of TPS setting, every turn gives bots the full turn timeout to comput
 
 ### The First Turn of a Round
 
-The first turn of every round has its own, longer deadline: the _first-turn timeout_. It is 300,000 µs (300 ms) by
-default, or the turn timeout when that is longer. A bot does a lot of work for the first time in that turn, such as
-loading code and setting up its state for the round, and the extra time keeps that cold start from costing it the
-turn. Every later turn of the round uses the turn timeout. The first-turn timeout is part of the game rules and can
-never be lower than the turn timeout.
+The first turn of every round has its own, longer deadline: the _first-turn timeout_. It is 300,000 µs (300 ms) by default, or the turn timeout when that is longer. A bot does a lot of work for the first time in that turn, such as loading code and setting up its state for the round, and the extra time keeps that cold start from costing it the turn. Every later turn of the round uses the turn timeout. The first-turn timeout is part of the game rules and can never be lower than the turn timeout. The time left that a bot reads during the first turn is counted from the first-turn timeout.
 
 ## Maximum Turn Rate
 
