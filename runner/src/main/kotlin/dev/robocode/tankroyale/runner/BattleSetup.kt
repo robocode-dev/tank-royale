@@ -39,7 +39,8 @@ import java.util.function.Consumer
  * @property readyTimeoutMicros deadline for bots to signal ready at round start, in microseconds
  * @property defaultTurnsPerSecond default TPS for the battle; -1 means max speed (default)
  * @property firstTurnTimeoutMicros deadline for bots to submit their intent in turn 1 of every round, in
- * microseconds; never lower than [turnTimeoutMicros] (ADR-060)
+ * microseconds; never lower than [turnTimeoutMicros] (ADR-060). A lower value given through `copy()` or the
+ * constructor is raised to [turnTimeoutMicros] when the battle is started.
  */
 data class BattleSetup(
     val gameType: GameType,

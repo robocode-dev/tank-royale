@@ -54,6 +54,16 @@ class BattleRunnerTest {
 
     @Tag("Unit")
     @Test
+    fun `testPRO018_UnitPositive_copyRaisingTheTurnTimeoutNeverSendsAShorterFirstTurn`() {
+        val setup = BattleSetup.classic().copy(turnTimeoutMicros = 500_000)
+        val gs = BattleRunner.toClientGameSetup(setup)
+
+        assertThat(gs.turnTimeout).isEqualTo(500_000)
+        assertThat(gs.firstTurnTimeout).isEqualTo(500_000)
+    }
+
+    @Tag("Unit")
+    @Test
     fun `toClientGameSetup forwards custom defaultTurnsPerSecond`() {
         val setup = BattleSetup.classic { defaultTurnsPerSecond = 5 }
         val gs = BattleRunner.toClientGameSetup(setup)
