@@ -325,10 +325,12 @@ describe("Unit: Task 4: BaseBotInternals", () => {
   });
 
   // The main thread posts a message to the worker and then increments the turn counter. A tick
-  // that is already queued, with the counter already incremented, when the worker starts waiting
-  // must be taken at once. Waiting on the counter first would sleep the full 500 ms wait timeout
-  // with the tick unread, which is longer than the first-turn timeout and skips the turn.
-  function workerWithQueuedTick(queuedTurn: number) {
+  // must be taken at once whether it was queued before the worker started waiting or arrives while
+  // the worker is taking messages. Getting the order wrong makes the worker sleep the full 500 ms
+  // wait timeout with the tick unread, which is longer than the first-turn timeout and skips the
+  // turn. With arrivesWhileTaking, the tick is posted and counted on the worker's first, empty
+  // take, after the worker has read the counter.
+  function workerWithQueuedTick(queuedTurn: number, arrivesWhileTaking = false) {
     const stub = {} as import("../src/IBaseBot.js").IBaseBot;
     const internals = new BaseBotInternals(stub, makeBotInfo(), null, undefined);
     const p = internals as unknown as {
@@ -348,10 +350,23 @@ describe("Unit: Task 4: BaseBotInternals", () => {
     p.sharedView = new Int32Array(p.sharedBuffer);
     internals.setRunning(true);
     p.ownerGeneration = 1;
-    const queue: unknown[] = [{ type: "tick", turn: queuedTurn }];
-    Atomics.add(p.sharedView, 0, 1); // the counter already counts the queued tick
+    const tick = { type: "tick", turn: queuedTurn };
+    const queue: unknown[] = [];
+    let pending = arrivesWhileTaking;
+    if (!pending) {
+      queue.push(tick);
+      Atomics.add(p.sharedView, 0, 1); // the counter already counts the queued tick
+    }
     p.workerPort = {};
-    p.workerReceiveMessageOnPort = () => (queue.length > 0 ? { message: queue.shift() } : undefined);
+    p.workerReceiveMessageOnPort = () => {
+      if (queue.length > 0) return { message: queue.shift() };
+      if (pending) {
+        pending = false;
+        queue.push(tick); // posted just after this take found the queue empty
+        Atomics.add(p.sharedView, 0, 1);
+      }
+      return undefined;
+    };
     p.processWorkerMessage = (msg) => {
       const turn = (msg as { turn: number }).turn;
       p.tickEvent = new TickEvent(turn, 1, null as unknown as BotState, [], []);
@@ -371,6 +386,27 @@ describe("Unit: Task 4: BaseBotInternals", () => {
 
   it("TBA-111: the worker takes the next tick that was queued before it started waiting", () => {
     const p = workerWithQueuedTick(6);
+    p.tickEvent = new TickEvent(5, 1, null as unknown as BotState, [], []);
+
+    const start = performance.now();
+    p.waitForNextTurnWorker(5, 1);
+
+    expect(p.tickEvent?.turnNumber).toBe(6);
+    expect(performance.now() - start).toBeLessThan(250);
+  });
+
+  it("TBA-111: the worker takes tick 1 that arrives while it is taking messages", () => {
+    const p = workerWithQueuedTick(1, true);
+
+    const start = performance.now();
+    p.waitUntilFirstTickArrived(1);
+
+    expect(p.tickEvent?.turnNumber).toBe(1);
+    expect(performance.now() - start).toBeLessThan(250);
+  });
+
+  it("TBA-111: the worker takes the next tick that arrives while it is taking messages", () => {
+    const p = workerWithQueuedTick(6, true);
     p.tickEvent = new TickEvent(5, 1, null as unknown as BotState, [], []);
 
     const start = performance.now();

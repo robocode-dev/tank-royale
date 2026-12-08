@@ -343,7 +343,8 @@ export class BaseBotInternals {
     if (this.mainPort != null) {
       this.mainPort.postMessage({ type, data });
     }
-    // Increment turn counter and notify Worker
+    // Increment turn counter and notify Worker. Post first, then increment: waitForWorkerMessages()
+    // relies on this order so that a message it misses while taking messages still wakes it.
     if (this.sharedView != null) {
       Atomics.add(this.sharedView, SAB_SLOT_TURN, 1);
       Atomics.notify(this.sharedView, SAB_SLOT_TURN);
@@ -463,11 +464,50 @@ export class BaseBotInternals {
   // Worker message processing
   // ---------------------------------------------------------------------------
 
-  private drainWorkerMessages(): void {
-    if (this.workerReceiveMessageOnPort == null || this.workerPort == null) return;
-    let msgWrapper: { message: any } | undefined;
-    while ((msgWrapper = this.workerReceiveMessageOnPort(this.workerPort)) != null) {
-      this.processWorkerMessage(msgWrapper.message);
+  /** Processes every queued message, and returns whether there was any. */
+  private drainWorkerMessages(): boolean {
+    let took = false;
+    while (this.takeOneWorkerMessage()) {
+      took = true;
+    }
+    return took;
+  }
+
+  /** Processes the next queued message, if any, and returns whether there was one. */
+  private takeOneWorkerMessage(): boolean {
+    if (this.workerReceiveMessageOnPort == null || this.workerPort == null) return false;
+    const msgWrapper = this.workerReceiveMessageOnPort(this.workerPort);
+    if (msgWrapper == null) return false;
+    this.processWorkerMessage(msgWrapper.message);
+    return true;
+  }
+
+  /**
+   * Blocks the worker until [done] holds, taking the main thread's messages as they arrive.
+   *
+   * Each pass reads the turn counter, then takes messages, and waits on the value it read only
+   * when it took none and is still not done. The main thread posts a message before it increments
+   * the counter (forwardToWorker), so a message posted after the take has also changed the counter,
+   * and the wait ends at once. Waiting before taking would sleep on a message already queued.
+   *
+   * @param done          the condition to wait for
+   * @param takeMessages  takes queued messages and returns whether it took any
+   * @param afterTake     runs after every take, before [done] is checked again
+   * @param timeoutMillis the longest single wait
+   */
+  private waitForWorkerMessages(
+    done: () => boolean,
+    takeMessages: () => boolean,
+    afterTake: () => void,
+    timeoutMillis: number,
+  ): void {
+    while (!done()) {
+      if (this.sharedView == null) return;
+      const curVal = Atomics.load(this.sharedView, SAB_SLOT_TURN);
+      const took = takeMessages();
+      afterTake();
+      if (took || done()) continue;
+      Atomics.wait(this.sharedView, SAB_SLOT_TURN, curVal, timeoutMillis);
     }
   }
 
@@ -592,18 +632,8 @@ export class BaseBotInternals {
   // ---------------------------------------------------------------------------
 
   private bootstrapWorker(): void {
-    while (this.keepRunningGame) {
-      if (this.sharedView == null) break;
-      const curVal = Atomics.load(this.sharedView, SAB_SLOT_TURN);
-      const msgWrapper = this.workerReceiveMessageOnPort != null && this.workerPort != null
-        ? this.workerReceiveMessageOnPort(this.workerPort)
-        : undefined;
-      if (msgWrapper != null) {
-        this.processWorkerMessage(msgWrapper.message);
-      } else {
-        Atomics.wait(this.sharedView, SAB_SLOT_TURN, curVal, 10);
-      }
-    }
+    // One message at a time, so that nothing after gameEnded or gameAborted is processed.
+    this.waitForWorkerMessages(() => !this.keepRunningGame, () => this.takeOneWorkerMessage(), () => {}, 10);
   }
 
   // ---------------------------------------------------------------------------
@@ -718,20 +748,12 @@ export class BaseBotInternals {
 
   private waitForNextTurnWorker(currentTurnNumber: number, generation: number): void {
     this.stopRogueThread();
-    const waiting = () =>
-      this.running && generation === this.ownerGeneration && (this.tickEvent?.turnNumber ?? 0) === currentTurnNumber;
-    while (waiting()) {
-      this.stopRogueThread();
-      if (this.sharedView == null) break;
-      // Read the counter, then drain, then wait. The main thread posts a message before it
-      // increments the counter, so a message that arrives after the drain has also changed the
-      // counter and ends the wait at once. Waiting before draining would sleep on a tick that is
-      // already queued.
-      const curVal = Atomics.load(this.sharedView, SAB_SLOT_TURN);
-      this.drainWorkerMessages();
-      if (!waiting()) break;
-      Atomics.wait(this.sharedView, SAB_SLOT_TURN, curVal, 500);
-    }
+    this.waitForWorkerMessages(
+      () => !this.running || generation !== this.ownerGeneration || (this.tickEvent?.turnNumber ?? 0) !== currentTurnNumber,
+      () => this.drainWorkerMessages(),
+      () => this.stopRogueThread(),
+      500,
+    );
     this.stopRogueThread();
   }
 
@@ -808,16 +830,13 @@ export class BaseBotInternals {
   // Only applicable in worker mode — in legacy (non-worker) mode, returns immediately.
   private waitUntilFirstTickArrived(generation: number): void {
     if (!this.workerMode || this.sharedView == null) return;
-    const waiting = () => this.tickEvent == null && this.running && generation === this.ownerGeneration;
-    while (waiting()) {
-      // Drain before waiting, as in waitForNextTurnWorker(): tick 1 often arrives while the
-      // round-started message is still being handled.
-      const curVal = Atomics.load(this.sharedView, SAB_SLOT_TURN);
-      this.drainWorkerMessages();
-      this.stopRogueThread();
-      if (!waiting()) break;
-      Atomics.wait(this.sharedView, SAB_SLOT_TURN, curVal, 500);
-    }
+    // Tick 1 often arrives while the round-started message is still being handled.
+    this.waitForWorkerMessages(
+      () => this.tickEvent != null || !this.running || generation !== this.ownerGeneration,
+      () => this.drainWorkerMessages(),
+      () => this.stopRogueThread(),
+      500,
+    );
     // NOTE: Do NOT dispatch events here. Events are dispatched in go() → dispatchEvents()
     // which is called from the first blocking bot method (forward, turnLeft, etc.) in run().
     // Pre-dispatching causes event handlers that call go() to send intents before run() has
