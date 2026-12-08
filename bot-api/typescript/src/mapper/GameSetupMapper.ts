@@ -13,6 +13,8 @@ export class GameSetupMapper {
       s.maxInactivityTurns,
       s.turnTimeout,
       s.readyTimeout,
+      // A server without a first-turn timeout applies the turn timeout to the first turn too
+      s.firstTurnTimeout ?? s.turnTimeout,
     );
   }
 }

@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from typing import Optional
 
 
 @dataclass(frozen=True)
@@ -28,3 +29,13 @@ class GameSetup:
 
     ready_timeout: int
     """The ready timeout in microseconds (µs) (where 1 microsecond equals 1/1,000,000 of a second)."""
+
+    first_turn_timeout: Optional[int] = None
+    """The timeout in microseconds (µs) for sending intent after receiving the 'tick' message of the first turn of
+    each round. The first turn gives a bot time for its cold start and round setup, so it is never shorter than the
+    turn timeout. A server that does not send a first-turn timeout applies the turn timeout to the first turn as well,
+    so when it is not given, it is the turn timeout."""
+
+    def __post_init__(self) -> None:
+        if self.first_turn_timeout is None:
+            object.__setattr__(self, "first_turn_timeout", self.turn_timeout)

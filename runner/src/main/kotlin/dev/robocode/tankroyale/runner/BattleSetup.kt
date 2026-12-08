@@ -3,6 +3,7 @@ package dev.robocode.tankroyale.runner
 import dev.robocode.tankroyale.common.rules.GAME_TYPE_PRESETS
 import dev.robocode.tankroyale.common.rules.GameType
 import dev.robocode.tankroyale.common.rules.GameTypePreset
+import dev.robocode.tankroyale.common.rules.effectiveFirstTurnTimeoutMicros
 import java.util.function.Consumer
 
 /**
@@ -37,6 +38,9 @@ import java.util.function.Consumer
  * @property turnTimeoutMicros per-turn deadline for bots to submit their intent, in microseconds
  * @property readyTimeoutMicros deadline for bots to signal ready at round start, in microseconds
  * @property defaultTurnsPerSecond default TPS for the battle; -1 means max speed (default)
+ * @property firstTurnTimeoutMicros deadline for bots to submit their intent in turn 1 of every round, in
+ * microseconds; never lower than [turnTimeoutMicros] (ADR-060). A lower value given through `copy()` or the
+ * constructor is raised to [turnTimeoutMicros] when the battle is started.
  */
 data class BattleSetup(
     val gameType: GameType,
@@ -50,6 +54,7 @@ data class BattleSetup(
     val turnTimeoutMicros: Int,
     val readyTimeoutMicros: Int,
     val defaultTurnsPerSecond: Int = -1,
+    val firstTurnTimeoutMicros: Int = effectiveFirstTurnTimeoutMicros(null, turnTimeoutMicros),
 ) {
     /**
      * Builder for creating a [BattleSetup] from a preset with optional field overrides.
@@ -89,6 +94,15 @@ data class BattleSetup(
         /** Default TPS for the battle; -1 means max speed (no throttle). */
         var defaultTurnsPerSecond: Int = -1
 
+        /**
+         * Deadline for bots to submit their intent in turn 1 of every round, in microseconds. When it is null, the
+         * larger of the preset's first-turn timeout and [turnTimeoutMicros] is used. It must not be lower than
+         * [turnTimeoutMicros]; set it equal to switch the longer first turn off.
+         */
+        var firstTurnTimeoutMicros: Int? = null
+
+        private val presetFirstTurnTimeoutMicros: Int = preset.firstTurnTimeoutMicros
+
         internal fun build(): BattleSetup = BattleSetup(
             gameType = gameType,
             arenaWidth = arenaWidth,
@@ -101,6 +115,12 @@ data class BattleSetup(
             turnTimeoutMicros = turnTimeoutMicros,
             readyTimeoutMicros = readyTimeoutMicros,
             defaultTurnsPerSecond = defaultTurnsPerSecond,
+            firstTurnTimeoutMicros = effectiveFirstTurnTimeoutMicros(firstTurnTimeoutMicros, turnTimeoutMicros, presetFirstTurnTimeoutMicros)
+                .also {
+                    require(it >= turnTimeoutMicros) {
+                        "firstTurnTimeoutMicros ($it) must be >= turnTimeoutMicros ($turnTimeoutMicros)"
+                    }
+                },
         )
     }
 

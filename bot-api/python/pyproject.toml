@@ -48,6 +48,7 @@ markers = [
       "PRO_011a: BotInfo omits unset teamMemberName",
       "PRO_012: Team name lookup behavior",
       "PRO_012a: Team name lookup returns no value for absent ids",
+      "PRO_019: Bot APIs report the first-turn timeout",
     "BOT: Bot constructor and lifecycle tests",
     "UTL: Utility tests (color util, country code, JSON)",
     "GFX: Graphics tests (color, SVG, point)",

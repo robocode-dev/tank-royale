@@ -29,6 +29,8 @@ object GamesSettings : PropertiesStore("Robocode Games Setups", "game-setups.pro
         readyTimeout = readyTimeoutMicros,
         isReadyTimeoutLocked = isReadyTimeoutLocked,
         defaultTurnsPerSecond = defaultTurnsPerSecond,
+        firstTurnTimeout = firstTurnTimeoutMicros,
+        isFirstTurnTimeoutLocked = isFirstTurnTimeoutLocked,
     )
 
     val defaultGameSetup: Map<String, GameSetup>
@@ -77,6 +79,8 @@ object GamesSettings : PropertiesStore("Robocode Games Setups", "game-setups.pro
                 // Field doesn't exist (possibly schema version mismatch), skip it
             }
         }
+
+        gameSetups.values.forEach { it?.keepFirstTurnTimeoutAtLeastTurnTimeout() }
 
         // Ensure all properties are saved to file
         setProperties(gameSetups as Map<String, IGameSetup?>)

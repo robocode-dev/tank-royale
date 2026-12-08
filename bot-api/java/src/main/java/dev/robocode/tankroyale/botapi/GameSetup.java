@@ -50,6 +50,15 @@ public final class GameSetup {
      */
     private final int readyTimeout;
 
+    /**
+     * Timeout in microseconds (µs) for sending intent after receiving the 'tick' message of the first turn of each
+     * round. It is never lower than the turn timeout.
+     */
+    private final int firstTurnTimeout;
+
+    /**
+     * Creates a game setup whose first turn of each round has the same timeout as every other turn.
+     */
     public GameSetup(
             String gameType,
             int arenaWidth,
@@ -59,6 +68,23 @@ public final class GameSetup {
             int maxInactivityTurns,
             int turnTimeout,
             int readyTimeout) {
+        this(gameType, arenaWidth, arenaHeight, numberOfRounds, gunCoolingRate, maxInactivityTurns, turnTimeout,
+                readyTimeout, turnTimeout);
+    }
+
+    /**
+     * Creates a game setup with its own timeout for the first turn of each round.
+     */
+    public GameSetup(
+            String gameType,
+            int arenaWidth,
+            int arenaHeight,
+            int numberOfRounds,
+            double gunCoolingRate,
+            int maxInactivityTurns,
+            int turnTimeout,
+            int readyTimeout,
+            int firstTurnTimeout) {
         this.gameType = gameType;
         this.arenaWidth = arenaWidth;
         this.arenaHeight = arenaHeight;
@@ -67,6 +93,7 @@ public final class GameSetup {
         this.maxInactivityTurns = maxInactivityTurns;
         this.turnTimeout = turnTimeout;
         this.readyTimeout = readyTimeout;
+        this.firstTurnTimeout = firstTurnTimeout;
     }
 
     /**
@@ -141,5 +168,17 @@ public final class GameSetup {
      */
     public int getReadyTimeout() {
         return readyTimeout;
+    }
+
+    /**
+     * Returns the timeout in microseconds (µs) for sending intent after having received the 'tick' message of the
+     * first turn of each round. The first turn gives a bot time for its cold start and round setup, so it is never
+     * shorter than the turn timeout. A server that does not send a first-turn timeout applies the turn timeout to the
+     * first turn as well, and so this method returns the turn timeout in that case.
+     *
+     * @return The first-turn timeout in microseconds (µs) (where 1 microsecond equals 1/1,000,000 of a second).
+     */
+    public int getFirstTurnTimeout() {
+        return firstTurnTimeout;
     }
 }

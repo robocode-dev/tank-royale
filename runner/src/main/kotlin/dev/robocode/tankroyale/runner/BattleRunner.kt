@@ -628,6 +628,10 @@ class BattleRunner private constructor(
             readyTimeout = setup.readyTimeoutMicros,
             isReadyTimeoutLocked = false,
             defaultTurnsPerSecond = setup.defaultTurnsPerSecond,
+            // A setup made with copy() or the constructor can raise the turn timeout above the first-turn timeout
+            // without passing the builder's check; the server refuses such a setup, so send the turn timeout instead.
+            firstTurnTimeout = maxOf(setup.firstTurnTimeoutMicros, setup.turnTimeoutMicros),
+            isFirstTurnTimeoutLocked = false,
         )
 
         /**

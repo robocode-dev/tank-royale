@@ -81,7 +81,10 @@ export interface IBaseBot {
   /** The turn timeout in microseconds. First available when the game has started. */
   getTurnTimeout(): number;
 
-  /** The number of microseconds left of this turn before the bot will skip the turn. */
+  /**
+   * The number of microseconds left of this turn before the bot will skip the turn. The first turn of each round has
+   * the longer first-turn timeout (GameSetup.firstTurnTimeout), and the time left in that turn is counted from it.
+   */
   getTimeLeft(): number;
 
   /** The current round number. */

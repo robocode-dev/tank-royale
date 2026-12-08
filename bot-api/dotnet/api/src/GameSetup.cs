@@ -51,8 +51,30 @@ public sealed class GameSetup
     /// </summary>
     public int ReadyTimeout { get; }
 
+    /// <summary>
+    /// Timeout duration in microseconds (µs) (where 1 microsecond equals 1/1,000,000 of a second) for sending intent
+    /// after receiving the 'tick' message of the first turn of each round. The first turn gives a bot time for its
+    /// cold start and round setup, so it is never shorter than the turn timeout. A server that does not send a
+    /// first-turn timeout applies the turn timeout to the first turn as well, and this property is then the turn
+    /// timeout.
+    /// </summary>
+    public int FirstTurnTimeout { get; }
+
+    /// <summary>
+    /// Creates a game setup whose first turn of each round has the same timeout as every other turn.
+    /// </summary>
     public GameSetup(string gameType, int arenaWidth, int arenaHeight, int numberOfRounds,
         double gunCoolingRate, int? maxInactivityTurns, int turnTimeout, int readyTimeout)
+        : this(gameType, arenaWidth, arenaHeight, numberOfRounds, gunCoolingRate, maxInactivityTurns, turnTimeout,
+            readyTimeout, turnTimeout)
+    {
+    }
+
+    /// <summary>
+    /// Creates a game setup with its own timeout for the first turn of each round.
+    /// </summary>
+    public GameSetup(string gameType, int arenaWidth, int arenaHeight, int numberOfRounds,
+        double gunCoolingRate, int? maxInactivityTurns, int turnTimeout, int readyTimeout, int firstTurnTimeout)
     {
         GameType = gameType;
         ArenaWidth = arenaWidth;
@@ -62,5 +84,6 @@ public sealed class GameSetup
         MaxInactivityTurns = maxInactivityTurns;
         TurnTimeout = turnTimeout;
         ReadyTimeout = readyTimeout;
+        FirstTurnTimeout = firstTurnTimeout;
     }
 }

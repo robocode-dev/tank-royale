@@ -36,6 +36,12 @@ data class GameSetup(
     /** Ready timeout */
     val readyTimeout: Duration = DEFAULT_READY_TIMEOUT_MICROS.microseconds,
 
+    /**
+     * First-turn timeout: the deadline for turn 1 of every round (ADR-060), or null when the game setup did not
+     * give one. Read [effectiveFirstTurnTimeout] for the deadline the server applies.
+     */
+    val firstTurnTimeout: Duration? = null,
+
     /** Default turns per second (TPS) */
     val defaultTurnsPerSecond: Int = DEFAULT_TURNS_PER_SECOND,
 
@@ -65,4 +71,21 @@ data class GameSetup(
 
     /** Flag specifying if the ready timeout is locked */
     val isReadyTimeoutLocked: Boolean,
-)
+
+    /** Flag specifying if the first-turn timeout is locked */
+    val isFirstTurnTimeoutLocked: Boolean = false,
+) {
+    /**
+     * The deadline for turn 1 of every round: the given first-turn timeout, or, when none was given, the larger of
+     * the default first-turn timeout and the turn timeout.
+     */
+    val effectiveFirstTurnTimeout: Duration
+        get() = effectiveFirstTurnTimeoutMicros(
+            firstTurnTimeout?.inWholeMicroseconds?.toInt(),
+            turnTimeout.inWholeMicroseconds.toInt(),
+        ).microseconds
+
+    /** The deadline for bot intents in turn [turnNumber] of any round: turn 1 gets the first-turn timeout. */
+    fun turnTimeoutFor(turnNumber: Int): Duration =
+        if (turnNumber == 1) effectiveFirstTurnTimeout else turnTimeout
+}

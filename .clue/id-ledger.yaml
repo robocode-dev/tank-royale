@@ -1965,6 +1965,7 @@ events:
     - {id: RCL-176, kind: numeric, state: live, prefix: RCL, component: "176"}
     - {id: CH-125, kind: numeric, state: reserved, prefix: CH, component: "125"}
     - {id: P-008, kind: numeric, state: reserved, prefix: P, component: "8"}
+    - {id: CH-126, kind: numeric, state: reserved, prefix: CH, component: "126"}
     - {id: M-041, kind: numeric, state: reserved, prefix: M, component: "41"}
     - {id: M-042, kind: numeric, state: reserved, prefix: M, component: "42"}
     - {id: M-043, kind: numeric, state: reserved, prefix: M, component: "43"}
@@ -1978,6 +1979,23 @@ events:
     - {id: CH-125-tasks, kind: opaque, state: live}
     - {id: CH-125, kind: numeric, state: retired, prefix: CH, component: "125"}
     - {id: CH-125-tasks, kind: opaque, state: retired}
+    - {id: P-008, kind: numeric, state: reserved, prefix: P, component: "8"}
+    - {id: CH-126, kind: numeric, state: live, prefix: CH, component: "126"}
+    - {id: CH-126-tasks, kind: opaque, state: live}
+    - {id: CH-126-open-questions, kind: opaque, state: live}
+    - {id: ADR-060, kind: numeric, state: reserved, prefix: ADR, component: "60"}
+    - {id: PRO-017, kind: numeric, state: reserved, prefix: PRO, component: "17"}
+    - {id: PRO-018, kind: numeric, state: reserved, prefix: PRO, component: "18"}
+    - {id: PRO-019, kind: numeric, state: reserved, prefix: PRO, component: "19"}
+    - {id: ADR-060, kind: numeric, state: live, prefix: ADR, component: "60"}
+    - {id: PRO-017, kind: numeric, state: live, prefix: PRO, component: "17"}
+    - {id: PRO-018, kind: numeric, state: live, prefix: PRO, component: "18"}
+    - {id: PRO-019, kind: numeric, state: live, prefix: PRO, component: "19"}
+    - {id: AN-027, kind: numeric, state: reserved, prefix: AN, component: "27"}
+    - {id: AN-027, kind: numeric, state: live, prefix: AN, component: "27"}
+    - {id: CH-126, kind: numeric, state: retired, prefix: CH, component: "126"}
+    - {id: CH-126-tasks, kind: opaque, state: retired}
+    - {id: CH-126-open-questions, kind: opaque, state: retired}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}
@@ -2012,3 +2030,6 @@ high-water:
     - {id: CH-121, kind: numeric, state: reserved, prefix: CH, component: "121"}
     - {id: RBC-050, kind: numeric, state: reserved, prefix: RBC, component: "50"}
     - {id: RBC-052, kind: numeric, state: reserved, prefix: RBC, component: "52"}
+    - {id: CH-125, kind: numeric, state: reserved, prefix: CH, component: "125"}
+    - {id: M-044, kind: numeric, state: reserved, prefix: M, component: "44"}
+    - {id: P-008, kind: numeric, state: reserved, prefix: P, component: "8"}

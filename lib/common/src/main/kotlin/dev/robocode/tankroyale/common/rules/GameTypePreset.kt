@@ -28,6 +28,9 @@ data class GameTypePreset(
     val readyTimeoutMicros: Int,
     val isReadyTimeoutLocked: Boolean,
     val defaultTurnsPerSecond: Int,
+    /** First-turn timeout in microseconds: the deadline for turn 1 of every round (ADR-060). */
+    val firstTurnTimeoutMicros: Int = DEFAULT_FIRST_TURN_TIMEOUT_MICROS,
+    val isFirstTurnTimeoutLocked: Boolean = false,
 )
 
 /** Built-in game type presets keyed by [GameType]. */

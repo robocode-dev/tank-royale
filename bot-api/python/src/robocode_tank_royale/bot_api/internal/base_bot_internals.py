@@ -318,7 +318,9 @@ class BaseBotInternals:
         passed_microseconds = (
             time.monotonic_ns() - self.tick_start_nano_time
         ) // 1000
-        return max(0, self.game_setup.turn_timeout - passed_microseconds)
+        return time_left_micros(
+            self.game_setup, self.current_tick_or_null.turn_number, passed_microseconds
+        )
 
     @property
     def event_handling_disabled_turn(self) -> int:
@@ -1023,3 +1025,12 @@ class BaseBotInternals:
     @version.setter
     def version(self, version: str) -> None:
         self.server_handshake.version = version
+
+
+def time_left_micros(game_setup: GameSetup, turn_number: int, elapsed_micros: int) -> int:
+    """The time left of a turn: turn 1 of a round has the first-turn timeout and every later turn the turn timeout."""
+    if turn_number == 1 and game_setup.first_turn_timeout is not None:
+        timeout = game_setup.first_turn_timeout
+    else:
+        timeout = game_setup.turn_timeout
+    return max(0, timeout - elapsed_micros)

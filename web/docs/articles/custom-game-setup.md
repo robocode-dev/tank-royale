@@ -28,6 +28,12 @@ The fundamental battle parameters include:
 - Controls how long each bot has to process each turn
 - Lower values increase game speed but may penalize complex bots
 
+**First-turn timeout:**
+- Default: 300,000 microseconds (300 ms), or the turn timeout when that is longer
+- Controls how long each bot has to send its intent in the first turn of every round
+- Gives bots time to start up and set up the round, so a slow start does not cost the first turn
+- Can never be lower than the turn timeout; set it equal to the turn timeout to give the first turn no extra time
+
 **Ready timeout:**
 - Default: 10,000,000 microseconds (10 seconds)
 - Time window bots have to signal ready after receiving the game-started event
@@ -151,6 +157,7 @@ For bot development, create standardized test configurations:
   "gunCoolingRate": 0.1,
   "maxInactivityTurns": 450,
   "turnTimeout": 30000,
+  "firstTurnTimeout": 300000,
   "readyTimeout": 10000000,
   "bots": [
     {"name": "MyBot", "version": "1.0"},

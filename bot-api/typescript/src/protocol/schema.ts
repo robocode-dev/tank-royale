@@ -64,6 +64,7 @@ export interface GameSetup {
   maxInactivityTurns: number;
   turnTimeout: number;
   readyTimeout: number;
+  firstTurnTimeout?: number;
 }
 
 /** Schema ResultsForBot — raw wire format from server (1.16) */

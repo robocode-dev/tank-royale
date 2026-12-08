@@ -574,7 +574,7 @@ Turn 1 has special handling to prevent the first-turn skip described in [issue #
 
 ### The Problem
 
-The 30ms turn timeout is the same for turn 1 as for every other turn. However, bots need time to start their `run()` loop before they can respond with an intent. On a loaded OS, the scheduler may not grant the bot thread CPU time within the window — causing a spurious `SkippedTurnEvent` on turn 1.
+Before the first-turn timeout (see [The First-Turn Timeout](#the-first-turn-timeout) below), turn 1 had the same 30ms turn timeout as every other turn. However, bots need time to start their `run()` loop before they can respond with an intent. On a loaded OS, the scheduler may not grant the bot thread CPU time within the window — causing a spurious `SkippedTurnEvent` on turn 1.
 
 ### The Fix: Pre-Warm Thread on RoundStarted
 
@@ -608,6 +608,10 @@ sequenceDiagram
 **`tickEvent = null` on round start:** Prevents a pre-warmed thread (carrying stale tick state from the previous round) from bypassing `waitUntilFirstTickArrived()` on rounds 2+. Internal handlers set this before any user `onRoundStarted` handler runs.
 
 **Event ordering (internal before bot):** `internalEventHandlers.onRoundStarted` fires before `botEventHandlers.onRoundStarted` — ensuring internal state is reset before user code sees the new round.
+
+### The First-Turn Timeout
+
+The pre-warm thread removes thread-creation latency, but not the cost of a bot's first real turn: class loading, JIT compilation and round setup in the bot's own code. Turn 1 of every round therefore has its own deadline, the game setup's `firstTurnTimeout` (default 300 ms, never below `turnTimeout`). The server arms the turn timer with `GameSetup.turnTimeoutFor(turnNumber)`, which returns the first-turn timeout for turn 1 and the turn timeout for every later turn. See [ADR-060](../../../decisions/ADR-060-first-turn-timeout.md).
 
 ---
 

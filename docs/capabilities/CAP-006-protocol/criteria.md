@@ -105,6 +105,37 @@ Feature: protocol — WebSocket protocol
     When a client sends a text message larger than 1,048,576 UTF-8 bytes
     Then the server SHALL close the connection with a message-too-big status before JSON parsing
 
+  # Requirement: First-Turn Timeout
+  # The first turn of every round has its own, longer deadline, so a bot's cold start and round setup do not cost it
+  # the turn (ADR-060).
+
+  @PRO-017
+  Scenario: The first turn of every round waits for the first-turn timeout
+    Test-type: Unit
+    Given a game setup whose first-turn timeout is longer than its turn timeout
+    When the server starts turn 1 of any round, the first or a later one
+    Then it SHALL wait for intents until the first-turn timeout before it skips a bot that has not sent one
+    And it SHALL wait only until the turn timeout in every later turn of the round
+
+  @PRO-018
+  Scenario: The server fills in and checks the first-turn timeout of a game setup
+    Test-type: Unit
+    Given a start-game request with a game setup
+    When the game setup has no first-turn timeout
+    Then the server SHALL use the larger of 300,000 microseconds and the game setup's turn timeout
+    And a game setup whose first-turn timeout is lower than its turn timeout SHALL be rejected
+    And a game setup whose first-turn timeout equals its turn timeout SHALL be accepted
+
+  @PRO-019
+  Scenario: Bot APIs report the first-turn timeout
+    Test-type: Unit
+    Given a bot receives a game setup in its game-started event
+    When the bot reads the first-turn timeout from its game setup
+    Then Java, .NET, Python, and TypeScript APIs SHALL return the game setup's first-turn timeout
+    And when the game setup has no first-turn timeout they SHALL return its turn timeout
+    And during turn 1 of any round the time left they report SHALL be counted from the first-turn timeout
+    And during every later turn it SHALL be counted from the turn timeout
+
   # Requirement: Team Bot Identity
   # The server SHALL provide team bots with their own and teammate names without exposing opponent names.
 

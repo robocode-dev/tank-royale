@@ -231,4 +231,38 @@ class BattleSetupTest {
         val b = BattleSetup.classic { numberOfRounds = 10 }
         assertThat(a).isNotEqualTo(b)
     }
+
+    // -------------------------------------------------------------------------------------
+    // First-turn timeout (ADR-060)
+    // -------------------------------------------------------------------------------------
+
+    @Tag("Unit")
+    @Test
+    fun `testPRO018_UnitPositive_firstTurnTimeoutDefaultsToThePresetValue`() {
+        assertThat(BattleSetup.classic().firstTurnTimeoutMicros).isEqualTo(300_000)
+        assertThat(BattleSetup.oneVsOne().firstTurnTimeoutMicros).isEqualTo(300_000)
+    }
+
+    @Tag("Unit")
+    @Test
+    fun `testPRO018_UnitPositive_firstTurnTimeoutFollowsALongerTurnTimeout`() {
+        val setup = BattleSetup.custom { turnTimeoutMicros = 450_000 }
+        assertThat(setup.firstTurnTimeoutMicros).isEqualTo(450_000)
+    }
+
+    @Tag("Unit")
+    @Test
+    fun `testPRO018_UnitPositive_firstTurnTimeoutCanBeSetOrSwitchedOff`() {
+        assertThat(BattleSetup.classic { firstTurnTimeoutMicros = 700_000 }.firstTurnTimeoutMicros).isEqualTo(700_000)
+        val off = BattleSetup.classic { firstTurnTimeoutMicros = 30_000 }
+        assertThat(off.firstTurnTimeoutMicros).isEqualTo(off.turnTimeoutMicros)
+    }
+
+    @Tag("Unit")
+    @Test
+    fun `testPRO018_UnitNegative_firstTurnTimeoutBelowTurnTimeoutIsRejected`() {
+        org.assertj.core.api.Assertions.assertThatThrownBy {
+            BattleSetup.classic { firstTurnTimeoutMicros = 29_999 }
+        }.isInstanceOf(IllegalArgumentException::class.java)
+    }
 }

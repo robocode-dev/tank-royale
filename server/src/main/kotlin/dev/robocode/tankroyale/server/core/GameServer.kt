@@ -213,6 +213,9 @@ class GameServer(
     private fun startGame() {
         log.info("Starting game")
         nextTickDeadlineNanos = null
+        // No tick of this game has been sent yet; a previous game's last turn must not choose this deadline.
+        lastTickTurnNumber = 0
+        lastTickRoundNumber = 0
         participantRegistry.clearReadyParticipants()
         participantRegistry.populateParticipantMap()
         participantRegistry.restorePersistedPolicies()
@@ -277,8 +280,12 @@ class GameServer(
         )
     }
 
+    /**
+     * Schedules the deadline for the turn whose tick was sent last. Turn 1 of every round gets the first-turn
+     * timeout (ADR-060); before the first tick of a game, [lastTickTurnNumber] is 0 and the turn timeout applies.
+     */
     private fun resetTurnTimeout() {
-        val maxDelayNanos = gameSetup.turnTimeout.inWholeNanoseconds
+        val maxDelayNanos = gameSetup.turnTimeoutFor(lastTickTurnNumber).inWholeNanoseconds
         lifecycleManager.turnTimeoutTimer?.schedule(
             minDelayNanos = 0L,
             maxDelayNanos = maxDelayNanos
@@ -330,7 +337,16 @@ class GameServer(
         }
 
         val nextTickDurationNanos = 1_000_000_000L / currentTps
-        val nextTickDeadline = (nextTickDeadlineNanos ?: updateCompletedAtNanos) + nextTickDurationNanos
+        // The schedule is cumulative, so small delays are caught up and the average rate matches the TPS. A turn that
+        // runs more than a tick behind, such as turn 1 waiting for its first-turn timeout (ADR-060), restarts the
+        // schedule from now; otherwise the following turns would run without any visual delay to catch up.
+        val previousDeadline = nextTickDeadlineNanos
+        val base = if (previousDeadline == null || previousDeadline < updateCompletedAtNanos - nextTickDurationNanos) {
+            updateCompletedAtNanos
+        } else {
+            previousDeadline
+        }
+        val nextTickDeadline = base + nextTickDurationNanos
         nextTickDeadlineNanos = nextTickDeadline
         return nextTickDeadline
     }

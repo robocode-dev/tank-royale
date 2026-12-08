@@ -2,6 +2,7 @@ package dev.robocode.tankroyale.gui.ui.config
 
 import dev.robocode.tankroyale.client.model.IGameSetup
 import dev.robocode.tankroyale.common.event.Event
+import dev.robocode.tankroyale.common.rules.effectiveFirstTurnTimeoutMicros
 import dev.robocode.tankroyale.gui.settings.GameType
 import dev.robocode.tankroyale.gui.settings.GamesSettings
 import dev.robocode.tankroyale.gui.settings.MutableGameSetup
@@ -57,6 +58,7 @@ class SetupRulesPanel : JPanel(MigLayout("fill")) {
     private val inactivityTurnsTextField = JTextField(6)
     private val readyTimeoutTextField = JTextField(6)
     private val turnTimeoutTextField = JTextField(6)
+    private val firstTurnTimeoutTextField = JTextField(6)
 
     private var changed = false
 
@@ -99,6 +101,11 @@ class SetupRulesPanel : JPanel(MigLayout("fill")) {
 
             addLabel("turn_timeout")
             add(turnTimeoutTextField, "wrap")
+
+            addLabel("first_turn_timeout").toolTipText = Hints.get("setup_rules.first_turn_timeout")
+            add(firstTurnTimeoutTextField.apply {
+                toolTipText = Hints.get("setup_rules.first_turn_timeout")
+            }, "wrap")
         }
         val arenaPanel = JPanel(MigLayout()).apply {
             border = BorderFactory.createTitledBorder(Strings.get("arena_size"))
@@ -146,6 +153,7 @@ class SetupRulesPanel : JPanel(MigLayout("fill")) {
         inactivityTurnsTextField.setInputVerifier { inactivityTurnsVerifier() }
         readyTimeoutTextField.setInputVerifier { readyTimeoutVerifier() }
         turnTimeoutTextField.setInputVerifier { turnTimeoutVerifier() }
+        firstTurnTimeoutTextField.setInputVerifier { firstTurnTimeoutVerifier() }
 
         onOk.on(this) {
             apply()
@@ -177,7 +185,8 @@ class SetupRulesPanel : JPanel(MigLayout("fill")) {
             gunCoolingRateTextField,
             inactivityTurnsTextField,
             readyTimeoutTextField,
-            turnTimeoutTextField
+            turnTimeoutTextField,
+            firstTurnTimeoutTextField
         ).forEach { it.onChange { handleChange() } }
     }
 
@@ -203,7 +212,8 @@ class SetupRulesPanel : JPanel(MigLayout("fill")) {
                 inactivityTurnsTextField.text != gameSetup.maxInactivityTurns.toString() ||
                 gunCoolingRateTextField.text != gameSetup.gunCoolingRate.toString() ||
                 readyTimeoutTextField.text != gameSetup.readyTimeout.toString() ||
-                turnTimeoutTextField.text != gameSetup.turnTimeout.toString()
+                turnTimeoutTextField.text != gameSetup.turnTimeout.toString() ||
+                firstTurnTimeoutTextField.text != effectiveFirstTurnTimeout().toString()
 
     private fun updateFieldsForGameType() {
         widthTextField.text = gameSetup.arenaWidth.toString()
@@ -215,7 +225,12 @@ class SetupRulesPanel : JPanel(MigLayout("fill")) {
         gunCoolingRateTextField.text = gameSetup.gunCoolingRate.toString()
         readyTimeoutTextField.text = gameSetup.readyTimeout.toString()
         turnTimeoutTextField.text = gameSetup.turnTimeout.toString()
+        firstTurnTimeoutTextField.text = effectiveFirstTurnTimeout().toString()
     }
+
+    /** The first-turn timeout the server will apply: the stored value, or what it fills in when none is stored. */
+    private fun effectiveFirstTurnTimeout(): Int =
+        effectiveFirstTurnTimeoutMicros(gameSetup.firstTurnTimeout, gameSetup.turnTimeout)
 
     private fun widthVerifier(): Boolean {
         val width: Int? = try {
@@ -413,6 +428,12 @@ class SetupRulesPanel : JPanel(MigLayout("fill")) {
         val valid = timeout != null && timeout >= 0
         if (valid) {
             gameSetup.turnTimeout = timeout
+            // The first-turn timeout may never be lower than the turn timeout, so it follows a raised turn timeout
+            val firstTurnTimeout = gameSetup.firstTurnTimeout
+            if (firstTurnTimeout != null && firstTurnTimeout < timeout) {
+                gameSetup.firstTurnTimeout = timeout
+                firstTurnTimeoutTextField.text = timeout.toString()
+            }
         } else {
             showMessage(
                 String.format(
@@ -422,6 +443,23 @@ class SetupRulesPanel : JPanel(MigLayout("fill")) {
             )
 
             turnTimeoutTextField.text = "" + gameSetup.turnTimeout
+        }
+        return valid
+    }
+
+    private fun firstTurnTimeoutVerifier(): Boolean {
+        val timeout: Int? = try {
+            firstTurnTimeoutTextField.text.trim().toInt()
+        } catch (_: NumberFormatException) {
+            null
+        }
+        val valid = timeout != null && timeout >= gameSetup.turnTimeout
+        if (valid) {
+            gameSetup.firstTurnTimeout = timeout
+        } else {
+            showMessage(Messages.get("first_turn_timeout_range"))
+
+            firstTurnTimeoutTextField.text = effectiveFirstTurnTimeout().toString()
         }
         return valid
     }

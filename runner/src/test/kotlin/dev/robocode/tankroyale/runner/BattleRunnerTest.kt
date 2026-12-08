@@ -49,6 +49,17 @@ class BattleRunnerTest {
         assertThat(gs.turnTimeout).isEqualTo(setup.turnTimeoutMicros)
         assertThat(gs.readyTimeout).isEqualTo(setup.readyTimeoutMicros)
         assertThat(gs.defaultTurnsPerSecond).isEqualTo(setup.defaultTurnsPerSecond)
+        assertThat(gs.firstTurnTimeout).isEqualTo(setup.firstTurnTimeoutMicros)
+    }
+
+    @Tag("Unit")
+    @Test
+    fun `testPRO018_UnitPositive_copyRaisingTheTurnTimeoutNeverSendsAShorterFirstTurn`() {
+        val setup = BattleSetup.classic().copy(turnTimeoutMicros = 500_000)
+        val gs = BattleRunner.toClientGameSetup(setup)
+
+        assertThat(gs.turnTimeout).isEqualTo(500_000)
+        assertThat(gs.firstTurnTimeout).isEqualTo(500_000)
     }
 
     @Tag("Unit")

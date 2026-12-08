@@ -23,5 +23,7 @@ data class GameSetup(
     override val isTurnTimeoutLocked: Boolean,
     override val readyTimeout: Int,
     override val isReadyTimeoutLocked: Boolean,
-    override val defaultTurnsPerSecond: Int
+    override val defaultTurnsPerSecond: Int,
+    override val firstTurnTimeout: Int? = null,
+    override val isFirstTurnTimeoutLocked: Boolean = false,
 ) : IGameSetup

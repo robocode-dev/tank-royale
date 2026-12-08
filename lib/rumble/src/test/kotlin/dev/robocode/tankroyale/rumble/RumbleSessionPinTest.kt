@@ -92,7 +92,7 @@ class RumbleSessionPinTest {
         assertEquals(PinRefusal.UNREADABLE, refused(SessionPins.prepare(busy, formats)).reason)
         assertEquals(listOf("The result repository answered 503."), refused(SessionPins.prepare(busy, formats)).values)
         assertEquals(PinRefusal.NOT_UNDERSTOOD, refused(prepare("this is not a pin")).reason)
-        assertEquals(PinRefusal.NOT_UNDERSTOOD, refused(prepare("""{ "schemaVersion": 1, "behaviorVersion": 2 }""")).reason)
+        assertEquals(PinRefusal.NOT_UNDERSTOOD, refused(prepare("""{ "schemaVersion": 1, "behaviorVersion": $CURRENT_BEHAVIOR_VERSION }""")).reason)
         assertEquals(SessionPin.Refused(PinRefusal.UNSUPPORTED_SCHEMA, listOf("2", "1")), prepare(pin(schema = 2)))
         // A newer schema says so whatever else it changed, so the screen can say to update the program.
         assertEquals(

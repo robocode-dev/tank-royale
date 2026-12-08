@@ -12,7 +12,9 @@ static class GameSetupMapper
             source.GunCoolingRate,
             source.MaxInactivityTurns,
             source.TurnTimeout,
-            source.ReadyTimeout
+            source.ReadyTimeout,
+            // A server without a first-turn timeout applies the turn timeout to the first turn too
+            source.FirstTurnTimeout ?? source.TurnTimeout
         );
     }
 }

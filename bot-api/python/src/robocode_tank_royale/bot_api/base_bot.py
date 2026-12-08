@@ -205,7 +205,8 @@ class BaseBot(BaseBotABC):
     @property
     def time_left(self) -> int:
         """The number of microseconds left of this turn before the bot will skip the turn.
-        Make sure to call go() before the time runs out.
+        Make sure to call go() before the time runs out. The first turn of each round has the longer
+        first-turn timeout (GameSetup.first_turn_timeout), and the time left in that turn is counted from it.
 
         Returns:
             The amount of time left in microseconds.
