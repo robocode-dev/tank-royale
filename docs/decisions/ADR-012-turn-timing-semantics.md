@@ -393,6 +393,7 @@ See `server/src/test/kotlin/core/TurnTimingTest.kt` for comprehensive tests cove
 
 - **ADR-011:** Real-Time Game Loop Architecture
 - **ADR-009:** WebSocket Communication Protocol
+- **[ADR-060](./ADR-060-first-turn-timeout.md):** First-turn timeout. Turn 1 of every round uses its own, longer deadline; it is a deadline in the same sense as the turn timeout described here.
 
 ---
 
