@@ -110,7 +110,7 @@ The Rumble also needs its sign-in app to be installed on your copy. The screen o
 
 The screen shows the submission's status. The checks run your bot for one round in an isolated container. First submissions and updates can both merge automatically if they pass the checks and meet GitHub's merge requirements. The App calls in moderators when a submission needs their judgment. If the App requests changes, read the reason, fix the problem, and send the bot again. See [how moderation works](moderator-guide.md).
 
-When the pull request is merged, the bot is added to the catalog. A new version starts with no battles and ranks once [contributors](client-guide.md) have run some.
+When the pull request is merged, the bot is added to the catalog. Each new version starts with zero ranked battles. Once your version appears in the Rumble, we encourage you to [contribute battles and prioritize your bot](#help-your-bot-get-ranked) so you can get results sooner.
 
 ## Follow your bots
 
@@ -169,4 +169,8 @@ rumble bot status <folder>
 
 ## Help your bot get ranked
 
-New entries need battles before their ranking means much. Sessions prefer matchups with too few battles, so coverage grows as contributors run them. You can also [contribute battles](client-guide.md) yourself and choose your own bots first.
+Rankings depend on battles run by volunteers. If nobody runs a ranked battle involving your bot, it will have no results. Other contributors can run those battles, and you can help by contributing computing time yourself.
+
+Once your version appears in the Rumble, open **Rumble > Contribute battles**, choose **Prefer my chosen bots**, select your bot, and start a session. The client runs ranked battles and sends the results. Follow the [battle contribution guide](client-guide.md) for setup and the container option.
+
+Results appear on the dashboard after they are accepted and the rankings are published. See [when the dashboard updates](rankings.md#when-the-dashboard-updates).
