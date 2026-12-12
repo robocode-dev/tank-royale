@@ -20,7 +20,7 @@ Add an architecture decision record for the existing Bot API baselines: Java 11 
 
 The .NET target remains `net8.0`. Updating a library, SDK, CI image, or dependency does not by itself raise that target or any other Bot API baseline. A future increase requires a separate maintainer decision that weighs compatibility for existing bot authors.
 
-Correct the architecture views that currently say .NET 6+ or Python 3.8+, add the missing TypeScript runtime row, and link the baseline decision from the architecture overview. The Bot API guides already state the current Java, .NET, Python, TypeScript, and Node.js requirements, so this change does not add decision identifiers to public-facing documentation or duplicate the ADR there.
+Correct the architecture views that currently say .NET 6+ or Python 3.8+, include TypeScript, and link to the decision from the architecture overview. Align the public .NET tutorial and sample bot examples with the .NET 8 target.
 
 ## Challenge
 
