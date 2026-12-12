@@ -80,8 +80,8 @@ public class TestBotBuilderTest
 
     [Test]
     [Description("TestBotBuilder onTick callback is invoked")]
-    [Timeout(15000)]
-    public void TestOnTickCallback()
+    [CancelAfter(15000)]
+    public void TestOnTickCallback(CancellationToken cancellationToken)
     {
         using var tickCalled = new ManualResetEventSlim(false);
 
@@ -96,9 +96,9 @@ public class TestBotBuilderTest
         try
         {
             // Wait for bot to be ready and receive tick
-            Assert.That(_server.AwaitBotReady(BotReadyTimeoutMs), Is.True);
+            Assert.That(_server.AwaitBotReady(BotReadyTimeoutMs, cancellationToken), Is.True);
 
-            Assert.That(tickCalled.Wait(CallbackTimeoutMs), Is.True, "Tick callback was not invoked");
+            Assert.That(tickCalled.Wait(CallbackTimeoutMs, cancellationToken), Is.True, "Tick callback was not invoked");
         }
         finally
         {
@@ -110,8 +110,8 @@ public class TestBotBuilderTest
 
     [Test]
     [Description("TestBotBuilder onRun callback is invoked")]
-    [Timeout(15000)]
-    public void TestOnRunCallback()
+    [CancelAfter(15000)]
+    public void TestOnRunCallback(CancellationToken cancellationToken)
     {
         using var runCalled = new ManualResetEventSlim(false);
 
@@ -126,9 +126,9 @@ public class TestBotBuilderTest
         try
         {
             // Wait for bot to be ready
-            Assert.That(_server.AwaitBotReady(BotReadyTimeoutMs), Is.True);
+            Assert.That(_server.AwaitBotReady(BotReadyTimeoutMs, cancellationToken), Is.True);
 
-            Assert.That(runCalled.Wait(CallbackTimeoutMs), Is.True, "Run callback was not invoked");
+            Assert.That(runCalled.Wait(CallbackTimeoutMs, cancellationToken), Is.True, "Run callback was not invoked");
         }
         finally
         {
@@ -159,8 +159,8 @@ public class TestBotBuilderTest
 
     [Test]
     [Description("TestBotBuilder custom behavior relies on callbacks only")]
-    [Timeout(15000)]
-    public void TestCustomBehavior()
+    [CancelAfter(15000)]
+    public void TestCustomBehavior(CancellationToken cancellationToken)
     {
         using var customTickHandled = new ManualResetEventSlim(false);
 
@@ -176,9 +176,9 @@ public class TestBotBuilderTest
         try
         {
             // Wait for bot to be ready and receive tick
-            Assert.That(_server.AwaitBotReady(BotReadyTimeoutMs), Is.True);
+            Assert.That(_server.AwaitBotReady(BotReadyTimeoutMs, cancellationToken), Is.True);
 
-            Assert.That(customTickHandled.Wait(CallbackTimeoutMs), Is.True, "Custom tick callback was not invoked");
+            Assert.That(customTickHandled.Wait(CallbackTimeoutMs, cancellationToken), Is.True, "Custom tick callback was not invoked");
         }
         finally
         {

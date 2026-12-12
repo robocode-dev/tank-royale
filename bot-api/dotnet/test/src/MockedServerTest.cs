@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using NUnit.Framework;
 
 namespace Robocode.TankRoyale.BotApi.Tests;
@@ -10,6 +11,17 @@ namespace Robocode.TankRoyale.BotApi.Tests;
 public class MockedServerTest : AbstractBotTest
 {
     private const int BotReadyTimeoutMs = 10_000;
+
+    [Test]
+    public void AwaitBotHandshakeStopsWhenCanceled()
+    {
+        using var cancellation = new CancellationTokenSource(100);
+
+        var exception = Assert.Throws<OperationCanceledException>(
+            () => Server.AwaitBotHandshake(BotReadyTimeoutMs, cancellation.Token));
+
+        Assert.That(exception!.CancellationToken, Is.EqualTo(cancellation.Token));
+    }
 
     [Test]
     public void TestAwaitBotReady()
