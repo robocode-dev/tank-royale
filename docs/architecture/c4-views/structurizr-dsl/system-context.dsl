@@ -1,7 +1,7 @@
 workspace "Robocode Tank Royale - System Context" {
     model {
         # External actors
-        botDev = person "Bot Developer" "Develops AI bots in Java/Python/.NET" {
+        botDev = person "Bot Developer" "Develops bots in Java, Python, C#, or TypeScript" {
             tags "Person"
         }
         spectator = person "Spectator" "Watches battles live or replays" {

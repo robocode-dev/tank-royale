@@ -37,7 +37,7 @@ npm install ws
 
 ## Requirements
 
-- **Node.js 22 (LTS) or higher**
+- **Node.js 22 or later** for running Node.js bots and the examples below.
 - **TypeScript 5+** (for writing bots in TypeScript)
 
 ## Quick Start
@@ -136,7 +136,7 @@ async run() {
 }
 ```
 
-**How it works internally:** The API uses a Worker thread (`worker_threads` in Node.js) with
+**How it works in Node.js:** The API uses a Worker thread (`worker_threads`) with
 `SharedArrayBuffer` + `Atomics.wait()` to provide true blocking. The WebSocket runs on the main thread;
 bot logic runs on the worker thread. When a tick arrives, the main thread calls `Atomics.notify()` to
 wake the bot, just like Java's `notifyAll()`. This means `forward(100)` genuinely blocks the bot thread —
@@ -205,7 +205,7 @@ Robocode Tank Royale runs on:
 - **macOS**
 - **Linux**
 
-The TypeScript/JavaScript Bot API works with **Node.js 22 (LTS)** or higher on all supported platforms.
+The TypeScript and JavaScript Bot API works with **Node.js 22 or later** on all supported platforms. For browser integrations, use event-driven `BaseBot` code with the browser's native WebSocket. The blocking `Bot` methods in the examples use Node.js worker threads.
 
 ## Community & Support
 

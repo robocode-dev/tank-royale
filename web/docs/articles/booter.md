@@ -160,7 +160,7 @@ MyFirstBot.json for .NET:
     "us",
     "dk"
   ],
-  "platform": ".NET 6.0",
+  "platform": ".NET 8",
   "programmingLang": "C# 10.0",
   "initialPosition": "50,50, 90"
 }

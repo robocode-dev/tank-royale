@@ -18,11 +18,13 @@ The bots will then appear in the **Bot Directories** list when you start a battl
 | Language           | Archive File                      | Requirements          |
 |--------------------|-----------------------------------|-----------------------|
 | 🐍 **Python**      | `sample-bots-python-x.y.z.zip`    | Python 3.10 or newer  |
-| 🔷 **C#**          | `sample-bots-csharp-x.y.z.zip`    | .NET SDK 8 or newer   |
+| 🔷 **C#**          | `sample-bots-csharp-x.y.z.zip`    | .NET 8 SDK           |
 | ☕ **Java**        | `sample-bots-java-x.y.z.zip`      | Java SDK 11 or newer  |
 | 🟦 **TypeScript**  | `sample-bots-typescript-x.y.z.zip`| Node.js 22 or newer   |
 
 Each archive contains its own `README.md` with platform-specific instructions.
+
+A compatible newer .NET SDK can build the C# sample bots. The bots target `net8.0` and still need the .NET 8 runtime to launch with the default settings.
 
 ## Troubleshooting
 

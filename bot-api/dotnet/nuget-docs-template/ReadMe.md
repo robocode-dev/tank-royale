@@ -31,7 +31,7 @@ dotnet add package Robocode.TankRoyale.BotApi --version @VERSION@
 
 ## Requirements
 
-- .NET 8 or higher
+- The Bot API targets `net8.0`. Use the .NET 8 SDK to build and run the sample bots from source.
 - Windows, macOS, or Linux
 
 ## Quick Start
@@ -79,7 +79,7 @@ Robocode Tank Royale runs on:
 - **macOS**
 - **Linux**
 
-The .NET Bot API works with **.NET 8** or higher on all supported platforms.
+The package can be used in projects targeting .NET 8 and compatible later versions.
 
 ## Community & Support
 

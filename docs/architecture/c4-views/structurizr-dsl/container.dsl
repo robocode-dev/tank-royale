@@ -1,7 +1,7 @@
 workspace "Robocode Tank Royale" {
     model {
         # External actors
-        botDev = person "Bot Developer" "Develops AI bots in Java/Python/.NET" {
+        botDev = person "Bot Developer" "Develops bots in Java, Python, C#, or TypeScript" {
             tags "Person"
         }
         spectator = person "Spectator" "Watches battles live or replays" {
@@ -19,7 +19,8 @@ workspace "Robocode Tank Royale" {
             recorder = container "Recorder" "Kotlin (JVM)" "Records game events to ND-JSON files for playback. Independent CLI artifact."
             javaApi = container "Java Bot API" "Java library (JAR)" "Enables bot developers to write bots in Java"
             pythonApi = container "Python Bot API" "Python 3 package" "Enables bot developers to write bots in Python"
-            dotnetApi = container ".NET Bot API" "C# (.NET Core)" "Enables bot developers to write bots in C#"
+            dotnetApi = container ".NET Bot API" "C# (net8.0)" "Enables bot developers to write bots in C#"
+            typescriptApi = container "TypeScript Bot API" "npm package" "Enables bot developers to write bots for Node.js or browsers"
 
             # Container relationships
             gui -> server "WebSocket" "Game state, control commands"
@@ -30,6 +31,7 @@ workspace "Robocode Tank Royale" {
             javaApi -> server "WebSocket" "Bot handshake, intents"
             pythonApi -> server "WebSocket" "Bot handshake, intents"
             dotnetApi -> server "WebSocket" "Bot handshake, intents"
+            typescriptApi -> server "WebSocket" "Bot handshake, intents"
         }
         # External systems
         fileSystem = softwareSystem "File System" "Local storage for replays, configs, bot directories"
@@ -38,6 +40,7 @@ workspace "Robocode Tank Royale" {
         botDev -> javaApi "Uses"
         botDev -> pythonApi "Uses"
         botDev -> dotnetApi "Uses"
+        botDev -> typescriptApi "Uses"
         spectator -> gui "Watches battles"
         admin -> gui "Configures tournaments"
         gui -> fileSystem "Read/Write" "Replays, configurations"

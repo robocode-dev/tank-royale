@@ -102,10 +102,7 @@ developing a bot. With the original Robocode, Java was the primary programming l
 
 ### Run bots directly from the source code
 
-Note that the sample bots that come with Robocode Tank Royale for Java and .NET contain no binary files—only the
-source files. However, both the `java` and `dotnet` commands used for running the bots can compile and run the bots
-directly from the source code. And hence, a compiler is not needed as long as a Java Runtime Environment (JRE) (version
-11 or newer) or .NET Core 6.0 or newer is installed.
+The Java and C# sample bots come as source files. The `java` and `dotnet` commands compile and run the bots from source. Use JDK 11 or later for Java. For C#, use the .NET 8 SDK, which includes the .NET 8 runtime. See [Installing sample bots](./installing-sample-bots.md) for the runtime requirements when using a newer SDK.
 
 ## No Robot Packager is available
 

@@ -211,11 +211,11 @@ So we need to create a `MyFirstBot.csproj` file with the following content:
     <PropertyGroup>
         <RootNamespace>MyFirstBot</RootNamespace>
         <OutputType>Exe</OutputType>
-        <TargetFramework>net6.0</TargetFramework>
+        <TargetFramework>net8.0</TargetFramework>
         <LangVersion>8.0</LangVersion>
     </PropertyGroup>
     <ItemGroup>
-        <PackageReference Include="Robocode.TankRoyale.BotApi" Version="0.10.0"/>
+        <PackageReference Include="Robocode.TankRoyale.BotApi" Version="1.6.0"/>
     </ItemGroup>
 </Project>
 ```
@@ -226,7 +226,7 @@ bot.
 Most parts of this file are static content. But these fields need attention:
 
 - `RootNamespace` should contain the exact class name of your bot.
-- `TargetFramework` tells what .NET version your bot requires for running.
+- `TargetFramework` sets the bot's .NET target. Use `net8.0` with the .NET 8 SDK, which includes the runtime the bot needs.
 - `LangVersion` is the C# version
 - `Version` for the `PackageReference` for the *Robocode.TankRoyale.BotApi* must use the version of the API the bot is
   built for.
