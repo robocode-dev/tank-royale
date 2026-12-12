@@ -49,7 +49,7 @@ reversal-cost: low
 **Role:** Develops the game logic for one to multiple bots that compete in battles
 
 **Activities:**
-- Write bot logic in a preferred language (Java, C#, Python) or using the WebSocket directly (own API).
+- Write bot logic in Java, C#, Python, or TypeScript, or connect over WebSocket with a custom API.
 - Test bot behavior locally
 - Debug bot strategy and performance
 - Participate in games and competitions
@@ -151,8 +151,9 @@ reversal-cost: low
 | **Server** | Kotlin, JVM, Java 11+     |
 | **GUI** | Kotlin, Java Swing |
 | **Bot API (Java)** | Java 11+ |
-| **Bot API (.NET)** | .NET Core 8+, C# |
-| **Bot API (Python)** | Python 3.8+ |
+| **Bot API (.NET)** | C#, targets `net8.0` |
+| **Bot API (Python)** | Python 3.10+ |
+| **Bot API (TypeScript)** | TypeScript 5+ for authoring, Node.js 22+ or browser for execution |
 | **Protocol** | WebSocket, JSON |
 | **Schema** | YAML (schema definitions) |
 

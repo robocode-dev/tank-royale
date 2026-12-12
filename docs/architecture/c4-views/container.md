@@ -36,6 +36,7 @@ The **Tank Royale Container View** illustrates the complete container architectu
 | **Java Bot API** | Library | JAR (Maven Central) | Bot development library for Java |
 | **Python Bot API** | Library | PyPI Package | Bot development library for Python |
 | **.NET Bot API** | Library | NuGet Package | Bot development library for C# |
+| **TypeScript Bot API** | Library | npm Package | Bot development library for TypeScript and JavaScript |
 
 > **Important:** Server, GUI, Booter, and Recorder are **independent artifacts** published to Maven Central. Each can be run standalone via CLI. The GUI and Runner embed the other components for convenience, but they are separate deployable units.
 
@@ -46,7 +47,7 @@ The **Tank Royale Container View** illustrates the complete container architectu
 ```mermaid
 graph TD
     BotDev["👤 Bot Developer"]
-    APIs["📚 Bot APIs<br/>Java / Python / .NET<br/>Libraries for bot development"]
+    APIs["📚 Bot APIs<br/>Java / Python / .NET / TypeScript<br/>Libraries for bot development"]
     Server["⚙️ Server<br/>Runs battles in real-time<br/>Manages game state"]
     GUI["🖥️ GUI<br/>Visualizes battles<br/>Control & Configuration"]
     Runner["🏃 Runner<br/>Headless battle orchestration<br/>Programmatic API"]
@@ -131,7 +132,8 @@ Libraries for building bots in multiple languages:
 |-----|------------|---------|---------|
 | **Java** | Java 11+ | JAR (Maven Central) | [Bot API Components (L3)](./bot-api-components.md) |
 | **Python** | Python 3.10+ | PyPI | [Bot API Components (L3)](./bot-api-components.md) |
-| **.NET** | C# (.NET 6+) | NuGet | [Bot API Components (L3)](./bot-api-components.md) |
+| **.NET** | C#, targets `net8.0` | NuGet | [Bot API Components (L3)](./bot-api-components.md) |
+| **TypeScript** | TypeScript 5+ for authoring, Node.js 22+ or browser for execution | npm | [Bot API Components (L3)](./bot-api-components.md) |
 
 ---
 
@@ -227,7 +229,8 @@ graph TB
 | **Runner** | Kotlin (JVM)                      |
 | **Java Bot API** | Java 11+                          |
 | **Python Bot API** | Python 3.10+                      |
-| **.NET Bot API** | C# (.NET 6+)                      |
+| **.NET Bot API** | C#, targets `net8.0` |
+| **TypeScript Bot API** | TypeScript 5+ for authoring, Node.js 22+ or browser for execution |
 | **Protocol** | WebSocket                         |
 | **Message Format** | JSON                              |
 | **Game Loop** | Default 30 TPS (33.33ms per turn) |
