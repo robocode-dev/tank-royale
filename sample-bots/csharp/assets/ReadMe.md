@@ -4,12 +4,10 @@ This directory contains sample bots for Robocode Tank Royale developed for C# pr
 
 ## Requirements for running the sample bots
 
-1. .NET 8 or newer must be installed on your system. You can download it from here:
-   https://dotnet.microsoft.com/download
-2. You need to unpack the archive or copy the directories in the root of your `bots` directory to run these with
-   Robocode.
+1. Install the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0). It includes the tools and runtime that `dotnet run` uses to build and launch the sample bots from source.
+2. Unpack the archive or copy the bot directories into your `bots` directory.
 
-Note that you need the SDK (Software Development Kit) if you want to develop your own bot.
+A compatible newer SDK can build the samples, but the default launch still requires the .NET 8 runtime because the projects target `net8.0`.
 
 ## Bot directories
 
