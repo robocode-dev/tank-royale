@@ -133,7 +133,7 @@ Libraries for building bots in multiple languages:
 | **Java** | Java 11+ | JAR (Maven Central) | [Bot API Components (L3)](./bot-api-components.md) |
 | **Python** | Python 3.10+ | PyPI | [Bot API Components (L3)](./bot-api-components.md) |
 | **.NET** | C#, targets `net8.0` | NuGet | [Bot API Components (L3)](./bot-api-components.md) |
-| **TypeScript** | TypeScript 5+ for authoring, Node.js 22+ or browser for execution | npm | [Bot API Components (L3)](./bot-api-components.md) |
+| **TypeScript** | TypeScript 5+ for authoring, Node.js 22+ or event-driven `BaseBot` in a browser | npm | [Bot API Components (L3)](./bot-api-components.md) |
 
 ---
 
@@ -230,7 +230,7 @@ graph TB
 | **Java Bot API** | Java 11+                          |
 | **Python Bot API** | Python 3.10+                      |
 | **.NET Bot API** | C#, targets `net8.0` |
-| **TypeScript Bot API** | TypeScript 5+ for authoring, Node.js 22+ or browser for execution |
+| **TypeScript Bot API** | TypeScript 5+ for authoring, Node.js 22+ or event-driven `BaseBot` in a browser |
 | **Protocol** | WebSocket                         |
 | **Message Format** | JSON                              |
 | **Game Loop** | Default 30 TPS (33.33ms per turn) |

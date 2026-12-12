@@ -153,7 +153,7 @@ reversal-cost: low
 | **Bot API (Java)** | Java 11+ |
 | **Bot API (.NET)** | C#, targets `net8.0` |
 | **Bot API (Python)** | Python 3.10+ |
-| **Bot API (TypeScript)** | TypeScript 5+ for authoring, Node.js 22+ or browser for execution |
+| **Bot API (TypeScript)** | TypeScript 5+ for authoring, Node.js 22+ or event-driven `BaseBot` in a browser |
 | **Protocol** | WebSocket, JSON |
 | **Schema** | YAML (schema definitions) |
 
