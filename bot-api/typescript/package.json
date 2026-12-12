@@ -49,12 +49,12 @@
     "lint": "tsc --noEmit"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0",
-    "@types/ws": "^8.5.14",
-    "typedoc": "^0.28.0",
+    "@types/node": "^22.20.8",
+    "@types/ws": "^8.18.2",
+    "typedoc": "^0.28.20",
     "typescript": "^5.8.2",
     "vitest": "^4.1.12",
-    "ws": "^8.23.1"
+    "ws": "^8.23.2"
   },
   "peerDependencies": {
     "ws": "^8.18.1"
