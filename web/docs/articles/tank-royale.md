@@ -102,7 +102,7 @@ developing a bot. With the original Robocode, Java was the primary programming l
 
 ### Run bots directly from the source code
 
-The Java and C# sample bots come as source files. The `java` and `dotnet` commands compile and run the bots from source. Use JDK 11 or later for the Java sample bots and .NET SDK 8 or later for the C# sample bots.
+The Java and C# sample bots come as source files. The `java` and `dotnet` commands compile and run the bots from source. Use JDK 11 or later for Java. For C#, use the .NET 8 SDK, which includes the .NET 8 runtime. See [Installing sample bots](./installing-sample-bots.md) for the runtime requirements when using a newer SDK.
 
 ## No Robot Packager is available
 

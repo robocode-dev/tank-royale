@@ -226,7 +226,7 @@ bot.
 Most parts of this file are static content. But these fields need attention:
 
 - `RootNamespace` should contain the exact class name of your bot.
-- `TargetFramework` sets the bot's .NET target. Use `net8.0` with the .NET 8 SDK or a compatible later SDK.
+- `TargetFramework` sets the bot's .NET target. Use `net8.0` with the .NET 8 SDK, which includes the runtime the bot needs.
 - `LangVersion` is the C# version
 - `Version` for the `PackageReference` for the *Robocode.TankRoyale.BotApi* must use the version of the API the bot is
   built for.
