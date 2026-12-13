@@ -34,13 +34,15 @@ namespace Robocode.TankRoyale.BotApi.Tests;
 ///
 /// <para>See also: bot-api/tests/TESTING-GUIDE.md</para>
 /// </summary>
-[Timeout(40000)] // overall per-test timeout; generous enough to absorb several CiWaitMs waits in sequence on a loaded runner
+[CancelAfter(40000)] // overall per-test timeout; generous enough to absorb several CiWaitMs waits in sequence on a loaded runner
 public class AbstractBotTest
 {
     // Default wait ceiling for MockedServer Await*() calls in this base class. A loaded CI
     // runner (see prior fixes for AwaitBotReady/BotIntentContinueTimeoutMs) can leave several
     // seconds between a message being sent and the test thread getting scheduled to observe it.
     protected const int CiWaitMs = 10_000;
+
+    private static CancellationToken TestCancellation => TestContext.CurrentContext.CancellationToken;
 
     protected MockedServer Server;
     private readonly List<Task> _trackedTasks = new();
@@ -157,16 +159,17 @@ public class AbstractBotTest
 
     protected void AwaitBotHandshake()
     {
-        Assert.That(Server.AwaitBotHandshake(CiWaitMs), Is.True);
+        Assert.That(Server.AwaitBotHandshake(CiWaitMs, TestCancellation), Is.True);
     }
 
     protected void AwaitGameStarted(BaseBot bot)
     {
-        Assert.That(Server.AwaitGameStarted(CiWaitMs), Is.True);
+        Assert.That(Server.AwaitGameStarted(CiWaitMs, TestCancellation), Is.True);
 
         var startMillis = DateTimeOffset.Now.ToUnixTimeMilliseconds();
         var noException = false;
         do {
+            TestCancellation.ThrowIfCancellationRequested();
             try
             {
                 var gameType = bot.GameType;
@@ -179,11 +182,12 @@ public class AbstractBotTest
 
     protected void AwaitTick(BaseBot bot)
     {
-        Assert.That(Server.AwaitTick(CiWaitMs), Is.True);
+        Assert.That(Server.AwaitTick(CiWaitMs, TestCancellation), Is.True);
 
         var startMillis = DateTimeOffset.Now.ToUnixTimeMilliseconds();
         var noException = false;
         do {
+            TestCancellation.ThrowIfCancellationRequested();
             try
             {
                 var energy = bot.Energy;
@@ -199,6 +203,7 @@ public class AbstractBotTest
         var startMillis = DateTimeOffset.Now.ToUnixTimeMilliseconds();
         var reached = false;
         do {
+            TestCancellation.ThrowIfCancellationRequested();
             try
             {
                 if (bot.TurnNumber >= turnNumber)
@@ -220,7 +225,7 @@ public class AbstractBotTest
 
     protected void AwaitBotIntent()
     {
-        Assert.That(Server.AwaitBotIntent(CiWaitMs), Is.True);
+        Assert.That(Server.AwaitBotIntent(CiWaitMs, TestCancellation), Is.True);
     }
 
     /// <summary>
@@ -297,6 +302,7 @@ public class AbstractBotTest
         var startTime = DateTimeOffset.Now.ToUnixTimeMilliseconds();
         do
         {
+            TestCancellation.ThrowIfCancellationRequested();
             try
             {
                 if (condition())
@@ -324,7 +330,7 @@ public class AbstractBotTest
         AwaitGameStarted(bot);
         // Set gun heat to 0 and energy to 100 so bot can fire immediately
         // Use SetBotStateAndAwaitTick to actually send the state to the bot
-        bool tickSent = Server.SetBotStateAndAwaitTick(100.0, 0.0, null, null, null, null);
+        bool tickSent = Server.SetBotStateAndAwaitTick(energy: 100.0, gunHeat: 0.0, cancellationToken: TestCancellation);
         Assert.That(tickSent, Is.True, "SetBotStateAndAwaitTick should send tick");
         // Wait for bot to update its internal state by polling until energy matches
         bool stateUpdated = AwaitCondition(() => bot.Energy == 100.0 && bot.GunHeat == 0.0, CiWaitMs);

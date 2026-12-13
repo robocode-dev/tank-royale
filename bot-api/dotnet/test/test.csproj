@@ -13,14 +13,13 @@
         <ProjectReference Include="../api/api.csproj"  />
 
         <!-- for Bot API -->
-        <PackageReference Include="System.Reflection.Metadata" Version="8.0.0" />
+        <PackageReference Include="System.Reflection.Metadata" Version="8.0.1" />
 
         <!-- for testing -->
-        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
 
-        <!-- Allow NUnit 3 to work with 'dotnet test' -->
-        <PackageReference Include="NUnit" Version="4.0.1" />
-        <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
+        <PackageReference Include="NUnit" Version="5.0.0" />
+        <PackageReference Include="NUnit3TestAdapter" Version="6.4.0" />
 
         <!-- WebSocket -->
         <PackageReference Include="Fleck" Version="1.2.0" />

@@ -43,18 +43,18 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json && tsc -p tsconfig.cjs.json && node -e \"require('fs').writeFileSync('dist/cjs/package.json', JSON.stringify({type:'commonjs'}, null, 2))\"",
-    "docs": "typedoc",
+    "docs": "node scripts/patch-typedoc.mjs && typedoc",
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "tsc --noEmit"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0",
-    "@types/ws": "^8.5.14",
-    "typedoc": "^0.28.0",
+    "@types/node": "^22.20.8",
+    "@types/ws": "^8.18.2",
+    "typedoc": "0.28.20",
     "typescript": "^5.8.2",
-    "vitest": "^4.1.12",
-    "ws": "^8.23.1"
+    "vitest": "^5.1.2",
+    "ws": "^8.23.2"
   },
   "peerDependencies": {
     "ws": "^8.18.1"
@@ -62,6 +62,11 @@
   "peerDependenciesMeta": {
     "ws": {
       "optional": true
+    }
+  },
+  "overrides": {
+    "typedoc": {
+      "minimatch": "^11.0.12"
     }
   }
 }

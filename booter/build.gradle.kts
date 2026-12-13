@@ -87,7 +87,9 @@ tasks {
         standardOutput = OutputStream.nullOutputStream() // suppress R8 info/diagnostic noise; errors surfaced via exit code
 
         args = listOf(
-            "--release",
+            // Release mode rebinds Clikt's interface bridge to an indirect superinterface, which
+            // fails JVM verification on Java 11. Debug mode preserves the valid bridge.
+            "--debug",
             "--classfile",
             "--no-desugaring", // Disable desugaring to prevent bytecode transformation issues with Clikt 5.x
             "--lib", System.getProperty("java.home"),

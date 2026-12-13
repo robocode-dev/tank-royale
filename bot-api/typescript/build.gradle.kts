@@ -110,11 +110,15 @@ tasks {
 
     val generateTypescriptApiDocs by registering(com.github.gradle.node.npm.task.NpmTask::class) {
         dependsOn(npmInstall)
+        // npmPack declares tarballs relative to the project directory.
+        mustRunAfter(npmPack)
         args = listOf("run", "docs")
         inputs.dir("src")
         inputs.file("tsconfig.json")
         inputs.file("package.json")
         inputs.file("typedoc.json")
+        inputs.file("package-lock.json")
+        inputs.file("scripts/patch-typedoc.mjs")
         outputs.dir("build/docs/typedoc")
 
         onlyIf {

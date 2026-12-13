@@ -235,17 +235,17 @@ public class MockedServer
         _botIntentContinueEvent.Reset();
     }
 
-    public bool AwaitBotReady(int timeoutMs = 1000)
+    public bool AwaitBotReady(int timeoutMs = 1000, CancellationToken cancellationToken = default)
     {
         var start = DateTime.Now;
-        if (!AwaitBotHandshake(timeoutMs))
+        if (!AwaitBotHandshake(timeoutMs, cancellationToken))
         {
             Console.Error.WriteLine("AwaitBotReady: AwaitBotHandshake timed out");
             return false;
         }
 
         var remaining = timeoutMs - (int)(DateTime.Now - start).TotalMilliseconds;
-        if (!AwaitGameStarted(Math.Max(0, remaining)))
+        if (!AwaitGameStarted(Math.Max(0, remaining), cancellationToken))
         {
             Console.Error.WriteLine("AwaitBotReady: AwaitGameStarted timed out");
             return false;
@@ -265,7 +265,7 @@ public class MockedServer
             }
         }
 
-        if (!AwaitTick(Math.Max(0, remaining)))
+        if (!AwaitTick(Math.Max(0, remaining), cancellationToken))
         {
             Console.Error.WriteLine("AwaitBotReady: AwaitTick timed out");
             return false;
@@ -275,8 +275,10 @@ public class MockedServer
     }
 
     public bool SetBotStateAndAwaitTick(double? energy = null, double? gunHeat = null, double? speed = null,
-        double? direction = null, double? gunDirection = null, double? radarDirection = null)
+        double? direction = null, double? gunDirection = null, double? radarDirection = null,
+        CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         lock (_stateLock)
         {
             if (energy.HasValue) _energy = energy.Value;
@@ -297,7 +299,18 @@ public class MockedServer
             }
         }
 
-        return AwaitTick(10_000);
+        return AwaitTick(10_000, cancellationToken);
+    }
+
+    private static bool WaitForSignal(WaitHandle signal, int timeoutMs, CancellationToken cancellationToken)
+    {
+        if (!cancellationToken.CanBeCanceled)
+            return signal.WaitOne(timeoutMs);
+
+        cancellationToken.ThrowIfCancellationRequested();
+        var result = WaitHandle.WaitAny([cancellationToken.WaitHandle, signal], timeoutMs);
+        cancellationToken.ThrowIfCancellationRequested();
+        return result == 1;
     }
 
     public bool AwaitConnection(int milliSeconds)
@@ -314,13 +327,13 @@ public class MockedServer
         return false;
     }
 
-    public bool AwaitBotHandshake(int milliSeconds)
+    public bool AwaitBotHandshake(int milliSeconds, CancellationToken cancellationToken = default)
     {
         try
         {
-            return _botHandshakeEvent.WaitOne(milliSeconds);
+            return WaitForSignal(_botHandshakeEvent, milliSeconds, cancellationToken);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             Console.Error.WriteLine("AwaitBotHandshake: Exception occurred: " + ex);
         }
@@ -328,13 +341,13 @@ public class MockedServer
         return false;
     }
 
-    public bool AwaitGameStarted(int milliSeconds)
+    public bool AwaitGameStarted(int milliSeconds, CancellationToken cancellationToken = default)
     {
         try
         {
-            return _gameStartedEvent.WaitOne(milliSeconds);
+            return WaitForSignal(_gameStartedEvent, milliSeconds, cancellationToken);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             Console.Error.WriteLine("AwaitGameStarted: Exception occurred: " + ex);
         }
@@ -356,13 +369,13 @@ public class MockedServer
         return false;
     }
 
-    public bool AwaitTick(int milliSeconds)
+    public bool AwaitTick(int milliSeconds, CancellationToken cancellationToken = default)
     {
         try
         {
-            return _tickEvent.WaitOne(milliSeconds);
+            return WaitForSignal(_tickEvent, milliSeconds, cancellationToken);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             Console.Error.WriteLine("AwaitTickEvent: Exception occurred: " + ex);
         }
@@ -377,14 +390,14 @@ public class MockedServer
     /// </summary>
     /// <param name="milliSeconds">Timeout in milliseconds</param>
     /// <returns>True if intent was captured, false if timeout</returns>
-    public bool AwaitBotIntent(int milliSeconds)
+    public bool AwaitBotIntent(int milliSeconds, CancellationToken cancellationToken = default)
     {
         try
         {
             // Wait for handler to process intent and signal back
-            return _botIntentEvent.WaitOne(milliSeconds);
+            return WaitForSignal(_botIntentEvent, milliSeconds, cancellationToken);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             Console.Error.WriteLine("AwaitBotIntentEvent: Exception occurred: " + ex);
         }
