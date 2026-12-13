@@ -84,6 +84,17 @@ allprojects {
         mavenLocal()
         mavenCentral()
     }
+
+    // Keep Kotlin Gradle Plugin signing validation on the patched Bouncy Castle release.
+    // This configuration is build-only and does not add Bouncy Castle to published runtime artifacts.
+    configurations.matching { it.name == "kotlinBouncyCastleConfiguration" }.configureEach {
+        resolutionStrategy.eachDependency {
+            if (requested.group == "org.bouncycastle") {
+                useVersion("1.87")
+                because("Use the patched Bouncy Castle release for Kotlin signing validation")
+            }
+        }
+    }
 }
 
 subprojects {
