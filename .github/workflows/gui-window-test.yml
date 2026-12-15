@@ -1,0 +1,65 @@
+name: GUI window test
+
+on:
+  push:
+    branches: [ci/gui-window-test]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  about-window:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            11
+            17
+            21
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Install virtual desktop
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth libxtst6
+      - name: Build the development GUI
+        run: ./gradlew :gui:fatJar -x :bot-api:dotnet:test --console=plain
+      - name: Run the window test ten times
+        run: |
+          mkdir -p gui-window-tests/build/hosted-evidence
+          for attempt in {1..10}; do
+            echo "::group::Window test $attempt of 10"
+            xvfb-run -a ./gradlew :gui-window-tests:windowTest -x :gui:fatJar --console=plain
+            cp gui-window-tests/build/test-results/windowTest/TEST-*.xml \
+              "gui-window-tests/build/hosted-evidence/window-test-$attempt.xml"
+            echo "::endgroup::"
+          done
+      - name: Check deliberate failure diagnostics
+        run: |
+          if xvfb-run -a ./gradlew :gui-window-tests:windowTest -x :gui:fatJar -PfailAboutAssertion=true --console=plain; then
+            echo 'The deliberate assertion failure did not fail Gradle.'
+            exit 1
+          fi
+          grep -q 'about.missing' gui-window-tests/build/test-results/windowTest/TEST-*.xml
+          test -s gui-window-tests/build/window-test-diagnostics/about-failure.png
+          test -f gui-window-tests/build/window-test-diagnostics/session.stderr.log
+          grep -q 'about_dialog' gui-window-tests/build/window-test-diagnostics/session.jsonl
+      - name: Upload reports and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gui-window-test-linux
+          path: |
+            gui-window-tests/build/hosted-evidence/
+            gui-window-tests/build/window-test-diagnostics/
+            gui-window-tests/build/reports/tests/windowTest/
+            gui-window-tests/build/test-results/windowTest/TEST-*.xml
