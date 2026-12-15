@@ -83,7 +83,7 @@ flowchart TD
 Notes:
 
 - Internal Rumble architecture and ADR material belongs under `docs/`, because it is for game developers, contributors, and coding agents. User-facing docs for bot authors and battle contributors belong under `web/`.
-- The moderator handbook doubles as the **bus-factor runbook** (P8): everything a successor needs is a document, not tribal knowledge. The quarterly fork drill includes following the docs cold, which keeps them honest.
+- The moderator handbook doubles as the **bus-factor runbook** (P8): everything a successor needs is a document, not tribal knowledge. A maintainer can follow the docs in an isolated test environment whenever a recovery check is needed.
 - The rankings guide owns APS, active-version eligibility, behavior epochs, update cadence, freshness, and historical snapshots. Audience quickstarts link to it rather than maintaining separate versions of the algorithm.
 - Error messages link into the docs: every validation rejection and client refusal (engine-pin mismatch, unregistered account, license missing) carries the URL of the section that resolves it. Documentation nobody can find might as well not exist; error messages are where users actually are.
 - `rumble-bots` ships a per-platform template bot directory (copy, rename, go) as the first step of the author quickstart, derived from the sample bots in the main Tank Royale repository.

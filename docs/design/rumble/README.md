@@ -31,7 +31,7 @@ These principles apply to every sub-document. A design that violates one of them
 | P5 | **Event sourcing** | Raw match results are immutable, append-only facts. Everything else (leaderboard, pairing stats, match advice) is a derived projection that anyone can recompute locally with one script. |
 | P6 | **Advice, not locks** | Matchmaking files tell clients what battles are *useful*, never reserve battles. Duplicate work produces extra samples, which are statistically welcome. |
 | P7 | **Portability** | All logic is plain scripts (Python). CI YAML files are thin wrappers. The only forge-specific seam is "how a result payload reaches the validator". |
-| P8 | **Bus-factor resilience** | Hosted in an organization with 3+ owners. Governance is a document in the repo. A quarterly "fork drill" verifies P2 actually holds. |
+| P8 | **Bus-factor resilience** | Hosted in an organization with 3+ owners. Governance is a document in the repo. Maintainers can verify recovery as needed with isolated copies and test data. |
 
 ## System Overview
 

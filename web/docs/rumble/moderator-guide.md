@@ -79,7 +79,7 @@ If GitHub disables scheduled workflows after repository inactivity, re-enable th
 
 Once a month, follow the `rumble-data` compaction procedure for facts older than three full months. It must produce verified rollups without changing the generated projections before the individual facts move to the archive branch.
 
-Once each quarter, run the fork drill: fork the repositories, enable their workflows and Pages, run validation and aggregation locally, and record the result in a governance issue. The drill proves that another maintainer can recover the Rumble from its public repositories and documentation.
+A maintainer can check recovery as needed using isolated copies of the repositories and test data. Run bot validation, catalog generation and results aggregation locally. Preview the test dashboard locally and keep test outputs out of the production repositories and public rankings.
 
 Operational details and decision authority live in [`rumble-data/GOVERNANCE.md`](https://github.com/robocode-dev/rumble-data/blob/main/GOVERNANCE.md) and [`rumble-bots/GOVERNANCE.md`](https://github.com/robocode-dev/rumble-bots/blob/main/GOVERNANCE.md).
 
