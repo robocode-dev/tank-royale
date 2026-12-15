@@ -21,6 +21,11 @@ import java.util.concurrent.FutureTask
 import java.util.concurrent.TimeUnit
 import javax.imageio.ImageIO
 import javax.swing.AbstractButton
+import javax.swing.JMenu
+import javax.swing.JMenuBar
+import javax.swing.JMenuItem
+import javax.swing.MenuElement
+import javax.swing.MenuSelectionManager
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
@@ -37,7 +42,7 @@ internal class SwingCommands(private val output: PrintStream) {
             if (line.isEmpty()) continue
             val commands = object : CoreCliktCommand(name = "gui-cli") {
                 override fun run() = Unit
-            }.subcommands(Inspect(), Click(), Screenshot(), Stop())
+            }.subcommands(Inspect(), Click(), Activate(), Screenshot(), Stop())
             try {
                 commands.parse(line.split(Regex("\\s+"), limit = 2))
             } catch (help: PrintHelpMessage) {
@@ -96,11 +101,7 @@ internal class SwingCommands(private val output: PrintStream) {
             awaitActiveWindow()
             val point = onEventThread {
                 check(visibleWindows().any { it.isActive }) { "No active Tank Royale window. Bring it to the foreground before clicking." }
-                val matches = visibleWindows().flatMap { visibleComponents(it).toList() }
-                    .filterIsInstance<AbstractButton>().filter { it.name == name }
-                require(matches.size == 1) { "Expected one visible control named '$name', found ${matches.size}." }
-                val control = matches.single()
-                require(control.isEnabled) { "Control '$name' is disabled." }
+                val control = visibleButton(name)
                 control.locationOnScreen.apply { translate(control.width / 2, control.height / 2) }
             }
             robot.mouseMove(point.x, point.y)
@@ -111,6 +112,26 @@ internal class SwingCommands(private val output: PrintStream) {
         }
     }
 
+    private inner class Activate : CoreCliktCommand(name = "activate") {
+        private val name by argument()
+
+        override fun run() {
+            onEventThread {
+                val control = visibleButton(name)
+                val selection = MenuSelectionManager.defaultManager()
+                if (control is JMenu) {
+                    val menuBar = control.parent as? JMenuBar ?: error("Only top-level menus can be opened by activate.")
+                    selection.selectedPath = arrayOf<MenuElement>(menuBar, control, control.popupMenu)
+                } else {
+                    if (control is JMenuItem) selection.clearSelectedPath()
+                    // A control may open a modal window, so keep the command stream available.
+                    EventQueue.invokeLater { control.doClick(0) }
+                }
+            }
+            output.println(buildJsonObject { put("activated", name) })
+        }
+    }
+
     private inner class Screenshot : CoreCliktCommand(name = "screenshot") {
         private val path by argument()
 
@@ -118,7 +139,9 @@ internal class SwingCommands(private val output: PrintStream) {
             val file = Path.of(path)
             require(file.isAbsolute) { "Use an absolute screenshot path." }
             val image = onEventThread {
-                val window = visibleWindows().firstOrNull { it.isActive } ?: error("No active application window.")
+                val windows = visibleWindows()
+                val window = windows.firstOrNull { it.isActive } ?: windows.lastOrNull()
+                    ?: error("No visible application window.")
                 val rendered = BufferedImage(window.width, window.height, BufferedImage.TYPE_INT_ARGB)
                 val graphics = rendered.createGraphics()
                 try {
@@ -141,6 +164,13 @@ internal class SwingCommands(private val output: PrintStream) {
     }
 
     private fun visibleWindows() = Window.getWindows().filter { it.isShowing }
+
+    private fun visibleButton(name: String): AbstractButton {
+        val matches = visibleWindows().flatMap { visibleComponents(it).toList() }
+            .filterIsInstance<AbstractButton>().filter { it.name == name }
+        require(matches.size == 1) { "Expected one visible control named '$name', found ${matches.size}." }
+        return matches.single().also { require(it.isEnabled) { "Control '$name' is disabled." } }
+    }
 
     private fun awaitActiveWindow() {
         val started = System.nanoTime()
