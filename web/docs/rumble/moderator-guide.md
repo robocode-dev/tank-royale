@@ -85,6 +85,6 @@ Operational details and decision authority live in [`rumble-data/GOVERNANCE.md`]
 
 ## Helping with moderation
 
-The project owner currently handles cases that need human review. If you are interested in helping when the workload grows or backup coverage is needed, contact the Rumble maintainer. The [Rumble bot repository's governance guide](https://github.com/robocode-dev/rumble-bots/blob/main/GOVERNANCE.md#maintainer-coverage) describes how a maintainer gets access to the manual approval workflow.
+The project owner currently handles cases that need human review. If you would like to help when the workload grows or backup coverage is needed, contact [Flemming N. Larsen](https://github.com/flemming-n-larsen) with your GitHub username, what you can help with, and when you are available. Every Rumble maintainer also serves as a moderator. See the [Rumble bot repository's onboarding steps](https://github.com/robocode-dev/rumble-bots/blob/main/GOVERNANCE.md#becoming-a-rumble-bot-moderator-or-maintainer) for how invitations and GitHub access work.
 
 Maintainers review bot source and logs, apply the Rumble's bot and result rules, and explain decisions with evidence. Ask another reviewer for help with unfamiliar code. Keep untrusted bot code away from privileged credentials, follow required checks and branch rules, and disclose conflicts of interest.
