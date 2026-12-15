@@ -219,6 +219,7 @@ object Menu : JMenuBar() {
 
     private fun setupHelpMenu() {
         add(JMenu(MenuTitles.get("menu.help")).apply {
+            name = "menu.help"
             mnemonic = KeyEvent.VK_H
 
             addNewMenuItem("item.help", onHelp).apply {
@@ -234,6 +235,7 @@ object Menu : JMenuBar() {
                 }
             })
             addNewMenuItem("item.about", onAbout).apply {
+                name = "item.about"
                 mnemonic = KeyEvent.VK_A
             }
         })

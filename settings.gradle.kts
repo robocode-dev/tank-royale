@@ -25,6 +25,7 @@ include("recorder")
 
 // GUI
 include("gui")
+include("gui-cli")
 
 // Bettle Runner
 include("runner")

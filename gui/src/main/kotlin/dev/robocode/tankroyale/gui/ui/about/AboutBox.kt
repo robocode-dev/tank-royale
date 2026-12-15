@@ -41,6 +41,7 @@ object AboutBox : RcDialog(MainFrame, "about_dialog") {
     private val javaWordSize = JavaVersion.wordSize
 
     init {
+        name = "about_dialog"
         val panel = JPanel(MigLayout("fill, insets 0 0 5 0", "[center]"))
         panel.add(htmlPane(), "wrap")
 
@@ -48,6 +49,7 @@ object AboutBox : RcDialog(MainFrame, "about_dialog") {
         pack()
 
         val okButton = panel.addOkButton(onOk).apply {
+            name = "about.ok"
             setDefaultButton(this)
         }
         pack()

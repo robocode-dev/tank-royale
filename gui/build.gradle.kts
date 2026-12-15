@@ -83,6 +83,11 @@ tasks.named("check") {
     dependsOn(checkRumbleDependencyRules)
 }
 
+val developmentGui by configurations.creating {
+    isCanBeConsumed = true
+    isCanBeResolved = false
+}
+
 tasks {
     val copyBooterJar by registering(Copy::class) {
         dependsOn(":booter:r8ShrinkTask")
@@ -187,6 +192,7 @@ tasks {
         title.set(archiveTitle)
         mainClass.set(jarManifestMainClass)
     }
+    artifacts.add(developmentGui.name, fatJar)
 
     val r8ShrinkTask by registering(JavaExec::class) { // R8 shrinking task (kept name for compatibility)
         dependsOn(fatJar)
