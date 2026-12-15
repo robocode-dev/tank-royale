@@ -79,7 +79,7 @@ If GitHub disables scheduled workflows after repository inactivity, re-enable th
 
 Once a month, follow the `rumble-data` compaction procedure for facts older than three full months. It must produce verified rollups without changing the generated projections before the individual facts move to the archive branch.
 
-A maintainer can check recovery as needed using isolated copies of the repositories and test data. Run bot validation, catalog generation and results aggregation locally. Preview the test dashboard locally and keep test outputs out of the production repositories and public rankings.
+A maintainer can check recovery as needed using isolated copies of the repositories and test data. Run bot validation, catalog generation and results aggregation locally. Preview the dashboard locally. For any hosted check, use only Test Rumble (`robocode-dev/rumble-bots-test` and `robocode-dev/rumble-data-test`). Never run the recovery exercise against the public Rumble or publish test outputs there.
 
 Operational details and decision authority live in [`rumble-data/GOVERNANCE.md`](https://github.com/robocode-dev/rumble-data/blob/main/GOVERNANCE.md) and [`rumble-bots/GOVERNANCE.md`](https://github.com/robocode-dev/rumble-bots/blob/main/GOVERNANCE.md).
 
