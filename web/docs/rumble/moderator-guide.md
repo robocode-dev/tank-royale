@@ -1,6 +1,6 @@
 # Moderate the Rumble
 
-The Tank Royale Rumble Moderator GitHub App handles routine bot submissions. The volunteer moderator team in the `robocode-dev` organization reviews escalations, handles disputes and client registrations, and maintains the automation.
+The Tank Royale Rumble Moderator GitHub App handles routine bot submissions. Rumble maintainers reviews escalations, handles disputes and client registrations, and maintains the automation.
 
 ## What the moderator App does
 
@@ -79,16 +79,12 @@ If GitHub disables scheduled workflows after repository inactivity, re-enable th
 
 Once a month, follow the `rumble-data` compaction procedure for facts older than three full months. It must produce verified rollups without changing the generated projections before the individual facts move to the archive branch.
 
-Once each quarter, run the fork drill: fork the repositories, enable their workflows and Pages, run validation and aggregation locally, and record the result in a governance issue. The drill proves that another maintainer can recover the Rumble from its public repositories and documentation.
+A maintainer can check recovery as needed using isolated copies of the repositories and test data. Run bot validation, catalog generation and results aggregation locally. Preview the dashboard locally. For any hosted check, use only Test Rumble (`robocode-dev/rumble-bots-test` and `robocode-dev/rumble-data-test`). Never run the recovery exercise against the public Rumble or publish test outputs there.
 
 Operational details and decision authority live in [`rumble-data/GOVERNANCE.md`](https://github.com/robocode-dev/rumble-data/blob/main/GOVERNANCE.md) and [`rumble-bots/GOVERNANCE.md`](https://github.com/robocode-dev/rumble-bots/blob/main/GOVERNANCE.md).
 
-## Volunteer as a moderator
+## Helping with moderation
 
-The App clears routine submissions automatically. Volunteers take the cases where someone needs to read the code, check the evidence or hear from the author. For example, if two bots share targeting code, a moderator can ask where it came from and decide whether the new bot changes the strategy enough to earn its own ranking entry. Volunteers also handle copyright complaints and appeals. Having more than one moderator gives authors someone else to turn to when the original reviewer has a conflict of interest or made the decision under appeal.
+The project owner currently handles cases that need human review. If you would like to help when the workload grows or backup coverage is needed, contact [Flemming N. Larsen](https://github.com/flemming-n-larsen) with your GitHub username, what you can help with, and when you are available. Every Rumble maintainer also serves as a moderator. See the [Rumble bot repository's onboarding steps](https://github.com/robocode-dev/rumble-bots/blob/main/GOVERNANCE.md#becoming-a-rumble-bot-moderator-or-maintainer) for how invitations and GitHub access work.
 
-Open a [moderator volunteer request](https://github.com/robocode-dev/rumble-bots/issues/new?template=moderator-volunteer.yml) in `rumble-bots`. The request is public. Describe your experience with Robocode or Tank Royale, the languages you can review, your experience reviewing GitHub pull requests, and the time you can offer. Do not post credentials or private information.
-
-Moderators must be able to read bot source and check logs, understand the Rumble's bot and result rules, and explain decisions with evidence. Familiarity with at least one official Bot API language is sufficient if you ask another reviewer for help with unfamiliar code. You must keep untrusted bot code away from privileged credentials, leave required checks and branch rules in place, and handle bans, exclusions and appeals through reviewed pull requests. Disclose conflicts of interest and let another moderator decide cases involving your own bots or account.
-
-Existing moderators review the request and may ask you to assess an example submission before access is granted. A team maintainer or organization owner adds accepted volunteers to the moderator team after the team has the repository permissions needed for the role. Team membership can be removed when a volunteer steps down or no longer follows these rules.
+Maintainers review bot source and logs, apply the Rumble's bot and result rules, and explain decisions with evidence. Ask another reviewer for help with unfamiliar code. Keep untrusted bot code away from privileged credentials, follow required checks and branch rules, and disclose conflicts of interest.
