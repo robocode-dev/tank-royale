@@ -75,6 +75,7 @@ object BotSelectionPanel : JPanel(MigLayout("insets 0", "[sg,grow][center][sg,gr
     // path when two bots in the group have folders of the same name. The names are worked out when the list is read.
     private var downloadedNames: Map<String, String> = emptyMap()
     private val downloadedList = BotList(downloadedListModel).apply {
+        name = "bots.downloaded"
         cellRenderer = object : AbstractListCellRenderer() {
             override fun onRender(list: JList<out Any>?, value: Any?, index: Int, isSelected: Boolean, cellHasFocus: Boolean) {
                 val host = (value as BotInfo).host
@@ -105,8 +106,8 @@ object BotSelectionPanel : JPanel(MigLayout("insets 0", "[sg,grow][center][sg,gr
     }
     private val downloadedScrollPane = JScrollPane(downloadedList)
     private val bootedBotList = createBootedBotList()
-    private val joinedBotList = createBotInfoList(joinedBotListModel)
-    private val selectedBotList = createBotInfoList(selectedBotListModel)
+    private val joinedBotList = createBotInfoList(joinedBotListModel).apply { name = "bots.joined" }
+    private val selectedBotList = createBotInfoList(selectedBotListModel).apply { name = "bots.selected" }
 
     private val botsDirectoryScrollPane = JScrollPane(botsDirectoryList)
     private val bootedScrollPane = JScrollPane(bootedBotList)
@@ -223,11 +224,13 @@ object BotSelectionPanel : JPanel(MigLayout("insets 0", "[sg,grow][center][sg,gr
 
     private fun createBotDirectoryList() =
         BotList(botsDirectoryListModel).apply {
+            name = "bots.directory"
             cellRenderer = BotDirectoryListCellRenderer()
         }
 
     private fun createBootedBotList() =
         BotList(bootedBotListModel, false).apply {
+            name = "bots.booted"
             cellRenderer = BootedBotCellRenderer()
 
             onDeleteKeyTyped.on(BotSelectionPanel) { dirAndPids ->
@@ -329,6 +332,7 @@ object BotSelectionPanel : JPanel(MigLayout("insets 0", "[sg,grow][center][sg,gr
 
     private fun addBootButton() {
         bootButtonPanel.addButton("boot_arrow", onBootBots, "cell 0 0").apply {
+            name = "bots.boot"
             isEnabled = false
             // Boot is offered for a selection in either the person's own bots or the downloaded ones.
             val update = { isEnabled = !botsDirectoryList.isSelectionEmpty || !downloadedList.isSelectionEmpty }
@@ -362,6 +366,7 @@ object BotSelectionPanel : JPanel(MigLayout("insets 0", "[sg,grow][center][sg,gr
 
     private fun addAddButton() {
         addPanel.addButton("add_arrow", onAdd, "cell 0 0").apply {
+            name = "bots.add"
             isEnabled = false
             joinedBotList.onSelection {
                 isEnabled = joinedBotList.selectedIndices.isNotEmpty()
@@ -380,6 +385,7 @@ object BotSelectionPanel : JPanel(MigLayout("insets 0", "[sg,grow][center][sg,gr
 
     private fun addRemoveButton() {
         removePanel.addButton("arrow_remove", onRemove, "cell 0 0").apply {
+            name = "bots.remove"
             isEnabled = false
             selectedBotList.onSelection {
                 isEnabled = selectedBotList.selectedIndices.isNotEmpty()

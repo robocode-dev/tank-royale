@@ -2,14 +2,14 @@ name: GUI window test
 
 on:
   push:
-    branches: [ci/gui-window-test]
+    branches: [ci/gui-window-test, "ch-*-m042-battle-window-test"]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  about-window:
+  gui-window-tests:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -33,14 +33,15 @@ jobs:
           sudo apt-get install -y xvfb xauth libxtst6
       - name: Build the development GUI
         run: ./gradlew :gui:fatJar -x :bot-api:dotnet:test --console=plain
-      - name: Run the window test ten times
+      - name: Run the window tests ten times
         run: |
           mkdir -p gui-window-tests/build/hosted-evidence
           for attempt in {1..10}; do
             echo "::group::Window test $attempt of 10"
             xvfb-run -a ./gradlew :gui-window-tests:windowTest -x :gui:fatJar --console=plain
-            cp gui-window-tests/build/test-results/windowTest/TEST-*.xml \
-              "gui-window-tests/build/hosted-evidence/window-test-$attempt.xml"
+            attempt_dir="gui-window-tests/build/hosted-evidence/window-test-$attempt"
+            mkdir -p "$attempt_dir"
+            cp gui-window-tests/build/test-results/windowTest/TEST-*.xml "$attempt_dir/"
             echo "::endgroup::"
           done
       - name: Check deliberate failure diagnostics
@@ -49,7 +50,7 @@ jobs:
             echo 'The deliberate assertion failure did not fail Gradle.'
             exit 1
           fi
-          grep -q 'about.missing' gui-window-tests/build/test-results/windowTest/TEST-*.xml
+          grep -q 'about.missing' gui-window-tests/build/test-results/windowTest/TEST-*AboutWindowTest.xml
           test -s gui-window-tests/build/window-test-diagnostics/about-failure.png
           test -f gui-window-tests/build/window-test-diagnostics/session.stderr.log
           grep -q 'about_dialog' gui-window-tests/build/window-test-diagnostics/session.jsonl

@@ -103,7 +103,7 @@ The first build downloads Gradle and all dependencies automatically.
 
 ### GUI CLI and window tests
 
-The [GUI CLI](gui-cli/README.md) starts the desktop application with a temporary profile. The optional [window test](gui-window-tests/README.md) uses it to open and dismiss the About dialog. Run the commands below from the repository root.
+The [GUI CLI](gui-cli/README.md) starts the desktop application with a temporary profile. The [window tests](gui-window-tests/README.md) use it to check the About dialog and run a short local battle. Run the commands below from the repository root.
 
 Install the Java and .NET SDKs and Python with venv from the [prerequisites](#prerequisites). Gradle uses JDK 11 to compile and JDK 17 for the test JVM. The hosted Linux job runs Gradle itself on JDK 21. The GUI build also packages the Bot APIs, so it needs .NET 8 and Python even when you're only working on Swing. Gradle downloads Node.js for the TypeScript build.
 
@@ -151,7 +151,7 @@ The dev container includes Xvfb. Open a terminal in the container and run the CL
 
 When a change adds or updates a language runtime, framework, or build tool, check whether a fresh dev container can run the affected tasks. Keep OS packages in [the Dockerfile](.devcontainer/Dockerfile) and check [the shared Linux setup script](scripts/setup.sh) for SDK changes that also apply outside the container. Rebuild the dev container after changing either file. Use [Dev Containers: Rebuild Container in VS Code](https://code.visualstudio.com/docs/devcontainers/create-dev-container#_rebuild) or start a fresh workspace with [the Dev Container CLI](https://code.visualstudio.com/docs/devcontainers/devcontainer-cli).
 
-For changes that affect GUI development, build the CLI and check that the About dialog appears and disappears in the two `inspect` responses. These commands build the .NET package that ships with the GUI and leave its test suite to the .NET checks. The window test reuses the GUI JAR built by the first command.
+For changes that affect GUI development, build the CLI and check that the About dialog appears and disappears in the `inspect` responses. The window test also checks the local battle results and TwinDuel roster controls. These commands build the .NET package that ships with the GUI and leave its test suite to the .NET checks. The window test reuses the GUI JAR built by the first command.
 
 ```bash
 ./gradlew :gui-cli:installDist -x :bot-api:dotnet:test

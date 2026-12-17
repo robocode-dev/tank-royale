@@ -133,8 +133,10 @@ tasks {
         standardOutput = OutputStream.nullOutputStream() // suppress R8 info/diagnostic noise; errors surfaced via exit code
 
         args = listOf(
-            "--release",
+            // Release mode rewrites Clikt's interface bridge to an indirect superinterface, which fails JVM verification.
+            "--debug",
             "--classfile",
+            "--no-desugaring", // Preserve Clikt's valid interface bridge bytecode.
             "--lib", System.getProperty("java.home"),
             "--output", finalJar,
             "--pg-conf", file("r8-rules.pro").absolutePath,

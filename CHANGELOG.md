@@ -8,6 +8,7 @@
 
 ### 🐞 Bug Fixes
 
+- GUI: Fixed the packaged local server failing JVM verification when started from the desktop app, so local battles can start.
 - Bot API (TypeScript): The time left of a turn now counts the time already used in microseconds. It counted milliseconds as microseconds, so it reported almost the whole turn as left.
 - Bot API (TypeScript): Fixed bots sometimes skipping the first turn of a round.
 

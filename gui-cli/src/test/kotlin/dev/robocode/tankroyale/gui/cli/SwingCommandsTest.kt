@@ -1,0 +1,21 @@
+package dev.robocode.tankroyale.gui.cli
+
+import javax.swing.JPasswordField
+import javax.swing.JTextField
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.Test
+
+@Tag("Unit")
+class SwingCommandsTest {
+    @Test
+    fun hidesPasswordAndNamedCredentialText() {
+        assertEquals("[redacted]", inspectedText(JPasswordField("password-value")))
+        assertEquals(
+            "[redacted]",
+            inspectedText(JTextField("controller-secret-value").apply { name = "remote.server.controller-secret" }),
+        )
+        assertEquals("[redacted]", inspectedText(JTextField("device-code-value").apply { name = "rumble.device-code" }))
+        assertEquals("New Battle", inspectedText(JTextField("New Battle").apply { name = "game.type.label" }))
+    }
+}

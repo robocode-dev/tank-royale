@@ -30,6 +30,7 @@ object NewBattleDialog : RcDialog(MainFrame, "new_battle_dialog") {
     private val selectBotsAndStartPanel = NewBattlePanel()
 
     init {
+        name = "new_battle_dialog"
         contentPane.add(selectBotsAndStartPanel)
         size = Dimension(950, 750)
         setLocationRelativeTo(owner) // center on the owner window
@@ -128,8 +129,8 @@ class NewBattlePanel : JPanel(MigLayout("fill", "[]", "[][grow][][]")) {
         add(buttonPanel, "center")
 
         buttonPanel.apply {
-            startBattleButton = addButton("start_battle", onStartBattle)
-            addCancelButton(onCancel)
+            startBattleButton = addButton("start_battle", onStartBattle).apply { name = "battle.start" }
+            addCancelButton(onCancel).name = "battle.cancel"
         }
         startBattleButton.isEnabled = false
         updateStartButtonHint()

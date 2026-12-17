@@ -2,10 +2,16 @@
 id: CH-132
 type: change
 status: open
-links: [P-008]
+links: [P-008, CAP-017, G-001]
 title: Exercise local battles through GUI automation
 ---
 
-Extend the GUI CLI so an agent can inspect and select visible list and combo box entries. Use those controls to test the local battle path with temporary copies of bundled bots. Check that empty and invalid rosters cannot start a battle, that TwinDuel enforces its two-bot roster, and that a short local battle opens results. Reuse the same window test command on Windows and hosted Linux.
+Extend the GUI CLI so agents can inspect visible buttons, lists, combo boxes, tables, and text components, and select list or combo-box entries. Redact password, secret, token, credential, and verification-code values from inspection output. Give the New Battle controls stable names.
 
-This completes M-042 in the automated desktop GUI test plan. The test data and profile remain isolated from a contributor's normal settings.
+Use those controls to exercise New Battle with temporary copies of bundled bots. Check that an empty Custom roster cannot start, that a one-round Custom battle shows results for all four bots, and that TwinDuel disables Start Battle with three selected bots and enables it with four. This enforces the GUI TwinDuel rule that four bot participants fill its four slots, as CAP-017 specifies. Run the same window-test task on Windows and hosted Linux.
+
+Keep the packaged server compatible with Clikt's interface bridge so the GUI can start its local server. The current R8 release invocation produces bytecode that fails JVM verification.
+
+Keep bot copies, the profile, and diagnostics in temporary or build locations so the test leaves a contributor's normal profile unchanged.
+
+The repository has no vision document; this change proceeds without one and supports the goal of helping programmers learn by building bots that compete (G-001).

@@ -6,6 +6,9 @@ import com.github.ajalt.clikt.core.UsageError
 import com.github.ajalt.clikt.core.parse
 import com.github.ajalt.clikt.core.subcommands
 import com.github.ajalt.clikt.parameters.arguments.argument
+import com.github.ajalt.clikt.parameters.arguments.multiple
+import com.github.ajalt.clikt.parameters.types.int
+import dev.robocode.tankroyale.gui.ui.MainFrame
 import java.awt.Component
 import java.awt.Container
 import java.awt.Dialog
@@ -21,12 +24,21 @@ import java.util.concurrent.FutureTask
 import java.util.concurrent.TimeUnit
 import javax.imageio.ImageIO
 import javax.swing.AbstractButton
+import javax.swing.JComboBox
+import javax.swing.JLabel
+import javax.swing.JList
 import javax.swing.JMenu
 import javax.swing.JMenuBar
 import javax.swing.JMenuItem
+import javax.swing.JPasswordField
+import javax.swing.ListCellRenderer
+import javax.swing.JTable
+import javax.swing.text.JTextComponent
 import javax.swing.MenuElement
 import javax.swing.MenuSelectionManager
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 
@@ -42,9 +54,14 @@ internal class SwingCommands(private val output: PrintStream) {
             if (line.isEmpty()) continue
             val commands = object : CoreCliktCommand(name = "gui-cli") {
                 override fun run() = Unit
-            }.subcommands(Inspect(), Click(), Activate(), Screenshot(), Stop())
+            }.subcommands(Inspect(), Click(), Activate(), Select(), Screenshot(), Stop())
             try {
-                commands.parse(line.split(Regex("\\s+"), limit = 2))
+                val arguments = if (line.startsWith("select ")) {
+                    line.split(Regex("\\s+"))
+                } else {
+                    line.split(Regex("\\s+"), limit = 2)
+                }
+                commands.parse(arguments)
             } catch (help: PrintHelpMessage) {
                 if (help.error) failed = true
                 val command = help.context?.command ?: commands
@@ -85,6 +102,59 @@ internal class SwingCommands(private val output: PrintStream) {
                                         })
                                     }
                                 }
+                            putJsonArray("lists") {
+                                for (list in visibleComponents(window).filterIsInstance<JList<*>>()) {
+                                    add(buildJsonObject {
+                                        put("name", list.name)
+                                        put("selectedIndices", list.selectedIndices.joinToString(","))
+                                        putJsonArray("items") {
+                                            for (index in 0 until list.model.size) {
+                                                add(JsonPrimitive(listItemText(list, index)))
+                                            }
+                                        }
+                                    })
+                                }
+                            }
+                            putJsonArray("comboBoxes") {
+                                for (combo in visibleComponents(window).filterIsInstance<JComboBox<*>>()) {
+                                    add(buildJsonObject {
+                                        put("name", combo.name)
+                                        put("selectedIndex", combo.selectedIndex)
+                                        putJsonArray("items") {
+                                            for (index in 0 until combo.itemCount) {
+                                                add(JsonPrimitive(combo.getItemAt(index)?.toString() ?: ""))
+                                            }
+                                        }
+                                    })
+                                }
+                            }
+                            putJsonArray("tables") {
+                                for (table in visibleComponents(window).filterIsInstance<JTable>()) {
+                                    add(buildJsonObject {
+                                        put("name", table.name)
+                                        putJsonArray("columns") {
+                                            for (column in 0 until table.columnCount) add(JsonPrimitive(table.getColumnName(column)))
+                                        }
+                                        putJsonArray("rows") {
+                                            for (row in 0 until table.rowCount) {
+                                                add(buildJsonArray {
+                                                    for (column in 0 until table.columnCount) {
+                                                        add(JsonPrimitive(table.getValueAt(row, column)?.toString() ?: ""))
+                                                    }
+                                                })
+                                            }
+                                        }
+                                    })
+                                }
+                            }
+                            putJsonArray("textComponents") {
+                                for (text in visibleComponents(window).filterIsInstance<JTextComponent>()) {
+                                    add(buildJsonObject {
+                                        put("name", text.name)
+                                        put("text", inspectedText(text))
+                                    })
+                                }
+                            }
                             })
                         }
                     }
@@ -132,6 +202,33 @@ internal class SwingCommands(private val output: PrintStream) {
         }
     }
 
+    private inner class Select : CoreCliktCommand(name = "select") {
+        private val name by argument()
+        private val indices by argument().int().multiple()
+
+        override fun run() {
+            require(indices.isNotEmpty()) { "Provide at least one list index." }
+            val component = onEventThread {
+                visibleWindows().flatMap { visibleComponents(it).toList() }.singleOrNull { it.name == name }
+                    ?: error("Expected one visible component named '$name'.")
+            }
+            when (component) {
+                is JList<*> -> onEventThread {
+                    require(indices.all { it in 0 until component.model.size }) { "List index is out of range." }
+                    component.clearSelection()
+                    indices.forEach { component.addSelectionInterval(it, it) }
+                }
+                is JComboBox<*> -> onEventThread {
+                    require(indices.size == 1) { "A combo box accepts one selected index." }
+                    require(indices.single() in 0 until component.itemCount) { "Combo box index is out of range." }
+                    component.selectedIndex = indices.single()
+                }
+                else -> error("Component '$name' is not a selectable list or combo box.")
+            }
+            output.println(buildJsonObject { put("selected", name); put("indices", indices.joinToString(",")) })
+        }
+    }
+
     private inner class Screenshot : CoreCliktCommand(name = "screenshot") {
         private val path by argument()
 
@@ -159,6 +256,7 @@ internal class SwingCommands(private val output: PrintStream) {
     private inner class Stop : CoreCliktCommand(name = "stop") {
         override fun run() {
             stopped = true
+            MainFrame.shutdown()
             output.println("""{"stopped":true}""")
         }
     }
@@ -191,9 +289,24 @@ internal class SwingCommands(private val output: PrintStream) {
         }
     }
 
+    @Suppress("UNCHECKED_CAST")
+    private fun listItemText(list: JList<*>, index: Int): String {
+        val renderer = list.cellRenderer as ListCellRenderer<Any?>
+        val typedList = list as JList<Any?>
+        val value = list.model.getElementAt(index)
+        val component = renderer.getListCellRendererComponent(typedList, value, index, list.isSelectedIndex(index), false)
+        return (component as? JLabel)?.text ?: value.toString()
+    }
+
     private fun <T> onEventThread(action: () -> T): T {
         val task = FutureTask(action)
         EventQueue.invokeAndWait(task)
         return task.get()
     }
 }
+
+private val sensitiveTextComponentName = Regex("password|secret|token|credential|device[-_.]?code|auth[-_.]?code", RegexOption.IGNORE_CASE)
+
+internal fun inspectedText(component: JTextComponent): String =
+    if (component is JPasswordField || sensitiveTextComponentName.containsMatchIn(component.name.orEmpty())) "[redacted]"
+    else component.text
