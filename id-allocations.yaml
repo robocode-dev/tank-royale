@@ -1620,6 +1620,11 @@ claims:
       state: reserved
       prefix: CH
       component: "129"
+    - id: CH-130
+      kind: numeric
+      state: reserved
+      prefix: CH
+      component: "130"
     - id: CRB-001
       kind: numeric
       state: reserved
@@ -5201,11 +5206,11 @@ high-water:
       state: reserved
       prefix: PBA
       component: "13"
-    - id: PDR-020
+    - id: PDR-021
       kind: numeric
       state: reserved
       prefix: PDR
-      component: "20"
+      component: "21"
     - id: PRO-019
       kind: numeric
       state: reserved
