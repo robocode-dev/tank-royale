@@ -1,8 +1,8 @@
 # Tank Royale GUI CLI
 
-Use the GUI CLI from a terminal or a coding agent to explore a development build. It requires an active graphical desktop and moves the mouse pointer when it clicks a control. Each session starts Tank Royale with a temporary profile.
+Use the GUI CLI from a terminal or a coding agent to explore a development build with a temporary profile. Follow the [build and display setup for Windows, Linux, and WSL2](../DEVELOPMENT.md#gui-cli-and-window-tests). The launcher prints a JSON readiness message, then reads one command per line and prints one JSON response per command.
 
-Build the launcher with `./gradlew :gui-cli:installDist`. Run `gui-cli/build/install/gui-cli/bin/gui-cli` on Linux or macOS, or `gui-cli\build\install\gui-cli\bin\gui-cli.bat` on Windows. The launcher prints a JSON readiness message, then takes one command per line and prints one JSON response per command.
+On macOS, build with `./gradlew :gui-cli:installDist` and start `./gui-cli/build/install/gui-cli/bin/gui-cli` from the repository root.
 
 ```text
 inspect

@@ -1,6 +1,6 @@
 {
   "name": "Multi-SDK Development for Robocode Tank Royale",
-  "description": "Development container with .NET 8.0, Java 17, Node.js 22 LTS, Python 3.11+, and DocFX 2.78.4",
+  "description": "Robocode Tank Royale development tools and an Xvfb display for the GUI",
   "build": {
     "dockerfile": "Dockerfile"
   },
@@ -9,5 +9,5 @@
     "JAVA_HOME": "/usr/lib/jvm/temurin-17-jdk",
     "PATH": "${containerEnv:PATH}:/home/devuser/.dotnet/tools"
   },
-  "postCreateCommand": "chmod +x scripts/setup.sh && scripts/setup.sh"
+  "postCreateCommand": ["bash", "scripts/setup.sh"]
 }

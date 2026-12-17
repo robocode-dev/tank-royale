@@ -30,11 +30,11 @@ The build requires the following tools:
 
 ---
 
-## Option A — Dev Container (recommended)
+## Option A: Linux dev container
 
-Requires [Docker](https://docs.docker.com/get-docker/) and
-[VS Code](https://code.visualstudio.com/) with the
-[Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers).
+Use [Docker](https://docs.docker.com/get-docker/) or [Podman 5 or later](https://podman.io/) to run the Linux dev container. In [VS Code](https://code.visualstudio.com/), install the [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers). If you use Podman, set `dev.containers.dockerPath` to `podman` in your VS Code settings. See [VS Code's Podman setup](https://code.visualstudio.com/remote/advancedcontainers/docker-options#_podman).
+
+Keep the checkout on a Linux filesystem. The build sets Unix file permissions when it stages files for the TypeScript package.
 
 1. Open the repo folder in VS Code.
 2. When prompted, click **Reopen in Container** (or run `Dev Containers: Reopen in Container` from the command palette).
@@ -100,6 +100,67 @@ All build commands are run from the repo root via the Gradle wrapper.
 ```
 
 The first build downloads Gradle and all dependencies automatically.
+
+### GUI CLI and window tests
+
+The [GUI CLI](gui-cli/README.md) starts the desktop application with a temporary profile. The optional [window test](gui-window-tests/README.md) uses it to open and dismiss the About dialog. Run the commands below from the repository root.
+
+Install the Java and .NET SDKs and Python with venv from the [prerequisites](#prerequisites). Gradle uses JDK 11 to compile and JDK 17 for the test JVM. The hosted Linux job runs Gradle itself on JDK 21. The GUI build also packages the Bot APIs, so it needs .NET 8 and Python even when you're only working on Swing. Gradle downloads Node.js for the TypeScript build.
+
+#### Windows
+
+Use PowerShell in a signed-in Windows desktop session. Set `JAVA_HOME` to the JDK that runs Gradle and put its `bin` directory and the .NET and Python commands on `PATH`. Check the shell with `java -version`, `dotnet --list-sdks`, and `python --version`.
+
+Build and start the CLI.
+
+```powershell
+.\gradlew.bat :gui-cli:installDist
+.\gui-cli\build\install\gui-cli\bin\gui-cli.bat
+```
+
+In the CLI, enter `inspect` after the readiness message. Enter `stop` to close the session. Keep the Tank Royale window in the foreground when using `click`, which moves the system pointer.
+
+Run the window test separately.
+
+```powershell
+.\gradlew.bat :gui-window-tests:windowTest
+```
+
+#### Linux and WSL2
+
+On Ubuntu or Debian, follow the [Linux setup](#option-b--plain-ubuntudebian-host). Run from a terminal in a graphical session with an X11 display, including XWayland on Wayland. On Windows 11 with WSL2, install the build tools inside the Linux distribution and use the Linux commands. WSLg can display the window on the Windows desktop. If Java reports that it cannot connect to X11, check that WSLg is running or use Xvfb for the window test. See [Microsoft's WSL GUI setup and troubleshooting](https://learn.microsoft.com/en-us/windows/wsl/tutorials/gui-apps).
+
+```bash
+./gradlew :gui-cli:installDist
+./gui-cli/build/install/gui-cli/bin/gui-cli
+```
+
+Use `./gradlew :gui-window-tests:windowTest` on a graphical desktop. On Ubuntu without a desktop, install the packages used by the hosted runner and start the test under Xvfb.
+
+```bash
+sudo apt-get update
+sudo apt-get install -y xvfb xauth libxtst6
+xvfb-run -a ./gradlew :gui-window-tests:windowTest
+```
+
+To run a CLI session on the virtual display, use `xvfb-run -a ./gui-cli/build/install/gui-cli/bin/gui-cli` after building the launcher. Inspect the window through the CLI's JSON responses or save a PNG with `screenshot ABSOLUTE_PATH`.
+
+#### Dev container
+
+The dev container includes Xvfb. Open a terminal in the container and run the CLI or the window test with the virtual display commands above. This setup keeps the Swing window inside the container. To see the window on your desktop and use the mouse yourself, run the launcher from a Windows, Linux, or WSLg terminal.
+
+When a change adds or updates a language runtime, framework, or build tool, check whether a fresh dev container can run the affected tasks. Keep OS packages in [the Dockerfile](.devcontainer/Dockerfile) and check [the shared Linux setup script](scripts/setup.sh) for SDK changes that also apply outside the container. Rebuild the dev container after changing either file. Use [Dev Containers: Rebuild Container in VS Code](https://code.visualstudio.com/docs/devcontainers/create-dev-container#_rebuild) or start a fresh workspace with [the Dev Container CLI](https://code.visualstudio.com/docs/devcontainers/devcontainer-cli).
+
+For changes that affect GUI development, build the CLI and check that the About dialog appears and disappears in the two `inspect` responses. These commands build the .NET package that ships with the GUI and leave its test suite to the .NET checks. The window test reuses the GUI JAR built by the first command.
+
+```bash
+./gradlew :gui-cli:installDist -x :bot-api:dotnet:test
+printf '%s\n' 'activate menu.help' 'activate item.about' inspect 'activate about.ok' inspect stop |
+  xvfb-run -a ./gui-cli/build/install/gui-cli/bin/gui-cli
+xvfb-run -a ./gradlew :gui-window-tests:windowTest -x :gui:fatJar
+```
+
+Run `xvfb-run -a ./gradlew build` for the regular build in the container. The GUI module's regular test suite also needs a display because an event test initializes Swing.
 
 ### Rumble fixture check
 

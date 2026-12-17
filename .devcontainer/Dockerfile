@@ -3,7 +3,7 @@ FROM debian:12-slim
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Install only the prerequisites needed before setup.sh can run
+# Install setup tools and a virtual display for Swing.
 RUN apt-get update && apt-get install -y \
     curl \
     wget \
@@ -11,6 +11,10 @@ RUN apt-get update && apt-get install -y \
     git \
     unzip \
     sudo \
+    xvfb \
+    xauth \
+    libxtst6 \
+    fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
 
 # Create a non-root user

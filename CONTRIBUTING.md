@@ -54,6 +54,8 @@ Before you start contributing code to Robocode Tank Royale, please note:
 
 End users running Robocode only need Java 11 or newer, but developers building from source have different requirements.
 
+When a change adds or updates a runtime, framework, or build tool, run the affected task in a fresh [Linux dev container](DEVELOPMENT.md#option-a-linux-dev-container).
+
 ## How to contribute
 
 - **Support**
