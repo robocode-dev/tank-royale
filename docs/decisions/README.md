@@ -97,4 +97,5 @@ Writing guidelines: be specific (technical detail, not concepts); show your work
 - [ADR-060 — The first turn of every round has its own timeout, 300 ms by default](ADR-060-first-turn-timeout.md) · `inferred` — A bot sends its first intent of a round after it has received the round's first tick, and everything it does before that intent counts against the turn timeout. That first turn is slower than any later one.
 - [PDR-020 — Close Rumble Beta milestones with evidence of the delivered flows](PDR-020-rumble-beta-delivery-evidence.md) · `inferred` — The public Beta introduced the desktop Rumble menu while the campaign still carried an end-to-end Windows walkthrough and other criteria from its earlier delivery plan.
 - [ADR-061 — Preserve the official Bot API runtime baselines](ADR-061-bot-api-runtime-baselines.md) · `inferred` — Tank Royale keeps existing bots compatible with released Bot APIs.
+- [PDR-021 — Pin Cliewen validation to a numbered release tag](PDR-021-cliewen-release-tag.md) · `inferred` — Cliewen migration writes a numbered release tag for its reusable workflow.
 <!-- clue:index:end -->
