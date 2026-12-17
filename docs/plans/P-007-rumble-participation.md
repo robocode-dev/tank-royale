@@ -60,6 +60,12 @@ Independent investigation and fixture preparation may proceed within the relevan
 
 The Windows evidence covers the specific trials in the milestone table. The GUI and shared tooling keep the project’s existing platform support. Current product requirements remain in the capability criteria.
 
+## Future proposal: Rumble computing-time contributor rankings
+
+Add a public contributor leaderboard to the Rumble dashboard so people who donate computing time can see how much they have contributed. Use accepted ranked battle results as the starting point for measuring contribution. Attribute results to the contributor account and count each accepted result once, so duplicate submissions and rejected or practice results do not affect the ranking.
+
+Before making this a delivery milestone, decide how to measure contributions across divisions, which ranking periods to offer, and how contributors choose whether their public account appears. In the development Rumble, verify that accepted results update the rankings, duplicate and rejected submissions leave them unchanged, and the dashboard explains what each rank measures.
+
 ## Verification and stopping conditions
 
 The development Rumble was used to verify outside-account sign-in and automatic intake. Windows desktop trials used prepared environments, and the public CLI trial separately verified the live sign-in, registration and receipt path. The milestone table records which client and environment each trial exercised.
