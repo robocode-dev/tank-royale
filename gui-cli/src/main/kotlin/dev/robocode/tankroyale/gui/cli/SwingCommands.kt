@@ -88,82 +88,12 @@ internal class SwingCommands(private val output: PrintStream) {
                 buildJsonObject {
                     putJsonArray("windows") {
                         for (window in visibleWindows()) {
-                            add(buildJsonObject {
-                                put("name", window.name)
-                                put("title", when (window) {
-                                    is Frame -> inspectedText(window.title, window.name)
-                                    is Dialog -> inspectedText(window.title, window.name)
-                                    else -> null
-                                })
-                                putJsonArray("controls") {
-                                    for (control in visibleComponents(window).filterIsInstance<AbstractButton>()) {
-                                        add(buildJsonObject {
-                                            put("name", control.name)
-                                            put("text", inspectedText(control.text, control.name))
-                                            put("enabled", control.isEnabled)
-                                        })
-                                    }
-                                }
-                            putJsonArray("lists") {
-                                for (list in visibleComponents(window).filterIsInstance<JList<*>>()) {
-                                    add(buildJsonObject {
-                                        put("name", list.name)
-                                        put("selectedIndices", list.selectedIndices.joinToString(","))
-                                        putJsonArray("items") {
-                                            for (index in 0 until list.model.size) {
-                                                    add(JsonPrimitive(inspectedText(listItemText(list, index), list.name)))
-                                            }
-                                        }
-                                    })
-                                }
+                            val title = when (window) {
+                                is Frame -> window.title
+                                is Dialog -> window.title
+                                else -> null
                             }
-                            putJsonArray("comboBoxes") {
-                                for (combo in visibleComponents(window).filterIsInstance<JComboBox<*>>()) {
-                                    add(buildJsonObject {
-                                        put("name", combo.name)
-                                        put("selectedIndex", combo.selectedIndex)
-                                        putJsonArray("items") {
-                                            for (index in 0 until combo.itemCount) {
-                                                add(JsonPrimitive(inspectedText(combo.getItemAt(index)?.toString() ?: "", combo.name)))
-                                            }
-                                        }
-                                    })
-                                }
-                            }
-                            putJsonArray("tables") {
-                                for (table in visibleComponents(window).filterIsInstance<JTable>()) {
-                                    add(buildJsonObject {
-                                        put("name", table.name)
-                                        putJsonArray("columns") {
-                                            for (column in 0 until table.columnCount) {
-                                                add(JsonPrimitive(inspectedText(table.getColumnName(column), table.name)))
-                                            }
-                                        }
-                                        putJsonArray("rows") {
-                                            for (row in 0 until table.rowCount) {
-                                                add(buildJsonArray {
-                                                    for (column in 0 until table.columnCount) {
-                                                        add(JsonPrimitive(inspectedText(
-                                                            table.getValueAt(row, column)?.toString() ?: "",
-                                                            table.name,
-                                                            table.getColumnName(column),
-                                                        )))
-                                                    }
-                                                })
-                                            }
-                                        }
-                                    })
-                                }
-                            }
-                            putJsonArray("textComponents") {
-                                for (text in visibleComponents(window).filterIsInstance<JTextComponent>()) {
-                                    add(buildJsonObject {
-                                        put("name", text.name)
-                                        put("text", inspectedText(text))
-                                    })
-                                }
-                            }
-                            })
+                            add(inspectionJson(window, title))
                         }
                     }
                 }
@@ -297,20 +227,101 @@ internal class SwingCommands(private val output: PrintStream) {
         }
     }
 
-    @Suppress("UNCHECKED_CAST")
-    private fun listItemText(list: JList<*>, index: Int): String {
-        val renderer = list.cellRenderer as ListCellRenderer<Any?>
-        val typedList = list as JList<Any?>
-        val value = list.model.getElementAt(index)
-        val component = renderer.getListCellRendererComponent(typedList, value, index, list.isSelectedIndex(index), false)
-        return (component as? JLabel)?.text ?: value.toString()
-    }
-
     private fun <T> onEventThread(action: () -> T): T {
         val task = FutureTask(action)
         EventQueue.invokeAndWait(task)
         return task.get()
     }
+}
+
+internal fun inspectionJson(root: Component, title: String? = null, includeNonShowing: Boolean = false) = buildJsonObject {
+    put("name", root.name)
+    put("title", title?.let { inspectedText(it, root.name) })
+    putJsonArray("controls") {
+        for (control in inspectedComponents(root, includeNonShowing).filterIsInstance<AbstractButton>()) {
+            add(buildJsonObject {
+                put("name", control.name)
+                put("text", inspectedText(control.text, control.name))
+                put("enabled", control.isEnabled)
+            })
+        }
+    }
+    putJsonArray("lists") {
+        for (list in inspectedComponents(root, includeNonShowing).filterIsInstance<JList<*>>()) {
+            add(buildJsonObject {
+                put("name", list.name)
+                put("selectedIndices", list.selectedIndices.joinToString(","))
+                putJsonArray("items") {
+                    for (index in 0 until list.model.size) {
+                        add(JsonPrimitive(inspectedText(listItemText(list, index), list.name)))
+                    }
+                }
+            })
+        }
+    }
+    putJsonArray("comboBoxes") {
+        for (combo in inspectedComponents(root, includeNonShowing).filterIsInstance<JComboBox<*>>()) {
+            add(buildJsonObject {
+                put("name", combo.name)
+                put("selectedIndex", combo.selectedIndex)
+                putJsonArray("items") {
+                    for (index in 0 until combo.itemCount) {
+                        add(JsonPrimitive(inspectedText(combo.getItemAt(index)?.toString() ?: "", combo.name)))
+                    }
+                }
+            })
+        }
+    }
+    putJsonArray("tables") {
+        for (table in inspectedComponents(root, includeNonShowing).filterIsInstance<JTable>()) {
+            add(buildJsonObject {
+                put("name", table.name)
+                putJsonArray("columns") {
+                    for (column in 0 until table.columnCount) {
+                        add(JsonPrimitive(inspectedText(table.getColumnName(column), table.name)))
+                    }
+                }
+                putJsonArray("rows") {
+                    for (row in 0 until table.rowCount) {
+                        add(buildJsonArray {
+                            for (column in 0 until table.columnCount) {
+                                add(JsonPrimitive(inspectedText(
+                                    table.getValueAt(row, column)?.toString() ?: "",
+                                    table.name,
+                                    table.getColumnName(column),
+                                )))
+                            }
+                        })
+                    }
+                }
+            })
+        }
+    }
+    putJsonArray("textComponents") {
+        for (text in inspectedComponents(root, includeNonShowing).filterIsInstance<JTextComponent>()) {
+            add(buildJsonObject {
+                put("name", text.name)
+                put("text", inspectedText(text))
+            })
+        }
+    }
+}
+
+private fun inspectedComponents(component: Component, includeNonShowing: Boolean): Sequence<Component> = sequence {
+    if (!includeNonShowing && !component.isShowing) return@sequence
+    yield(component)
+    if (component is Container) {
+        for (child in component.components) yieldAll(inspectedComponents(child, includeNonShowing))
+    }
+}
+
+@Suppress("UNCHECKED_CAST")
+private fun listItemText(list: JList<*>, index: Int): String {
+    val renderer = list.cellRenderer as ListCellRenderer<Any?>
+    val typedList = list as JList<Any?>
+    val value = list.model.getElementAt(index)
+    val component = renderer.getListCellRendererComponent(typedList, value, index, list.isSelectedIndex(index), false)
+    return (component as? JLabel)?.text ?: value.toString()
 }
 
 private val sensitiveTextComponentName = Regex(
