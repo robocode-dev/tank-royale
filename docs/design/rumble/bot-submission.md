@@ -204,10 +204,10 @@ Each owner has a configurable budget of active bot entries. The launch default i
 
 ## Governance
 
-- The Tank Royale Rumble moderators own human review; recruiting at least three qualified members remains a future resilience goal.
+- Rumble maintainers handle cases that need human review through the existing moderator team. The project owner handles exceptions today and can invite additional maintainers when backup coverage or workload calls for it.
 - A repository-scoped GitHub App merges only a clean, single-bot-directory PR after the required check and a complete battle, including first submissions.
 - The moderators handle uncertain source, TwinDuel team metadata, non-bot changes, disputes and infrastructure failures; bot execution failures request changes from the author. The moderator App verifies active team membership before accepting a human decision on a pending PR head.
-- Disputes, disqualification, and moderator rotation are described in `GOVERNANCE.md` inside the repo, so policy forks together with the code (P2, P8).
+- Disputes, disqualification, and maintainer onboarding are described in `GOVERNANCE.md` inside the repo, so policy forks together with the code (P2, P8).
 
 ### Banning
 
