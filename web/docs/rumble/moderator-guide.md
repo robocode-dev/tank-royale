@@ -1,6 +1,6 @@
 # Moderate the Rumble
 
-The Tank Royale Rumble Moderator GitHub App handles routine bot submissions. Rumble maintainers reviews escalations, handles disputes and client registrations, and maintains the automation.
+The Tank Royale Rumble Moderator GitHub App handles routine bot submissions. Rumble maintainers review escalations, handle disputes and client registrations, and maintain the automation.
 
 ## What the moderator App does
 

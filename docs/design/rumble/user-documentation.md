@@ -54,7 +54,7 @@ flowchart TD
     subgraph modJ["Moderator"]
         C1["Read moderator handbook"] --> C2["Review submissions<br/>(checklist + flagged findings)"]
         C2 --> C3["Handle name flags, disputes,<br/>quarantine, bans"]
-        C3 --> C4["Operations runbook<br/>(cron re-enable, fork drill, compaction)"]
+        C3 --> C4["Operations runbook<br/>(cron re-enable, recovery checks, compaction)"]
     end
 
     style A6 fill:#27AE60,color:#fff
@@ -77,7 +77,7 @@ flowchart TD
 | `web/docs/rumble/client-guide.md` | Battle contributors | Tank Royale web docs | Quickstart: container pull or install script, onboarding PR, configuration, ranked vs. practice, plain-text batch preparation, credential-free form posting, receipt collection, rankings, evidence backups and engine upgrades |
 | `web/docs/rumble/onboarding.md` | Battle contributors | Tank Royale web docs | The one-time registration PR: what to add under `clients/`, which GitHub account posts the batch and what happens next; no submission token is required |
 | `web/docs/rumble/rankings.md` | Everyone | Tank Royale web docs | Exact APS, samples and pairings, active bot versions, behavior epochs, update cadence, publication freshness, and immutable cumulative month snapshots |
-| `docs/moderator-handbook.md` | Moderators | `rumble-data` | Review checklists, quarantine and ban procedures, spam handling, operations runbook (cron re-enablement, compaction, fork drill) |
+| `docs/moderator-handbook.md` | Moderators | `rumble-data` | Review checklists, quarantine and ban procedures, spam handling, operations runbook (cron re-enablement, compaction, recovery checks) |
 | Dashboard "Participate" page | Everyone | `rumble-data/site` | Static entry page linking every document above; the only doc that lives on the Pages site itself |
 
 Notes:
