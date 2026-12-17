@@ -21,6 +21,14 @@ class SwingCommandsTest {
             "wss://example.test?access_token=[redacted]&mode=read",
             inspectedText("wss://example.test?access_token=token-value&mode=read"),
         )
+        assertEquals(
+            "wss://example.test?access%5Fkey=[redacted]&mode=read",
+            inspectedText("wss://example.test?access%5Fkey=key-value&mode=read"),
+        )
+        assertEquals(
+            "wss://example.test?verification%5Fcode=[redacted]",
+            inspectedText("wss://example.test?verification%5Fcode=code-value"),
+        )
         assertEquals("[redacted]", inspectedText("api-key-value", "server.credentials"))
         assertEquals("New Battle", inspectedText(JTextField("New Battle").apply { name = "game.type.label" }))
         assertEquals("wss://example.test:7654", inspectedText("wss://example.test:7654"))

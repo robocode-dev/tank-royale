@@ -19,6 +19,8 @@ import java.awt.Window
 import java.awt.event.InputEvent
 import java.awt.image.BufferedImage
 import java.io.PrintStream
+import java.net.URLDecoder
+import java.nio.charset.StandardCharsets
 import java.nio.file.Path
 import java.util.concurrent.FutureTask
 import java.util.concurrent.TimeUnit
@@ -312,18 +314,28 @@ internal class SwingCommands(private val output: PrintStream) {
 }
 
 private val sensitiveTextComponentName = Regex(
-    "password|secret|token|credential|device[-_.]?code|auth[-_.]?code|api[-_.]?key|access[-_.]?key",
+    "password|secret|token|credential|device[-_.]?code|auth[-_.]?code|verification[-_.]?code|api[-_.]?key|access[-_.]?key",
     RegexOption.IGNORE_CASE,
 )
 private val urlUserInfo = Regex("(?i)(\\b[a-z][a-z0-9+.-]*://)[^/@\\s]+@")
-private val sensitiveUrlParameter = Regex(
-    "(?i)([?&][^=&]*(?:password|secret|token|credential|device[-_.]?code|auth[-_.]?code|api[-_.]?key|access[-_.]?key|code)[^=&]*=)[^&#\\s]*"
+private val urlParameter = Regex("([?&#])([^=&#\\s]+)=([^&#\\s]*)")
+private val sensitiveUrlParameterName = Regex(
+    "password|secret|token|credential|device[-_.]?code|auth[-_.]?code|verification[-_.]?code|api[-_.]?key|access[-_.]?key|code",
+    RegexOption.IGNORE_CASE,
 )
 
 internal fun inspectedText(value: String, vararg componentNames: String?): String {
     if (sensitiveTextComponentName.containsMatchIn(componentNames.filterNotNull().joinToString(" "))) return "[redacted]"
     val withoutUrlCredentials = urlUserInfo.replace(value) { "${it.groupValues[1]}[redacted]@" }
-    return sensitiveUrlParameter.replace(withoutUrlCredentials) { "${it.groupValues[1]}[redacted]" }
+    return urlParameter.replace(withoutUrlCredentials) { match ->
+        val encodedName = match.groupValues[2]
+        val decodedName = runCatching { URLDecoder.decode(encodedName, StandardCharsets.UTF_8) }.getOrDefault(encodedName)
+        if (sensitiveUrlParameterName.containsMatchIn(decodedName)) {
+            "${match.groupValues[1]}$encodedName=[redacted]"
+        } else {
+            match.value
+        }
+    }
 }
 
 internal fun inspectedText(component: JTextComponent): String =
