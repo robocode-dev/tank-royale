@@ -72,18 +72,18 @@ flowchart TD
 | Rumble data model notes | Maintainers, contributors, coding agents | `docs/architecture/models/message-schema/` or adjacent architecture model docs | Stable descriptions of result records, batch envelopes, projections, matchmaking advice, client registration, and engine pin files without duplicating the capability criteria. |
 | `README.md` (bots repo) | Everyone | `rumble-bots` | What the rumble is, links to every quickstart, link to dashboard |
 | `CONTRIBUTING.md` | Bot authors | `rumble-bots` | Submission rules in full: booter convention, validation checks, SPDX field binding statement, DCO-style responsibility, review expectations |
-| `GOVERNANCE.md` | Everyone | `rumble-bots` | Moderator team and rotation, bans and appeals, name disputes, lost-account adjudication |
+| `GOVERNANCE.md` | Everyone | `rumble-bots` | Moderator team and maintainer onboarding, bans and appeals, name disputes, lost-account adjudication |
 | `web/docs/rumble/bot-author-guide.md` | Bot authors | Tank Royale web docs | Quickstart: first bot from template to merged PR; practice mode; 1v1, TwinDuel, and Melee entry rules; versioning rules; slots; license how-to |
 | `web/docs/rumble/client-guide.md` | Battle contributors | Tank Royale web docs | Quickstart: container pull or install script, onboarding PR, configuration, ranked vs. practice, plain-text batch preparation, credential-free form posting, receipt collection, rankings, evidence backups and engine upgrades |
 | `web/docs/rumble/onboarding.md` | Battle contributors | Tank Royale web docs | The one-time registration PR: what to add under `clients/`, which GitHub account posts the batch and what happens next; no submission token is required |
 | `web/docs/rumble/rankings.md` | Everyone | Tank Royale web docs | Exact APS, samples and pairings, active bot versions, behavior epochs, update cadence, publication freshness, and immutable cumulative month snapshots |
-| `docs/moderator-handbook.md` | Moderators | `rumble-data` | Review checklists, quarantine and ban procedures, spam handling, operations runbook (cron re-enablement, compaction, recovery checks) |
+| `GOVERNANCE.md` | Maintainers | `rumble-data` | Data governance and recovery checks |
 | Dashboard "Participate" page | Everyone | `rumble-data/site` | Static entry page linking every document above; the only doc that lives on the Pages site itself |
 
 Notes:
 
 - Internal Rumble architecture and ADR material belongs under `docs/`, because it is for game developers, contributors, and coding agents. User-facing docs for bot authors and battle contributors belong under `web/`.
-- The moderator handbook doubles as the **bus-factor runbook** (P8): everything a successor needs is a document, not tribal knowledge. A maintainer can follow the docs in an isolated test environment whenever a recovery check is needed.
+- The data repository governance guide explains how a maintainer can check recovery in an isolated test environment (P8).
 - The rankings guide owns APS, active-version eligibility, behavior epochs, update cadence, freshness, and historical snapshots. Audience quickstarts link to it rather than maintaining separate versions of the algorithm.
 - Error messages link into the docs: every validation rejection and client refusal (engine-pin mismatch, unregistered account, license missing) carries the URL of the section that resolves it. Documentation nobody can find might as well not exist; error messages are where users actually are.
 - `rumble-bots` ships a per-platform template bot directory (copy, rename, go) as the first step of the author quickstart, derived from the sample bots in the main Tank Royale repository.
