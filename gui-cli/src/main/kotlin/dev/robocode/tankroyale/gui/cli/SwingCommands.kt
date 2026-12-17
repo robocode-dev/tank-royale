@@ -89,15 +89,15 @@ internal class SwingCommands(private val output: PrintStream) {
                             add(buildJsonObject {
                                 put("name", window.name)
                                 put("title", when (window) {
-                                    is Frame -> window.title
-                                    is Dialog -> window.title
+                                    is Frame -> inspectedText(window.title, window.name)
+                                    is Dialog -> inspectedText(window.title, window.name)
                                     else -> null
                                 })
                                 putJsonArray("controls") {
                                     for (control in visibleComponents(window).filterIsInstance<AbstractButton>()) {
                                         add(buildJsonObject {
                                             put("name", control.name)
-                                            put("text", control.text)
+                                            put("text", inspectedText(control.text, control.name))
                                             put("enabled", control.isEnabled)
                                         })
                                     }
@@ -109,7 +109,7 @@ internal class SwingCommands(private val output: PrintStream) {
                                         put("selectedIndices", list.selectedIndices.joinToString(","))
                                         putJsonArray("items") {
                                             for (index in 0 until list.model.size) {
-                                                add(JsonPrimitive(listItemText(list, index)))
+                                                    add(JsonPrimitive(inspectedText(listItemText(list, index), list.name)))
                                             }
                                         }
                                     })
@@ -122,7 +122,7 @@ internal class SwingCommands(private val output: PrintStream) {
                                         put("selectedIndex", combo.selectedIndex)
                                         putJsonArray("items") {
                                             for (index in 0 until combo.itemCount) {
-                                                add(JsonPrimitive(combo.getItemAt(index)?.toString() ?: ""))
+                                                add(JsonPrimitive(inspectedText(combo.getItemAt(index)?.toString() ?: "", combo.name)))
                                             }
                                         }
                                     })
@@ -133,13 +133,19 @@ internal class SwingCommands(private val output: PrintStream) {
                                     add(buildJsonObject {
                                         put("name", table.name)
                                         putJsonArray("columns") {
-                                            for (column in 0 until table.columnCount) add(JsonPrimitive(table.getColumnName(column)))
+                                            for (column in 0 until table.columnCount) {
+                                                add(JsonPrimitive(inspectedText(table.getColumnName(column), table.name)))
+                                            }
                                         }
                                         putJsonArray("rows") {
                                             for (row in 0 until table.rowCount) {
                                                 add(buildJsonArray {
                                                     for (column in 0 until table.columnCount) {
-                                                        add(JsonPrimitive(table.getValueAt(row, column)?.toString() ?: ""))
+                                                        add(JsonPrimitive(inspectedText(
+                                                            table.getValueAt(row, column)?.toString() ?: "",
+                                                            table.name,
+                                                            table.getColumnName(column),
+                                                        )))
                                                     }
                                                 })
                                             }
@@ -305,8 +311,20 @@ internal class SwingCommands(private val output: PrintStream) {
     }
 }
 
-private val sensitiveTextComponentName = Regex("password|secret|token|credential|device[-_.]?code|auth[-_.]?code", RegexOption.IGNORE_CASE)
+private val sensitiveTextComponentName = Regex(
+    "password|secret|token|credential|device[-_.]?code|auth[-_.]?code|api[-_.]?key|access[-_.]?key",
+    RegexOption.IGNORE_CASE,
+)
+private val urlUserInfo = Regex("(?i)(\\b[a-z][a-z0-9+.-]*://)[^/@\\s]+@")
+private val sensitiveUrlParameter = Regex(
+    "(?i)([?&][^=&]*(?:password|secret|token|credential|device[-_.]?code|auth[-_.]?code|api[-_.]?key|access[-_.]?key|code)[^=&]*=)[^&#\\s]*"
+)
+
+internal fun inspectedText(value: String, vararg componentNames: String?): String {
+    if (sensitiveTextComponentName.containsMatchIn(componentNames.filterNotNull().joinToString(" "))) return "[redacted]"
+    val withoutUrlCredentials = urlUserInfo.replace(value) { "${it.groupValues[1]}[redacted]@" }
+    return sensitiveUrlParameter.replace(withoutUrlCredentials) { "${it.groupValues[1]}[redacted]" }
+}
 
 internal fun inspectedText(component: JTextComponent): String =
-    if (component is JPasswordField || sensitiveTextComponentName.containsMatchIn(component.name.orEmpty())) "[redacted]"
-    else component.text
+    if (component is JPasswordField) "[redacted]" else inspectedText(component.text, component.name)
