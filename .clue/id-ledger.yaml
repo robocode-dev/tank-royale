@@ -2024,6 +2024,7 @@ events:
     - {id: M-041, kind: numeric, state: retired, prefix: M, component: "41"}
     - {id: CH-130, kind: numeric, state: retired, prefix: CH, component: "130"}
     - {id: CH-130-tasks, kind: opaque, state: retired}
+    - {id: CH-131, kind: numeric, state: reserved, prefix: CH, component: "131"}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}
