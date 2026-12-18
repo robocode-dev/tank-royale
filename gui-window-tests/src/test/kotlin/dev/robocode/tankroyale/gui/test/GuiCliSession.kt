@@ -20,11 +20,12 @@ internal class GuiCliSession(
     temporaryProfileRoot: Path,
     diagnostics: Path,
     botDirectory: Path? = null,
+    localServerPort: Int? = null,
 ) : AutoCloseable {
     private val responses = LinkedBlockingQueue<String>()
     private val transcript = diagnostics.resolve("session.jsonl")
     private val stderr = diagnostics.resolve("session.stderr.log")
-    private val process = createProcess(temporaryProfileRoot, botDirectory)
+    private val process = createProcess(temporaryProfileRoot, botDirectory, localServerPort)
     private val input = process.outputStream.bufferedWriter()
     private val reader = thread(name = "gui-cli-test-output", isDaemon = true) {
         try {
@@ -92,7 +93,7 @@ internal class GuiCliSession(
         assertTrue(descendants.none { it.isAlive }, "The application process has exited")
     }
 
-    private fun createProcess(temporaryProfileRoot: Path, botDirectory: Path?): Process {
+    private fun createProcess(temporaryProfileRoot: Path, botDirectory: Path?, localServerPort: Int?): Process {
         val java = Path.of(System.getProperty("java.home"), "bin", "java").toString()
         val usePreparedProfile = botDirectory != null
         val command = buildList {
@@ -114,6 +115,9 @@ internal class GuiCliSession(
                 else -> configHome.resolve("robocode-tank-royale")
             }
             Files.createDirectories(userData)
+            if (localServerPort != null) {
+                Files.writeString(userData.resolve("server.properties"), "local-port=$localServerPort\n")
+            }
             builder.environment()["LOCALAPPDATA"] = appData.toString()
             builder.environment()["APPDATA"] = appData.toString()
             builder.environment()["XDG_CONFIG_HOME"] = configHome.toString()

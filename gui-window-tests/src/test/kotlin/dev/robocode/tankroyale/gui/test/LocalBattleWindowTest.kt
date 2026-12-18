@@ -1,6 +1,8 @@
 package dev.robocode.tankroyale.gui.test
 
 import java.awt.GraphicsEnvironment
+import java.net.BindException
+import java.net.ServerSocket
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
@@ -23,10 +25,11 @@ class LocalBattleWindowTest {
         val screenshot = diagnostics.resolve("battle-failure.png")
         Files.deleteIfExists(screenshot)
         val botDirectory = copySampleBots(temporaryProfileRoot.resolve("bots"))
+        val port = availableServerPort()
         var extraBot: Process? = null
 
         try {
-            GuiCliSession(temporaryProfileRoot, diagnostics, botDirectory).use { gui ->
+            GuiCliSession(temporaryProfileRoot, diagnostics, botDirectory, localServerPort = port).use { gui ->
               try {
                 assertEquals("true", gui.receive()["ready"]?.jsonPrimitive?.content)
                 gui.command("activate menu.battle")
@@ -40,8 +43,11 @@ class LocalBattleWindowTest {
                     windows.any { it.hasControl("item.show_server_log") }
                 }
                 gui.command("activate item.show_server_log")
-                gui.awaitWindowState("local server log") { windows ->
-                    windows.any { it["name"]?.jsonPrimitive?.content == "server_log_frame" }
+                gui.awaitWindowState("GUI connected to the local server on port $port", Duration.ofSeconds(30)) { windows ->
+                    val log = windows.firstOrNull { it["name"]?.jsonPrimitive?.content == "server_log_frame" }
+                        ?.text("server.log").orEmpty()
+                    check("Address already in use" !in log) { "Local server could not bind port $port.\n$log" }
+                    "Controller joined:" in log
                 }
                 gui.awaitWindowState("four bundled bots in the bot list", Duration.ofSeconds(45)) { windows ->
                     windows.single { it.isBattleDialog() }.listItems("bots.directory").size == 4
@@ -103,7 +109,7 @@ class LocalBattleWindowTest {
                     gui.command("select bots.selected ${oldSelection.joinToString(" ")}")
                     gui.command("activate bots.remove")
                 }
-                extraBot = launchExtraBot(botDirectory, diagnostics)
+                extraBot = launchExtraBot(botDirectory, diagnostics, port)
                 gui.awaitWindowState("five bots eligible for TwinDuel", Duration.ofSeconds(45)) { windows ->
                     windows.single { it.isBattleDialog() }.listItems("bots.joined").size == 5
                 }
@@ -167,14 +173,27 @@ class LocalBattleWindowTest {
         return destination
     }
 
-    private fun launchExtraBot(botDirectory: Path, diagnostics: Path): Process {
+    private fun availableServerPort(): Int {
+        // The GUI stores its local port as a signed short.
+        repeat(30) {
+            val port = (10_000..Short.MAX_VALUE.toInt()).random()
+            try {
+                return ServerSocket(port).use { it.localPort }
+            } catch (_: BindException) {
+                // Try another port when a process already owns this one.
+            }
+        }
+        error("Could not find a free port for the local battle server.")
+    }
+
+    private fun launchExtraBot(botDirectory: Path, diagnostics: Path, port: Int): Process {
         val java = Path.of(System.getProperty("java.home"), "bin", "java").toString()
         return ProcessBuilder(java, "-cp", "../lib/*", "Walls.java")
             .directory(botDirectory.resolve("Walls").toFile())
             .redirectOutput(diagnostics.resolve("extra-bot.stdout.log").toFile())
             .redirectError(diagnostics.resolve("extra-bot.stderr.log").toFile())
             .apply {
-                environment()["SERVER_URL"] = "ws://localhost:7654"
+                environment()["SERVER_URL"] = "ws://localhost:$port"
                 environment()["BOT_BOOTED"] = "true"
                 environment()["BOT_NAME"] = "Extra Wall"
                 environment()["BOT_VERSION"] = "1.0"
