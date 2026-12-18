@@ -23,14 +23,7 @@ class LocalBattleWindowTest {
         val screenshot = diagnostics.resolve("battle-failure.png")
         Files.deleteIfExists(screenshot)
         val botDirectory = copySampleBots(temporaryProfileRoot.resolve("bots"))
-        val botProcesses = mutableListOf<Process>()
-        val sampleBots = listOf(
-            "Walls" to "Walls",
-            "SpinBot" to "Spin Bot",
-            "Corners" to "Corners",
-            "Crazy" to "Crazy",
-            "Walls" to "Extra Wall",
-        )
+        var extraBot: Process? = null
 
         try {
             GuiCliSession(temporaryProfileRoot, diagnostics, botDirectory).use { gui ->
@@ -58,9 +51,10 @@ class LocalBattleWindowTest {
                 val emptyRoster = gui.windows().single { it.isBattleDialog() }
                 assertEquals("false", emptyRoster.control("battle.start")["enabled"]?.jsonPrimitive?.content)
 
-                botProcesses += launchSampleBots(botDirectory, diagnostics, sampleBots)
-                gui.awaitWindowState("five sample bot processes connected", Duration.ofSeconds(60)) { windows ->
-                    windows.single { it.isBattleDialog() }.listItems("bots.joined").size == sampleBots.size
+                gui.command("select bots.directory 0 1 2 3")
+                gui.command("activate bots.boot")
+                gui.awaitWindowState("four bundled bots connected after Boot", Duration.ofSeconds(60)) { windows ->
+                    windows.single { it.isBattleDialog() }.listItems("bots.joined").size == 4
                 }
                 val joinedBots = gui.windows().single { it.isBattleDialog() }.listItems("bots.joined")
                 val names = listOf("Walls", "Spin Bot", "Corners", "Crazy")
@@ -103,8 +97,9 @@ class LocalBattleWindowTest {
                     gui.command("select bots.selected ${oldSelection.joinToString(" ")}")
                     gui.command("activate bots.remove")
                 }
+                extraBot = launchExtraBot(botDirectory, diagnostics)
                 gui.awaitWindowState("five bots eligible for TwinDuel", Duration.ofSeconds(45)) { windows ->
-                    windows.single { it.isBattleDialog() }.listItems("bots.joined").size == sampleBots.size
+                    windows.single { it.isBattleDialog() }.listItems("bots.joined").size == 5
                 }
                 gui.command("select bots.joined 0 1 2")
                 gui.command("activate bots.add")
@@ -139,7 +134,7 @@ class LocalBattleWindowTest {
             failure.addSuppressed(AssertionError("GUI window diagnostics are in $diagnostics."))
             throw failure
         } finally {
-            botProcesses.forEach { process ->
+            extraBot?.let { process ->
                 if (process.isAlive) process.destroy()
                 if (!process.waitFor(5, java.util.concurrent.TimeUnit.SECONDS) && process.isAlive) {
                     process.destroyForcibly().waitFor(5, java.util.concurrent.TimeUnit.SECONDS)
@@ -166,24 +161,20 @@ class LocalBattleWindowTest {
         return destination
     }
 
-    private fun launchSampleBots(botDirectory: Path, diagnostics: Path, bots: List<Pair<String, String>>): List<Process> {
+    private fun launchExtraBot(botDirectory: Path, diagnostics: Path): Process {
         val java = Path.of(System.getProperty("java.home"), "bin", "java").toString()
-        return bots.mapIndexed { index, (directoryName, botName) ->
-            val bot = botDirectory.resolve(directoryName)
-            val logName = "bot-${index + 1}"
-            ProcessBuilder(java, "-cp", "../lib/*", "$directoryName.java")
-                .directory(bot.toFile())
-                .redirectOutput(diagnostics.resolve("$logName.stdout.log").toFile())
-                .redirectError(diagnostics.resolve("$logName.stderr.log").toFile())
-                .apply {
-                    environment()["SERVER_URL"] = "ws://localhost:7654"
-                    environment()["BOT_BOOTED"] = "true"
-                    environment()["BOT_NAME"] = botName
-                    environment()["BOT_VERSION"] = "1.0"
-                    environment()["BOT_AUTHORS"] = "Mathew Nelson, Flemming N. Larsen"
-                }
-                .start()
-        }
+        return ProcessBuilder(java, "-cp", "../lib/*", "Walls.java")
+            .directory(botDirectory.resolve("Walls").toFile())
+            .redirectOutput(diagnostics.resolve("extra-bot.stdout.log").toFile())
+            .redirectError(diagnostics.resolve("extra-bot.stderr.log").toFile())
+            .apply {
+                environment()["SERVER_URL"] = "ws://localhost:7654"
+                environment()["BOT_BOOTED"] = "true"
+                environment()["BOT_NAME"] = "Extra Wall"
+                environment()["BOT_VERSION"] = "1.0"
+                environment()["BOT_AUTHORS"] = "Mathew Nelson, Flemming N. Larsen"
+            }
+            .start()
     }
 
     private fun JsonObject.isBattleDialog() = this["name"]?.jsonPrimitive?.content == "new_battle_dialog"

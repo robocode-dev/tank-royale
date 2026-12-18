@@ -5191,7 +5191,7 @@
         },
         {
           "path": "server/build.gradle.kts",
-          "sha256": "95c1337be35d0227469f4d40a83c405ba4d6855fe1165d099cc184f093d5e759"
+          "sha256": "80100eb80abca4dc19034f8432069f3ac8f34d5fc042559704c82ff25cc0312c"
         },
         {
           "path": "server/src/test/kotlin/score/GameScoringTest.kt",
