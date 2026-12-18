@@ -36,6 +36,9 @@ class LocalBattleWindowTest {
                     it.any { window -> window["name"]?.jsonPrimitive?.content == "new_battle_dialog" }
                 }
                 gui.command("activate menu.server")
+                gui.awaitWindowState("Show Server Log menu item") { windows ->
+                    windows.any { it.hasControl("item.show_server_log") }
+                }
                 gui.command("activate item.show_server_log")
                 gui.awaitWindowState("local server log") { windows ->
                     windows.any { it["name"]?.jsonPrimitive?.content == "server_log_frame" }
@@ -83,6 +86,9 @@ class LocalBattleWindowTest {
                 assertEquals(setOf("1", "2", "3", "4"), rows.map { it[0] }.toSet())
 
                 gui.command("activate menu.battle")
+                gui.awaitWindowState("Start Battle menu item") { windows ->
+                    windows.any { it.hasControl("item.start_battle") }
+                }
                 gui.command("activate item.start_battle")
                 gui.awaitWindowState("New Battle reopened", Duration.ofSeconds(20)) { windows ->
                     windows.any { it.isBattleDialog() }
