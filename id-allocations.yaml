@@ -5120,6 +5120,11 @@ claims:
       state: reserved
       prefix: UC
       component: "5"
+    - id: UC-006
+      kind: numeric
+      state: reserved
+      prefix: UC
+      component: "6"
     - id: UD-001
       kind: numeric
       state: reserved
@@ -5251,11 +5256,11 @@ high-water:
       state: reserved
       prefix: LOG
       component: "1"
-    - id: M-050
+    - id: M-051
       kind: numeric
       state: reserved
       prefix: M
-      component: "50"
+      component: "51"
     - id: OQ-009
       kind: numeric
       state: reserved
