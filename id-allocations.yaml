@@ -5155,6 +5155,11 @@ claims:
       state: reserved
       prefix: UD
       component: "8"
+    - id: VIS-001
+      kind: numeric
+      state: reserved
+      prefix: VIS
+      component: "1"
 high-water:
     - id: ADR-061
       kind: numeric
@@ -5241,11 +5246,11 @@ high-water:
       state: reserved
       prefix: LOG
       component: "1"
-    - id: M-044
+    - id: M-050
       kind: numeric
       state: reserved
       prefix: M
-      component: "44"
+      component: "50"
     - id: OQ-009
       kind: numeric
       state: reserved
