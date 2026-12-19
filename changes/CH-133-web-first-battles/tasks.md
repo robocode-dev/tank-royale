@@ -8,6 +8,6 @@ title: Prepare the plan
 
 # Prepare the plan
 
-- [ ] Relate the analysis to the learning goal and current Booter responsibilities.
-- [ ] Define ordered, observable exits for browser control, automation and hosted bot sources.
-- [ ] Check prerequisites, failure paths and documentation impact.
+- [x] Relate the analysis to the learning goal and current Booter responsibilities.
+- [x] Define ordered, observable exits for browser control, automation and hosted bot sources.
+- [x] Check prerequisites, failure paths and documentation impact.
