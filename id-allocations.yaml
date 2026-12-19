@@ -2085,6 +2085,11 @@ claims:
       state: reserved
       prefix: M
       component: "50"
+    - id: M-051
+      kind: numeric
+      state: reserved
+      prefix: M
+      component: "51"
     - id: OQ-001
       kind: numeric
       state: reserved
@@ -5361,3 +5366,8 @@ high-water:
       state: reserved
       prefix: UD
       component: "8"
+    - id: VIS-001
+      kind: numeric
+      state: reserved
+      prefix: VIS
+      component: "1"
