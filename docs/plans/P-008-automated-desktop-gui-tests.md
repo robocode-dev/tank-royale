@@ -8,7 +8,7 @@ title: Automated desktop GUI tests
 
 # Automated desktop GUI tests
 
-Give maintainers a repeatable way to catch regressions in the desktop workflows people use to start battles and participate in Rumble. The campaign serves [learning through competition](../goals/G-001-programming-game-for-learning-and-competition.md) and [participating in Rumble without administering it](../goals/G-004-simple-rumble-participation.md). The corpus states no vision document.
+Give maintainers a repeatable way to catch regressions in the desktop workflows people use to start battles and participate in Rumble. The campaign serves [learning through competition](../goals/G-001-programming-game-for-learning-and-competition.md) and [participating in Rumble without administering it](../goals/G-004-simple-rumble-participation.md). This campaign predates the draft 2.0 vision.
 
 ## Starting point and scope
 

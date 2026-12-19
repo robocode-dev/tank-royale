@@ -9,7 +9,7 @@ This directory is the **system-of-record**: the permanent, durable truth about t
 
 Every artifact carries YAML frontmatter (`id`, `type`, `status`, `links`, `title`); identity is the ID, the path is only the current address. Two optional fields: `ac-prefix` on a criteria.md namespaces its AC IDs (this repo mints per-capability prefixes: BR, BFD, BAU, GBP, GBC, PRO, PBA, RCV, TCS, TFS, TBA, UD, TNP, RBC, RDA, RCL, GTD, SCR, RBW, RFX, RLI, RCI, CRB), and `provenance: inferred|verified` marks extracted artifacts awaiting human verification. `clue validate` enforces the graph. Test purpose tags are enforced per platform: each executable test has one effective AC ID or generic `Unit`/`Sanity`/`Arch` purpose, with architecture guards covering JVM, .NET, Python, and TypeScript.
 
-The red thread: G-xxx → P-xxx/M-xxx → CH-xxx → CAP-xxx → AC (namespaced) → test tag.
+Read the [proposed Tank Royale 2.0 vision](vision.md) for product direction. The delivery thread follows G-xxx → P-xxx/M-xxx → CH-xxx → CAP-xxx → AC (namespaced) → test tag.
 
 ## Folders
 
@@ -26,4 +26,5 @@ The red thread: G-xxx → P-xxx/M-xxx → CH-xxx → CAP-xxx → AC (namespaced)
 - [ARCH-026 — Debugging Guide](DEBUGGING-GUIDE.md) · `draft` — developer manual, rides along at this level
 - [use-cases/](use-cases/README.md)
 - [history/](history/README.md)
+- [VIS-001 — Robocode Tank Royale 2.0](vision.md) · `draft` — A player should be able to watch a tank lose, form a theory about why, change its program and test that theory in another battle.
 <!-- clue:index:end -->

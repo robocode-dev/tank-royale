@@ -11,7 +11,7 @@ title: Simple Rumble participation, public Beta, and isolated development testin
 
 This campaign serves bot authors, computing-time contributors, and the maintainer who tests Rumble. Tank Royale 1.5.0 shipped the Rumble menu and shared command-line tools for the public Beta. A separate development Rumble supports repeatable testing and resets without affecting public participants.
 
-The corpus states no vision document. This campaign proceeds under [learning programming through competition](../goals/G-001-programming-game-for-learning-and-competition.md) and the [goal of making Rumble participation possible without administering its infrastructure](../goals/G-004-simple-rumble-participation.md). The [participation design](../design/rumble/participation.md) records the shared interfaces, environment boundaries and draft extensions.
+This campaign predates the draft 2.0 vision. This campaign proceeds under [learning programming through competition](../goals/G-001-programming-game-for-learning-and-competition.md) and the [goal of making Rumble participation possible without administering its infrastructure](../goals/G-004-simple-rumble-participation.md). The [participation design](../design/rumble/participation.md) records the shared interfaces, environment boundaries and draft extensions.
 
 ## Supersession and retained evidence
 

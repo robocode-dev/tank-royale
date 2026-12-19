@@ -2,7 +2,7 @@
 id: G-001
 type: goal
 status: accepted
-links: []
+links: [VIS-001]
 title: A programming game for learning and competition
 provenance: verified
 ---

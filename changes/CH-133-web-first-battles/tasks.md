@@ -8,9 +8,9 @@ title: Prepare the plan
 
 # Prepare the plan
 
-- [ ] Draft the vision and trace one human and agent journey to the learning goal.
-- [ ] Revise the proposed milestones to test AI access and language alternatives without choosing a stack.
+- [x] Draft the vision and trace one human and agent journey to the learning goal.
+- [x] Revise the proposed milestones to test AI access and language alternatives without choosing a stack.
 
-- [ ] Relate the analysis to the learning goal and current Booter responsibilities.
-- [ ] Define ordered, observable exits for browser control, automation and hosted bot sources.
-- [ ] Check prerequisites, failure paths and documentation impact.
+- [x] Relate the analysis to the learning goal and current Booter responsibilities.
+- [x] Define ordered, observable exits for browser control, automation and hosted bot sources.
+- [x] Check prerequisites, failure paths and documentation impact.
