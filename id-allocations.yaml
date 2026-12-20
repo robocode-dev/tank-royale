@@ -2100,6 +2100,16 @@ claims:
       state: reserved
       prefix: M
       component: "51"
+    - id: M-052
+      kind: numeric
+      state: reserved
+      prefix: M
+      component: "52"
+    - id: M-053
+      kind: numeric
+      state: reserved
+      prefix: M
+      component: "53"
     - id: OQ-001
       kind: numeric
       state: reserved
@@ -5226,11 +5236,11 @@ high-water:
       state: reserved
       prefix: CAP
       component: "25"
-    - id: CH-134
+    - id: CH-135
       kind: numeric
       state: reserved
       prefix: CH
-      component: "134"
+      component: "135"
     - id: CRB-006
       kind: numeric
       state: reserved
