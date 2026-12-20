@@ -162,6 +162,19 @@ xvfb-run -a ./gradlew :gui-window-tests:windowTest -x :gui:fatJar
 
 Run `xvfb-run -a ./gradlew build` for the regular build in the container. The GUI module's regular test suite also needs a display because an event test initializes Swing.
 
+#### In CI
+
+The [GUI window test workflow](.github/workflows/gui-window-test.yml) runs the whole window suite once on hosted Ubuntu under Xvfb for every pull request to main and every push to main. Its job is named `GUI window tests`. The run summary lists each test with its result and the seconds of the test step alone, which the suite keeps within five minutes; building the GUI and the sample bots before it is not counted. When a test fails, the `gui-window-test-diagnostics` artifact holds the screenshot, the session logs and the Gradle test report. Start the workflow by hand with `check-diagnostics` ticked to make the About test fail on purpose and check that these diagnostics appear.
+
+To reproduce a failed run, download the artifact from the run page and read the failure message in the test report first: it names the diagnostics folder and, for the Rumble tests, the requests the local GitHub stand-in received. Then check out the run's commit and run the same command on Ubuntu or WSL2, or `.\gradlew.bat :gui-window-tests:windowTest` on a Windows desktop. Add `--tests "*RumbleWindowTest"` or another class name to run one test class.
+
+```bash
+./gradlew :gui:fatJar -x :bot-api:dotnet:test
+xvfb-run -a ./gradlew :gui-window-tests:windowTest -x :gui:fatJar -x :bot-api:dotnet:test
+```
+
+CI covers Linux only. Windows is covered by running the suite locally on a Windows desktop, and macOS is not covered. The suite does not check installing the native packages, how the arena and its bots are drawn, signing in to GitHub, submitting a bot, or a contribution session that runs real battles, and these remain manual checks before a release.
+
 ### Rumble fixture check
 
 `./gradlew rumbleFixtureCheck` runs the offline checks of the Rumble modules (`lib:rumble-protocol`, `rumble`, `lib:rumble` and `lib:bot-project`) and the Python checks in `scripts/rumble`, groups them into named cases, and writes two files below `build/rumble-fixture/`: `result.json`, which a program can read, and `report.md`, which a person can read. Both have tokens, the home folder, the user name and absolute paths removed automatically. The command needs no network, never runs a live check, writes nothing outside the build folder, and refuses to start when `-Drumble.live=true` is given. It collects every failure before it fails, and a case that ran no checks counts as failed. A green run says nothing about the sign-in App on a real fork, public installation permissions or a real account; the report says so every time. Python 3 must be on the path (`python` on Windows, `python3` elsewhere).
