@@ -116,6 +116,7 @@ class RumbleAccountDialog private constructor(private val scheduling: ScheduledE
         put(wrapped(text("rumble.account.step_enter")))
         // A read-only field, so the code can be selected with the mouse and copied with Ctrl+C like any other text.
         put(JTextField(state.code).apply {
+            name = "rumble.device-code"
             isEditable = false
             border = null
             horizontalAlignment = JTextField.CENTER

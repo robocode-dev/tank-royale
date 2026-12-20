@@ -45,12 +45,12 @@ object MainFrame : RcFrame("main_frame") {
         onClosing {
             // Asked before anything closes, so a contribution session this program started is let run on or stop as the person chose.
             RumbleContribute.beforeExit()
-            close()
+            shutdown()
         }
-        Runtime.getRuntime().addShutdownHook(Thread { close() })
+        Runtime.getRuntime().addShutdownHook(Thread { shutdown() })
     }
 
-    private fun close() {
+    fun shutdown() {
         Client.close()
         BootProcess.stop()
         RecorderProcess.stop()

@@ -19,9 +19,10 @@ interface CatalogSource {
     fun fileText(commit: String, path: String): String? = throw CatalogUnreadable("This source cannot read repository files.")
 }
 
-/** Reads the public bot repository of an environment from GitHub. No credential is needed or sent. */
+/** Reads the public bot repository of an environment from GitHub, or from the local test server [addresses] names. No credential is needed or sent. */
 class GitHubCatalogSource(
     private val environment: RumbleEnvironment,
+    private val addresses: GitHubAddresses = GitHubAddresses.current(),
     private val client: HttpClient = HttpClient.newBuilder()
         .followRedirects(HttpClient.Redirect.NORMAL)
         .connectTimeout(Duration.ofSeconds(15))
@@ -48,18 +49,18 @@ class GitHubCatalogSource(
     internal fun fileUrl(commit: String, path: String): URI {
         if (!pathPattern.matches(path)) throw CatalogUnreadable("'$path' is not a repository file path.")
         return URI.create(
-            "https://raw.githubusercontent.com/${RumbleEnvironments.owner}/${environment.botsRepository}/" +
+            "${addresses.raw}/${RumbleEnvironments.owner}/${environment.botsRepository}/" +
                 "${requireCommit(commit)}/$path"
         )
     }
 
     internal fun catalogUrl(commit: String): URI = URI.create(
-        "https://raw.githubusercontent.com/${RumbleEnvironments.owner}/${environment.botsRepository}/" +
+        "${addresses.raw}/${RumbleEnvironments.owner}/${environment.botsRepository}/" +
             "${requireCommit(commit)}/bots/index.json"
     )
 
     internal fun archiveUrl(commit: String): URI = URI.create(
-        "https://codeload.github.com/${RumbleEnvironments.owner}/${environment.botsRepository}/zip/${requireCommit(commit)}"
+        "${addresses.codeload}/${RumbleEnvironments.owner}/${environment.botsRepository}/zip/${requireCommit(commit)}"
     )
 
     private fun request(uri: URI): HttpRequest =

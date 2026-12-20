@@ -14,9 +14,11 @@ import javax.swing.table.DefaultTableCellRenderer
 class ResultsFrame(results: List<Results>) : RcFrame(getWindowTitle(), isTitlePropertyName = false) {
 
     init {
+        name = "results_window"
         val table = object : JTable(getData(results), getColumns()) {
             override fun createToolTip() = RcToolTip()
         }
+        table.name = "results.table"
         val tableSize = Dimension(800, table.model.rowCount * table.rowHeight)
 
         table.apply {

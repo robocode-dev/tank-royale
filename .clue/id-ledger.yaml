@@ -2027,6 +2027,8 @@ events:
     - {id: CH-131, kind: numeric, state: reserved, prefix: CH, component: "131"}
     - {id: CH-131, kind: numeric, state: live, prefix: CH, component: "131"}
     - {id: CH-131, kind: numeric, state: retired, prefix: CH, component: "131"}
+    - {id: CH-132, kind: numeric, state: reserved, prefix: CH, component: "132"}
+    - {id: CH-132, kind: numeric, state: live, prefix: CH, component: "132"}
     - {id: AN-029, kind: numeric, state: reserved, prefix: AN, component: "29"}
     - {id: CH-132, kind: numeric, state: reserved, prefix: CH, component: "132"}
     - {id: AN-029, kind: numeric, state: live, prefix: AN, component: "29"}
@@ -2067,6 +2069,29 @@ events:
     - {id: ADR-062, kind: numeric, state: live, prefix: ADR, component: "62"}
     - {id: M-054, kind: numeric, state: live, prefix: M, component: "54"}
     - {id: M-055, kind: numeric, state: live, prefix: M, component: "55"}
+    - {id: M-042, kind: numeric, state: retired, prefix: M, component: "42"}
+    - {id: CH-132, kind: numeric, state: retired, prefix: CH, component: "132"}
+    - {id: CH-134, kind: numeric, state: reserved, prefix: CH, component: "134"}
+    - {id: CH-134, kind: numeric, state: live, prefix: CH, component: "134"}
+    - {id: CH-134-tasks, kind: opaque, state: live}
+    - {id: CH-134-open-questions, kind: opaque, state: live}
+    - {id: RCL-177, kind: numeric, state: reserved, prefix: RCL, component: "177"}
+    - {id: RCL-177, kind: numeric, state: live, prefix: RCL, component: "177"}
+    - {id: M-043, kind: numeric, state: retired, prefix: M, component: "43"}
+    - {id: CH-134-tasks, kind: opaque, state: retired}
+    - {id: CH-134-open-questions, kind: opaque, state: retired}
+    - {id: CH-134, kind: numeric, state: retired, prefix: CH, component: "134"}
+    - {id: CH-135, kind: numeric, state: reserved, prefix: CH, component: "135"}
+    - {id: CH-136, kind: numeric, state: reserved, prefix: CH, component: "136"}
+    - {id: M-052, kind: numeric, state: reserved, prefix: M, component: "52"}
+    - {id: M-053, kind: numeric, state: reserved, prefix: M, component: "53"}
+    - {id: CH-136, kind: numeric, state: live, prefix: CH, component: "136"}
+    - {id: CH-136-tasks, kind: opaque, state: live}
+    - {id: CH-136-open-questions, kind: opaque, state: live}
+    - {id: M-044, kind: numeric, state: retired, prefix: M, component: "44"}
+    - {id: CH-136-tasks, kind: opaque, state: retired}
+    - {id: CH-136-open-questions, kind: opaque, state: retired}
+    - {id: CH-136, kind: numeric, state: retired, prefix: CH, component: "136"}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}
@@ -2108,3 +2133,5 @@ high-water:
     - {id: CH-134, kind: numeric, state: reserved, prefix: CH, component: "134"}
     - {id: RCL-177, kind: numeric, state: reserved, prefix: RCL, component: "177"}
     - {id: CH-136, kind: numeric, state: reserved, prefix: CH, component: "136"}
+    - {id: CH-135, kind: numeric, state: reserved, prefix: CH, component: "135"}
+    - {id: M-053, kind: numeric, state: reserved, prefix: M, component: "53"}

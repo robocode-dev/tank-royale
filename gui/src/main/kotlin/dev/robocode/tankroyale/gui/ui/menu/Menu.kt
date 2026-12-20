@@ -67,9 +67,11 @@ object Menu : JMenuBar() {
 
     private fun setupBattleMenu() {
         add(JMenu(MenuTitles.get("menu.battle")).apply {
+            name = "menu.battle"
             mnemonic = KeyEvent.VK_B
 
             addNewMenuItem("item.start_battle", onStartBattle).apply {
+                name = "item.start_battle"
                 mnemonic = KeyEvent.VK_B
                 accelerator = ctrlDown(mnemonic)
             }
@@ -87,6 +89,7 @@ object Menu : JMenuBar() {
 
     private fun setupServerMenu() {
         val serverMenu = JMenu(MenuTitles.get("menu.server")).apply {
+            name = "menu.server"
             mnemonic = KeyEvent.VK_S
 
             startServerMenuItem = addNewMenuItem("item.start_local_server", onStartServer)
@@ -94,6 +97,7 @@ object Menu : JMenuBar() {
             rebootServerMenuItem = addNewMenuItem("item.reboot_local_server", onRebootServer)
 
             showServerLogMenuItem = addNewMenuItem("item.show_local_server_log", onShowServerLog).apply {
+                name = "item.show_server_log"
                 mnemonic = KeyEvent.VK_L
                 accelerator = ctrlDown(mnemonic)
             }
@@ -178,6 +182,7 @@ object Menu : JMenuBar() {
     /** The Rumble menu, with every entry of the mockups. */
     private fun setupRumbleMenu() {
         add(JMenu(MenuTitles.get("menu.rumble")).apply {
+            name = "menu.rumble"
             mnemonic = KeyEvent.VK_R
             addNewMenuItem("item.rumble_get_started", onRumbleGetStarted).apply {
                 mnemonic = KeyEvent.VK_T

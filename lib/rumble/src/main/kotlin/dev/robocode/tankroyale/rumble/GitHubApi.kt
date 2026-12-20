@@ -23,11 +23,12 @@ interface GitHubApi {
 }
 
 /**
- * Talks to GitHub's API over HTTPS. The token is sent only in the authorization header of a request to
- * [BASE_URL], never in an address.
+ * Talks to GitHub's API over HTTPS. The token is sent only in the authorization header of a request to GitHub's API,
+ * never in an address, and never to a local test server that [addresses] names.
  */
 class HttpGitHubApi(
     private val client: HttpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15)).build(),
+    private val addresses: GitHubAddresses = GitHubAddresses.current(),
 ) : GitHubApi {
 
     override fun get(path: String, token: String?): ApiResponse = send(request("GET", path, token, null))
@@ -38,12 +39,12 @@ class HttpGitHubApi(
 
     internal fun request(method: String, path: String, token: String?, json: String?): HttpRequest {
         require(path.startsWith("/")) { "An API path starts with a slash" }
-        val builder = HttpRequest.newBuilder(URI.create(BASE_URL + path))
+        val builder = HttpRequest.newBuilder(URI.create(addresses.api + path))
             .timeout(Duration.ofSeconds(30))
             .header("Accept", "application/vnd.github+json")
             .header("X-GitHub-Api-Version", "2022-11-28")
             .header("User-Agent", "robocode-tank-royale")
-        if (token != null) builder.header("Authorization", "Bearer $token")
+        if (token != null && !addresses.local) builder.header("Authorization", "Bearer $token")
         if (json == null) {
             builder.method(method, HttpRequest.BodyPublishers.noBody())
         } else {
@@ -61,9 +62,5 @@ class HttpGitHubApi(
             throw IOException("Interrupted while waiting for GitHub.")
         }
         return ApiResponse(response.statusCode(), response.body())
-    }
-
-    companion object {
-        const val BASE_URL = "https://api.github.com"
     }
 }

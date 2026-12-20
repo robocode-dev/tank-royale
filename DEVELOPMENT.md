@@ -103,7 +103,7 @@ The first build downloads Gradle and all dependencies automatically.
 
 ### GUI CLI and window tests
 
-The [GUI CLI](gui-cli/README.md) starts the desktop application with a temporary profile. The optional [window test](gui-window-tests/README.md) uses it to open and dismiss the About dialog. Run the commands below from the repository root.
+The [GUI CLI](gui-cli/README.md) starts the desktop application with a temporary profile. The [window tests](gui-window-tests/README.md) use it to check the About dialog, run a short local battle, and download a Rumble bot and start and stop a contribution session against a local stand-in for GitHub. Run the commands below from the repository root.
 
 Install the Java and .NET SDKs and Python with venv from the [prerequisites](#prerequisites). Gradle uses JDK 11 to compile and JDK 17 for the test JVM. The hosted Linux job runs Gradle itself on JDK 21. The GUI build also packages the Bot APIs, so it needs .NET 8 and Python even when you're only working on Swing. Gradle downloads Node.js for the TypeScript build.
 
@@ -151,7 +151,7 @@ The dev container includes Xvfb. Open a terminal in the container and run the CL
 
 When a change adds or updates a language runtime, framework, or build tool, check whether a fresh dev container can run the affected tasks. Keep OS packages in [the Dockerfile](.devcontainer/Dockerfile) and check [the shared Linux setup script](scripts/setup.sh) for SDK changes that also apply outside the container. Rebuild the dev container after changing either file. Use [Dev Containers: Rebuild Container in VS Code](https://code.visualstudio.com/docs/devcontainers/create-dev-container#_rebuild) or start a fresh workspace with [the Dev Container CLI](https://code.visualstudio.com/docs/devcontainers/devcontainer-cli).
 
-For changes that affect GUI development, build the CLI and check that the About dialog appears and disappears in the two `inspect` responses. These commands build the .NET package that ships with the GUI and leave its test suite to the .NET checks. The window test reuses the GUI JAR built by the first command.
+For changes that affect GUI development, build the CLI and check that the About dialog appears and disappears in the `inspect` responses. The window test also checks the local battle results and TwinDuel roster controls. These commands build the .NET package that ships with the GUI and leave its test suite to the .NET checks. The window test reuses the GUI JAR built by the first command.
 
 ```bash
 ./gradlew :gui-cli:installDist -x :bot-api:dotnet:test
@@ -161,6 +161,21 @@ xvfb-run -a ./gradlew :gui-window-tests:windowTest -x :gui:fatJar
 ```
 
 Run `xvfb-run -a ./gradlew build` for the regular build in the container. The GUI module's regular test suite also needs a display because an event test initializes Swing.
+
+#### In CI
+
+The [GUI window test workflow](.github/workflows/gui-window-test.yml) runs the whole window suite once on hosted Ubuntu under Xvfb for every pull request to main and every push to main. Its job is named `GUI window tests`. The run summary lists each test with its result and the seconds of the test step alone, which the suite keeps within five minutes; building the GUI and the sample bots before it is not counted. When a test fails, the `gui-window-test-diagnostics` artifact holds the screenshot, the session logs and the Gradle test report. Start the workflow by hand with `check-diagnostics` ticked to make the About test fail on purpose and check that these diagnostics appear.
+
+The job is not a required check. Before it is recommended as one for pull requests to main, ten consecutive runs of the job on pull requests or main must pass without a retry, each with a test step within the five-minute budget; a failure without a related code change resets the count and is investigated first.
+
+To reproduce a failed run, download the artifact from the run page and read the failure message in the test report first: it names the diagnostics folder and, for the Rumble tests, the requests the local GitHub stand-in received. Then check out the run's commit and run the same command on Ubuntu or WSL2, or `.\gradlew.bat :gui-window-tests:windowTest` on a Windows desktop. Add `--tests "*RumbleWindowTest"` or another class name to run one test class.
+
+```bash
+./gradlew :gui:fatJar -x :bot-api:dotnet:test
+xvfb-run -a ./gradlew :gui-window-tests:windowTest -x :gui:fatJar -x :bot-api:dotnet:test
+```
+
+CI covers Linux only. Windows is covered by running the suite locally on a Windows desktop, and macOS is not covered. The suite does not check installing the native packages, how the arena and its bots are drawn, signing in to GitHub, submitting a bot, or a contribution session that runs real battles, and these remain manual checks before a release.
 
 ### Rumble fixture check
 
@@ -174,6 +189,7 @@ These environment variables and Java system properties change how the programs b
 |---|---|---|
 | `RUMBLE_ENVIRONMENT` (variable) | the desktop program and the `rumble` command line | Names the Rumble to use: `public` (the default when it is not set) or `test`, the development Rumble. The command line's `-e` option overrides it. An unknown name is reported, never replaced. Use `test` for every trial that signs in, submits a bot or sends results. |
 | `rumble.jar` (system property) | the desktop program | The full path of a locally built session program (`rumble-cli/build/libs/robocode-tankroyale-rumble-cli-<version>.jar`, from `./gradlew :rumble-cli:fatJar`). The desktop program then uses that jar for contribution sessions and fetches nothing. Without it, the desktop program fetches the released session program of its own version. |
+| `rumble.github` (system property) | the desktop program and the `rumble` command line | A local test server, such as `http://127.0.0.1:8080`, that then answers the Rumble's requests to GitHub's API below `/api`, to repository files below `/raw` and to repository archives below `/codeload`. Only a literal loopback address is accepted, not a name such as `localhost`; any other value is ignored with a warning. A signed-in token is never sent to it. The Classic Robots bridge keeps using GitHub. The window tests use it to run the Rumble screens without the network. |
 | `ROBOCODE_DEBUG` (variable) | the Bot APIs (Java, .NET, Python, TypeScript) | `true` or `false` overrides whether a bot tells the server in its handshake that a debugger is attached. The server takes it as information only. Without it the Bot API detects a debugger itself. |
 | `ROBOCODE_TURN_TIMING_DIAGNOSTICS` (variable) | bots started by the Battle Runner | Set to `true` by the Battle Runner for the bots it starts when its turn timing diagnostics are on; the team message stress sample bots read it. |
 | `rumble.live` (system property) | `./gradlew :lib:rumble:test` and `./gradlew rumbleFixtureCheck` | `-Drumble.live=true` runs the Rumble library's live test, which reads the public Rumble, and `-Drumble.live.send=true` sends one real result batch to the test Rumble with your saved sign-in; the fixture check refuses to start with it, because it never runs a live check. |
