@@ -1,15 +1,32 @@
+# The desktop window tests: the real Tank Royale window, driven through the development GUI CLI under a virtual
+# display. The job runs on every pull request to main and every push to main, with no path or branch filter, so it
+# always reports a result and can serve as a required check without leaving a pull request waiting for a check that
+# never starts. A manual run with `check-diagnostics` makes one test fail on purpose and checks that the failure leaves
+# its screenshot and session log behind.
 name: GUI window test
 
 on:
   push:
-    branches: [ci/gui-window-test, "ch-*-m042-battle-window-test", "ch-*-m043-rumble-window-tests"]
+    branches: [main]
+  pull_request:
   workflow_dispatch:
+    inputs:
+      check-diagnostics:
+        description: Make the About test fail on purpose and check the failure diagnostics
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
+concurrency:
+  # A newer push to the same pull request replaces a run that is still going; runs on main always finish.
+  group: gui-window-test-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   gui-window-tests:
+    name: GUI window tests
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -33,20 +50,44 @@ jobs:
           sudo apt-get install -y xvfb xauth libxtst6
       - name: Build the development GUI
         run: ./gradlew :gui:fatJar -x :bot-api:dotnet:test --console=plain
-      - name: Run the window tests ten times
+      - name: Build the window tests
+        run: ./gradlew :gui-window-tests:testClasses :sample-bots:java:build :gui-cli:jar -x :gui:fatJar -x :bot-api:dotnet:test --console=plain
+      - name: Run the window tests
+        id: window-tests
+        if: ${{ !inputs.check-diagnostics }}
         run: |
-          mkdir -p gui-window-tests/build/hosted-evidence
-          for attempt in {1..10}; do
-            echo "::group::Window test $attempt of 10"
-            xvfb-run -a ./gradlew :gui-window-tests:windowTest -x :gui:fatJar --console=plain
-            attempt_dir="gui-window-tests/build/hosted-evidence/window-test-$attempt"
-            mkdir -p "$attempt_dir"
-            cp gui-window-tests/build/test-results/windowTest/TEST-*.xml "$attempt_dir/"
-            echo "::endgroup::"
-          done
+          started=$(date +%s)
+          status=0
+          xvfb-run -a ./gradlew :gui-window-tests:windowTest -x :gui:fatJar -x :bot-api:dotnet:test --console=plain || status=$?
+          echo "seconds=$(( $(date +%s) - started ))" >> "$GITHUB_OUTPUT"
+          exit $status
+      - name: Summarize the window tests
+        if: ${{ always() && !inputs.check-diagnostics }}
+        env:
+          TEST_SECONDS: ${{ steps.window-tests.outputs.seconds }}
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import glob, os, xml.etree.ElementTree as ET
+          print("## GUI window tests\n")
+          print(f"Test step: {os.environ.get('TEST_SECONDS') or '?'} seconds (budget 300 seconds, setup and build not included)\n")
+          files = sorted(glob.glob("gui-window-tests/build/test-results/windowTest/TEST-*.xml"))
+          if not files:
+              print("No test results were written; see the job log.")
+          else:
+              print("| Test | Result | Seconds |\n|---|---|---|")
+              for name in files:
+                  for case in ET.parse(name).getroot().iter("testcase"):
+                      failed = case.find("failure") is not None or case.find("error") is not None
+                      skipped = case.find("skipped") is not None
+                      result = "failed" if failed else "skipped" if skipped else "passed"
+                      title = case.get("classname").rsplit(".", 1)[-1] + "." + case.get("name")
+                      print(f"| {title} | {result} | {case.get('time')} |")
+              print("\nOn a failure, the `gui-window-test-diagnostics` artifact holds the screenshot, session logs and test report.")
+          EOF
       - name: Check deliberate failure diagnostics
+        if: ${{ inputs.check-diagnostics }}
         run: |
-          if xvfb-run -a ./gradlew :gui-window-tests:windowTest -x :gui:fatJar -PfailAboutAssertion=true --console=plain; then
+          if xvfb-run -a ./gradlew :gui-window-tests:windowTest -x :gui:fatJar -x :bot-api:dotnet:test -PfailAboutAssertion=true --console=plain; then
             echo 'The deliberate assertion failure did not fail Gradle.'
             exit 1
           fi
@@ -54,13 +95,13 @@ jobs:
           test -s gui-window-tests/build/window-test-diagnostics/about-failure.png
           test -f gui-window-tests/build/window-test-diagnostics/session.stderr.log
           grep -q 'about_dialog' gui-window-tests/build/window-test-diagnostics/session.jsonl
-      - name: Upload reports and diagnostics
-        if: always()
+      - name: Upload failure diagnostics
+        if: ${{ failure() || inputs.check-diagnostics }}
         uses: actions/upload-artifact@v4
         with:
-          name: gui-window-test-linux
+          name: gui-window-test-diagnostics
+          retention-days: 14
           path: |
-            gui-window-tests/build/hosted-evidence/
             gui-window-tests/build/window-test-diagnostics/
             gui-window-tests/build/reports/tests/windowTest/
             gui-window-tests/build/test-results/windowTest/TEST-*.xml

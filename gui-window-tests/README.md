@@ -1,6 +1,6 @@
 # Desktop window tests
 
-See the [build and display setup for Windows, Linux, and WSL2](../DEVELOPMENT.md#gui-cli-and-window-tests) for the commands to run the test. It activates named Swing controls in the real Tank Royale window through the development CLI.
+See the [build and display setup for Windows, Linux, and WSL2](../DEVELOPMENT.md#gui-cli-and-window-tests) for the commands to run the test, and [In CI](../DEVELOPMENT.md#in-ci) for the job that runs them on every pull request and push to main. It activates named Swing controls in the real Tank Royale window through the development CLI.
 
 The About test opens the dialog through the Help menu, checks for OK, dismisses it, and verifies that the main window remains visible. The local battle test uses a temporary profile and selects and boots copies of four bundled Java bots through New Battle. It checks that an empty Custom roster cannot start, runs a one-round Custom battle, and verifies all four result rows. It starts an extra Walls process to check that TwinDuel keeps Start Battle disabled with five selected bots. It also checks that Start Battle is disabled with three and enabled with four.
 
