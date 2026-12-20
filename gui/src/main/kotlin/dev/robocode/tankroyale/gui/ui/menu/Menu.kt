@@ -182,6 +182,7 @@ object Menu : JMenuBar() {
     /** The Rumble menu, with every entry of the mockups. */
     private fun setupRumbleMenu() {
         add(JMenu(MenuTitles.get("menu.rumble")).apply {
+            name = "menu.rumble"
             mnemonic = KeyEvent.VK_R
             addNewMenuItem("item.rumble_get_started", onRumbleGetStarted).apply {
                 mnemonic = KeyEvent.VK_T

@@ -19,6 +19,7 @@ import dev.robocode.tankroyale.gui.ui.Messages
 import dev.robocode.tankroyale.gui.ui.components.RcDialog
 import dev.robocode.tankroyale.gui.util.Browser
 import dev.robocode.tankroyale.common.util.UserDataDirectory
+import dev.robocode.tankroyale.rumble.GitHubAddresses
 import dev.robocode.tankroyale.rumble.HttpGitHubApi
 import dev.robocode.tankroyale.rumble.HttpProgramDownload
 import net.miginfocom.swing.MigLayout
@@ -273,7 +274,7 @@ class ClassicRobotsDialog private constructor() : RcDialog(MainFrame, "classic_r
         const val GUIDE = "https://github.com/robocode-dev/robocode-api-bridge/blob/main/guide/README.md"
 
         private fun newProgram(userData: Path) = BridgeProgram(
-            userData, Version.version, HttpGitHubApi(), HttpProgramDownload(releases = BridgeProgram.RELEASES),
+            userData, Version.version, HttpGitHubApi(addresses = GitHubAddresses.PUBLIC), HttpProgramDownload(releases = BridgeProgram.RELEASES),
             RunnerVersionAsking { ProcessBridgeRunner(it) },
         )
 

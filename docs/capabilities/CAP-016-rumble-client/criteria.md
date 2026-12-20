@@ -1436,4 +1436,12 @@ Feature: rumble-client — Local ranked and practice battle client
     When the screen is shown
     Then it says that a bot gets at most one published version per UTC day because people moderate the changes, that a version can be sent again until it is published and the new one replaces the waiting one, and that the author should make sure the version is good enough, train against other Rumble bots first and fix bugs before sending
     And the text is in every language file, and the bot author guide says the same
+
+  @RCL-177
+  Scenario: A test setting sends the Rumble's GitHub reads to a local server, and only to a literal loopback one
+    Test-type: Unit
+    Given the setting rumble.github unset, naming a literal loopback address, or naming any other address, including a host name such as localhost
+    When the Rumble builds the addresses of GitHub's API, the bot catalog, a bot archive and a result file
+    Then unset keeps the public GitHub addresses, a loopback address sends all four to that local server, and any other value is ignored with a warning and keeps the public addresses
+    And a signed-in token is never sent to the local server
 ```

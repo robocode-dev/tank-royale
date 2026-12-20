@@ -28,13 +28,14 @@ interface ResultDataSource {
     fun fileText(path: String): String?
 }
 
-/** Reads the public result repository of an environment from GitHub. No credential is needed or sent. */
+/** Reads the public result repository of an environment from GitHub, or from the local test server [addresses] names. No credential is needed or sent. */
 class GitHubResultDataSource(
     private val environment: RumbleEnvironment,
     private val client: HttpClient = HttpClient.newBuilder()
         .followRedirects(HttpClient.Redirect.NORMAL)
         .connectTimeout(Duration.ofSeconds(15))
         .build(),
+    private val addresses: GitHubAddresses = GitHubAddresses.current(),
 ) : ResultDataSource {
 
     override fun fileText(path: String): String? {
@@ -48,7 +49,7 @@ class GitHubResultDataSource(
 
     internal fun fileUrl(path: String): URI {
         if (!pathPattern.matches(path) || path.split('/').any { it.all { c -> c == '.' } }) throw CatalogUnreadable("'$path' is not a repository file path.")
-        return URI.create("https://raw.githubusercontent.com/${RumbleEnvironments.owner}/${environment.dataRepository}/main/$path")
+        return URI.create("${addresses.raw}/${RumbleEnvironments.owner}/${environment.dataRepository}/main/$path")
     }
 
     private companion object {

@@ -21,11 +21,21 @@ internal class GuiCliSession(
     diagnostics: Path,
     botDirectory: Path? = null,
     localServerPort: Int? = null,
+    /** System properties for the application, such as where the Rumble reaches GitHub. */
+    private val jvmProperties: Map<String, String> = emptyMap(),
+    /** Environment variables for the application, such as the Rumble environment. */
+    private val environment: Map<String, String> = emptyMap(),
 ) : AutoCloseable {
     private val responses = LinkedBlockingQueue<String>()
     private val transcript = diagnostics.resolve("session.jsonl")
     private val stderr = diagnostics.resolve("session.stderr.log")
+
+    /** The application's user data folder inside the temporary profile, where its settings and Rumble state are kept. */
+    val userData: Path = userDataOf(temporaryProfileRoot)
     private val process = createProcess(temporaryProfileRoot, botDirectory, localServerPort)
+
+    /** The application's process ID. */
+    val pid: Long get() = process.pid()
     private val input = process.outputStream.bufferedWriter()
     private val reader = thread(name = "gui-cli-test-output", isDaemon = true) {
         try {
@@ -100,20 +110,15 @@ internal class GuiCliSession(
             add(java)
             add("-Djava.io.tmpdir=$temporaryProfileRoot")
             if (usePreparedProfile) add("-Duser.home=$temporaryProfileRoot")
+            jvmProperties.forEach { (key, value) -> add("-D$key=$value") }
             addAll(listOf("-cp", System.getProperty("guiCliClasspath")))
             add(if (usePreparedProfile) "dev.robocode.tankroyale.gui.cli.GuiSession" else "dev.robocode.tankroyale.gui.cli.MainKt")
         }
         val builder = ProcessBuilder(command).redirectError(stderr.toFile())
+        builder.environment().putAll(environment)
         if (botDirectory != null) {
-            val isWindows = System.getProperty("os.name").startsWith("Windows", ignoreCase = true)
-            val isMac = System.getProperty("os.name").startsWith("Mac", ignoreCase = true)
             val appData = temporaryProfileRoot.resolve("app-data")
             val configHome = temporaryProfileRoot.resolve("config")
-            val userData = when {
-                isWindows -> appData.resolve("Robocode Tank Royale")
-                isMac -> temporaryProfileRoot.resolve("Library/Application Support/Robocode Tank Royale")
-                else -> configHome.resolve("robocode-tank-royale")
-            }
             Files.createDirectories(userData)
             if (localServerPort != null) {
                 Files.writeString(userData.resolve("server.properties"), "local-port=$localServerPort\n")
@@ -131,5 +136,17 @@ internal class GuiCliSession(
             )
         }
         return builder.start()
+    }
+
+    private companion object {
+        fun userDataOf(temporaryProfileRoot: Path): Path {
+            val isWindows = System.getProperty("os.name").startsWith("Windows", ignoreCase = true)
+            val isMac = System.getProperty("os.name").startsWith("Mac", ignoreCase = true)
+            return when {
+                isWindows -> temporaryProfileRoot.resolve("app-data").resolve("Robocode Tank Royale")
+                isMac -> temporaryProfileRoot.resolve("Library/Application Support/Robocode Tank Royale")
+                else -> temporaryProfileRoot.resolve("config").resolve("robocode-tank-royale")
+            }
+        }
     }
 }

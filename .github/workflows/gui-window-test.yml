@@ -2,7 +2,7 @@ name: GUI window test
 
 on:
   push:
-    branches: [ci/gui-window-test, "ch-*-m042-battle-window-test"]
+    branches: [ci/gui-window-test, "ch-*-m042-battle-window-test", "ch-*-m043-rumble-window-tests"]
   workflow_dispatch:
 
 permissions:

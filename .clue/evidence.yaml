@@ -2265,6 +2265,10 @@
           "sha256": "3660d9ff519c425fca60c43cf19428f9d645e9e95637f0b8e1e60bd74363e251"
         },
         {
+          "path": "lib/rumble/src/test/kotlin/dev/robocode/tankroyale/rumble/RumbleGitHubAddressesTest.kt",
+          "sha256": "10a44ab5ae7aaf06d23c7c1741aa000dde458eb09b6032e36dccb042580cb638"
+        },
+        {
           "path": "lib/rumble/src/test/kotlin/dev/robocode/tankroyale/rumble/RumbleGitHubApiTest.kt",
           "sha256": "7ece4c4123f3020d21c8ecf3fd5be2fe8156a32b5501d2da1327645d6449dec9"
         },
@@ -3283,6 +3287,20 @@
           "id": "RCL-142",
           "path": "lib/rumble/src/test/kotlin/dev/robocode/tankroyale/rumble/RumbleGetStartedTest.kt",
           "subject": "RumbleGetStartedTest.testRCL142_UnitPositive_withASavedSignInEachButtonLeadsToItsOwnPlaceOrScreen",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "RCL-177",
+          "path": "lib/rumble/src/test/kotlin/dev/robocode/tankroyale/rumble/RumbleGitHubAddressesTest.kt",
+          "subject": "RumbleGitHubAddressesTest.testRCL177_UnitNegative_anyOtherAddressIsIgnoredWithAWarningAndNoTokenReachesALocalServer",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "RCL-177",
+          "path": "lib/rumble/src/test/kotlin/dev/robocode/tankroyale/rumble/RumbleGitHubAddressesTest.kt",
+          "subject": "RumbleGitHubAddressesTest.testRCL177_UnitPositive_aLoopbackServerAnswersAllFourAndUnsetKeepsThePublicAddresses",
           "type": "Unit",
           "direction": "positive"
         },
