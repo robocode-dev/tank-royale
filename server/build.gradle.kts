@@ -1,4 +1,10 @@
 import java.io.OutputStream
+import java.io.File
+import java.io.IOException
+import java.net.InetSocketAddress
+import java.net.ServerSocket
+import java.net.Socket
+import java.util.concurrent.TimeUnit
 import org.jsonschema2pojo.AnnotationStyle
 import org.jsonschema2pojo.SourceType
 
@@ -133,8 +139,10 @@ tasks {
         standardOutput = OutputStream.nullOutputStream() // suppress R8 info/diagnostic noise; errors surfaced via exit code
 
         args = listOf(
-            "--release",
+            // Release mode rewrites Clikt's interface bridge to an indirect superinterface, which fails JVM verification.
+            "--debug",
             "--classfile",
+            "--no-desugaring", // Preserve Clikt's valid interface bridge bytecode.
             "--lib", System.getProperty("java.home"),
             "--output", finalJar,
             "--pg-conf", file("r8-rules.pro").absolutePath,
@@ -155,19 +163,49 @@ tasks {
         classpath = files(finalJar)
     }
 
-    val smokeTest by registering(Exec::class) {
+    val smokeTest by registering {
         dependsOn(r8ShrinkTask)
         group = "verification"
-        description = "Smoke test the distributable JAR with --version"
+        description = "Check that the packaged server accepts connections with the GUI startup arguments"
 
-        commandLine("java", "-jar", finalJar, "--version")
-
-        doFirst {
-            if (!file(finalJar).exists()) {
-                throw GradleException("Final JAR not found at: $finalJar")
+        val jarFile = file(finalJar)
+        doLast {
+            val port = ServerSocket(0).use { it.localPort }
+            val workDir = temporaryDir
+            val log = workDir.resolve("server.log")
+            val javaExecutable = File(System.getProperty("java.home"), "bin/java").absolutePath
+            val command = buildList {
+                add(javaExecutable)
+                add("-Dapp.processName=RobocodeTankRoyale-Server")
+                if (Runtime.version().feature() >= 17) add("--enable-native-access=ALL-UNNAMED")
+                addAll(listOf("-jar", jarFile.absolutePath, "--port=$port",
+                    "--games=classic,1v1,twinduel,melee,custom", "--tps=30",
+                    "--controller-secrets=", "--bot-secrets="))
+            }
+            val process = ProcessBuilder(command).directory(workDir)
+                .redirectErrorStream(true).redirectOutput(log).start()
+            try {
+                val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(20)
+                var listening = false
+                while (process.isAlive && !listening && System.nanoTime() < deadline) {
+                    try {
+                        Socket().use { it.connect(InetSocketAddress("127.0.0.1", port), 200) }
+                        listening = process.isAlive
+                    } catch (_: IOException) {
+                        Thread.sleep(50)
+                    }
+                }
+                if (!listening) throw GradleException("Packaged server did not start.\n${log.readText()}")
+            } finally {
+                process.destroy()
+                if (!process.waitFor(5, TimeUnit.SECONDS)) {
+                    process.destroyForcibly().waitFor(5, TimeUnit.SECONDS)
+                }
             }
         }
     }
+
+    check { dependsOn(smokeTest) }
 
     assemble {
         dependsOn(r8ShrinkTask)

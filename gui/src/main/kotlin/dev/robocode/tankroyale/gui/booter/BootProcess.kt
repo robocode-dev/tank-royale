@@ -73,7 +73,8 @@ object BootProcess {
         dirs.forEach { args += it }
 
         val process = ProcessBuilder(args).start()
-        startThread(process, false)
+        val errorReader = LineReaderThread("BooterInfo-StdErr-Thread", process.errorStream, ::displayErrorLine)
+        errorReader.start()
         try {
             val jsonStr = String(process.inputStream.readAllBytes(), StandardCharsets.UTF_8).trim()
             if (jsonStr.isBlank()) {
@@ -91,12 +92,12 @@ object BootProcess {
             System.err.println("Error decoding booter info: ${ex.message}")
             return emptyList()
         } finally {
-            stopThreads()
+            errorReader.stop()
         }
     }
 
     fun boot(botDirNames: Collection<String>) {
-        if (isRunning()) {
+        if (booterProcess?.isAlive == true) {
             bootBotsWithAlreadyBootedProcess(botDirNames)
         } else {
             bootBotProcess(botDirNames)
@@ -213,7 +214,7 @@ object BootProcess {
         botDirNames.forEach { args += it }
 
         booterProcess = ProcessBuilder(args).start()?.also {
-            startThread(it, true)
+            startThreads(it)
         }
     }
 
@@ -310,26 +311,22 @@ object BootProcess {
         BooterErrorConsole.append(line + "\n")
     }
 
-    private fun startThread(process: Process, doReadInputToProcessIds: Boolean) {
-        if (isRunning()) return
-
-        // Start reader for standard output if needed (to parse PID messages)
-        if (doReadInputToProcessIds) {
-            val stdoutReader = LineReaderThread(
-                "BootProcess-StdOut-Thread",
-                process.inputStream
-            ) { line ->
-                if (isValidLine(line)) {
-                    if (line.startsWith("stopped ")) {
-                        removePid(line)
-                    } else {
-                        addPid(line)
-                    }
+    private fun startThreads(process: Process) {
+        stopThreads()
+        val stdoutReader = LineReaderThread(
+            "BootProcess-StdOut-Thread",
+            process.inputStream
+        ) { line ->
+            if (isValidLine(line)) {
+                if (line.startsWith("stopped ")) {
+                    removePid(line)
+                } else {
+                    addPid(line)
                 }
             }
-            stdoutReaderRef.set(stdoutReader)
-            stdoutReader.start()
         }
+        stdoutReaderRef.set(stdoutReader)
+        stdoutReader.start()
 
         // Always start reader for standard error (to show error console output)
         val stderrReader = LineReaderThread(
@@ -348,10 +345,6 @@ object BootProcess {
         stdoutReaderRef.get()?.stop()
         stderrReaderRef.get()?.stop()
     }
-
-    private fun isRunning(): Boolean =
-        (stdoutReaderRef.get()?.isRunning() ?: false) ||
-                (stderrReaderRef.get()?.isRunning() ?: false)
 
     private fun startPinging() {
         pingExecutor = Executors.newSingleThreadScheduledExecutor { r ->

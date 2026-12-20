@@ -10,6 +10,7 @@ class GameTypeDropdown : RcComboBox<String>(
 ) { // setup in specific order
 
     init {
+        name = "game.type"
         setSelectedGameType(ConfigSettings.gameType)
 
         ConfigSettings.onSaved.on(this) {

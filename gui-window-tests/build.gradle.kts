@@ -30,13 +30,16 @@ tasks.register<Test>("windowTest") {
 
     val diagnostics = layout.buildDirectory.dir("window-test-diagnostics")
     val failAbout = providers.gradleProperty("failAboutAssertion").orElse("false")
+    dependsOn(":sample-bots:java:build")
     inputs.files(guiCli)
+    inputs.dir(rootProject.layout.projectDirectory.dir("sample-bots/java/build/archive"))
     inputs.property("failAboutAssertion", failAbout)
     outputs.dir(diagnostics)
     outputs.upToDateWhen { false }
     outputs.cacheIf { false }
     doFirst {
         systemProperty("guiCliClasspath", guiCli.asPath)
+        systemProperty("sampleBotsArchive", rootProject.layout.projectDirectory.dir("sample-bots/java/build/archive").asFile.absolutePath)
         systemProperty("windowTestDiagnostics", diagnostics.get().asFile.absolutePath)
         systemProperty("failAboutAssertion", failAbout.get())
     }

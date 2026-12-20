@@ -2027,6 +2027,8 @@ events:
     - {id: CH-131, kind: numeric, state: reserved, prefix: CH, component: "131"}
     - {id: CH-131, kind: numeric, state: live, prefix: CH, component: "131"}
     - {id: CH-131, kind: numeric, state: retired, prefix: CH, component: "131"}
+    - {id: CH-132, kind: numeric, state: reserved, prefix: CH, component: "132"}
+    - {id: CH-132, kind: numeric, state: live, prefix: CH, component: "132"}
     - {id: AN-029, kind: numeric, state: reserved, prefix: AN, component: "29"}
     - {id: CH-132, kind: numeric, state: reserved, prefix: CH, component: "132"}
     - {id: AN-029, kind: numeric, state: live, prefix: AN, component: "29"}
@@ -2052,6 +2054,8 @@ events:
     - {id: VIS-001, kind: numeric, state: live, prefix: VIS, component: "1"}
     - {id: M-051, kind: numeric, state: live, prefix: M, component: "51"}
     - {id: UC-006, kind: numeric, state: live, prefix: UC, component: "6"}
+    - {id: M-042, kind: numeric, state: retired, prefix: M, component: "42"}
+    - {id: CH-132, kind: numeric, state: retired, prefix: CH, component: "132"}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}

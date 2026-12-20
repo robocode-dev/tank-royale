@@ -24,8 +24,8 @@ class EditRemoteServerDialog(serverUrl: String, owner: Window?) : RcDialog(owner
 private class EditRemoteServerPanel(val dialog: EditRemoteServerDialog, var serverUrl: String) : JPanel(MigLayout("insets 10, fillx", "[right][grow]", "[]10[]10[]20[]")) {
 
     private val serverUrlField = JTextField(20)
-    private val controllerSecretField = JTextField(20)
-    private val botSecretField = JTextField(20)
+    private val controllerSecretField = JTextField(20).apply { name = "remote.server.controller-secret" }
+    private val botSecretField = JTextField(20).apply { name = "remote.server.bot-secret" }
 
     private val okButton = JButton(Strings.get("ok"))
     private val cancelButton = JButton(Strings.get("cancel"))

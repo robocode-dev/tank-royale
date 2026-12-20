@@ -7,6 +7,9 @@ dependencies {
     implementation(project(path = ":gui", configuration = "developmentGui"))
     implementation(libs.clikt.core)
     implementation(libs.kotlinx.serialization.json)
+
+    testImplementation(platform(testLibs.junit.bom))
+    testImplementation(testLibs.bundles.junit)
 }
 
 application {
@@ -15,4 +18,8 @@ application {
 
 tasks.named<JavaExec>("run") {
     standardInput = System.`in`
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
