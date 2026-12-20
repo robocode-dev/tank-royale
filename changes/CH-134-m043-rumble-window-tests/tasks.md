@@ -16,5 +16,5 @@ title: Tasks for Rumble GUI window tests
 - [x] Add a window test that opens the Rumble menu, sees the catalog error, recovers, downloads the test bot into a temporary folder and checks its files and marker.
 - [x] Add a window test that starts a contribution session from the Contribute battles screen, sees it running, stops it and checks the session folder state.
 - [x] Run the window tests on Windows ten times in a row and check that no process or profile change is left behind. On 2026-12-20 the whole suite passed ten consecutive runs on Windows in about 160 seconds each, with no test process left and no change in the normal profile; local evidence is in `gui-window-tests/build/windows-evidence-ch134/`.
-- [ ] Run the window tests on hosted Linux ten times in a row and check the failure diagnostics.
+- [x] Run the window tests on hosted Linux ten times in a row and check the failure diagnostics. On commit `19595ce37` the [hosted Linux workflow](https://github.com/robocode-dev/tank-royale/actions/runs/50676670211) passed ten consecutive runs of the whole suite, including both Rumble tests, and the deliberate failure produced the expected diagnostics.
 - [x] Update the contributor guide for the window tests with the fixture server and test session program.
