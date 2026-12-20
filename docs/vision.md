@@ -21,7 +21,7 @@ The [platform overview](../README.md) describes autonomous bots communicating ov
 - **Web only.** Every user interface runs in a browser. Robocode 2 has no desktop user interface. A newcomer can choose sample bots, watch a complete battle and understand the result before installing a development environment.
 - **AI-first.** A player can delegate an experiment, inspect the settings and evidence behind an agent's explanation, and repeat it independently. The agent acts within the player's delegated permissions and follows the same competition rules.
 - **API-first.** The same battle operations, results and failure information are available to the browser and to automation. A tool can explain a failed launch without reading a screenshot.
-- **Independent play.** Players can still build and run bots on their own machine without a hosted account, internet connection or AI provider.
+- **Independent play.** Players can still build and run bots on their own machine, on Windows, Linux and macOS, without a hosted account, internet connection or AI provider.
 - **Reuse what works.** The battle physics and the bot-facing protocol are carried over because they work, which keeps existing Tank Royale bots and classic robots through the bridge in play. Compatibility with Tank Royale is a preference and no requirement. Where a carried-over part stands in the way, it may change, and the cost to existing bots is stated before it does.
 
 Success means a learner can recover from a failed launch, compare two strategies under the same conditions and explain what changed using battle evidence. A teacher can reproduce the setup without the original agent. Repetition need not produce identical scores.
