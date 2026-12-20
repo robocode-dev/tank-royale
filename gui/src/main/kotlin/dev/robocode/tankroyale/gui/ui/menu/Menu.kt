@@ -92,7 +92,9 @@ object Menu : JMenuBar() {
             name = "menu.server"
             mnemonic = KeyEvent.VK_S
 
-            startServerMenuItem = addNewMenuItem("item.start_local_server", onStartServer)
+            startServerMenuItem = addNewMenuItem("item.start_local_server", onStartServer).apply {
+                name = "item.start_local_server"
+            }
             stopServerMenuItem = addNewMenuItem("item.stop_local_server", onStopServer)
             rebootServerMenuItem = addNewMenuItem("item.reboot_local_server", onRebootServer)
 

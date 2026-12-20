@@ -32,17 +32,20 @@ class LocalBattleWindowTest {
             GuiCliSession(temporaryProfileRoot, diagnostics, botDirectory, localServerPort = port).use { gui ->
               try {
                 assertEquals("true", gui.receive()["ready"]?.jsonPrimitive?.content)
+                gui.command("activate menu.server")
+                gui.awaitWindowState("Start Local Server menu item") { windows ->
+                    windows.any { it.hasControl("item.start_local_server") }
+                }
+                gui.command("activate item.start_local_server")
+                gui.awaitWindowState("local server log") { windows ->
+                    windows.any { it["name"]?.jsonPrimitive?.content == "server_log_frame" }
+                }
                 gui.command("activate menu.battle")
                 gui.awaitWindowState("Start Battle menu item") { it.any { window -> window.hasControl("item.start_battle") } }
                 gui.command("activate item.start_battle")
                 gui.awaitWindowState("New Battle dialog", Duration.ofSeconds(20)) {
                     it.any { window -> window["name"]?.jsonPrimitive?.content == "new_battle_dialog" }
                 }
-                gui.command("activate menu.server")
-                gui.awaitWindowState("Show Server Log menu item") { windows ->
-                    windows.any { it.hasControl("item.show_server_log") }
-                }
-                gui.command("activate item.show_server_log")
                 gui.awaitWindowState("GUI connected to the local server on port $port", Duration.ofSeconds(30)) { windows ->
                     val log = windows.firstOrNull { it["name"]?.jsonPrimitive?.content == "server_log_frame" }
                         ?.text("server.log").orEmpty()
