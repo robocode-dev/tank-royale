@@ -25,4 +25,5 @@ An analysis document (AN-xxx) records what was investigated, what was found, and
 - [AN-026 — How often RoboRumble bots get a new version](AN-026-how-often-roborumble-bots-get-a-new-version.md) · `active` — How often may a bot get a new version in Tank Royale's Rumble without stopping the way authors normally work?
 - [AN-027 — A 300 ms first-turn timeout removes the turn-1 skips of heavy Classic robots run through the bridge](AN-027-first-turn-timeout-against-heavy-classic-robots.md) · `active` — Does the first-turn timeout at its 300 ms default stop heavy robots from skipping the first turn of a round?
 - [AN-028 — The four Bot APIs need no warm-up before ready, and the TypeScript Bot API lost its tick 1 wake-up](AN-028-first-turn-cold-start-in-the-four-bot-apis.md) · `active` — Should the Bot APIs warm themselves up before they report ready?
+- [AN-029 — Sharing battle control across clients and running bots from Rumble or GitHub](AN-029-battle-api-and-hosted-bots.md) · `active` — Can a CLI, agents, Swing and a web client share battle control when a local runner, a hosting service or another player might own the bots?
 <!-- clue:index:end -->
