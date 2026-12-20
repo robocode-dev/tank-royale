@@ -14,8 +14,6 @@ accepted-by: []
 
 Tank Royale 1.x promises that [physics stay stable and released bots keep working](../constraints/C-004-stable-physics-and-backward-compatibility.md), and its [reference client is a Java Swing program](ADR-021-java-swing-gui-reference-implementation.md). The [vision for Robocode 2](../vision.md) wants a battle to start in a browser and be repeatable through an API and an agent. Holding the next generation to every Tank Royale contract would keep two user interfaces alive for a solo maintainer and would keep a control protocol in which watching and controlling a battle are admitted with the same secret.
 
-The maintainer stated the direction recorded here in a Claude Code conversation on 2026-12-20 and 2026-12-21. This record is agent-authored and stays `inferred` until the maintainer signs it.
-
 ## Decision
 
 Every user interface of Robocode 2 runs in a web browser. Robocode 2 has no Java AWT or Swing user interface.
