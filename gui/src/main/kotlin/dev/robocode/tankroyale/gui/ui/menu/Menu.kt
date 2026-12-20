@@ -185,45 +185,36 @@ object Menu : JMenuBar() {
             name = "menu.rumble"
             mnemonic = KeyEvent.VK_R
             addNewMenuItem("item.rumble_get_started", onRumbleGetStarted).apply {
-                name = "item.rumble_get_started"
                 mnemonic = KeyEvent.VK_T
             }
             // The order of the mockups, with a line between the groups of who uses them: authors, everyone who tries
             // other bots, contributors, and then rankings, the account and help.
             addSeparator()
             addNewMenuItem("item.rumble_submit", onRumbleSubmit).apply {
-                name = "item.rumble_submit"
                 mnemonic = KeyEvent.VK_S
             }
             addNewMenuItem("item.rumble_my_bots", onRumbleMyBots).apply {
-                name = "item.rumble_my_bots"
                 mnemonic = KeyEvent.VK_M
             }
             addSeparator()
             addNewMenuItem("item.rumble_download", onRumbleDownload).apply {
-                name = "item.rumble_download"
                 mnemonic = KeyEvent.VK_D
             }
             addSeparator()
             addNewMenuItem("item.rumble_contribute", onRumbleContribute).apply {
-                name = "item.rumble_contribute"
                 mnemonic = KeyEvent.VK_C
             }
             addNewMenuItem("item.rumble_results", onRumbleResults).apply {
-                name = "item.rumble_results"
                 mnemonic = KeyEvent.VK_Q
             }
             addSeparator()
             addNewMenuItem("item.rumble_rankings", onRumbleRankings).apply {
-                name = "item.rumble_rankings"
                 mnemonic = KeyEvent.VK_R
             }
             addNewMenuItem("item.rumble_account", onRumbleAccount).apply {
-                name = "item.rumble_account"
                 mnemonic = KeyEvent.VK_G
             }
             addNewMenuItem("item.rumble_help", onRumbleHelp).apply {
-                name = "item.rumble_help"
                 mnemonic = KeyEvent.VK_H
             }
             addSeparator()

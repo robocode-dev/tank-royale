@@ -2266,7 +2266,7 @@
         },
         {
           "path": "lib/rumble/src/test/kotlin/dev/robocode/tankroyale/rumble/RumbleGitHubAddressesTest.kt",
-          "sha256": "0df68d66f915f2a19abc85e3af3059f7a12f1052126d3c3f3c0ff1371ca6f033"
+          "sha256": "10a44ab5ae7aaf06d23c7c1741aa000dde458eb09b6032e36dccb042580cb638"
         },
         {
           "path": "lib/rumble/src/test/kotlin/dev/robocode/tankroyale/rumble/RumbleGitHubApiTest.kt",

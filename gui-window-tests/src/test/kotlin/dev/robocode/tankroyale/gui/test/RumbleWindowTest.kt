@@ -9,7 +9,6 @@ import dev.robocode.tankroyale.rumble.SessionFolder
 import dev.robocode.tankroyale.rumble.SessionLook
 import java.awt.GraphicsEnvironment
 import java.io.File
-import java.net.ServerSocket
 import java.nio.file.Files
 import java.nio.file.Path
 import java.time.Duration
@@ -56,16 +55,18 @@ class RumbleWindowTest {
                 assertTrue(rows.single().contains(github.botName) && rows.single().contains(github.botVersion), "The row shows the bot and version: $rows")
 
                 gui.command("activate rumble.download.button.download")
-                gui.awaitWindowState("download finished", Duration.ofSeconds(30)) { windows ->
+                val ended = gui.awaitWindowState("download finished", Duration.ofSeconds(30)) { windows ->
                     windows.downloadDialog()?.hasControl("rumble.download.button.back") == true
-                }
+                }.downloadDialog()!!
 
-                val placed = Files.walk(temporaryProfileRoot).use { paths ->
-                    paths.filter { it.isDirectory() && it.name == github.botName && Files.isRegularFile(it.resolve(BotDownloads.MARKER)) }.collect(Collectors.toList())
-                }
-                assertEquals(1, placed.size, "The test bot is placed once with its download marker: $placed")
-                val folder = placed.single()
-                assertTrue(folder.startsWith(temporaryProfileRoot), "The bot is placed inside the temporary profile")
+                // The finished screen names the folder it placed the bots in; the profile itself is not searched while the program writes to it.
+                val downloadFolders = ended.texts().filter { it.isNotBlank() && !it.contains('\n') }
+                    .mapNotNull { text -> runCatching { Path.of(text) }.getOrNull()?.takeIf { it.isAbsolute && it.isDirectory() } }
+                assertEquals(1, downloadFolders.size, "The finished screen names one download folder: ${ended.texts()}")
+                val downloadFolder = downloadFolders.single()
+                assertTrue(downloadFolder.startsWith(temporaryProfileRoot), "The bot is placed inside the temporary profile: $downloadFolder")
+                val folder = downloadFolder.resolve(github.botName)
+                assertTrue(Files.isRegularFile(folder.resolve(BotDownloads.MARKER)), "The test bot is placed with its download marker in $folder")
                 val placedFiles: List<Path> = Files.walk(folder).use { paths -> paths.filter { Files.isRegularFile(it) && it.name != BotDownloads.MARKER }.collect(Collectors.toList()) }
                 val files: Map<String, ByteArray> = placedFiles.associate { folder.relativize(it).toString().replace(File.separatorChar, '/') to Files.readAllBytes(it) }
                 assertEquals(github.botFiles.keys, files.keys, "Exactly the catalog's files are placed")
@@ -140,7 +141,8 @@ class RumbleWindowTest {
         val screenshot = diagnostics.resolve("$name-failure.png")
         Files.deleteIfExists(screenshot)
         val botDirectory = Files.createDirectories(temporaryProfileRoot.resolve("bots"))
-        val closedPort = ServerSocket(0).use { it.localPort }
+        // Port 1 is reserved and never listened on, so a request sent there fails at once.
+        val closedPort = 1
         val properties = mapOf(
             GitHubAddresses.PROPERTY to github.address,
             "https.proxyHost" to "127.0.0.1", "https.proxyPort" to "$closedPort",
@@ -192,6 +194,8 @@ class RumbleWindowTest {
     private fun JsonObject.hasControl(name: String) = controls().any { it["name"]?.jsonPrimitive?.content == name }
 
     private fun JsonObject.isEnabled(name: String) = controls().single { it["name"]?.jsonPrimitive?.content == name }["enabled"] == JsonPrimitive(true)
+
+    private fun JsonObject.texts() = getValue("textComponents").jsonArray.map { it.jsonObject["text"]?.jsonPrimitive?.content.orEmpty() }
 
     private fun JsonObject.tableRows() = getValue("tables").jsonArray.map { it.jsonObject }
         .flatMap { table -> table.getValue("rows").jsonArray.map { row -> row.jsonArray.joinToString(" | ") { it.jsonPrimitive.content } } }

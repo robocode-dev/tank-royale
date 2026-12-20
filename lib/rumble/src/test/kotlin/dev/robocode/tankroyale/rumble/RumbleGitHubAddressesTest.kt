@@ -46,7 +46,21 @@ class RumbleGitHubAddressesTest {
         )
         assertEquals(GitHubAddresses.PUBLIC, GitHubAddresses.of("  "))
 
-        listOf("http://127.0.0.1:8123", "http://localhost:8123/", "http://[::1]:8123", "https://127.0.0.2:8123").forEach { base ->
+        // The setting itself: the clients built with their defaults follow the system property.
+        val before = System.getProperty(GitHubAddresses.PROPERTY)
+        try {
+            System.setProperty(GitHubAddresses.PROPERTY, "http://127.0.0.1:8123")
+            assertEquals("http://127.0.0.1:8123/api/user", HttpGitHubApi().request("GET", "/user", null, null).uri().toString())
+            assertEquals("http://127.0.0.1:8123/codeload/robocode-dev/rumble-bots-test/zip/$commit", GitHubCatalogSource(RumbleEnvironments.TEST).archiveUrl(commit).toString())
+            assertEquals("http://127.0.0.1:8123/raw/robocode-dev/rumble-data-test/main/engine.json", GitHubResultDataSource(RumbleEnvironments.TEST).fileUrl("engine.json").toString())
+            System.clearProperty(GitHubAddresses.PROPERTY)
+            assertEquals("https://api.github.com/user", HttpGitHubApi().request("GET", "/user", null, null).uri().toString())
+            assertEquals("https://codeload.github.com/robocode-dev/rumble-bots-test/zip/$commit", GitHubCatalogSource(RumbleEnvironments.TEST).archiveUrl(commit).toString())
+        } finally {
+            if (before == null) System.clearProperty(GitHubAddresses.PROPERTY) else System.setProperty(GitHubAddresses.PROPERTY, before)
+        }
+
+        listOf("http://127.0.0.1:8123", "http://127.0.0.1:8123/", "http://[::1]:8123", "https://127.0.0.2:8123").forEach { base ->
             val local = GitHubAddresses.of(base)
             assertTrue(local.local, base)
             val root = base.removeSuffix("/")
@@ -68,7 +82,7 @@ class RumbleGitHubAddressesTest {
     @Tag("Negative")
     fun testRCL177_UnitNegative_anyOtherAddressIsIgnoredWithAWarningAndNoTokenReachesALocalServer() {
         listOf(
-            "http://example.com:8123", "http://10.0.0.1:8123", "http://127.0.0.1.example.com", "ftp://127.0.0.1:8123",
+            "http://example.com:8123", "http://localhost:8123", "http://10.0.0.1:8123", "http://127.0.0.1.example.com", "ftp://127.0.0.1:8123",
             "http://127.0.0.1:8123/path", "http://user@127.0.0.1:8123", "http://127.0.0.1:8123?x=1", "not an address",
         ).forEach { value ->
             val (addresses, warning) = quietly { GitHubAddresses.of(value) }

@@ -6,10 +6,10 @@ import java.net.UnknownHostException
 
 /**
  * Where the Rumble reaches GitHub: its API, the raw repository files and the repository archives. The public GitHub
- * addresses are used unless the system property [PROPERTY] names a local test server, such as `http://127.0.0.1:8080`,
- * which then answers all three below `/api`, `/raw` and `/codeload`. Only a loopback address is accepted, so the setting
- * can never send a person's Rumble traffic to another machine; any other value is ignored and the public addresses are
- * used. A signed-in token is never sent to a test server.
+ * addresses are used unless the system property [PROPERTY] names a local test server by its literal loopback address,
+ * such as `http://127.0.0.1:8080`, which then answers all three below `/api`, `/raw` and `/codeload`. Only a literal
+ * loopback address is accepted, so the setting can never send a person's Rumble traffic to another machine; any other
+ * value is ignored and the public addresses are used. A signed-in token is never sent to a test server.
  */
 class GitHubAddresses private constructor(
     /** The API base, without a trailing slash. */
@@ -41,7 +41,7 @@ class GitHubAddresses private constructor(
             return GitHubAddresses("$base/api", "$base/raw", "$base/codeload", local = true)
         }
 
-        /** True for an http or https address without a path, user, query or fragment whose host is a loopback address. */
+        /** True for an http or https address without a path, user, query or fragment whose host is a literal loopback address. */
         private fun isLoopback(base: String): Boolean {
             val uri = try {
                 URI(base)
@@ -51,8 +51,7 @@ class GitHubAddresses private constructor(
             if (uri.scheme !in setOf("http", "https") || uri.rawUserInfo != null || uri.rawQuery != null || uri.rawFragment != null) return false
             if (!uri.rawPath.isNullOrEmpty()) return false
             val host = uri.host?.removePrefix("[")?.removeSuffix("]") ?: return false
-            // A name is never looked up: only a literal loopback address or localhost counts.
-            if (host.equals("localhost", ignoreCase = true)) return true
+            // Only a literal address counts, never a name such as localhost, which a hosts file could point elsewhere.
             if (!LITERAL.matches(host)) return false
             return try {
                 InetAddress.getByName(host).isLoopbackAddress

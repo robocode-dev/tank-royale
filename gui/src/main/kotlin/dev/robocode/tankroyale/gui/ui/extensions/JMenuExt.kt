@@ -8,7 +8,8 @@ import javax.swing.JMenuItem
 object JMenuExt {
 
     fun JMenu.addNewMenuItem(menuResourceName: String, event: Event<JMenuItem>): JMenuItem {
-        val menuItem = JMenuItem(MenuTitles.get(menuResourceName))
+        // The resource name is also the item's name, so tools and tests can find it whatever the language.
+        val menuItem = JMenuItem(MenuTitles.get(menuResourceName)).apply { name = menuResourceName }
         add(menuItem)
         menuItem.addActionListener { event(menuItem) }
         return menuItem
