@@ -98,4 +98,5 @@ Writing guidelines: be specific (technical detail, not concepts); show your work
 - [PDR-020 — Close Rumble Beta milestones with evidence of the delivered flows](PDR-020-rumble-beta-delivery-evidence.md) · `inferred` — The public Beta introduced the desktop Rumble menu while the campaign still carried an end-to-end Windows walkthrough and other criteria from its earlier delivery plan.
 - [ADR-061 — Preserve the official Bot API runtime baselines](ADR-061-bot-api-runtime-baselines.md) · `inferred` — Tank Royale keeps existing bots compatible with released Bot APIs.
 - [PDR-021 — Pin Cliewen validation to a numbered release tag](PDR-021-cliewen-release-tag.md) · `inferred` — Cliewen migration writes a numbered release tag for its reusable workflow.
+- [ADR-062 — Robocode 2 has a web-only user interface and reuses Tank Royale by choice](ADR-062-robocode-2-web-only-interface-and-reuse-by-choice.md) · `inferred` — Tank Royale 1.x promises that physics stay stable and released bots keep working, and its reference client is a Java Swing program.
 <!-- clue:index:end -->
