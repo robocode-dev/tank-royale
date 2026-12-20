@@ -3,14 +3,14 @@ id: VIS-001
 type: vision
 status: draft
 links: []
-title: Robocode Tank Royale 2.0
+title: Robocode 2
 provenance: inferred
 reversal-cost: low
 ---
 
-# Robocode Tank Royale 2.0
+# Robocode 2
 
-A player should be able to watch a tank lose, form a theory about why, change its program and test that theory in another battle. Tank Royale 2.0 aims to make that experiment easy to start in a browser and easy to repeat with code. Learners, teachers and competitors can work independently or invite an AI agent to help.
+A player should be able to watch a tank lose, form a theory about why, change its program and test that theory in another battle. Robocode 2 is the working name for the next generation of Robocode, building on Robocode Tank Royale. It aims to make that experiment easy to start in a browser and easy to repeat with code. Learners, teachers and competitors can work independently or invite an AI agent to help.
 
 ## What we have today
 
@@ -29,4 +29,4 @@ Success means a learner can recover from a failed launch, compare two strategies
 
 The [current platform boundary](decisions/ADR-023-robocode-tank-royale-platform-scope.md) places alternative clients and servers outside this repository. A primary browser experience raises a question about official ownership. Hosted execution also needs evidence that competing programs can run safely and fairly. This direction promises neither a public hosting service nor a particular AI vendor.
 
-AI-assisted development may change which languages are economical to maintain. Whether that outweighs migration and review costs is open for each component. The [Java reference for bot behaviour](decisions/ADR-004-java-reference-implementation.md) and [Swing reference client](decisions/ADR-021-java-swing-gui-reference-implementation.md) remain in force. The name 2.0 describes a proposed direction and sets no release date or requirement to rewrite the engine.
+AI-assisted development may change which languages are economical to maintain. Whether that outweighs migration and review costs is open for each component. The [Java reference for bot behaviour](decisions/ADR-004-java-reference-implementation.md) and [Swing reference client](decisions/ADR-021-java-swing-gui-reference-implementation.md) remain in force. The working name sets no release date or requirement to rewrite the engine.

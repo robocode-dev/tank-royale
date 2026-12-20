@@ -3,14 +3,14 @@ id: P-009
 type: plan
 status: draft
 links: [G-001, UC-006, AN-029, ARCH-004, CAP-001, CAP-006, CAP-021]
-title: Tank Royale 2.0 web-first battles and AI-first control
+title: Robocode 2 web-first battles and AI-first control
 ---
 
-# Tank Royale 2.0 web-first battles and AI-first control
+# Robocode 2 web-first battles and AI-first control
 
-A learner opens a browser, chooses opponents, watches a battle, understands a failed launch and can repeat the setup from a terminal or an agent. The campaign serves [learning and competition with existing bots and physics](../goals/G-001-programming-game-for-learning-and-competition.md). Web-first means testing that journey in the browser first. Local offline play, existing bots and Swing remain part of the compatibility checks. The [draft vision](../vision.md) describes the proposed direction.
+A learner opens a browser, chooses opponents, watches a battle, understands a failed launch and can repeat the setup from a terminal or an agent. The campaign serves [learning and competition with existing bots and physics](../goals/G-001-programming-game-for-learning-and-competition.md). Web-first means testing that journey in the browser first. Local offline play, existing bots and Swing remain part of the compatibility checks. The [draft vision](../vision.md) uses Robocode 2 as the working name for the next generation built on Robocode Tank Royale.
 
-## Revision for the 2.0 vision
+## Revision for the Robocode 2 vision
 
 The revised draft tests agent access during the first browser trial and adds a language comparison before committing to the public API implementation. Follow [a bot author checking an agent’s explanation](../use-cases/UC-006-repeat-a-battle-with-an-agent.md) across the milestones. Keep the existing API and physics compatibility checks independent of the chosen implementation language.
 
