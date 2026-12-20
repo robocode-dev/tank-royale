@@ -12,6 +12,8 @@ Use those controls to exercise New Battle with temporary copies of bundled bots.
 
 Keep the packaged server compatible with Clikt's interface bridge so the GUI can start its local server. The current R8 release invocation produces bytecode that fails JVM verification.
 
+Keep bot discovery separate from the Boot process so a directory scan cannot prevent the selected bots from starting.
+
 Keep bot copies, the profile, and diagnostics in temporary or build locations so the test leaves a contributor's normal profile unchanged.
 
-The repository has no vision document; this change proceeds without one and supports the goal of helping programmers learn by building bots that compete (G-001).
+This change was proposed before the repository had a vision document. It supports the goal of helping programmers learn by building bots that compete (G-001).

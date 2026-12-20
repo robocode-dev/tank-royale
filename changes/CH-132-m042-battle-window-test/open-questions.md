@@ -1,7 +1,7 @@
 ---
 id: CH-132-open-questions
 type: open-questions
-status: open
+status: resolved
 links: [CH-132]
 title: Open questions for local GUI battle automation
 ---
@@ -10,4 +10,4 @@ title: Open questions for local GUI battle automation
 
 ## Push the branch for hosted Linux testing
 
-May the `ch-132-m042-battle-window-test` branch be pushed to `origin` to run the hosted Linux workflow? This authorization would cover publishing this change branch for its test run; it would not authorize a pull request or a push to `main`.
+The maintainer authorized the branch push for commit `83835e808`. The [hosted Linux workflow](https://github.com/robocode-dev/tank-royale/actions/runs/50384258071) passed on that commit.

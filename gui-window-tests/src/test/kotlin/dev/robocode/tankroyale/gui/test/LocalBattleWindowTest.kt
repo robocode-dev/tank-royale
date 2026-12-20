@@ -80,6 +80,20 @@ class LocalBattleWindowTest {
                         dialog.control("battle.start")["enabled"] == kotlinx.serialization.json.JsonPrimitive(true)
                 }
 
+                gui.command("select bots.selected 0 1 2 3")
+                gui.command("activate bots.remove")
+                gui.awaitWindowState("Custom Start Battle disabled after removing all bots") { windows ->
+                    val dialog = windows.single { it.isBattleDialog() }
+                    dialog.listItems("bots.selected").isEmpty() &&
+                        dialog.control("battle.start")["enabled"] == kotlinx.serialization.json.JsonPrimitive(false)
+                }
+                gui.command("select bots.joined ${botIndices.joinToString(" ")}")
+                gui.command("activate bots.add")
+                gui.awaitWindowState("Custom Start Battle enabled after restoring the roster") { windows ->
+                    val dialog = windows.single { it.isBattleDialog() }
+                    dialog.listItems("bots.selected").size == 4 &&
+                        dialog.control("battle.start")["enabled"] == kotlinx.serialization.json.JsonPrimitive(true)
+                }
                 gui.command("activate battle.start")
                 val results = gui.awaitWindowState("completed battle results", Duration.ofSeconds(90)) { windows ->
                     windows.any { it["name"]?.jsonPrimitive?.content == "results_window" }
@@ -89,7 +103,9 @@ class LocalBattleWindowTest {
                     .getValue("rows").jsonArray.map { row -> row.jsonArray.map { it.jsonPrimitive.content } }
                 assertEquals(4, rows.size, "Results show all four participants")
                 assertEquals(setOf("Walls", "Spin Bot", "Corners", "Crazy"), rows.map { it[1].substringBefore(" 1.0") }.toSet())
-                assertEquals(setOf("1", "2", "3", "4"), rows.map { it[0] }.toSet())
+                val scores = rows.map { it[3].toDouble() }
+                val expectedRanks = scores.map { score -> 1 + scores.count { it > score } }
+                assertEquals(expectedRanks, rows.map { it[0].toInt() }, "Equal total scores share a rank")
 
                 gui.command("activate menu.battle")
                 gui.awaitWindowState("Start Battle menu item") { windows ->

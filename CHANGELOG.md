@@ -9,6 +9,7 @@
 ### 🐞 Bug Fixes
 
 - GUI: Fixed the packaged local server failing JVM verification when started from the desktop app, so local battles can start.
+- GUI: Fixed Boot sometimes doing nothing while New Battle was still scanning bot directories.
 - Bot API (TypeScript): The time left of a turn now counts the time already used in microseconds. It counted milliseconds as microseconds, so it reported almost the whole turn as left.
 - Bot API (TypeScript): Fixed bots sometimes skipping the first turn of a round.
 
