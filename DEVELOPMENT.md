@@ -103,7 +103,7 @@ The first build downloads Gradle and all dependencies automatically.
 
 ### GUI CLI and window tests
 
-The [GUI CLI](gui-cli/README.md) starts the desktop application with a temporary profile. The [window tests](gui-window-tests/README.md) use it to check the About dialog and run a short local battle. Run the commands below from the repository root.
+The [GUI CLI](gui-cli/README.md) starts the desktop application with a temporary profile. The [window tests](gui-window-tests/README.md) use it to check the About dialog, run a short local battle, and download a Rumble bot and start and stop a contribution session against a local stand-in for GitHub. Run the commands below from the repository root.
 
 Install the Java and .NET SDKs and Python with venv from the [prerequisites](#prerequisites). Gradle uses JDK 11 to compile and JDK 17 for the test JVM. The hosted Linux job runs Gradle itself on JDK 21. The GUI build also packages the Bot APIs, so it needs .NET 8 and Python even when you're only working on Swing. Gradle downloads Node.js for the TypeScript build.
 
@@ -174,6 +174,7 @@ These environment variables and Java system properties change how the programs b
 |---|---|---|
 | `RUMBLE_ENVIRONMENT` (variable) | the desktop program and the `rumble` command line | Names the Rumble to use: `public` (the default when it is not set) or `test`, the development Rumble. The command line's `-e` option overrides it. An unknown name is reported, never replaced. Use `test` for every trial that signs in, submits a bot or sends results. |
 | `rumble.jar` (system property) | the desktop program | The full path of a locally built session program (`rumble-cli/build/libs/robocode-tankroyale-rumble-cli-<version>.jar`, from `./gradlew :rumble-cli:fatJar`). The desktop program then uses that jar for contribution sessions and fetches nothing. Without it, the desktop program fetches the released session program of its own version. |
+| `rumble.github` (system property) | the desktop program and the `rumble` command line | A local test server, such as `http://127.0.0.1:8080`, that then answers the Rumble's requests to GitHub's API below `/api`, to repository files below `/raw` and to repository archives below `/codeload`. Only a loopback address is accepted; any other value is ignored with a warning. A signed-in token is never sent to it. The window tests use it to run the Rumble screens without the network. |
 | `ROBOCODE_DEBUG` (variable) | the Bot APIs (Java, .NET, Python, TypeScript) | `true` or `false` overrides whether a bot tells the server in its handshake that a debugger is attached. The server takes it as information only. Without it the Bot API detects a debugger itself. |
 | `ROBOCODE_TURN_TIMING_DIAGNOSTICS` (variable) | bots started by the Battle Runner | Set to `true` by the Battle Runner for the bots it starts when its turn timing diagnostics are on; the team message stress sample bots read it. |
 | `rumble.live` (system property) | `./gradlew :lib:rumble:test` and `./gradlew rumbleFixtureCheck` | `-Drumble.live=true` runs the Rumble library's live test, which reads the public Rumble, and `-Drumble.live.send=true` sends one real result batch to the test Rumble with your saved sign-in; the fixture check refuses to start with it, because it never runs a live check. |

@@ -77,6 +77,7 @@ class RumbleDownloadDialog private constructor(environmentName: String, controll
     private val controller: DownloadController = controllerFor(this)
 
     init {
+        name = "rumble_download_dialog"
         title = text("rumble.download.title", title, environmentName)
         contentPane.add(scroll, BorderLayout.CENTER)
         contentPane.add(actions, BorderLayout.SOUTH)
@@ -332,7 +333,7 @@ class RumbleDownloadDialog private constructor(environmentName: String, controll
 
     private fun wrapped(text: String, bold: Boolean = false) = wrappedText(text, bold)
 
-    private fun button(key: String, action: () -> Unit) = JButton(text(key)).apply { addActionListener { action() } }
+    private fun button(key: String, action: () -> Unit) = JButton(text(key)).apply { name = key; addActionListener { action() } }
 
     companion object {
         /** Opens the screen for the environment the variable names. It needs no sign-in, and it never waits for the network. */

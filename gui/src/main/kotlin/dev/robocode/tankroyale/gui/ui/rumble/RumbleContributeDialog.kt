@@ -75,6 +75,7 @@ class RumbleContributeDialog(environmentName: String, private val controller: Co
     private var startButton: JButton? = null
 
     init {
+        name = "rumble_contribute_dialog"
         title = text("rumble.download.title", title, environmentName)
         isModal = false
         contentPane.add(scroll, BorderLayout.CENTER)
@@ -491,5 +492,5 @@ class RumbleContributeDialog(environmentName: String, private val controller: Co
 
     private fun wrapped(text: String, bold: Boolean = false) = wrappedText(text, bold)
 
-    private fun button(key: String, action: () -> Unit) = JButton(text(key)).apply { addActionListener { action() } }
+    private fun button(key: String, action: () -> Unit) = JButton(text(key)).apply { name = key; addActionListener { action() } }
 }

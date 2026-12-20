@@ -14,6 +14,11 @@ dependencies {
     testRuntimeOnly(testLibs.junit.engine)
     testRuntimeOnly(testLibs.junit.platform.launcher)
     testImplementation(libs.kotlinx.serialization.json)
+    // The Rumble journeys build their catalog and the test session program from the library's own types, so the fixtures
+    // follow the real formats.
+    testImplementation(project(":lib:rumble"))
+    testImplementation(project(":lib:bot-project"))
+    testImplementation(project(":lib:common"))
 }
 
 tasks.test {
