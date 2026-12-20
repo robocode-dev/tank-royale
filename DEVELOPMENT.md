@@ -166,6 +166,8 @@ Run `xvfb-run -a ./gradlew build` for the regular build in the container. The GU
 
 The [GUI window test workflow](.github/workflows/gui-window-test.yml) runs the whole window suite once on hosted Ubuntu under Xvfb for every pull request to main and every push to main. Its job is named `GUI window tests`. The run summary lists each test with its result and the seconds of the test step alone, which the suite keeps within five minutes; building the GUI and the sample bots before it is not counted. When a test fails, the `gui-window-test-diagnostics` artifact holds the screenshot, the session logs and the Gradle test report. Start the workflow by hand with `check-diagnostics` ticked to make the About test fail on purpose and check that these diagnostics appear.
 
+The job is not a required check. Before it is recommended as one for pull requests to main, ten consecutive runs of the job on pull requests or main must pass without a retry, each with a test step within the five-minute budget; a failure without a related code change resets the count and is investigated first.
+
 To reproduce a failed run, download the artifact from the run page and read the failure message in the test report first: it names the diagnostics folder and, for the Rumble tests, the requests the local GitHub stand-in received. Then check out the run's commit and run the same command on Ubuntu or WSL2, or `.\gradlew.bat :gui-window-tests:windowTest` on a Windows desktop. Add `--tests "*RumbleWindowTest"` or another class name to run one test class.
 
 ```bash
