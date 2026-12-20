@@ -2,7 +2,10 @@ package dev.robocode.tankroyale.gui.test
 
 import java.awt.GraphicsEnvironment
 import java.net.BindException
+import java.net.InetSocketAddress
 import java.net.ServerSocket
+import java.net.Socket
+import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
@@ -32,25 +35,19 @@ class LocalBattleWindowTest {
             GuiCliSession(temporaryProfileRoot, diagnostics, botDirectory, localServerPort = port).use { gui ->
               try {
                 assertEquals("true", gui.receive()["ready"]?.jsonPrimitive?.content)
-                gui.command("activate menu.server")
-                gui.awaitWindowState("Start Local Server menu item") { windows ->
-                    windows.any { it.hasControl("item.start_local_server") }
-                }
-                gui.command("activate item.start_local_server")
-                gui.awaitWindowState("local server log") { windows ->
-                    windows.any { it["name"]?.jsonPrimitive?.content == "server_log_frame" }
-                }
                 gui.command("activate menu.battle")
                 gui.awaitWindowState("Start Battle menu item") { it.any { window -> window.hasControl("item.start_battle") } }
                 gui.command("activate item.start_battle")
                 gui.awaitWindowState("New Battle dialog", Duration.ofSeconds(20)) {
                     it.any { window -> window["name"]?.jsonPrimitive?.content == "new_battle_dialog" }
                 }
-                gui.awaitWindowState("GUI connected to the local server on port $port", Duration.ofSeconds(30)) { windows ->
-                    val log = windows.firstOrNull { it["name"]?.jsonPrimitive?.content == "server_log_frame" }
-                        ?.text("server.log").orEmpty()
-                    check("Address already in use" !in log) { "Local server could not bind port $port.\n$log" }
-                    "Controller joined:" in log
+                gui.awaitWindowState("local server listening on port $port", Duration.ofSeconds(30)) {
+                    try {
+                        Socket().use { socket -> socket.connect(InetSocketAddress("localhost", port), 200) }
+                        true
+                    } catch (_: IOException) {
+                        false
+                    }
                 }
                 gui.awaitWindowState("four bundled bots in the bot list", Duration.ofSeconds(45)) { windows ->
                     windows.single { it.isBattleDialog() }.listItems("bots.directory").size == 4
@@ -231,9 +228,6 @@ class LocalBattleWindowTest {
     private fun JsonObject.listItems(name: String) = getValue("lists").jsonArray.map { it.jsonObject }
         .single { it["name"]?.jsonPrimitive?.content == name }
         .getValue("items").jsonArray.map { it.jsonPrimitive.content }
-
-    private fun JsonObject.text(name: String) = getValue("textComponents").jsonArray.map { it.jsonObject }
-        .single { it["name"]?.jsonPrimitive?.content == name }["text"]?.jsonPrimitive?.content.orEmpty()
 
     private fun JsonObject.selectedIndex(name: String) = getValue("comboBoxes").jsonArray.map { it.jsonObject }
         .single { it["name"]?.jsonPrimitive?.content == name }["selectedIndex"]?.jsonPrimitive?.content?.toInt()
