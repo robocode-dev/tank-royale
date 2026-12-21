@@ -1,4 +1,6 @@
-## [Unreleased]
+## [1.7.0] - 2026-12-21 - A longer first turn for slow-starting bots
+
+A bot's first turn of a round often takes much longer than the turns after it, because the bot is still warming up, and a bot that missed the deadline lost that turn. The first turn now has its own, longer deadline, the first-turn timeout, so slow starters keep their first turn while the pace of every other turn stays the same. You do not have to change your bot, and you can tune the timeout in the rules setup. This release also fixes a TypeScript Bot API that could make bots skip their first turn, and Boot doing nothing while New Battle was still scanning bot directories.
 
 ### ✨ Features
 
@@ -8,14 +10,13 @@
 
 ### 🐞 Bug Fixes
 
-- GUI: Fixed the packaged local server failing JVM verification when started from the desktop app, so local battles can start.
 - GUI: Fixed Boot sometimes doing nothing while New Battle was still scanning bot directories.
 - Bot API (TypeScript): The time left of a turn now counts the time already used in microseconds. It counted milliseconds as microseconds, so it reported almost the whole turn as left.
 - Bot API (TypeScript): Fixed bots sometimes skipping the first turn of a round.
 
 ### 🔧 Changes
 
-- Rumble: The longer first turn can change battle outcomes, so it starts a new behavior version, and the current Rumble ranking uses only results from battles played with it.
+- Rumble: The longer first turn can change battle outcomes, so it starts a new behavior version. The Rumble keeps ranking on the previous behavior version until it moves to the new one, which will be announced before it happens.
 
 ## [1.6.0] - 2026-12-06 - Classic Robocode robots and reliable team messages
 
