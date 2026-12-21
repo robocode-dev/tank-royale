@@ -315,6 +315,11 @@ claims:
       state: reserved
       prefix: ADR
       component: "63"
+    - id: ADR-064
+      kind: numeric
+      state: reserved
+      prefix: ADR
+      component: "64"
     - id: AN-001
       kind: numeric
       state: reserved
@@ -5276,11 +5281,11 @@ high-water:
       state: reserved
       prefix: CAP
       component: "25"
-    - id: CH-138
+    - id: CH-139
       kind: numeric
       state: reserved
       prefix: CH
-      component: "138"
+      component: "139"
     - id: CRB-006
       kind: numeric
       state: reserved
