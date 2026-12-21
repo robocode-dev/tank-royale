@@ -151,6 +151,19 @@ This assembles and runs `java -jar <jar> --version` against each of the five exe
 - If the command **succeeds**: print `"✅ Executable jars verified: booter, server, recorder, gui, rumble-cli all run --version successfully"`.
 - If the command **fails**: print `"❌ ERROR: One or more executable jars failed to run. See Gradle output above for which module failed."` and **STOP**.
 
+### 1.8 — Run the desktop window tests against the released GUI jar
+
+`--version` does not start the application, so 1.7 cannot see a GUI that R8 has broken at run time. Run the same window tests that run on every pull request, but against the final R8-shrunk GUI jar that is released. They open the real window, boot four bots from New Battle on the packaged server and run a battle, and run the About and Rumble journeys. They need a signed-in graphical desktop session, so they cannot run in `create-release` on GitHub, which is why they are a local step:
+```
+./gradlew :gui-window-tests:releaseWindowTest
+```
+
+The output names the jar under test (`GUI under test: ...`); it must be `gui/build/libs/robocode-tankroyale-gui-X.Y.Z.jar`, not the `-all.jar`.
+
+- If the command **succeeds**: print `"✅ Released GUI jar verified: window opens, bots boot and a battle runs"`.
+- If the command **fails**: print `"❌ ERROR: The released GUI jar failed the window tests. See gui-window-tests/build/window-test-diagnostics-release/ and the test report."` and **STOP**.
+- If no graphical display is available, do not skip it silently: tell the maintainer, who runs it on a desktop or accepts the release without it.
+
 ---
 
 ## Phase 2 — Validate Credentials
