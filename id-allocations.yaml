@@ -1665,6 +1665,11 @@ claims:
       state: reserved
       prefix: CH
       component: "136"
+    - id: CH-137
+      kind: numeric
+      state: reserved
+      prefix: CH
+      component: "137"
     - id: CRB-001
       kind: numeric
       state: reserved
@@ -5301,11 +5306,11 @@ high-water:
       state: reserved
       prefix: LOG
       component: "1"
-    - id: M-053
+    - id: M-055
       kind: numeric
       state: reserved
       prefix: M
-      component: "53"
+      component: "55"
     - id: OQ-009
       kind: numeric
       state: reserved
