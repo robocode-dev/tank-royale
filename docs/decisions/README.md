@@ -100,4 +100,5 @@ Writing guidelines: be specific (technical detail, not concepts); show your work
 - [PDR-021 — Pin Cliewen validation to a numbered release tag](PDR-021-cliewen-release-tag.md) · `inferred` — Cliewen migration writes a numbered release tag for its reusable workflow.
 - [ADR-062 — Robocode 2 has a web-only user interface and reuses Tank Royale by choice](ADR-062-robocode-2-web-only-interface-and-reuse-by-choice.md) · `inferred` — Tank Royale 1.x promises that physics stay stable and released bots keep working, and its reference client is a Java Swing program.
 - [ADR-063 — Robocode 2 lives in its own repository](ADR-063-robocode-2-lives-in-its-own-repository.md) · `inferred` — The decision on the web-only interface and reuse by choice frees Robocode 2 from Tank Royale's contracts, while Tank Royale 1.x keeps its promise that physics stay stable and released bots keep…
+- [ADR-064 — Robocode 2 renders battles in 3D with a general-purpose engine](ADR-064-robocode-2-renders-battles-in-3d.md) · `inferred` — Tank Royale shows a battle in one 2D view from above.
 <!-- clue:index:end -->
