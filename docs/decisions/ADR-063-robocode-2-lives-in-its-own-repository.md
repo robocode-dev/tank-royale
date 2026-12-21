@@ -16,7 +16,7 @@ The [decision on the web-only interface and reuse by choice](ADR-062-robocode-2-
 
 ## Decision
 
-Robocode 2 lives in its own repository. Its name is chosen when the repository is created.
+Robocode 2 lives in its own repository, named `robocode-2`.
 
 This repository remains the home of Tank Royale 1.x. The limit to web user interfaces applies to Robocode 2 only, and Tank Royale 1.x keeps the [Swing reference client](ADR-021-java-swing-gui-reference-implementation.md). The platform scope decision stands unchanged.
 
