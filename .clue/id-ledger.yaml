@@ -2097,6 +2097,7 @@ events:
     - {id: CH-138, kind: numeric, state: reserved, prefix: CH, component: "138"}
     - {id: ADR-063, kind: numeric, state: reserved, prefix: ADR, component: "63"}
     - {id: CH-138, kind: numeric, state: live, prefix: CH, component: "138"}
+    - {id: ADR-063, kind: numeric, state: live, prefix: ADR, component: "63"}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}
