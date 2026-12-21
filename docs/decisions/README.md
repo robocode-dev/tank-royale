@@ -99,4 +99,5 @@ Writing guidelines: be specific (technical detail, not concepts); show your work
 - [ADR-061 — Preserve the official Bot API runtime baselines](ADR-061-bot-api-runtime-baselines.md) · `inferred` — Tank Royale keeps existing bots compatible with released Bot APIs.
 - [PDR-021 — Pin Cliewen validation to a numbered release tag](PDR-021-cliewen-release-tag.md) · `inferred` — Cliewen migration writes a numbered release tag for its reusable workflow.
 - [ADR-062 — Robocode 2 has a web-only user interface and reuses Tank Royale by choice](ADR-062-robocode-2-web-only-interface-and-reuse-by-choice.md) · `inferred` — Tank Royale 1.x promises that physics stay stable and released bots keep working, and its reference client is a Java Swing program.
+- [ADR-063 — Robocode 2 lives in its own repository](ADR-063-robocode-2-lives-in-its-own-repository.md) · `inferred` — The decision on the web-only interface and reuse by choice frees Robocode 2 from Tank Royale's contracts, while Tank Royale 1.x keeps its promise that physics stay stable and released bots keep…
 <!-- clue:index:end -->
