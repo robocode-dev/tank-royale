@@ -29,6 +29,8 @@ class EventQueue:
         self.events_lock = Lock()
         self.current_top_event: None | BotEvent= None
         self.current_top_event_priority = float('-inf')
+        # The newest turn whose events are dispatched, also by a handler that waited for it
+        self.dispatched_turn_number = 0
 
     def clear(self) -> None:
         """Clears all events in the queue and custom event conditions."""
@@ -133,6 +135,8 @@ class EventQueue:
         """
         #        dumpEvents(turn_number); // for debugging purposes
 
+        self.dispatched_turn_number = turn_number
+
         self.remove_old_events(turn_number)
         if evaluate_custom_events:
             self.add_custom_events()
@@ -145,7 +149,7 @@ class EventQueue:
             current_event = self.peek_next_event()
             if current_event is None:
                 break
-            if current_event.turn_number > turn_number:
+            if current_event.turn_number > self.dispatched_turn_number:
                 break
             if self.get_priority(current_event) < self.current_top_event_priority:
                 break
@@ -172,7 +176,7 @@ class EventQueue:
             self.remove_next_event()  # Remove only after we've decided to dispatch
 
             try:
-                self.dispatch(current_event, turn_number)
+                self.dispatch(current_event, self.dispatched_turn_number)
             except ThreadInterruptedException:
                 pass  # The handler was interrupted, and the event that interrupted it is still in the queue
             finally:

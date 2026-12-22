@@ -19,6 +19,7 @@ export class EventQueue {
   private readonly interruption: EventInterruption;
   private currentTopEvent: BotEvent | null = null;
   private currentTopEventPriority = Number.NEGATIVE_INFINITY;
+  private dispatchedTurnNumber = 0; // the newest turn whose events are dispatched, also by a handler that waited for it
 
   constructor(priorities: EventPriorities, interruption: EventInterruption) {
     this.priorities = priorities;
@@ -66,6 +67,8 @@ export class EventQueue {
   }
 
   dispatchEvents(turnNumber: number, handlers: BotEventHandlers, evaluateCustomEvents = true): void {
+    this.dispatchedTurnNumber = turnNumber;
+
     this.removeOldEvents(turnNumber);
     if (evaluateCustomEvents) {
       this.addCustomEvents(turnNumber);
@@ -77,7 +80,7 @@ export class EventQueue {
     let currentEvent: BotEvent | undefined;
     while (
       (currentEvent = this.events[0]) !== undefined &&
-      currentEvent.turnNumber <= turnNumber &&
+      currentEvent.turnNumber <= this.dispatchedTurnNumber &&
       this.getPriority(currentEvent) >= this.currentTopEventPriority
     ) {
       if (this.getPriority(currentEvent) === this.currentTopEventPriority) {

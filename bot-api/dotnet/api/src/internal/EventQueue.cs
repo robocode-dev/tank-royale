@@ -37,6 +37,7 @@ sealed class EventQueue : IComparer<BotEvent>
 
     private BotEvent _currentTopEvent;
     private int _currentTopEventPriority;
+    private int _dispatchedTurnNumber; // the newest turn whose events are dispatched, also by a handler that waited for it
 
     /// <summary>
     /// Constructs an EventQueue with the specified bot internals and event handlers.
@@ -172,6 +173,8 @@ sealed class EventQueue : IComparer<BotEvent>
     {
 //        DumpEvents(); // for debugging purposes
 
+        _dispatchedTurnNumber = turnNumber;
+
         RemoveOldEvents(turnNumber);
         if (evaluateCustomEvents)
         {
@@ -188,7 +191,7 @@ sealed class EventQueue : IComparer<BotEvent>
 
         BotEvent currentEvent;
         while ((currentEvent = PeekNextEvent()) != null
-               && currentEvent.TurnNumber <= turnNumber
+               && currentEvent.TurnNumber <= _dispatchedTurnNumber
                && GetPriority(currentEvent) >= _currentTopEventPriority)
         {
             if (GetPriority(currentEvent) == _currentTopEventPriority)
@@ -216,7 +219,7 @@ sealed class EventQueue : IComparer<BotEvent>
 
             try
             {
-                Dispatch(currentEvent, turnNumber);
+                Dispatch(currentEvent, _dispatchedTurnNumber);
             }
             catch (ThreadInterruptedException)
             {

@@ -4,6 +4,7 @@
 
 - Bot API (Java, .NET, Python, TypeScript): An event handler that has called `setInterruptible(true)` now restarts when another event of the same priority occurs, as documented and as in Classic Robocode. The handler almost always ran to its end instead. If your bot makes a handler interruptible, the code after a blocking call in it can now be skipped.
 - Bot API (Java, .NET, Python, TypeScript): `rescan()` in `onScannedBot` now restarts the handler when the bot is scanned again. Called anywhere else, it no longer makes the next `onScannedBot` interruptible.
+- Bot API (Java, .NET, Python, TypeScript): An event that waits for a handler is now handled as soon as that handler ends, as in Classic Robocode. If the event came during a blocking call in the handler, it used to wait for the bot's next blocking call, and your `run()` method could continue before the event was handled.
 - Bot API (TypeScript): An event no longer starts a handler inside a running handler of the same or a higher priority. It waits until that handler has ended, as in the other Bot APIs.
 - Bot API (TypeScript): `clearEvents()` no longer removes the bot's custom events.
 

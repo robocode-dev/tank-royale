@@ -104,6 +104,7 @@ tasks {
         args = listOf("run", "test")
         inputs.dir("src")
         inputs.dir("test")
+        inputs.dir("../tests/shared")
         inputs.file("tsconfig.json")
         inputs.file("package.json")
     }

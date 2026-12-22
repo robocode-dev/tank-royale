@@ -34,6 +34,7 @@ final class EventQueue {
 
     private BotEvent currentTopEvent;
     private int currentTopEventPriority;
+    private int dispatchedTurnNumber; // the newest turn whose events are dispatched, also by a handler that waited for it
 
     /**
      * Constructs an EventQueue with the specified bot internals and event handlers.
@@ -161,6 +162,8 @@ final class EventQueue {
      * method with no next tick available.
      */
     void dispatchEvents(int turnNumber, boolean evaluateCustomEvents) {
+        dispatchedTurnNumber = turnNumber;
+
         removeOldEvents(turnNumber);
         if (evaluateCustomEvents) {
             addCustomEvents();
@@ -171,7 +174,7 @@ final class EventQueue {
 
         BotEvent currentEvent;
         while ((currentEvent = peekNextEvent()) != null
-                && currentEvent.getTurnNumber() <= turnNumber
+                && currentEvent.getTurnNumber() <= dispatchedTurnNumber
                 && getPriority(currentEvent) >= currentTopEventPriority) {
 
             if (getPriority(currentEvent) == currentTopEventPriority) {
@@ -192,7 +195,7 @@ final class EventQueue {
             removeNextEvent();
 
             try {
-                dispatch(currentEvent, turnNumber);
+                dispatch(currentEvent, dispatchedTurnNumber);
             } catch (ThreadInterruptedException ignore) {
                 // The handler was interrupted, and the event that interrupted it is still in the queue
             } finally {

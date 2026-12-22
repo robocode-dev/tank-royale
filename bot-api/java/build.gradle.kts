@@ -66,6 +66,7 @@ tasks {
     test {
         useJUnitPlatform()
         failFast = true
+        inputs.dir("../tests/shared") // the shared scenarios are read from here, so a change in them must rerun the tests
 //        testLogging.showStandardStreams = true
     }
 
