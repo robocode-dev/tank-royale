@@ -13,11 +13,11 @@ supersedes: [ADR-062, ADR-063]
 
 ## Context
 
-The WebSocket protocol was designed so that anyone can write a user interface for Tank Royale, and the [Swing client](ADR-021-java-swing-gui-reference-implementation.md) is a reference implementation and not a privileged one. A web client can show battles in ways Swing cannot easily match, and it can reach a server on another machine. A separate next-generation product would give a solo maintainer two platforms to support, although a new client needs no break with existing bots, the physics or the protocol.
+The WebSocket protocol was designed so that anyone can write a user interface for Tank Royale, and the [Swing client](ADR-021-java-swing-gui-reference-implementation.md) is a reference implementation and not a privileged one. A web client can show battles in ways Swing cannot easily match, and it can reach a server on another machine. A new client needs no break with existing bots, the physics or the protocol.
 
 ## Decision
 
-Tank Royale gets an official web client, written in TypeScript as a single-page application. It lives in this repository as its own module and is built to static files. There is no separate Robocode 2 product or repository.
+Tank Royale gets an official web client, written in TypeScript as a single-page application. It lives in this repository as its own module and is built to static files.
 
 The web client connects directly to a server as an observer and controller, over the [same protocol](../capabilities/CAP-006-protocol/README.md) and with the same rights as the Swing client. It does not depend on the Swing client. It starts as a battle view and is meant to grow until it covers what the Swing client does, or more. It may arrange those tasks differently and does not copy the Swing dialogs.
 

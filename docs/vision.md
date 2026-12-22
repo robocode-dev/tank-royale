@@ -29,7 +29,7 @@ Success means a learner can recover from a failed launch, compare two strategies
 
 ## Out of scope
 
-There is no separate Robocode 2 product. The vision promises neither a public hosting service nor a particular AI vendor, and it does not call for rewriting the server.
+The vision promises neither a public hosting service nor a particular AI vendor, and it does not call for rewriting the server.
 
 ## What remains open
 
