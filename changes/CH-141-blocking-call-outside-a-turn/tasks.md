@@ -13,4 +13,4 @@ title: Let a blocking call outside a turn end no more than its handler
 - [x] Let a Python bot stop when the connection is closed or cut off (EVH-004).
 - [x] Port the repair to TypeScript (EVH-004).
 - [x] Correct the event-handling description, the test registry and the changelog.
-- [ ] Run every Bot API's tests, the full build, and battles in all four languages.
+- [x] Run every Bot API's tests, the full build, and battles in all four languages.
