@@ -102,8 +102,8 @@
       "properties": {
         "action": {
           "type": "string",
-          "enum": ["addEvent", "dispatchEvents", "onEvent", "setInterruptible"],
-          "description": "The operation to perform. onEvent makes the handler of the next event of eventType run the nested steps once; setInterruptible is for use inside them."
+          "enum": ["addEvent", "dispatchEvents", "onEvent", "setInterruptible", "rescan", "setPriority"],
+          "description": "The operation to perform. onEvent makes the handler of the next event of eventType run the nested steps once; setInterruptible is for use inside them. rescan runs the nested steps as the turn the bot takes during a rescan. setPriority applies to this scenario only."
         },
         "eventType": {
           "type": "string",
@@ -126,9 +126,13 @@
           "type": "boolean",
           "description": "Argument passed to setInterruptible."
         },
+        "priority": {
+          "type": "integer",
+          "description": "Priority that setPriority gives eventType."
+        },
         "steps": {
           "type": "array",
-          "description": "For onEvent: the steps the handler runs, as a handler that makes a blocking call would.",
+          "description": "For onEvent: the steps the handler runs, as a handler that makes a blocking call would. For rescan: the steps that run while the rescan waits for the next turn.",
           "items": { "$ref": "#/$defs/step" }
         }
       }

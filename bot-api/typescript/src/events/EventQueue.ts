@@ -132,6 +132,11 @@ export class EventQueue {
     this.currentEventInterruptible = interruptible;
   }
 
+  runInterruptibleBy(eventType: string, action: () => void): void {
+    this.interruption.setInterruptible(eventType, true);
+    action();
+  }
+
   getEvents(): readonly BotEvent[] {
     return this.events;
   }

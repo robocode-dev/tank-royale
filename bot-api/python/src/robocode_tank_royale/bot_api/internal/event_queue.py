@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, List, Sequence, Optional
+from typing import TYPE_CHECKING, Callable, List, Sequence, Optional, Type
 from collections import deque
 from threading import Lock
 
@@ -63,6 +63,10 @@ class EventQueue:
         if current_event is None:
             return  # not inside an event handler; there is no current event to mark as interruptible
         EventInterruption.set_interruptible(type(current_event), interruptible)
+
+    def run_interruptible_by(self, event_class: Type[BotEvent], action: Callable[[], None]) -> None:
+        EventInterruption.set_interruptible(event_class, True)
+        action()
 
     def is_current_event_interruptible(self) -> bool:
         """Checks if the current event can be interrupted by new events with higher priority.

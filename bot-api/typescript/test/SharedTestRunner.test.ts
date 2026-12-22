@@ -33,6 +33,7 @@ interface Step {
   atTurn?: number;
   interruptible?: boolean;
   steps?: Step[];
+  priority?: number;
 }
 
 interface ExpectAfter {
@@ -312,6 +313,7 @@ function createEventAt(name: string, turn: number, sequence: number): Events.Bot
     case "DeathEvent":       return new Events.DeathEvent(turn);
     case "ScannedBotEvent":  return new Events.ScannedBotEvent(turn, 0, 0, 0, 0, 0, 0, 0);
     case "SkippedTurnEvent": return new Events.SkippedTurnEvent(turn);
+    case "HitWallEvent":     return new Events.HitWallEvent(turn);
     case "BotDeathEvent":    return new Events.BotDeathEvent(turn, 0);
     case "TeamMessageEvent": return new Events.TeamMessageEvent(turn, String(sequence), 0);
     case "TickEvent":        return new TickEvent(turn, 0, null as any, [], []);
@@ -350,6 +352,12 @@ function executeScenario(testCase: TestCase): void {
           break;
         case 'setInterruptible':
           queue.setCurrentEventInterruptible(step.interruptible!);
+          break;
+        case 'rescan':
+          queue.runInterruptibleBy("ScannedBotEvent", () => runSteps(step.steps!));
+          break;
+        case 'setPriority':
+          priorities.setPriority(step.eventType!, step.priority!);
           break;
         case 'onEvent':
           onNext.set(step.eventType!, () => runSteps(step.steps!));

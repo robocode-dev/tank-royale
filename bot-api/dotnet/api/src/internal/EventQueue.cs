@@ -98,6 +98,12 @@ sealed class EventQueue : IComparer<BotEvent>
         EventInterruption.SetInterruptible(currentEvent.GetType(), interruptible);
     }
 
+    internal void RunInterruptibleBy(Type eventType, Action action)
+    {
+        EventInterruption.SetInterruptible(eventType, true);
+        action();
+    }
+
     private bool IsCurrentEventInterruptible => EventInterruption.IsInterruptible(_currentTopEvent.GetType());
 
     /// <summary>

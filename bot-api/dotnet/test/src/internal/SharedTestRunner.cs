@@ -293,6 +293,7 @@ public class SharedTestRunner
         "DeathEvent"       => new DeathEvent(turnNumber),
         "ScannedBotEvent"  => new ScannedBotEvent(turnNumber, 0, 0, 0, 0, 0, 0, 0),
         "SkippedTurnEvent" => new SkippedTurnEvent(turnNumber),
+        "HitWallEvent"     => new HitWallEvent(turnNumber),
         "BotDeathEvent"    => new BotDeathEvent(turnNumber, 0),
         "TeamMessageEvent" => new TeamMessageEvent(turnNumber, sequence.ToString(), 0),
         "TickEvent" => new TickEvent(turnNumber, 0, null, new List<BulletState>(), new List<BotEvent>()),
@@ -379,7 +380,16 @@ public class SharedTestRunner
         var queue = new EventQueue(internals, internals.BotEventHandlers);
 
         var sequence = 0;
-        RunSteps(testCase.Steps, queue, botStub, () => sequence++);
+        var originalPriorities = new Dictionary<Type, int>();
+        try
+        {
+            RunSteps(testCase.Steps, queue, botStub, () => sequence++, originalPriorities);
+        }
+        finally
+        {
+            foreach (var (eventType, priority) in originalPriorities)
+                EventPriorities.SetPriority(eventType, priority);
+        }
 
         if (testCase.ExpectAfter.TryGetValue("dispatchOrder", out var dispatchOrderRaw))
         {
@@ -408,8 +418,13 @@ public class SharedTestRunner
         }
     }
 
-    private void RunSteps(IEnumerable<Dictionary<string, object>> steps, EventQueue queue, ScenarioBotStub botStub, Func<int> nextSequence)
+    private void RunSteps(IEnumerable<Dictionary<string, object>> steps, EventQueue queue, ScenarioBotStub botStub, Func<int> nextSequence,
+        Dictionary<Type, int> originalPriorities)
     {
+        void RunNested(Dictionary<string, object> step) => RunSteps(
+            ((Newtonsoft.Json.Linq.JArray)step["steps"]).ToObject<List<Dictionary<string, object>>>(),
+            queue, botStub, nextSequence, originalPriorities);
+
         foreach (var step in steps)
         {
             var action = (string)step["action"];
@@ -429,8 +444,15 @@ public class SharedTestRunner
                     queue.SetCurrentEventInterruptible((bool)step["interruptible"]);
                     break;
                 case "onEvent":
-                    var nested = ((Newtonsoft.Json.Linq.JArray)step["steps"]).ToObject<List<Dictionary<string, object>>>();
-                    botStub.OnNext[(string)step["eventType"]] = () => RunSteps(nested, queue, botStub, nextSequence);
+                    botStub.OnNext[(string)step["eventType"]] = () => RunNested(step);
+                    break;
+                case "rescan":
+                    queue.RunInterruptibleBy(typeof(ScannedBotEvent), () => RunNested(step));
+                    break;
+                case "setPriority":
+                    var eventClass = CreateEventAt((string)step["eventType"], 0, 0).GetType();
+                    originalPriorities.TryAdd(eventClass, EventPriorities.GetPriority(eventClass));
+                    EventPriorities.SetPriority(eventClass, Convert.ToInt32(step["priority"]));
                     break;
                 default:
                     throw new ArgumentException($"Unknown scenario action: {action}");

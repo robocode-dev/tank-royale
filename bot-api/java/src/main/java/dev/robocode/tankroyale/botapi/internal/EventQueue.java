@@ -88,6 +88,11 @@ final class EventQueue {
         EventInterruption.setInterruptible(currentEvent.getClass(), interruptible);
     }
 
+    void runInterruptibleBy(Class<? extends BotEvent> eventClass, Runnable action) {
+        EventInterruption.setInterruptible(eventClass, true);
+        action.run();
+    }
+
     private boolean isCurrentEventInterruptible() {
         return EventInterruption.isInterruptible(currentTopEvent.getClass());
     }

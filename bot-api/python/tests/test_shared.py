@@ -14,6 +14,7 @@ from robocode_tank_royale.bot_api.internal.base_bot_internals import BaseBotInte
 from robocode_tank_royale.bot_api.internal.intent_validator import IntentValidator
 from robocode_tank_royale.bot_api.internal.json_util import MessageEncoder
 from robocode_tank_royale.bot_api.util.color_util import ColorUtil
+from robocode_tank_royale.bot_api.internal.event_priorities import EventPriorities
 from robocode_tank_royale.bot_api.internal.event_queue import EventQueue
 from robocode_tank_royale.bot_api.internal.bot_event_handlers import BotEventHandlers
 from robocode_tank_royale.bot_api.base_bot import BaseBot as BaseBotClass
@@ -97,6 +98,7 @@ def create_event_at(event_name, turn_number, sequence=0):
     if event_name == "DeathEvent":      return DeathEvent(turn_number=turn_number)
     if event_name == "ScannedBotEvent": return ScannedBotEvent(turn_number=turn_number, scanned_by_bot_id=0, scanned_bot_id=0, energy=0, x=0, y=0, direction=0, speed=0)
     if event_name == "SkippedTurnEvent":return SkippedTurnEvent(turn_number=turn_number)
+    if event_name == "HitWallEvent":    return HitWallEvent(turn_number=turn_number)
     if event_name == "BotDeathEvent":   return BotDeathEvent(turn_number=turn_number, victim_id=0)
     if event_name == "TeamMessageEvent":return TeamMessageEvent(turn_number=turn_number, message=str(sequence), sender_id=0)
     if event_name == "TickEvent":       return TickEvent(turn_number=turn_number, round_number=0, bot_state=None, bullet_states=[], events=[])
@@ -264,6 +266,7 @@ def _run_scenario(test_case):
 
     trace = []
     on_next = {}
+    original_priorities = {}
     sequence = itertools.count()
 
     def handle(event):
@@ -286,12 +289,22 @@ def _run_scenario(test_case):
                 queue.dispatch_events(step['atTurn'])
             elif action == 'setInterruptible':
                 queue.set_current_event_interruptible(step['interruptible'])
+            elif action == 'rescan':
+                queue.run_interruptible_by(ScannedBotEvent, lambda nested=step['steps']: run_steps(nested))
+            elif action == 'setPriority':
+                event_class = type(create_event_at(step['eventType'], 0, 0))
+                original_priorities.setdefault(event_class, EventPriorities.get_priority(event_class))
+                EventPriorities.set_priority(event_class, step['priority'])
             elif action == 'onEvent':
                 on_next[step['eventType']] = lambda nested=step['steps']: run_steps(nested)
             else:
                 raise ValueError(f"Unknown scenario action: {action}")
 
-    run_steps(test_case.get('steps', []))
+    try:
+        run_steps(test_case.get('steps', []))
+    finally:
+        for event_class, priority in original_priorities.items():
+            EventPriorities.set_priority(event_class, priority)
 
     expect_after = test_case.get('expectAfter', {})
     if 'dispatchOrder' in expect_after:

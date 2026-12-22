@@ -390,6 +390,7 @@ public class SharedTestRunner {
             case "DeathEvent":      return new DeathEvent(turnNumber);
             case "ScannedBotEvent": return new ScannedBotEvent(turnNumber, 0, 0, 0, 0, 0, 0, 0);
             case "SkippedTurnEvent":return new SkippedTurnEvent(turnNumber);
+            case "HitWallEvent":    return new HitWallEvent(turnNumber);
             case "BotDeathEvent":   return new BotDeathEvent(turnNumber, 0);
             case "TeamMessageEvent":return new TeamMessageEvent(turnNumber, String.valueOf(sequence), 0);
             case "TickEvent":       return new TickEvent(turnNumber, 0, null, Collections.emptyList(), Collections.emptyList());
@@ -476,7 +477,12 @@ public class SharedTestRunner {
         BaseBotInternals internals = new BaseBotInternals(botStub, botInfo, URI.create("ws://localhost:7654"), null);
         EventQueue queue = new EventQueue(internals, internals.getBotEventHandlers());
 
-        runSteps(testCase.steps, queue, botStub, new int[1]);
+        Map<Class<? extends BotEvent>, Integer> originalPriorities = new HashMap<>();
+        try {
+            runSteps(testCase.steps, queue, botStub, new int[1], originalPriorities);
+        } finally {
+            originalPriorities.forEach(EventPriorities::setPriority);
+        }
 
         Map<String, Object> expectAfter = testCase.expectAfter;
         if (expectAfter.containsKey("dispatchOrder")) {
@@ -508,7 +514,8 @@ public class SharedTestRunner {
         }
     }
 
-    private void runSteps(List<Map<String, Object>> steps, EventQueue queue, ScenarioBotStub botStub, int[] sequence) {
+    private void runSteps(List<Map<String, Object>> steps, EventQueue queue, ScenarioBotStub botStub, int[] sequence,
+                          Map<Class<? extends BotEvent>, Integer> originalPriorities) {
         for (Map<String, Object> step : steps) {
             String action = (String) step.get("action");
             if ("addEvent".equals(action)) {
@@ -523,13 +530,24 @@ public class SharedTestRunner {
             } else if ("setInterruptible".equals(action)) {
                 queue.setCurrentEventInterruptible((Boolean) step.get("interruptible"));
             } else if ("onEvent".equals(action)) {
-                @SuppressWarnings("unchecked")
-                List<Map<String, Object>> nested = (List<Map<String, Object>>) step.get("steps");
-                botStub.onNext.put((String) step.get("eventType"), () -> runSteps(nested, queue, botStub, sequence));
+                botStub.onNext.put((String) step.get("eventType"),
+                        () -> runSteps(nestedSteps(step), queue, botStub, sequence, originalPriorities));
+            } else if ("rescan".equals(action)) {
+                queue.runInterruptibleBy(ScannedBotEvent.class,
+                        () -> runSteps(nestedSteps(step), queue, botStub, sequence, originalPriorities));
+            } else if ("setPriority".equals(action)) {
+                Class<? extends BotEvent> eventClass = createEventAt((String) step.get("eventType"), 0, 0).getClass();
+                originalPriorities.putIfAbsent(eventClass, EventPriorities.getPriority(eventClass));
+                EventPriorities.setPriority(eventClass, ((Number) step.get("priority")).intValue());
             } else {
                 throw new IllegalArgumentException("Unknown scenario action: " + action);
             }
         }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<Map<String, Object>> nestedSteps(Map<String, Object> step) {
+        return (List<Map<String, Object>>) step.get("steps");
     }
 
     private static class ScenarioBotStub extends TestBot {
