@@ -6,6 +6,7 @@
 - Bot API (Java, .NET, Python, TypeScript): `rescan()` in `onScannedBot` now restarts the handler when the bot is scanned again. Called anywhere else, it no longer makes the next `onScannedBot` interruptible.
 - Bot API (Java, .NET, Python, TypeScript): An event that waits for a handler is now handled as soon as that handler ends, as in Classic Robocode. If the event came during a blocking call in the handler, it used to wait for the bot's next blocking call, and your `run()` method could continue before the event was handled.
 - Bot API (TypeScript): An event no longer starts a handler inside a running handler of the same or a higher priority. It waits until that handler has ended, as in the other Bot APIs.
+- Bot API (TypeScript): A blocking call in a handler for one of a round's last events, such as `onWonRound`, no longer costs the bot the other last events. They are now handled as in the other Bot APIs.
 - Bot API (TypeScript): `clearEvents()` no longer removes the bot's custom events.
 
 ## [1.7.0] - 2026-12-21 - A longer first turn for slow-starting bots

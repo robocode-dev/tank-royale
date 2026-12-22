@@ -5,6 +5,7 @@ import { Condition } from "./Condition.js";
 import { EventPriorities } from "./EventPriorities.js";
 import { EventInterruption } from "./EventInterruption.js";
 import { EventInterruptedException } from "./EventInterruptedException.js";
+import { BotStoppedException } from "../internal/BotStoppedException.js";
 import { BotEventHandlers } from "./BotEventHandlers.js";
 import { TeamMessageEvent } from "./TeamMessageEvent.js";
 
@@ -19,6 +20,7 @@ export class EventQueue {
   private readonly interruption: EventInterruption;
   private currentTopEvent: BotEvent | null = null;
   private currentTopEventPriority = Number.NEGATIVE_INFINITY;
+  private dispatchingLastEvents = false; // the last events of a round are dispatched when the bot has been stopped
   private dispatchedTurnNumber = 0; // the newest turn whose events are dispatched, also by a handler that waited for it
 
   constructor(priorities: EventPriorities, interruption: EventInterruption) {
@@ -106,8 +108,11 @@ export class EventQueue {
       try {
         handlers.fireEvent(currentEvent);
       } catch (e) {
-        // When interrupted, the event that interrupted the handler is still in the queue
-        if (!(e instanceof EventInterruptedException)) throw e;
+        // When interrupted, the event that interrupted the handler is still in the queue. A handler of a round's last
+        // events that makes a blocking call ends there, and the other last events are still handled.
+        const ended = e instanceof EventInterruptedException ||
+          (this.dispatchingLastEvents && e instanceof BotStoppedException);
+        if (!ended) throw e;
       } finally {
         this.interruption.setInterruptible(currentEvent.constructor.name, false);
         this.currentTopEvent = oldTopEvent;
@@ -119,15 +124,19 @@ export class EventQueue {
   /**
    * Runs an action as if no event handler were running. The last events of a round are handled when the bot has lost
    * the round, possibly while a handler is still running. That handler must neither hold them back nor be interrupted.
+   * The bot has then been stopped, so a blocking call ends the handler that makes it, and only that handler.
    */
   runOutsideHandler(action: () => void): void {
     const oldTopEvent = this.currentTopEvent;
     const oldTopEventPriority = this.currentTopEventPriority;
+    const wasDispatchingLastEvents = this.dispatchingLastEvents;
     this.currentTopEvent = null;
     this.currentTopEventPriority = Number.NEGATIVE_INFINITY;
+    this.dispatchingLastEvents = true;
     try {
       action();
     } finally {
+      this.dispatchingLastEvents = wasDispatchingLastEvents;
       this.currentTopEvent = oldTopEvent;
       this.currentTopEventPriority = oldTopEventPriority;
     }
@@ -158,6 +167,7 @@ export class EventQueue {
     this.clearEvents();
     this.conditions = [];
     this.interruption.clear(); // a handler from the previous round may still be running
+    this.dispatchingLastEvents = false;
     this.currentTopEvent = null;
     this.currentTopEventPriority = Number.NEGATIVE_INFINITY;
   }
