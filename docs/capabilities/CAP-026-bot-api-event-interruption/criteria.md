@@ -47,4 +47,17 @@ Feature: interruptible event handlers — the same in the Java, .NET, Python and
     Then a running handler with the priority of scan events SHALL be interruptible until the rescan returns
     And afterwards the handler SHALL be as interruptible as it was before the rescan
     And a rescan outside such a handler SHALL NOT make any handler interruptible
+
+  @EVH-004
+  Scenario: End only the handler when a blocking call is made outside a turn
+    Test-type: Unit
+    Given the bot has had a turn
+    And the round has ended, the game has ended, or the connection is lost
+    And the handler for that event does not catch what ends it
+    When the handler makes a blocking call
+    Then the handler SHALL end at the blocking call
+    And the last events of the round that have not been handled SHALL be handled afterwards
+    And after the end of a round the bot SHALL take part in the next round
+    And after the loss of the connection the bot SHALL stop
+    And a Java, .NET or Python bot SHALL take part in the next game on the same connection, also when its handler for the start of that game makes a blocking call
 ```
