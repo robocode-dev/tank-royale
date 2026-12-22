@@ -18,7 +18,7 @@ The queue keeps the event being handled and its priority together. A nested disp
 | The same | The running handler is interrupted if it is interruptible. Otherwise the event stays in the queue. |
 | Lower | It stays in the queue. |
 
-An event that stays holds back everything behind it, so a second event from the handler's own turn delays both the next turn's tick event and an interruption. Classic Robocode does the same. Events left in the queue are handled when the running handler has ended, unless they have become too old by then.
+An event that stays holds back everything behind it, so a second event from the handler's own turn delays both the next turn's tick event and an interruption. Classic Robocode does the same. Events left in the queue are handled when the running handler has ended. An event that becomes too old before that is dropped, unless it is critical, and then no longer holds back the events behind it. A handler that blocks for several turns can therefore still be interrupted, or have newer events handled inside it.
 
 An interruption is an exception thrown through the handler and caught by the dispatch that started it. The event that caused it is still in the queue. Java and Python use a type that a handler's ordinary catch-all does not catch. .NET's `ThreadInterruptedException` and TypeScript's `EventInterruptedException` are caught by a handler that catches everything, and such a handler continues instead of ending. TypeScript keeps this exception apart from `BotStoppedException`, which ends the bot's run and must not be swallowed by a dispatch.
 

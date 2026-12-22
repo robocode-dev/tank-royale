@@ -28,9 +28,10 @@ Feature: interruptible event handlers — the same in the Java, .NET, Python and
     Given an event handler makes a blocking call
     When an event occurs during the call that does not interrupt the handler
     Then an event of higher priority SHALL be handled inside the handler, which then continues, unless an older event is waiting
-    And an event of the same priority SHALL wait until a handler that is not interruptible has ended
-    And an event of lower priority SHALL wait until the handler has ended, interruptible or not
-    And an older event that waits for the handler SHALL hold back every newer event that is not critical, also one that would interrupt the handler
+    And an event of the same priority SHALL wait for a handler that is not interruptible
+    And an event of lower priority SHALL wait for the handler, interruptible or not
+    And an event that waits SHALL be handled when the handler has ended, unless it became too old and was dropped before that
+    And an older event SHALL, for as long as it waits, hold back every newer event that is not critical, also one that would interrupt the handler
     And a handler SHALL NOT be interruptible because an earlier handler was, in the same round or the one before
     And the last events of a round SHALL be handled even when a handler is still running
 

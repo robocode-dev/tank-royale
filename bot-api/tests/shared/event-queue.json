@@ -229,6 +229,29 @@
       }
     },
     {
+      "id": "TR-API-EVT-012-older-event-too-old",
+      "type": "scenario",
+      "description": "A waiting event holds back newer ones until it is too old and is dropped, and the handler is then interrupted. The critical event shows that nothing newer was handled before that turn",
+      "steps": [
+        { "action": "onEvent", "eventType": "HitWallEvent", "steps": [
+          {"action": "setInterruptible", "interruptible": true},
+          {"action": "addEvent", "eventType": "TickEvent", "turnNumber": 2},
+          {"action": "addEvent", "eventType": "HitWallEvent", "turnNumber": 2},
+          {"action": "dispatchEvents", "atTurn": 2},
+          {"action": "dispatchEvents", "atTurn": 3},
+          {"action": "addEvent", "eventType": "WonRoundEvent", "turnNumber": 4},
+          {"action": "dispatchEvents", "atTurn": 4}
+        ] },
+        { "action": "addEvent", "eventType": "HitWallEvent", "turnNumber": 1 },
+        { "action": "addEvent", "eventType": "ScannedBotEvent", "turnNumber": 1 },
+        { "action": "dispatchEvents", "atTurn": 1 },
+        { "action": "dispatchEvents", "atTurn": 4 }
+      ],
+      "expectAfter": {
+        "handlerTrace": ["begin HitWallEvent@1", "begin WonRoundEvent@4", "end WonRoundEvent@4", "begin TickEvent@2", "end TickEvent@2", "begin HitWallEvent@2", "end HitWallEvent@2"]
+      }
+    },
+    {
       "id": "TR-API-EVT-012-mark-ends-with-round",
       "type": "scenario",
       "description": "A handler left over from the previous round does not make a handler of the new round interruptible",
