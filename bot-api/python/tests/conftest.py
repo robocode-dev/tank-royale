@@ -13,7 +13,7 @@ if str(TESTS_DIR) not in sys.path:
     sys.path.insert(0, str(TESTS_DIR))
 
 
-_exit_status = 0
+_exit_status: int | None = None  # unknown until a test session has finished
 
 
 @pytest.hookimpl(trylast=True)
@@ -34,7 +34,11 @@ def pytest_unconfigure():
     Using os._exit() bypasses Python's normal shutdown sequence which
     waits for all non-daemon threads to complete. It also skips flushing,
     so the output is flushed first.
+
+    Without a finished session, pytest exits with its own failure status.
     """
+    if _exit_status is None:
+        return
     sys.stdout.flush()
     sys.stderr.flush()
     os._exit(_exit_status)

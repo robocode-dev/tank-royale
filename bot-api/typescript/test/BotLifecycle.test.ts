@@ -578,6 +578,37 @@ describe("Unit: Task 5: Bot class", () => {
     expect(trace).toEqual(["begin 1", "begin 2", "end 2"]);
   });
 
+  it("TR-API-EVT-012: in worker mode, a handler ends at the blocking call that brings the new turn", () => {
+    const trace: string[] = [];
+    const bot = new TestBot();
+    const internals = (bot as unknown as { _internals: BaseBotInternals })._internals;
+    const p = internals as any;
+    p.workerMode = true;
+    p.sharedBuffer = new SharedArrayBuffer(16);
+    p.sharedView = new Int32Array(p.sharedBuffer);
+    p.sendIntentToMain = () => {};
+    internals.setRunning(true);
+    const scanAt = (turn: number) => {
+      p.tickEvent = new TickEvent(turn, 1, null as unknown as BotState, [], []);
+      internals.addEvent(p.tickEvent);
+      internals.addEvent(new ScannedBotEvent(turn, 1, 2, 100, 0, 0, 0, 0));
+    };
+    p.waitForNextTurnWorker = (turn: number) => { scanAt(turn + 1); }; // the new turn arrives during the wait
+    bot.onScannedBot = (e) => {
+      trace.push(`begin ${e.turnNumber}`);
+      if (e.turnNumber < 3) {
+        bot.setInterruptible(e.turnNumber === 1);
+        bot.go();
+      }
+      trace.push(`end ${e.turnNumber}`);
+    };
+
+    scanAt(1);
+    internals.dispatchEvents(1);
+
+    expect(trace).toEqual(["begin 1", "begin 2", "end 2", "begin 3", "end 3"]);
+  });
+
   // In worker mode, the end of a round is handled on the bot's own stack, inside a waiting handler.
   it("TR-API-EVT-012: a waiting handler neither holds back a round's last events nor is interrupted by them", () => {
     const trace: string[] = [];

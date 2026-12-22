@@ -492,24 +492,26 @@
     {
       "id": "TR-API-EVT-013-outside-scan-handler",
       "type": "scenario",
-      "description": "A rescan outside a scan handler does not make the next scan handler interruptible",
+      "description": "A rescan outside a scan handler makes neither the running handler nor the next scan handler interruptible",
       "steps": [
         { "action": "rescan", "steps": [] },
         { "action": "onEvent", "eventType": "HitWallEvent", "steps": [
-          {"action": "rescan", "steps": []}
+          {"action": "rescan", "steps": [
+            {"action": "addEvent", "eventType": "HitWallEvent", "turnNumber": 2},
+            {"action": "dispatchEvents", "atTurn": 2}
+          ]}
         ] },
         { "action": "addEvent", "eventType": "HitWallEvent", "turnNumber": 1 },
         { "action": "dispatchEvents", "atTurn": 1 },
         { "action": "onEvent", "eventType": "ScannedBotEvent", "steps": [
-          {"action": "addEvent", "eventType": "ScannedBotEvent", "turnNumber": 3},
-          {"action": "dispatchEvents", "atTurn": 3}
+          {"action": "addEvent", "eventType": "ScannedBotEvent", "turnNumber": 4},
+          {"action": "dispatchEvents", "atTurn": 4}
         ] },
-        { "action": "addEvent", "eventType": "ScannedBotEvent", "turnNumber": 2 },
-        { "action": "dispatchEvents", "atTurn": 2 },
+        { "action": "addEvent", "eventType": "ScannedBotEvent", "turnNumber": 3 },
         { "action": "dispatchEvents", "atTurn": 3 }
       ],
       "expectAfter": {
-        "handlerTrace": ["begin HitWallEvent@1", "end HitWallEvent@1", "begin ScannedBotEvent@2", "end ScannedBotEvent@2", "begin ScannedBotEvent@3", "end ScannedBotEvent@3"]
+        "handlerTrace": ["begin HitWallEvent@1", "end HitWallEvent@1", "begin HitWallEvent@2", "end HitWallEvent@2", "begin ScannedBotEvent@3", "end ScannedBotEvent@3", "begin ScannedBotEvent@4", "end ScannedBotEvent@4"]
       }
     }
   ]
