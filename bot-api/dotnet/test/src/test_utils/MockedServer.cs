@@ -739,6 +739,9 @@ public class MockedServer
         _conn?.Send(json);
     }
 
+    /// <summary>Closes the connection to the bot.</summary>
+    public void CloseConnection() => _conn?.Close();
+
     private static Schema.BulletState CreateBulletState(int id)
     {
         var bulletState = new Schema.BulletState()
