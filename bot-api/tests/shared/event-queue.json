@@ -299,6 +299,79 @@
       }
     },
     {
+      "id": "TR-API-EVT-012-interrupted-by-later-turn",
+      "type": "scenario",
+      "description": "An interruptible handler is interrupted by an event of a turn that another handler inside it waited for",
+      "steps": [
+        { "action": "onEvent", "eventType": "HitWallEvent", "steps": [
+          {"action": "addEvent", "eventType": "ScannedBotEvent", "turnNumber": 3},
+          {"action": "dispatchEvents", "atTurn": 3}
+        ] },
+        { "action": "onEvent", "eventType": "ScannedBotEvent", "steps": [
+          {"action": "setInterruptible", "interruptible": true},
+          {"action": "addEvent", "eventType": "HitWallEvent", "turnNumber": 2},
+          {"action": "dispatchEvents", "atTurn": 2}
+        ] },
+        { "action": "addEvent", "eventType": "ScannedBotEvent", "turnNumber": 1 },
+        { "action": "dispatchEvents", "atTurn": 1 }
+      ],
+      "expectAfter": {
+        "handlerTrace": ["begin ScannedBotEvent@1", "begin HitWallEvent@2", "end HitWallEvent@2", "begin ScannedBotEvent@3", "end ScannedBotEvent@3"]
+      }
+    },
+    {
+      "id": "TR-API-EVT-012-later-turn-inside-handler",
+      "type": "scenario",
+      "description": "An event of higher priority is handled inside the running handler, also when it belongs to a turn that another handler inside it waited for",
+      "steps": [
+        { "action": "onEvent", "eventType": "TickEvent", "steps": [
+          {"action": "addEvent", "eventType": "HitWallEvent", "turnNumber": 3},
+          {"action": "dispatchEvents", "atTurn": 3}
+        ] },
+        { "action": "onEvent", "eventType": "ScannedBotEvent", "steps": [
+          {"action": "addEvent", "eventType": "TickEvent", "turnNumber": 2},
+          {"action": "dispatchEvents", "atTurn": 2}
+        ] },
+        { "action": "addEvent", "eventType": "ScannedBotEvent", "turnNumber": 1 },
+        { "action": "dispatchEvents", "atTurn": 1 }
+      ],
+      "expectAfter": {
+        "handlerTrace": ["begin ScannedBotEvent@1", "begin TickEvent@2", "end TickEvent@2", "begin HitWallEvent@3", "end HitWallEvent@3", "end ScannedBotEvent@1"]
+      }
+    },
+    {
+      "id": "TR-API-EVT-012-later-turn-after-handler",
+      "type": "scenario",
+      "description": "An event that waited for a handler is handled as soon as the handler has ended, also when it belongs to a turn that the handler waited for",
+      "steps": [
+        { "action": "onEvent", "eventType": "HitWallEvent", "steps": [
+          {"action": "addEvent", "eventType": "ScannedBotEvent", "turnNumber": 2},
+          {"action": "dispatchEvents", "atTurn": 2}
+        ] },
+        { "action": "addEvent", "eventType": "HitWallEvent", "turnNumber": 1 },
+        { "action": "dispatchEvents", "atTurn": 1 }
+      ],
+      "expectAfter": {
+        "handlerTrace": ["begin HitWallEvent@1", "end HitWallEvent@1", "begin ScannedBotEvent@2", "end ScannedBotEvent@2"]
+      }
+    },
+    {
+      "id": "TR-API-EVT-012-later-turn-not-dispatched",
+      "type": "scenario",
+      "description": "An event of a turn that no blocking call has reached yet is not handled",
+      "steps": [
+        { "action": "onEvent", "eventType": "HitWallEvent", "steps": [
+          {"action": "dispatchEvents", "atTurn": 2},
+          {"action": "addEvent", "eventType": "TickEvent", "turnNumber": 3}
+        ] },
+        { "action": "addEvent", "eventType": "HitWallEvent", "turnNumber": 1 },
+        { "action": "dispatchEvents", "atTurn": 1 }
+      ],
+      "expectAfter": {
+        "handlerTrace": ["begin HitWallEvent@1", "end HitWallEvent@1"]
+      }
+    },
+    {
       "id": "TR-API-EVT-012-critical-event-first",
       "type": "scenario",
       "description": "A critical event of lower priority waits first in the queue and holds back the events of its own turn, also one that would interrupt the handler",
