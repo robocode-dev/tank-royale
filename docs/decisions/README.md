@@ -99,6 +99,6 @@ Writing guidelines: be specific (technical detail, not concepts); show your work
 - [ADR-061 — Preserve the official Bot API runtime baselines](ADR-061-bot-api-runtime-baselines.md) · `inferred` — Tank Royale keeps existing bots compatible with released Bot APIs.
 - [PDR-021 — Pin Cliewen validation to a numbered release tag](PDR-021-cliewen-release-tag.md) · `inferred` — Cliewen migration writes a numbered release tag for its reusable workflow.
 - [ADR-065 — Tank Royale gets an official web client with the same rights as the Swing client](ADR-065-web-client-beside-swing.md) · `inferred` — The WebSocket protocol was designed so that anyone can write a user interface for Tank Royale, and the Swing client is a reference implementation and not a privileged one.
-- [ADR-066 — The web client renders battles in 3D with a general-purpose engine](ADR-066-web-battle-view-renders-in-3d.md) · `inferred` — The Swing client shows a battle in one 2D view from above.
+- [ADR-066 — The web client renders battles in 3D with Three.js](ADR-066-web-battle-view-renders-in-3d.md) · `inferred` — The Swing client shows a battle in one 2D view from above.
 - [ADR-067 — A local service owns battles for the browser and the command line](ADR-067-local-service-owns-battles-for-browser-and-command-line.md) · `inferred` — A browser cannot start a server or bot programs, search bot folders or save recordings on the player's machine.
 <!-- clue:index:end -->

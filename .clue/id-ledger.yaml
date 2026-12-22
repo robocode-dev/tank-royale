@@ -2133,6 +2133,7 @@ events:
     - {id: TBA-109, kind: numeric, state: retired, prefix: TBA, component: "109"}
     - {id: CH-140-tasks, kind: opaque, state: retired}
     - {id: CH-140, kind: numeric, state: retired, prefix: CH, component: "140"}
+    - {id: AN-030, kind: numeric, state: live, prefix: AN, component: "30"}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}
