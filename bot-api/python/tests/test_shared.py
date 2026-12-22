@@ -1,3 +1,4 @@
+import itertools
 import pytest
 import json
 import os
@@ -98,6 +99,7 @@ def create_event_at(event_name, turn_number, sequence=0):
     if event_name == "SkippedTurnEvent":return SkippedTurnEvent(turn_number=turn_number)
     if event_name == "BotDeathEvent":   return BotDeathEvent(turn_number=turn_number, victim_id=0)
     if event_name == "TeamMessageEvent":return TeamMessageEvent(turn_number=turn_number, message=str(sequence), sender_id=0)
+    if event_name == "TickEvent":       return TickEvent(turn_number=turn_number, round_number=0, bot_state=None, bullet_states=[], events=[])
     raise ValueError(f"Unknown event for scenario: {event_name}")
 
 @pytest.mark.Unit
@@ -260,19 +262,36 @@ def _run_scenario(test_case):
     handlers = MagicMock(spec=BotEventHandlers)
     queue = EventQueue(mock_internals, handlers)
 
-    sequence = 0
-    for step in test_case.get('steps', []):
-        action = step.get('action')
-        if action == 'addEvent':
-            event_type = step['eventType']
-            turn_number = step['turnNumber']
-            repeat = step.get('repeat', 1)
-            for _ in range(repeat):
-                queue.add_event(create_event_at(event_type, turn_number, sequence))
-                sequence += 1
-        elif action == 'dispatchEvents':
-            at_turn = step['atTurn']
-            queue.dispatch_events(at_turn)
+    trace = []
+    on_next = {}
+    sequence = itertools.count()
+
+    def handle(event):
+        name = type(event).__name__
+        trace.append(f"begin {name}@{event.turn_number}")
+        handler = on_next.pop(name, None)
+        if handler is not None:
+            handler()
+        trace.append(f"end {name}@{event.turn_number}")
+
+    handlers.fire_event.side_effect = handle
+
+    def run_steps(steps):
+        for step in steps:
+            action = step.get('action')
+            if action == 'addEvent':
+                for _ in range(step.get('repeat', 1)):
+                    queue.add_event(create_event_at(step['eventType'], step['turnNumber'], next(sequence)))
+            elif action == 'dispatchEvents':
+                queue.dispatch_events(step['atTurn'])
+            elif action == 'setInterruptible':
+                queue.set_current_event_interruptible(step['interruptible'])
+            elif action == 'onEvent':
+                on_next[step['eventType']] = lambda nested=step['steps']: run_steps(nested)
+            else:
+                raise ValueError(f"Unknown scenario action: {action}")
+
+    run_steps(test_case.get('steps', []))
 
     expect_after = test_case.get('expectAfter', {})
     if 'dispatchOrder' in expect_after:
@@ -289,6 +308,8 @@ def _run_scenario(test_case):
     if 'queueSize' in expect_after:
         expected_size = expect_after['queueSize']
         assert len(queue.events) == expected_size, f"Queue size mismatch: got {len(queue.events)}, expected {expected_size}"
+    if 'handlerTrace' in expect_after:
+        assert trace == expect_after['handlerTrace'], "Handler trace mismatch"
 
 
 def _run_bot_default(test_case):

@@ -31,12 +31,15 @@ interface Step {
   turnNumber?: number;
   repeat?: number;
   atTurn?: number;
+  interruptible?: boolean;
+  steps?: Step[];
 }
 
 interface ExpectAfter {
   dispatchOrder?: string[];
   queueSize?: number;
   dispatchedMessages?: string[];
+  handlerTrace?: string[];
 }
 
 interface TestCase {
@@ -311,6 +314,7 @@ function createEventAt(name: string, turn: number, sequence: number): Events.Bot
     case "SkippedTurnEvent": return new Events.SkippedTurnEvent(turn);
     case "BotDeathEvent":    return new Events.BotDeathEvent(turn, 0);
     case "TeamMessageEvent": return new Events.TeamMessageEvent(turn, String(sequence), 0);
+    case "TickEvent":        return new TickEvent(turn, 0, null as any, [], []);
     default: throw new Error(`Unknown event for scenario: ${name}`);
   }
 }
@@ -320,19 +324,42 @@ function executeScenario(testCase: TestCase): void {
   const interruption = new EventInterruption();
   const queue = new EventQueue(priorities, interruption);
   const handlers = new BotEventHandlers();
-  const fireSpy = vi.spyOn(handlers, 'fireEvent');
+  const trace: string[] = [];
+  const onNext = new Map<string, () => void>();
+  const fireSpy = vi.spyOn(handlers, 'fireEvent').mockImplementation((event) => {
+    const name = event.constructor.name;
+    const turn = (event as Events.BotEvent).turnNumber;
+    trace.push(`begin ${name}@${turn}`);
+    const handler = onNext.get(name);
+    onNext.delete(name);
+    handler?.();
+    trace.push(`end ${name}@${turn}`);
+  });
 
   let sequence = 0;
-  for (const step of testCase.steps ?? []) {
-    if (step.action === 'addEvent') {
-      const repeat = step.repeat ?? 1;
-      for (let i = 0; i < repeat; i++) {
-        queue.addEvent(createEventAt(step.eventType!, step.turnNumber!, sequence++));
+  const runSteps = (steps: Step[]): void => {
+    for (const step of steps) {
+      switch (step.action) {
+        case 'addEvent':
+          for (let i = 0; i < (step.repeat ?? 1); i++) {
+            queue.addEvent(createEventAt(step.eventType!, step.turnNumber!, sequence++));
+          }
+          break;
+        case 'dispatchEvents':
+          queue.dispatchEvents(step.atTurn!, handlers);
+          break;
+        case 'setInterruptible':
+          queue.setCurrentEventInterruptible(step.interruptible!);
+          break;
+        case 'onEvent':
+          onNext.set(step.eventType!, () => runSteps(step.steps!));
+          break;
+        default:
+          throw new Error(`Unknown scenario action: ${step.action}`);
       }
-    } else if (step.action === 'dispatchEvents') {
-      queue.dispatchEvents(step.atTurn!, handlers);
     }
-  }
+  };
+  runSteps(testCase.steps ?? []);
 
   const expectAfter = testCase.expectAfter;
   if (expectAfter?.dispatchOrder) {
@@ -351,6 +378,9 @@ function executeScenario(testCase: TestCase): void {
   }
   if (expectAfter?.queueSize !== undefined) {
     expect(queue.getEvents()).toHaveLength(expectAfter.queueSize);
+  }
+  if (expectAfter?.handlerTrace) {
+    expect(trace).toEqual(expectAfter.handlerTrace);
   }
 
   fireSpy.mockRestore();

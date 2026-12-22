@@ -102,8 +102,8 @@
       "properties": {
         "action": {
           "type": "string",
-          "enum": ["addEvent", "dispatchEvents"],
-          "description": "The operation to perform."
+          "enum": ["addEvent", "dispatchEvents", "onEvent", "setInterruptible"],
+          "description": "The operation to perform. onEvent makes the handler of the next event of eventType run the nested steps once; setInterruptible is for use inside them."
         },
         "eventType": {
           "type": "string",
@@ -121,6 +121,15 @@
         "atTurn": {
           "type": "integer",
           "description": "Current turn number argument passed to dispatchEvents."
+        },
+        "interruptible": {
+          "type": "boolean",
+          "description": "Argument passed to setInterruptible."
+        },
+        "steps": {
+          "type": "array",
+          "description": "For onEvent: the steps the handler runs, as a handler that makes a blocking call would.",
+          "items": { "$ref": "#/$defs/step" }
         }
       }
     },
@@ -148,6 +157,11 @@
           "type": "array",
           "items": { "type": "string" },
           "description": "Expected sequence of dispatched team-message payloads, in order."
+        },
+        "handlerTrace": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Expected handler entries and normal returns, as 'begin <type>@<turn>' and 'end <type>@<turn>'. An interrupted handler has no end."
         }
       }
     }

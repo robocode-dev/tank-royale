@@ -295,6 +295,7 @@ public class SharedTestRunner
         "SkippedTurnEvent" => new SkippedTurnEvent(turnNumber),
         "BotDeathEvent"    => new BotDeathEvent(turnNumber, 0),
         "TeamMessageEvent" => new TeamMessageEvent(turnNumber, sequence.ToString(), 0),
+        "TickEvent" => new TickEvent(turnNumber, 0, null, new List<BulletState>(), new List<BotEvent>()),
         _ => throw new ArgumentException($"Unknown event for scenario: {eventName}")
     };
 
@@ -378,23 +379,7 @@ public class SharedTestRunner
         var queue = new EventQueue(internals, internals.BotEventHandlers);
 
         var sequence = 0;
-        foreach (var step in testCase.Steps)
-        {
-            var action = (string)step["action"];
-            if (action == "addEvent")
-            {
-                var eventType = (string)step["eventType"];
-                var turnNumber = Convert.ToInt32(step["turnNumber"]);
-                var repeat = step.ContainsKey("repeat") ? Convert.ToInt32(step["repeat"]) : 1;
-                for (int i = 0; i < repeat; i++)
-                    queue.AddEvent(CreateEventAt(eventType, turnNumber, sequence++));
-            }
-            else if (action == "dispatchEvents")
-            {
-                var atTurn = Convert.ToInt32(step["atTurn"]);
-                queue.DispatchEvents(atTurn);
-            }
-        }
+        RunSteps(testCase.Steps, queue, botStub, () => sequence++);
 
         if (testCase.ExpectAfter.TryGetValue("dispatchOrder", out var dispatchOrderRaw))
         {
@@ -416,11 +401,58 @@ public class SharedTestRunner
             var atTurn = testCase.ExpectAfter.TryGetValue("queueSizeAtTurn", out var atTurnRaw) ? Convert.ToInt32(atTurnRaw) : 999;
             Assert.That(queue.Events(atTurn), Has.Count.EqualTo(expectedSize), "Queue size mismatch");
         }
+        if (testCase.ExpectAfter.TryGetValue("handlerTrace", out var handlerTraceRaw))
+        {
+            var expectedTrace = ((Newtonsoft.Json.Linq.JArray)handlerTraceRaw).ToObject<List<string>>();
+            Assert.That(botStub.Trace, Is.EqualTo(expectedTrace), "Handler trace mismatch");
+        }
+    }
+
+    private void RunSteps(IEnumerable<Dictionary<string, object>> steps, EventQueue queue, ScenarioBotStub botStub, Func<int> nextSequence)
+    {
+        foreach (var step in steps)
+        {
+            var action = (string)step["action"];
+            switch (action)
+            {
+                case "addEvent":
+                    var eventType = (string)step["eventType"];
+                    var turnNumber = Convert.ToInt32(step["turnNumber"]);
+                    var repeat = step.ContainsKey("repeat") ? Convert.ToInt32(step["repeat"]) : 1;
+                    for (int i = 0; i < repeat; i++)
+                        queue.AddEvent(CreateEventAt(eventType, turnNumber, nextSequence()));
+                    break;
+                case "dispatchEvents":
+                    queue.DispatchEvents(Convert.ToInt32(step["atTurn"]));
+                    break;
+                case "setInterruptible":
+                    queue.SetCurrentEventInterruptible((bool)step["interruptible"]);
+                    break;
+                case "onEvent":
+                    var nested = ((Newtonsoft.Json.Linq.JArray)step["steps"]).ToObject<List<Dictionary<string, object>>>();
+                    botStub.OnNext[(string)step["eventType"]] = () => RunSteps(nested, queue, botStub, nextSequence);
+                    break;
+                default:
+                    throw new ArgumentException($"Unknown scenario action: {action}");
+            }
+        }
     }
 
     private class ScenarioBotStub : IBaseBot
     {
         public List<BotEvent> FiredEvents { get; } = new();
+        public List<string> Trace { get; } = new();
+        public Dictionary<string, Action> OnNext { get; } = new();
+
+        private void Handle(BotEvent e)
+        {
+            FiredEvents.Add(e);
+            var name = e.GetType().Name;
+            Trace.Add($"begin {name}@{e.TurnNumber}");
+            if (OnNext.Remove(name, out var handler)) handler();
+            Trace.Add($"end {name}@{e.TurnNumber}");
+        }
+
         public void Start() {}
         public void Go() {}
         public int MyId => 1;
@@ -492,21 +524,21 @@ public class SharedTestRunner
         public void OnGameEnded(GameEndedEvent e) {}
         public void OnRoundStarted(RoundStartedEvent e) {}
         public void OnRoundEnded(RoundEndedEvent e) {}
-        public void OnTick(TickEvent e)                      { FiredEvents.Add(e); }
-        public void OnBotDeath(BotDeathEvent e)              { FiredEvents.Add(e); }
-        public void OnDeath(DeathEvent e)                    { FiredEvents.Add(e); }
-        public void OnHitBot(HitBotEvent e)                  { FiredEvents.Add(e); }
-        public void OnHitWall(HitWallEvent e)                { FiredEvents.Add(e); }
-        public void OnBulletFired(BulletFiredEvent e)        { FiredEvents.Add(e); }
-        public void OnHitByBullet(HitByBulletEvent e)       { FiredEvents.Add(e); }
-        public void OnBulletHit(BulletHitBotEvent e)        { FiredEvents.Add(e); }
-        public void OnBulletHitBullet(BulletHitBulletEvent e){ FiredEvents.Add(e); }
-        public void OnBulletHitWall(BulletHitWallEvent e)   { FiredEvents.Add(e); }
-        public void OnScannedBot(ScannedBotEvent e)         { FiredEvents.Add(e); }
-        public void OnSkippedTurn(SkippedTurnEvent e)       { FiredEvents.Add(e); }
-        public void OnWonRound(WonRoundEvent e)             { FiredEvents.Add(e); }
-        public void OnCustomEvent(CustomEvent e)            { FiredEvents.Add(e); }
-        public void OnTeamMessage(TeamMessageEvent e)       { FiredEvents.Add(e); }
+        public void OnTick(TickEvent e)                      { Handle(e); }
+        public void OnBotDeath(BotDeathEvent e)              { Handle(e); }
+        public void OnDeath(DeathEvent e)                    { Handle(e); }
+        public void OnHitBot(HitBotEvent e)                  { Handle(e); }
+        public void OnHitWall(HitWallEvent e)                { Handle(e); }
+        public void OnBulletFired(BulletFiredEvent e)        { Handle(e); }
+        public void OnHitByBullet(HitByBulletEvent e)       { Handle(e); }
+        public void OnBulletHit(BulletHitBotEvent e)        { Handle(e); }
+        public void OnBulletHitBullet(BulletHitBulletEvent e){ Handle(e); }
+        public void OnBulletHitWall(BulletHitWallEvent e)   { Handle(e); }
+        public void OnScannedBot(ScannedBotEvent e)         { Handle(e); }
+        public void OnSkippedTurn(SkippedTurnEvent e)       { Handle(e); }
+        public void OnWonRound(WonRoundEvent e)             { Handle(e); }
+        public void OnCustomEvent(CustomEvent e)            { Handle(e); }
+        public void OnTeamMessage(TeamMessageEvent e)       { Handle(e); }
         public bool AddCustomEvent(Condition c) => false;
         public bool RemoveCustomEvent(Condition c) => false;
         public int GetEventPriority(Type t) => 0;
