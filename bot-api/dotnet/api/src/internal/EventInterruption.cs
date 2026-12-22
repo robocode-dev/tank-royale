@@ -33,6 +33,11 @@ static class EventInterruption
     }
 
     /// <summary>
+    /// Clears the setting of every event class.
+    /// </summary>
+    public static void Clear() => Interruptibles.Clear();
+
+    /// <summary>
     /// Checks if a specific event class is marked as interruptible.
     /// </summary>
     /// <param name="eventClass">The class of the event to check</param>

@@ -209,6 +209,67 @@
       }
     },
     {
+      "id": "TR-API-EVT-012-older-event-first",
+      "type": "scenario",
+      "description": "Events are handled in queue order: an older event that waits for the handler holds back newer ones, also one that would interrupt it",
+      "steps": [
+        { "action": "onEvent", "eventType": "HitWallEvent", "steps": [
+          {"action": "setInterruptible", "interruptible": true},
+          {"action": "addEvent", "eventType": "TickEvent", "turnNumber": 2},
+          {"action": "addEvent", "eventType": "HitWallEvent", "turnNumber": 2},
+          {"action": "dispatchEvents", "atTurn": 2}
+        ] },
+        { "action": "addEvent", "eventType": "HitWallEvent", "turnNumber": 1 },
+        { "action": "addEvent", "eventType": "ScannedBotEvent", "turnNumber": 1 },
+        { "action": "dispatchEvents", "atTurn": 1 },
+        { "action": "dispatchEvents", "atTurn": 2 }
+      ],
+      "expectAfter": {
+        "handlerTrace": ["begin HitWallEvent@1", "end HitWallEvent@1", "begin ScannedBotEvent@1", "end ScannedBotEvent@1", "begin TickEvent@2", "end TickEvent@2", "begin HitWallEvent@2", "end HitWallEvent@2"]
+      }
+    },
+    {
+      "id": "TR-API-EVT-012-mark-ends-with-round",
+      "type": "scenario",
+      "description": "A handler left over from the previous round does not make a handler of the new round interruptible",
+      "steps": [
+        { "action": "onEvent", "eventType": "ScannedBotEvent", "steps": [
+          {"action": "setInterruptible", "interruptible": true},
+          {"action": "clear"},
+          {"action": "onEvent", "eventType": "ScannedBotEvent", "steps": [
+            {"action": "addEvent", "eventType": "ScannedBotEvent", "turnNumber": 2},
+            {"action": "dispatchEvents", "atTurn": 2}
+          ]},
+          {"action": "addEvent", "eventType": "ScannedBotEvent", "turnNumber": 1},
+          {"action": "dispatchEvents", "atTurn": 1},
+          {"action": "dispatchEvents", "atTurn": 2}
+        ] },
+        { "action": "addEvent", "eventType": "ScannedBotEvent", "turnNumber": 9 },
+        { "action": "dispatchEvents", "atTurn": 9 }
+      ],
+      "expectAfter": {
+        "handlerTrace": ["begin ScannedBotEvent@9", "begin ScannedBotEvent@1", "end ScannedBotEvent@1", "begin ScannedBotEvent@2", "end ScannedBotEvent@2", "end ScannedBotEvent@9"]
+      }
+    },
+    {
+      "id": "TR-API-EVT-012-last-events-of-round",
+      "type": "scenario",
+      "description": "A handler that is still waiting neither holds back a round's last events nor is interrupted by them",
+      "steps": [
+        { "action": "onEvent", "eventType": "ScannedBotEvent", "steps": [
+          {"action": "setInterruptible", "interruptible": true},
+          {"action": "addEvent", "eventType": "ScannedBotEvent", "turnNumber": 2},
+          {"action": "addEvent", "eventType": "DeathEvent", "turnNumber": 2},
+          {"action": "dispatchLastEvents", "atTurn": 2}
+        ] },
+        { "action": "addEvent", "eventType": "ScannedBotEvent", "turnNumber": 1 },
+        { "action": "dispatchEvents", "atTurn": 1 }
+      ],
+      "expectAfter": {
+        "handlerTrace": ["begin ScannedBotEvent@1", "begin DeathEvent@2", "end DeathEvent@2", "begin ScannedBotEvent@2", "end ScannedBotEvent@2", "end ScannedBotEvent@1"]
+      }
+    },
+    {
       "id": "TR-API-EVT-013-scan-handler",
       "type": "scenario",
       "description": "A rescan in a scan handler restarts the handler when the bot is scanned again",

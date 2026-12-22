@@ -36,6 +36,13 @@ final class EventInterruption {
     }
 
     /**
+     * Clears the setting of every event class.
+     */
+    public static void clear() {
+        INTERRUPTIBLES.clear();
+    }
+
+    /**
      * Checks if a specific event class is marked as interruptible.
      *
      * @param eventClass The class of the event to check

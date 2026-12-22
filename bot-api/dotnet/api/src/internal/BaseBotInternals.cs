@@ -270,7 +270,7 @@ sealed class BaseBotInternals
         _dispatchingFinalTurnEvents = true;
         try
         {
-            DispatchEvents(tick.TurnNumber);
+            _eventQueue.RunOutsideHandler(() => DispatchEvents(tick.TurnNumber));
         }
         finally
         {
@@ -567,13 +567,8 @@ sealed class BaseBotInternals
                 && (!callerGeneration.HasValue || IsRunning);
             _eventQueue.DispatchEvents(turnNumber, evaluateCustomEvents);
         }
-        catch (Exception e)
+        catch (Exception e) when (e is not ThreadInterruptedException) // an interruption must end the waiting handler
         {
-            if (e is ThreadInterruptedException)
-            {
-                return;
-            }
-
             Console.Error.WriteLine(e);
         }
     }

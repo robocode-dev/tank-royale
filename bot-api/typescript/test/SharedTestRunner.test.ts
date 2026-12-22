@@ -351,6 +351,12 @@ function executeScenario(testCase: TestCase): void {
         case 'dispatchEvents':
           queue.dispatchEvents(step.atTurn!, handlers);
           break;
+        case 'dispatchLastEvents':
+          queue.runOutsideHandler(() => queue.dispatchEvents(step.atTurn!, handlers));
+          break;
+        case 'clear':
+          queue.clear();
+          break;
         case 'setInterruptible':
           queue.setCurrentEventInterruptible(step.interruptible!);
           break;

@@ -102,8 +102,8 @@
       "properties": {
         "action": {
           "type": "string",
-          "enum": ["addEvent", "dispatchEvents", "onEvent", "setInterruptible", "rescan", "setPriority"],
-          "description": "The operation to perform. onEvent makes the handler of the next event of eventType run the nested steps once; setInterruptible is for use inside them. rescan runs the nested steps as the turn the bot takes during a rescan. setPriority applies to this scenario only."
+          "enum": ["addEvent", "dispatchEvents", "onEvent", "setInterruptible", "rescan", "setPriority", "clear", "dispatchLastEvents"],
+          "description": "The operation to perform. onEvent makes the handler of the next event of eventType run the nested steps once; setInterruptible is for use inside them. rescan runs the nested steps as the turn the bot takes during a rescan. setPriority applies to this scenario only. clear prepares the queue for a new round. dispatchLastEvents dispatches the last events of a round."
         },
         "eventType": {
           "type": "string",
@@ -120,7 +120,7 @@
         },
         "atTurn": {
           "type": "integer",
-          "description": "Current turn number argument passed to dispatchEvents."
+          "description": "Current turn number argument passed to dispatchEvents and dispatchLastEvents."
         },
         "interruptible": {
           "type": "boolean",

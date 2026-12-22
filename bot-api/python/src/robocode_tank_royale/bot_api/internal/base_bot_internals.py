@@ -472,7 +472,7 @@ class BaseBotInternals:
         if tick is not None:
             self._dispatching_final_turn_events = True
             try:
-                self.dispatch_events(tick.turn_number)
+                self.event_queue.run_outside_handler(lambda: self.dispatch_events(tick.turn_number))
             finally:
                 self._dispatching_final_turn_events = False
 

@@ -440,6 +440,12 @@ public class SharedTestRunner
                 case "dispatchEvents":
                     queue.DispatchEvents(Convert.ToInt32(step["atTurn"]));
                     break;
+                case "dispatchLastEvents":
+                    queue.RunOutsideHandler(() => queue.DispatchEvents(Convert.ToInt32(step["atTurn"])));
+                    break;
+                case "clear":
+                    queue.Clear();
+                    break;
                 case "setInterruptible":
                     queue.SetCurrentEventInterruptible((bool)step["interruptible"]);
                     break;

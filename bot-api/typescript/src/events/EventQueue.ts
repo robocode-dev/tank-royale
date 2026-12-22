@@ -114,8 +114,8 @@ export class EventQueue {
   }
 
   /**
-   * Runs an action as if no event handler were running. The last events of a round are handled on the bot's own stack,
-   * possibly while a handler waits for its next turn. That handler must neither hold them back nor be interrupted.
+   * Runs an action as if no event handler were running. The last events of a round are handled when the bot has lost
+   * the round, possibly while a handler is still running. That handler must neither hold them back nor be interrupted.
    */
   runOutsideHandler(action: () => void): void {
     const oldTopEvent = this.currentTopEvent;
@@ -154,6 +154,7 @@ export class EventQueue {
   clear(): void {
     this.clearEvents();
     this.conditions = [];
+    this.interruption.clear(); // a handler from the previous round may still be running
     this.currentTopEvent = null;
     this.currentTopEventPriority = Number.NEGATIVE_INFINITY;
   }
@@ -185,8 +186,11 @@ export class EventQueue {
     }
     const wasInterruptible = this.isCurrentEventInterruptible();
     this.setCurrentEventInterruptible(true);
-    action();
-    this.setCurrentEventInterruptible(wasInterruptible);
+    try {
+      action();
+    } finally {
+      this.setCurrentEventInterruptible(wasInterruptible);
+    }
   }
 
   /** Returns a copy of the queued events after removing old events. */

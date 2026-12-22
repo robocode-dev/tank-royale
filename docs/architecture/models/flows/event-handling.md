@@ -461,7 +461,7 @@ Critical events are sorted first and never become too old to deliver. The remain
 
 ### Interrupt Behavior
 
-A blocking call in an event handler takes a turn, and the events of the new turn are dispatched while the handler waits. The priority of each new event decides what happens to it:
+A blocking call in an event handler takes a turn, and the events of the new turn are dispatched while the handler waits. The queue compares its first event with the waiting handler, and the priority of that event decides what happens. In this example, nothing from turn 1 is left in the queue:
 
 ```mermaid
 sequenceDiagram
@@ -486,7 +486,7 @@ sequenceDiagram
     end
 ```
 
-An event of lower priority always waits until the handler has ended. [CAP-026](../../../capabilities/CAP-026-bot-api-event-interruption/README.md) states the behavior and its design.
+An event of lower priority waits until the handler has ended. An event that waits also holds back the newer events behind it, so when turn 1 brought another event for the bot to handle, turn 2 is not dispatched until the handler has ended. [CAP-026](../../../capabilities/CAP-026-bot-api-event-interruption/README.md) states the behavior and its design.
 
 ---
 

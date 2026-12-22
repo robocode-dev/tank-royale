@@ -527,6 +527,11 @@ public class SharedTestRunner {
                 }
             } else if ("dispatchEvents".equals(action)) {
                 queue.dispatchEvents(((Number) step.get("atTurn")).intValue());
+            } else if ("dispatchLastEvents".equals(action)) {
+                int atTurn = ((Number) step.get("atTurn")).intValue();
+                queue.runOutsideHandler(() -> queue.dispatchEvents(atTurn));
+            } else if ("clear".equals(action)) {
+                queue.clear();
             } else if ("setInterruptible".equals(action)) {
                 queue.setCurrentEventInterruptible((Boolean) step.get("interruptible"));
             } else if ("onEvent".equals(action)) {

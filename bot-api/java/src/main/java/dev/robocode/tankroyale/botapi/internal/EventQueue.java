@@ -52,6 +52,7 @@ final class EventQueue {
     void clear() {
         clearEvents();
         baseBotInternals.getConditions().clear(); // conditions might be added in the bots run() method each round
+        EventInterruption.clear(); // a handler from the previous round may still be running
         currentTopEvent = null;
         currentTopEventPriority = MIN_VALUE;
     }
@@ -104,8 +105,30 @@ final class EventQueue {
         }
         boolean wasInterruptible = isCurrentEventInterruptible();
         setCurrentEventInterruptible(true);
-        action.run();
-        setCurrentEventInterruptible(wasInterruptible);
+        try {
+            action.run();
+        } finally {
+            setCurrentEventInterruptible(wasInterruptible);
+        }
+    }
+
+    /**
+     * Runs an action as if no event handler were running. The last events of a round are handled when the bot has lost
+     * the round, possibly while a handler is still running. That handler must neither hold them back nor be interrupted.
+     *
+     * @param action the action to run
+     */
+    void runOutsideHandler(Runnable action) {
+        BotEvent oldTopEvent = currentTopEvent;
+        int oldTopEventPriority = currentTopEventPriority;
+        currentTopEvent = null;
+        currentTopEventPriority = MIN_VALUE;
+        try {
+            action.run();
+        } finally {
+            currentTopEvent = oldTopEvent;
+            currentTopEventPriority = oldTopEventPriority;
+        }
     }
 
     private boolean isCurrentEventInterruptible() {

@@ -226,7 +226,7 @@ public final class BaseBotInternals {
         if (tick != null) {
             dispatchingFinalTurnEvents = true;
             try {
-                dispatchEvents(tick.getTurnNumber());
+                eventQueue.runOutsideHandler(() -> dispatchEvents(tick.getTurnNumber()));
             } finally {
                 dispatchingFinalTurnEvents = false;
             }

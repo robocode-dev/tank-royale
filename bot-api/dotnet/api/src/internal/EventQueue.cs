@@ -56,6 +56,7 @@ sealed class EventQueue : IComparer<BotEvent>
     {
         ClearEvents();
         _baseBotInternals.ClearConditions(); // conditions might be added in the bots Run() method each round
+        EventInterruption.Clear(); // a handler from the previous round may still be running
         _currentTopEvent = null;
         _currentTopEventPriority = MinValue;
     }
@@ -115,8 +116,36 @@ sealed class EventQueue : IComparer<BotEvent>
         }
         var wasInterruptible = IsCurrentEventInterruptible;
         SetCurrentEventInterruptible(true);
-        action();
-        SetCurrentEventInterruptible(wasInterruptible);
+        try
+        {
+            action();
+        }
+        finally
+        {
+            SetCurrentEventInterruptible(wasInterruptible);
+        }
+    }
+
+    /// <summary>
+    /// Runs an action as if no event handler were running. The last events of a round are handled when the bot has lost
+    /// the round, possibly while a handler is still running. That handler must neither hold them back nor be interrupted.
+    /// </summary>
+    /// <param name="action">The action to run</param>
+    internal void RunOutsideHandler(Action action)
+    {
+        var oldTopEvent = _currentTopEvent;
+        var oldTopEventPriority = _currentTopEventPriority;
+        _currentTopEvent = null;
+        _currentTopEventPriority = MinValue;
+        try
+        {
+            action();
+        }
+        finally
+        {
+            _currentTopEvent = oldTopEvent;
+            _currentTopEventPriority = oldTopEventPriority;
+        }
     }
 
     private bool IsCurrentEventInterruptible =>
@@ -173,7 +202,7 @@ sealed class EventQueue : IComparer<BotEvent>
                     throw new ThreadInterruptedException();
                 }
 
-                break; // Same priority but not interruptible - Loss of event is intentional in original Robocode
+                break; // Same priority but not interruptible - the event waits in the queue
             }
 
             // This may run inside the handler of another event, which is the current one again afterwards

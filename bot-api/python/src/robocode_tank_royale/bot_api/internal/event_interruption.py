@@ -38,6 +38,13 @@ class EventInterruption:
             EventInterruption._INTERRUPTIBLES.discard(event_class)
 
     @staticmethod
+    def clear() -> None:
+        """
+        Clears the setting of every event class.
+        """
+        EventInterruption._INTERRUPTIBLES.clear()
+
+    @staticmethod
     def is_interruptible(event_class: Type[EventABC]) -> bool:
         """
         Checks if a specific event class is marked as interruptible.

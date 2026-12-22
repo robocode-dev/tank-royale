@@ -3,12 +3,10 @@ import time
 
 import pytest
 
-from robocode_tank_royale.bot_api.events.scanned_bot_event import ScannedBotEvent
 from robocode_tank_royale.bot_api.events.tick_event import TickEvent
 
 from robocode_tank_royale.bot_api.bot_info import BotInfo
 from robocode_tank_royale.bot_api.base_bot import BaseBot
-from robocode_tank_royale.bot_api.bot import Bot
 from robocode_tank_royale.bot_api.internal.thread_interrupted_exception import ThreadInterruptedException
 
 
@@ -121,35 +119,3 @@ def test_flush_final_turn_events_is_a_no_op_without_a_tick():
     internals.stop_thread()
 
     internals.flush_final_turn_events()  # no tick yet - must not raise
-
-
-@pytest.mark.Unit
-@pytest.mark.EVT
-def test_TR_API_EVT_013_rescan_in_scan_handler_is_interrupted_by_next_scan():
-    """The shared scenarios cover the queue; this covers that a bot's own rescan() uses it."""
-    trace = []
-
-    class RescanningBot(Bot):
-        def __init__(self):
-            super().__init__(BotInfo(name="LifecycleTest", version="1.0", authors=["Test"], game_types={"classic"}))
-
-        def run(self):
-            pass
-
-        def scan_at(self, turn_number):
-            self._internals.tick_event = TickEvent(turn_number, 1, None, [], [])
-            self._internals.add_event(ScannedBotEvent(turn_number, 1, 2, 100, 0, 0, 0, 0))
-
-        def on_scanned_bot(self, event):
-            trace.append(f"begin {event.turn_number}")
-            if event.turn_number == 1:
-                self.scan_at(2)  # the next turn arrives with a new scan
-                self.rescan()
-            trace.append(f"end {event.turn_number}")
-
-    bot = RescanningBot()
-    bot.scan_at(1)
-    bot._internals.dispatch_events(1)
-    bot._internals.dispatch_events(2)
-
-    assert trace == ["begin 1", "begin 2", "end 2"]

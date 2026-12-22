@@ -14,6 +14,7 @@ Feature: interruptible event handlers — the same in the Java, .NET, Python and
   Scenario: Interrupt an interruptible handler when an event of its priority occurs
     Test-type: Unit
     Given an event handler has made itself interruptible
+    And no older event is waiting for the handler to end
     When an event with the priority of the handled event occurs during a blocking call in the handler
     Then the handler SHALL end at the blocking call
     And the newer event SHALL be handled afterwards
@@ -26,11 +27,12 @@ Feature: interruptible event handlers — the same in the Java, .NET, Python and
     Test-type: Unit
     Given an event handler makes a blocking call
     When an event occurs during the call that does not interrupt the handler
-    Then an event of higher priority SHALL be handled inside the handler, which then continues
+    Then an event of higher priority SHALL be handled inside the handler, which then continues, unless an older event is waiting
     And an event of the same priority SHALL wait until a handler that is not interruptible has ended
     And an event of lower priority SHALL wait until the handler has ended, interruptible or not
-    And a handler SHALL NOT be interruptible because an earlier handler was
-    And the last events of a round SHALL be handled even when a handler is still waiting for its next turn
+    And an older event that waits for the handler SHALL hold back every newer event that is not critical, also one that would interrupt the handler
+    And a handler SHALL NOT be interruptible because an earlier handler was, in the same round or the one before
+    And the last events of a round SHALL be handled even when a handler is still running
 
   @EVH-003
   Scenario: Make a scan handler interruptible while it rescans

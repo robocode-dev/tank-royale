@@ -91,7 +91,7 @@ This applies to all tiers and all categories (VAL, CMD, TCK, BOT, UTL, GFX).
 | TR-API-EVT-009 | CustomEvent dispatches when Condition.test() is true | 2 | ✅ | ✅ | ✅ | ✅ |
 | TR-API-EVT-010 | EventQueue keeps same-turn team messages in arrival order (64 events) | 1 | ✅ | ✅ | ✅ | ✅ |
 | TR-API-EVT-011 | EventQueue drops stale team messages on add, bounding undispatched messages | 1 | ✅ | ✅ | ✅ | ✅ |
-| TR-API-EVT-012 | An interruptible handler is interrupted by an event of its own priority, and no other handler is (EVH-001, EVH-002) | 1 | ✅ | ✅ | ✅ | ✅ |
+| TR-API-EVT-012 | An interruptible handler is interrupted by an event of its own priority, and no other handler is (EVH-001, EVH-002) | 1, 2 | ✅ | ✅ | ✅ | ✅ |
 | TR-API-EVT-013 | A blocking rescan makes a running scan handler interruptible while it lasts (EVH-003) | 1, 2 | ✅ | ✅ | ✅ | ✅ |
 
 ## MDL — Data Models

@@ -34,6 +34,7 @@ class EventQueue:
         """Clears all events in the queue and custom event conditions."""
         self.clear_events()
         self.base_bot_internals.conditions.clear()  # conditions might be added in the bots run() method each round
+        EventInterruption.clear()  # a handler from the previous round may still be running
         self.current_top_event = None
         self.current_top_event_priority = float('-inf')
 
@@ -82,8 +83,29 @@ class EventQueue:
             return
         was_interruptible = self.is_current_event_interruptible()
         self.set_current_event_interruptible(True)
-        action()
-        self.set_current_event_interruptible(was_interruptible)
+        try:
+            action()
+        finally:
+            self.set_current_event_interruptible(was_interruptible)
+
+    def run_outside_handler(self, action: Callable[[], None]) -> None:
+        """Runs an action as if no event handler were running.
+
+        The last events of a round are handled when the bot has lost the round, possibly while a handler is still
+        running. That handler must neither hold them back nor be interrupted.
+
+        Args:
+            action: The action to run.
+        """
+        old_top_event = self.current_top_event
+        old_top_event_priority = self.current_top_event_priority
+        self.current_top_event = None
+        self.current_top_event_priority = float('-inf')
+        try:
+            action()
+        finally:
+            self.current_top_event = old_top_event
+            self.current_top_event_priority = old_top_event_priority
 
     def is_current_event_interruptible(self) -> bool:
         """Checks if the handler of the current event can be interrupted by a new event with the same priority.
@@ -138,7 +160,7 @@ class EventQueue:
                     # We are already in an event handler, took action, and a new event was generated.
                     # So we want to break out of the old handler to process the new event here.
                     raise ThreadInterruptedException()
-                break  # Same priority but not interruptible - Loss of event is intentional in original Robocode
+                break  # Same priority but not interruptible - the event waits in the queue
 
             # This may run inside the handler of another event, which is the current one again afterwards
             old_top_event = self.current_top_event

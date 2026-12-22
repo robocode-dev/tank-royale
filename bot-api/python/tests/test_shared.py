@@ -287,6 +287,10 @@ def _run_scenario(test_case):
                     queue.add_event(create_event_at(step['eventType'], step['turnNumber'], next(sequence)))
             elif action == 'dispatchEvents':
                 queue.dispatch_events(step['atTurn'])
+            elif action == 'dispatchLastEvents':
+                queue.run_outside_handler(lambda turn=step['atTurn']: queue.dispatch_events(turn))
+            elif action == 'clear':
+                queue.clear()
             elif action == 'setInterruptible':
                 queue.set_current_event_interruptible(step['interruptible'])
             elif action == 'rescan':

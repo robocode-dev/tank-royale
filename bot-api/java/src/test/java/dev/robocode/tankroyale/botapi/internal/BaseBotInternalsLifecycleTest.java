@@ -1,18 +1,14 @@
 package dev.robocode.tankroyale.botapi.internal;
 
-import dev.robocode.tankroyale.botapi.BaseBot;
-import dev.robocode.tankroyale.botapi.Bot;
 import dev.robocode.tankroyale.botapi.BotInfo;
 import dev.robocode.tankroyale.botapi.IBot;
 import dev.robocode.tankroyale.botapi.IBaseBot;
 import dev.robocode.tankroyale.botapi.events.TickEvent;
 import dev.robocode.tankroyale.botapi.events.Condition;
-import dev.robocode.tankroyale.botapi.events.ScannedBotEvent;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Proxy;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -182,47 +178,6 @@ class BaseBotInternalsLifecycleTest {
                 type.getClassLoader(),
                 new Class<?>[]{type},
                 (proxy, method, args) -> defaultValue(method.getReturnType())));
-    }
-
-    /** The shared scenarios cover the queue; this covers that a bot's own rescan() uses it. */
-    @Test
-    @Tag("EVT")
-    @Tag("TR-API-EVT-013")
-    void rescan_in_scan_handler_is_interrupted_by_next_scan() throws Exception {
-        var bot = new RescanningBot();
-        var field = BaseBot.class.getDeclaredField("baseBotInternals");
-        field.setAccessible(true);
-        bot.internals = (BaseBotInternals) field.get(bot);
-
-        bot.scanAt(1);
-        bot.internals.dispatchEvents(1);
-        bot.internals.dispatchEvents(2);
-
-        assertThat(bot.trace).containsExactly("begin 1", "begin 2", "end 2");
-    }
-
-    private static class RescanningBot extends Bot {
-        final List<String> trace = new ArrayList<>();
-        BaseBotInternals internals;
-
-        RescanningBot() {
-            super(botInfo());
-        }
-
-        void scanAt(int turnNumber) {
-            internals.setTickEvent(new TickEvent(turnNumber, 1, null, List.of(), List.of()));
-            internals.addEvent(new ScannedBotEvent(turnNumber, 1, 2, 100, 0, 0, 0, 0));
-        }
-
-        @Override
-        public void onScannedBot(ScannedBotEvent e) {
-            trace.add("begin " + e.getTurnNumber());
-            if (e.getTurnNumber() == 1) {
-                scanAt(2); // the next turn arrives with a new scan
-                rescan();
-            }
-            trace.add("end " + e.getTurnNumber());
-        }
     }
 
     private static IBot botProxy(Invocation invocation) {
