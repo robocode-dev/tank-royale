@@ -538,7 +538,9 @@ Feature: typescript-bot-api — TBD - created by archiving change add-typescript
     And another ScannedBotEvent arrives with the same priority
     Then the current handler is interrupted
 
-  @TBA-071
+  # TBA-071 retired (CH-140): skipping the second event lost it, unlike in the other Bot APIs. Replaced by EVH-002,
+  # where the event waits and is handled when the handler has ended.
+  @TBA-071 @retired
   Scenario: Non-interruptible event is not interrupted
     When an event handler for ScannedBotEvent is currently executing
     And `setEventInterruptible` has NOT been called
