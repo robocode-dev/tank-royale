@@ -486,7 +486,7 @@ sequenceDiagram
     end
 ```
 
-An event of lower priority waits for the handler to end, whether or not the handler is interruptible. An event that waits also holds back the newer events behind it, so when turn 1 brought another event for the bot to handle, turn 2 is not dispatched until the handler has ended or the waiting event has become too old and is dropped. [CAP-026](../../../capabilities/CAP-026-bot-api-event-interruption/README.md) states the behavior and its design.
+An event of lower priority waits for the handler to end, whether or not the handler is interruptible. An event that waits also holds back the events behind it in the queue. When turn 1 brought another event that waits, the events of turn 2 that are not critical are not dispatched until the handler has ended or the waiting event has become too old and is dropped. Critical events come first in the queue, so the bot's own death, which has a low priority, waits for the handler and holds back everything that is not critical. [CAP-026](../../../capabilities/CAP-026-bot-api-event-interruption/README.md) states the behavior and its design.
 
 ---
 

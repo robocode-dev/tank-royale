@@ -14,7 +14,7 @@ Feature: interruptible event handlers — the same in the Java, .NET, Python and
   Scenario: Interrupt an interruptible handler when an event of its priority occurs
     Test-type: Unit
     Given an event handler has made itself interruptible
-    And no older event is waiting for the handler to end
+    And no event ahead of the newer one in the queue is waiting for the handler
     When an event with the priority of the handled event occurs during a blocking call in the handler
     Then the handler SHALL end at the blocking call
     And the newer event SHALL be handled afterwards
@@ -26,12 +26,14 @@ Feature: interruptible event handlers — the same in the Java, .NET, Python and
   Scenario: Let a handler finish when nothing may interrupt it
     Test-type: Unit
     Given an event handler makes a blocking call
+    And the queue holds critical events first, then events of older turns before newer, then higher priorities before lower
     When an event occurs during the call that does not interrupt the handler
-    Then an event of higher priority SHALL be handled inside the handler, which then continues, unless an older event is waiting
+    Then an event of higher priority SHALL be handled inside the handler, which then continues, unless an event ahead of it in the queue is waiting
     And an event of the same priority SHALL wait for a handler that is not interruptible
     And an event of lower priority SHALL wait for the handler, interruptible or not
-    And an event that waits SHALL be handled when the handler has ended, unless it became too old and was dropped before that
-    And an older event SHALL, for as long as it waits, hold back every newer event that is not critical, also one that would interrupt the handler
+    And an event that waits SHALL hold back every event behind it in the queue, also one that would interrupt the handler
+    And an event that waits SHALL be handled after the handler has ended, unless it is too old by the time it could be handled
+    And an event that is not critical SHALL stop holding back others when it becomes too old
     And a handler SHALL NOT be interruptible because an earlier handler was, in the same round or the one before
     And the last events of a round SHALL be handled even when a handler is still running
 
