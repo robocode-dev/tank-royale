@@ -776,13 +776,16 @@ class BaseBotABC(ABC):
     @abstractmethod
     def set_interruptible(self, interruptible: bool) -> None:
         """
-        Sets whether the bot's event handlers are interruptible.
+        Sets whether the current event handler is interruptible.
 
-        When set to True, event handlers can be interrupted by higher-priority events.
-        When set to False, handlers run to completion before other events are processed.
+        Call this method during an event handler to control continuing or restarting the event handler,
+        when a new event occurs again for the same event handler while processing an earlier event.
+        An event of another type with the same priority also interrupts the handler, but does not restart it.
+        The setting ends with the event handler that made it.
 
         Args:
-            interruptible (bool): If True, event handlers are interruptible; otherwise, they are not.
+            interruptible (bool): True if the event handler should be interrupted and hence restart when a new
+                event of the same event type occurs again; False if it should continue processing.
         """
         pass
 

@@ -526,9 +526,10 @@ Feature: typescript-bot-api — TBD - created by archiving change add-typescript
     # ---
 
   # Requirement: Event Interruption
-  # The TypeScript Bot API SHALL support event interruption semantics where a handler for a lower-priority event that has
-  # been marked as interruptible can be interrupted when a higher-priority event of the same type arrives. Interruption
-  # SHALL throw a `ThreadInterruptedException` equivalent to break out of the current handler.
+  # The TypeScript Bot API SHALL support event interruption semantics where a handler that has been marked as
+  # interruptible is interrupted when another event of the same priority arrives. Interruption SHALL throw an internal
+  # exception, apart from the one that stops the bot, to break out of the current handler. EVH-001 to EVH-003 in
+  # CAP-026 state the behavior shared with the other Bot APIs.
 
   @TBA-070
   Scenario: Interruptible event is interrupted by same-priority event
@@ -854,7 +855,9 @@ Feature: typescript-bot-api — TBD - created by archiving change add-typescript
   # Requirement: Bot rescan() Blocking Method
   # The TypeScript `Bot.rescan()` method SHALL trigger a radar rescan and advance one turn.
 
-  @TBA-109
+  # TBA-109 retired (CH-140): marking scan events regardless of the running handler made the next scan handler
+  # interruptible unasked. Replaced by EVH-003.
+  @TBA-109 @retired
   Scenario: rescan() rescans and advances turn
     When a developer calls `rescan()`
     Then `ScannedBotEvent` interruptibility is set to `true`

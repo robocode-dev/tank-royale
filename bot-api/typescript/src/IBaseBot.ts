@@ -195,7 +195,15 @@ export interface IBaseBot {
   /** Enables or disables fire assistance. */
   setFireAssist(enable: boolean): void;
 
-  /** Sets whether the current event handler is interruptible. */
+  /**
+   * Call this method during an event handler to control continuing or restarting the event handler,
+   * when a new event occurs again for the same event handler while processing an earlier event.
+   * An event of another type with the same priority also interrupts the handler, but does not restart it.
+   * The setting ends with the event handler that made it.
+   *
+   * The handler is interrupted with an exception. A `catch` around a blocking call must rethrow what it
+   * does not recognize, or the handler continues.
+   */
   setInterruptible(interruptible: boolean): void;
 
   /** Sets whether the gun should adjust for the body turn. */

@@ -34,6 +34,7 @@ class EventQueue:
         """Clears all events in the queue and custom event conditions."""
         self.clear_events()
         self.base_bot_internals.conditions.clear()  # conditions might be added in the bots run() method each round
+        self.current_top_event = None
         self.current_top_event_priority = float('-inf')
 
     def get_events(self, turn_number: int) -> list[BotEvent]:
@@ -54,7 +55,7 @@ class EventQueue:
             self.events.clear()
 
     def set_current_event_interruptible(self, interruptible: bool) -> None:
-        """Sets if the current event can be interrupted by new events with higher priority.
+        """Sets if the handler of the current event can be interrupted by a new event with the same priority.
 
         Args:
             interruptible: True if the current event can be interrupted; false otherwise.
@@ -65,17 +66,32 @@ class EventQueue:
         EventInterruption.set_interruptible(type(current_event), interruptible)
 
     def run_interruptible_by(self, event_class: Type[BotEvent], action: Callable[[], None]) -> None:
-        EventInterruption.set_interruptible(event_class, True)
+        """Runs an action during which the current event handler is interruptible, provided that it handles an event
+        with the priority of the specified event class.
+
+        Otherwise, the action runs without marking any handler. Afterwards, the handler is as interruptible as it was
+        before. An interruption leaves through this method.
+
+        Args:
+            event_class: The class of the events that may interrupt the current handler.
+            action: The action to run, which typically blocks until the next turn.
+        """
+        if (self.current_top_event is None
+                or self.current_top_event_priority != EventPriorities.get_priority(event_class)):
+            action()
+            return
+        was_interruptible = self.is_current_event_interruptible()
+        self.set_current_event_interruptible(True)
         action()
+        self.set_current_event_interruptible(was_interruptible)
 
     def is_current_event_interruptible(self) -> bool:
-        """Checks if the current event can be interrupted by new events with higher priority.
+        """Checks if the handler of the current event can be interrupted by a new event with the same priority.
 
         Returns:
             True if the current event can be interrupted; false otherwise.
         """
-        assert self.current_top_event is not None, "No current event to check interruptibility for."
-        return EventInterruption.is_interruptible(type(self.current_top_event))
+        return self.current_top_event is not None and EventInterruption.is_interruptible(type(self.current_top_event))
 
     def add_events_from_tick(self, event: TickEvent) -> None:
         """Adds standard events from a tick event, and custom events from conditions.
@@ -113,8 +129,8 @@ class EventQueue:
                 break
 
             if self.get_priority(current_event) == self.current_top_event_priority:
-                if self.current_top_event is not None and self.current_top_event_priority > float('-inf') and self.is_current_event_interruptible():
-                    EventInterruption.set_interruptible(type(self.current_top_event), False)  # clear interruptible flag
+                if self.is_current_event_interruptible():
+                    self.set_current_event_interruptible(False)
 
                     # Mark that the current handler was interrupted so API methods can react accordingly
                     self.base_bot_internals.was_current_event_interrupted = True
@@ -124,6 +140,8 @@ class EventQueue:
                     raise ThreadInterruptedException()
                 break  # Same priority but not interruptible - Loss of event is intentional in original Robocode
 
+            # This may run inside the handler of another event, which is the current one again afterwards
+            old_top_event = self.current_top_event
             old_top_event_priority = self.current_top_event_priority
 
             self.current_top_event_priority = self.get_priority(current_event)
@@ -134,11 +152,9 @@ class EventQueue:
             try:
                 self.dispatch(current_event, turn_number)
             except ThreadInterruptedException:
-                self.current_top_event = None  # Match original Robocode behavior
-            except Exception:
-                self.current_top_event = None  # Match original Robocode behavior
-                raise
+                pass  # The handler was interrupted, and the event that interrupted it is still in the queue
             finally:
+                self.current_top_event = old_top_event
                 self.current_top_event_priority = old_top_event_priority
 
     def remove_old_events(self, turn_number:int) -> None:

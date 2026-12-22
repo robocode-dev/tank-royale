@@ -328,6 +328,10 @@ public final class BaseBotInternals {
         eventQueue.setCurrentEventInterruptible(interruptible);
     }
 
+    void runInterruptibleBy(Class<? extends BotEvent> eventClass, Runnable action) {
+        eventQueue.runInterruptibleBy(eventClass, action);
+    }
+
     Set<Condition> getConditions() {
         return conditions;
     }

@@ -588,6 +588,8 @@ public interface IBaseBot {
     /**
      * Call this method during an event handler to control continuing or restarting the event handler,
      * when a new event occurs again for the same event handler while processing an earlier event.
+     * An event of another type with the same priority also interrupts the handler, but does not restart it.
+     * The setting ends with the event handler that made it.
      *
      * <p>Example:
      * <pre><code class="language-java">

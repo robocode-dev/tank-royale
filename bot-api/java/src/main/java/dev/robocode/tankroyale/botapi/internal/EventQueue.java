@@ -52,6 +52,7 @@ final class EventQueue {
     void clear() {
         clearEvents();
         baseBotInternals.getConditions().clear(); // conditions might be added in the bots run() method each round
+        currentTopEvent = null;
         currentTopEventPriority = MIN_VALUE;
     }
 
@@ -88,13 +89,27 @@ final class EventQueue {
         EventInterruption.setInterruptible(currentEvent.getClass(), interruptible);
     }
 
+    /**
+     * Runs an action during which the current event handler is interruptible, provided that it handles an event with
+     * the priority of the specified event class. Otherwise, the action runs without marking any handler. Afterwards,
+     * the handler is as interruptible as it was before. An interruption leaves through this method.
+     *
+     * @param eventClass the class of the events that may interrupt the current handler
+     * @param action     the action to run, which typically blocks until the next turn
+     */
     void runInterruptibleBy(Class<? extends BotEvent> eventClass, Runnable action) {
-        EventInterruption.setInterruptible(eventClass, true);
+        if (currentTopEvent == null || currentTopEventPriority != EventPriorities.getPriority(eventClass)) {
+            action.run();
+            return;
+        }
+        boolean wasInterruptible = isCurrentEventInterruptible();
+        setCurrentEventInterruptible(true);
         action.run();
+        setCurrentEventInterruptible(wasInterruptible);
     }
 
     private boolean isCurrentEventInterruptible() {
-        return EventInterruption.isInterruptible(currentTopEvent.getClass());
+        return currentTopEvent != null && EventInterruption.isInterruptible(currentTopEvent.getClass());
     }
 
     /**
@@ -137,13 +152,15 @@ final class EventQueue {
                 && getPriority(currentEvent) >= currentTopEventPriority) {
 
             if (getPriority(currentEvent) == currentTopEventPriority) {
-                if (currentTopEvent != null && currentTopEventPriority > Integer.MIN_VALUE && isCurrentEventInterruptible()) {
-                    EventInterruption.setInterruptible(currentTopEvent.getClass(), false); // clear interruptible flag
+                if (isCurrentEventInterruptible()) {
+                    setCurrentEventInterruptible(false);
                     throw new ThreadInterruptedException();
                 }
                 break;
             }
 
+            // This may run inside the handler of another event, which is the current one again afterwards
+            BotEvent oldTopEvent = currentTopEvent;
             int oldTopEventPriority = currentTopEventPriority;
 
             currentTopEventPriority = getPriority(currentEvent);
@@ -154,11 +171,9 @@ final class EventQueue {
             try {
                 dispatch(currentEvent, turnNumber);
             } catch (ThreadInterruptedException ignore) {
-                currentTopEvent = null;
-            } catch (RuntimeException | Error e) {
-                currentTopEvent = null;
-                throw e;
+                // The handler was interrupted, and the event that interrupted it is still in the queue
             } finally {
+                currentTopEvent = oldTopEvent;
                 currentTopEventPriority = oldTopEventPriority;
             }
         }

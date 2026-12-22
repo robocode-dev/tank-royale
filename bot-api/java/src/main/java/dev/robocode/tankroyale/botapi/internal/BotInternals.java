@@ -276,9 +276,8 @@ public final class BotInternals implements IStopResumeListener {
     }
 
     public void rescan() {
-        EventInterruption.setInterruptible(ScannedBotEvent.class, true);
         bot.setRescan();
-        bot.go();
+        baseBotInternals.runInterruptibleBy(ScannedBotEvent.class, bot::go);
     }
 
     public void waitFor(Callable<Boolean> condition) {

@@ -56,6 +56,7 @@ sealed class EventQueue : IComparer<BotEvent>
     {
         ClearEvents();
         _baseBotInternals.ClearConditions(); // conditions might be added in the bots Run() method each round
+        _currentTopEvent = null;
         _currentTopEventPriority = MinValue;
     }
 
@@ -98,13 +99,28 @@ sealed class EventQueue : IComparer<BotEvent>
         EventInterruption.SetInterruptible(currentEvent.GetType(), interruptible);
     }
 
+    /// <summary>
+    /// Runs an action during which the current event handler is interruptible, provided that it handles an event with
+    /// the priority of the specified event type. Otherwise, the action runs without marking any handler. Afterwards,
+    /// the handler is as interruptible as it was before. An interruption leaves through this method.
+    /// </summary>
+    /// <param name="eventType">The type of the events that may interrupt the current handler</param>
+    /// <param name="action">The action to run, which typically blocks until the next turn</param>
     internal void RunInterruptibleBy(Type eventType, Action action)
     {
-        EventInterruption.SetInterruptible(eventType, true);
+        if (_currentTopEvent == null || _currentTopEventPriority != EventPriorities.GetPriority(eventType))
+        {
+            action();
+            return;
+        }
+        var wasInterruptible = IsCurrentEventInterruptible;
+        SetCurrentEventInterruptible(true);
         action();
+        SetCurrentEventInterruptible(wasInterruptible);
     }
 
-    private bool IsCurrentEventInterruptible => EventInterruption.IsInterruptible(_currentTopEvent.GetType());
+    private bool IsCurrentEventInterruptible =>
+        _currentTopEvent != null && EventInterruption.IsInterruptible(_currentTopEvent.GetType());
 
     /// <summary>
     /// Adds events from a tick event to the queue, including custom events.
@@ -148,9 +164,9 @@ sealed class EventQueue : IComparer<BotEvent>
         {
             if (GetPriority(currentEvent) == _currentTopEventPriority)
             {
-                if (_currentTopEvent != null && _currentTopEventPriority > MinValue && IsCurrentEventInterruptible)
+                if (IsCurrentEventInterruptible)
                 {
-                    EventInterruption.SetInterruptible(_currentTopEvent.GetType(), false); // clear interruptible flag
+                    SetCurrentEventInterruptible(false);
 
                     // We are already in an event handler, took action, and a new event was generated.
                     // So we want to break out of the old handler to process the new event here.
@@ -160,6 +176,8 @@ sealed class EventQueue : IComparer<BotEvent>
                 break; // Same priority but not interruptible - Loss of event is intentional in original Robocode
             }
 
+            // This may run inside the handler of another event, which is the current one again afterwards
+            var oldTopEvent = _currentTopEvent;
             int oldTopEventPriority = _currentTopEventPriority;
 
             _currentTopEventPriority = GetPriority(currentEvent);
@@ -173,15 +191,11 @@ sealed class EventQueue : IComparer<BotEvent>
             }
             catch (ThreadInterruptedException)
             {
-                _currentTopEvent = null; // Match original Robocode behavior
-            }
-            catch (Exception)
-            {
-                _currentTopEvent = null; // Match original Robocode behavior
-                throw;
+                // The handler was interrupted, and the event that interrupted it is still in the queue
             }
             finally
             {
+                _currentTopEvent = oldTopEvent;
                 _currentTopEventPriority = oldTopEventPriority;
             }
         }

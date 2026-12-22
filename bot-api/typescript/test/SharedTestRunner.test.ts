@@ -39,6 +39,7 @@ interface Step {
 interface ExpectAfter {
   dispatchOrder?: string[];
   queueSize?: number;
+  queueSizeAtTurn?: number;
   dispatchedMessages?: string[];
   handlerTrace?: string[];
 }
@@ -385,7 +386,7 @@ function executeScenario(testCase: TestCase): void {
     expect(actualMessages).toEqual(expectAfter.dispatchedMessages);
   }
   if (expectAfter?.queueSize !== undefined) {
-    expect(queue.getEvents()).toHaveLength(expectAfter.queueSize);
+    expect(queue.getEvents(expectAfter.queueSizeAtTurn ?? 999)).toHaveLength(expectAfter.queueSize);
   }
   if (expectAfter?.handlerTrace) {
     expect(trace).toEqual(expectAfter.handlerTrace);

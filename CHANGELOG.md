@@ -1,3 +1,12 @@
+## [Unreleased]
+
+### 🐞 Bug Fixes
+
+- Bot API (Java, .NET, Python, TypeScript): An event handler that has called `setInterruptible(true)` now restarts when another event of the same priority occurs, as documented and as in Classic Robocode. The handler almost always ran to its end instead. If your bot makes a handler interruptible, the code after a blocking call in it can now be skipped.
+- Bot API (Java, .NET, Python, TypeScript): `rescan()` in `onScannedBot` now restarts the handler when the bot is scanned again. Called anywhere else, it no longer makes the next `onScannedBot` interruptible.
+- Bot API (TypeScript): An event no longer starts a handler inside a running handler of the same or a higher priority. It waits until that handler has ended, as in the other Bot APIs.
+- Bot API (TypeScript): `clearEvents()` no longer removes the bot's custom events.
+
 ## [1.7.0] - 2026-12-21 - A longer first turn for slow-starting bots
 
 A bot's first turn of a round often takes much longer than the turns after it, because the bot is still warming up, and a bot that missed the deadline lost that turn. The first turn now has its own, longer deadline, the first-turn timeout, so slow starters keep their first turn while the pace of every other turn stays the same. You do not have to change your bot, and you can tune the timeout in the rules setup. This release also fixes a TypeScript Bot API that could make bots skip their first turn, and Boot doing nothing while New Battle was still scanning bot directories.

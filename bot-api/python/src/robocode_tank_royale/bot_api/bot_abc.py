@@ -632,6 +632,9 @@ class BotABC(BaseBotABC):
         not been turning and is unable to scan bots automatically.
 
         The last radar direction and sweep angle will be used for rescanning for bots.
+
+        If this method is called in on_scanned_bot and a bot is scanned again, the event handler
+        restarts from the top with the new event.
         """
         pass
 

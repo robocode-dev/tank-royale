@@ -669,6 +669,9 @@ public interface IBot : IBaseBot
     /// thereby will not be able to automatically scan bots. This method is useful when the bot
     /// movement has stopped, e.g. when <see cref="Stop()"/> has been called. The last radar direction and
     /// sweep angle will be used for rescanning for bots.
+    ///
+    /// If this method is called in <see cref="IBaseBot.OnScannedBot"/> and a bot is scanned again, the event
+    /// handler restarts from the top with the new event.
     /// </summary>
     /// <seealso cref="Stop()"/>
     void Rescan();

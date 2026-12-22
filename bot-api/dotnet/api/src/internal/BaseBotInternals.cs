@@ -366,6 +366,8 @@ sealed class BaseBotInternals
 
     internal void SetInterruptible(bool interruptible) => _eventQueue.SetCurrentEventInterruptible(interruptible);
 
+    internal void RunInterruptibleBy(Type eventType, Action action) => _eventQueue.RunInterruptibleBy(eventType, action);
+
     private bool _movementResetPending;
 
     private void OnRoundStarted(E.RoundStartedEvent e)

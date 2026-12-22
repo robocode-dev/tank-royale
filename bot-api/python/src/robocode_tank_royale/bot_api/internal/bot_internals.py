@@ -6,7 +6,6 @@ if TYPE_CHECKING:
 
 from .base_bot_internals import BaseBotInternals
 from .stop_resume_listener_abs import StopResumeListenerABC
-from .event_interruption import EventInterruption
 from .thread_interrupted_exception import ThreadInterruptedException
 from ..events import TickEvent, HitBotEvent, ScannedBotEvent
 from ..constants import MAX_SPEED
@@ -222,11 +221,8 @@ class BotInternals(StopResumeListenerABC):
         self._bot.go()
 
     def rescan(self) -> None:
-        # Mark ScannedBotEvent as interruptible so a new scan can interrupt the current handler
-        EventInterruption.set_interruptible(ScannedBotEvent, True)
         self._bot.set_rescan()
-        # Align with Java: do not raise interruption here; event dispatch handles and swallows it
-        self._bot.go()
+        self._base_bot_internals.run_interruptible_by(ScannedBotEvent, self._bot.go)
 
     def wait_for(self, condition: Callable[[], bool]) -> None:
         self._bot.go()

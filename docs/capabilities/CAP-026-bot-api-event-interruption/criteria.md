@@ -1,0 +1,42 @@
+---
+id: CAP-026-criteria
+type: criteria
+status: draft
+links: [CAP-026]
+title: Acceptance criteria for CAP-026 (interruptible event handlers in the Bot APIs)
+ac-prefix: EVH
+---
+
+```gherkin
+Feature: interruptible event handlers — the same in the Java, .NET, Python and TypeScript Bot APIs
+
+  @EVH-001
+  Scenario: Interrupt an interruptible handler when an event of its priority occurs
+    Test-type: Unit
+    Given an event handler has made itself interruptible
+    When an event with the priority of the handled event occurs during a blocking call in the handler
+    Then the handler SHALL end at the blocking call
+    And the newer event SHALL be handled afterwards
+    And this SHALL hold when events of higher priority, such as the turn's tick event, are handled first inside the handler
+    And it SHALL hold when the two events are of different types with the same priority
+    And it SHALL hold when another handler was itself interrupted inside the handler
+
+  @EVH-002
+  Scenario: Let a handler finish when nothing may interrupt it
+    Test-type: Unit
+    Given an event handler makes a blocking call
+    When an event occurs during the call that does not interrupt the handler
+    Then an event of higher priority SHALL be handled inside the handler, which then continues
+    And an event of the same priority SHALL wait until a handler that is not interruptible has ended
+    And an event of lower priority SHALL wait until the handler has ended, interruptible or not
+    And a handler SHALL NOT be interruptible because an earlier handler was
+    And the last events of a round SHALL be handled even when a handler is still waiting for its next turn
+
+  @EVH-003
+  Scenario: Make a scan handler interruptible while it rescans
+    Test-type: Unit
+    When a bot calls the blocking rescan
+    Then a running handler with the priority of scan events SHALL be interruptible until the rescan returns
+    And afterwards the handler SHALL be as interruptible as it was before the rescan
+    And a rescan outside such a handler SHALL NOT make any handler interruptible
+```

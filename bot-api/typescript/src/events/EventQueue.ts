@@ -4,6 +4,7 @@ import { CustomEvent } from "./CustomEvent.js";
 import { Condition } from "./Condition.js";
 import { EventPriorities } from "./EventPriorities.js";
 import { EventInterruption } from "./EventInterruption.js";
+import { EventInterruptedException } from "./EventInterruptedException.js";
 import { BotEventHandlers } from "./BotEventHandlers.js";
 import { TeamMessageEvent } from "./TeamMessageEvent.js";
 
@@ -16,8 +17,8 @@ export class EventQueue {
   private conditions: Condition[] = [];
   private readonly priorities: EventPriorities;
   private readonly interruption: EventInterruption;
-  private currentEventPriority = -1;
-  private currentEventInterruptible = false;
+  private currentTopEvent: BotEvent | null = null;
+  private currentTopEventPriority = Number.NEGATIVE_INFINITY;
 
   constructor(priorities: EventPriorities, interruption: EventInterruption) {
     this.priorities = priorities;
@@ -60,9 +61,7 @@ export class EventQueue {
       // Older turn first (lower turnNumber first)
       if (a.turnNumber !== b.turnNumber) return a.turnNumber - b.turnNumber;
       // Higher priority first
-      const pa = this.priorities.getPriority(a.constructor.name);
-      const pb = this.priorities.getPriority(b.constructor.name);
-      return pb - pa;
+      return this.getPriority(b) - this.getPriority(a);
     });
   }
 
@@ -75,34 +74,64 @@ export class EventQueue {
     }
     this.sortEvents();
 
-    const dispatched = [...this.events];
-    this.events = [];
+    let currentEvent: BotEvent | undefined;
+    while (
+      (currentEvent = this.events[0]) !== undefined &&
+      currentEvent.turnNumber <= turnNumber &&
+      this.getPriority(currentEvent) >= this.currentTopEventPriority
+    ) {
+      if (this.getPriority(currentEvent) === this.currentTopEventPriority) {
+        if (this.isCurrentEventInterruptible()) {
+          this.setCurrentEventInterruptible(false);
 
-    for (const event of dispatched) {
-      const priority = this.priorities.getPriority(event.constructor.name);
-
-      // If a higher-priority event arrives while dispatching an interruptible handler, stop
-      if (
-        this.currentEventPriority >= 0 &&
-        priority > this.currentEventPriority &&
-        this.currentEventInterruptible
-      ) {
+          // We are already in an event handler, took action, and a new event was generated.
+          // So we want to break out of the old handler to process the new event.
+          throw new EventInterruptedException();
+        }
         break;
       }
 
-      const prevPriority = this.currentEventPriority;
-      const prevInterruptible = this.currentEventInterruptible;
+      // This may run inside the handler of another event, which is the current one again afterwards
+      const oldTopEvent = this.currentTopEvent;
+      const oldTopEventPriority = this.currentTopEventPriority;
 
-      this.currentEventPriority = priority;
-      this.currentEventInterruptible = this.interruption.isInterruptible(event.constructor.name);
+      this.currentTopEvent = currentEvent;
+      this.currentTopEventPriority = this.getPriority(currentEvent);
+
+      this.events.shift();
 
       try {
-        handlers.fireEvent(event);
+        handlers.fireEvent(currentEvent);
+      } catch (e) {
+        // When interrupted, the event that interrupted the handler is still in the queue
+        if (!(e instanceof EventInterruptedException)) throw e;
       } finally {
-        this.currentEventPriority = prevPriority;
-        this.currentEventInterruptible = prevInterruptible;
+        this.interruption.setInterruptible(currentEvent.constructor.name, false);
+        this.currentTopEvent = oldTopEvent;
+        this.currentTopEventPriority = oldTopEventPriority;
       }
     }
+  }
+
+  /**
+   * Runs an action as if no event handler were running. The last events of a round are handled on the bot's own stack,
+   * possibly while a handler waits for its next turn. That handler must neither hold them back nor be interrupted.
+   */
+  runOutsideHandler(action: () => void): void {
+    const oldTopEvent = this.currentTopEvent;
+    const oldTopEventPriority = this.currentTopEventPriority;
+    this.currentTopEvent = null;
+    this.currentTopEventPriority = Number.NEGATIVE_INFINITY;
+    try {
+      action();
+    } finally {
+      this.currentTopEvent = oldTopEvent;
+      this.currentTopEventPriority = oldTopEventPriority;
+    }
+  }
+
+  private getPriority(event: BotEvent): number {
+    return this.priorities.getPriority(event.constructor.name);
   }
 
   addCustomEvents(turnNumber: number): void {
@@ -121,23 +150,48 @@ export class EventQueue {
     this.conditions = this.conditions.filter((c) => c !== condition);
   }
 
+  /** Clears the events and conditions, and forgets which handler is running, for the start of a round. */
   clear(): void {
-    this.events = [];
+    this.clearEvents();
     this.conditions = [];
-    this.currentEventPriority = -1;
-    this.currentEventInterruptible = false;
+    this.currentTopEvent = null;
+    this.currentTopEventPriority = Number.NEGATIVE_INFINITY;
+  }
+
+  clearEvents(): void {
+    this.events = [];
   }
 
   setCurrentEventInterruptible(interruptible: boolean): void {
-    this.currentEventInterruptible = interruptible;
+    if (this.currentTopEvent == null) {
+      return; // not inside an event handler; there is no current event to mark as interruptible
+    }
+    this.interruption.setInterruptible(this.currentTopEvent.constructor.name, interruptible);
   }
 
+  private isCurrentEventInterruptible(): boolean {
+    return this.currentTopEvent != null && this.interruption.isInterruptible(this.currentTopEvent.constructor.name);
+  }
+
+  /**
+   * Runs an action during which the current event handler is interruptible, provided that it handles an event with
+   * the priority of the specified event type. Otherwise, the action runs without marking any handler. Afterwards,
+   * the handler is as interruptible as it was before. An interruption leaves through this method.
+   */
   runInterruptibleBy(eventType: string, action: () => void): void {
-    this.interruption.setInterruptible(eventType, true);
+    if (this.currentTopEvent == null || this.currentTopEventPriority !== this.priorities.getPriority(eventType)) {
+      action();
+      return;
+    }
+    const wasInterruptible = this.isCurrentEventInterruptible();
+    this.setCurrentEventInterruptible(true);
     action();
+    this.setCurrentEventInterruptible(wasInterruptible);
   }
 
-  getEvents(): readonly BotEvent[] {
-    return this.events;
+  /** Returns a copy of the queued events after removing old events. */
+  getEvents(turnNumber: number): readonly BotEvent[] {
+    this.removeOldEvents(turnNumber);
+    return [...this.events];
   }
 }

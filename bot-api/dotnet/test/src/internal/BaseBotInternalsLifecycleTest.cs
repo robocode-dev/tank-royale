@@ -151,6 +151,48 @@ public class BaseBotInternalsLifecycleTest
         Assert.That(bot.DispatchedTicks, Is.GreaterThanOrEqualTo(1));
     }
 
+    private class RescanningBot : Bot
+    {
+        public List<string> Trace { get; } = new();
+
+        public RescanningBot() : base(new BotInfo("LifecycleTest", "1.0", new List<string> { "Test" },
+            null, null, null, new HashSet<string> { "classic" }, null, null, null))
+        {
+        }
+
+        public void ScanAt(int turnNumber)
+        {
+            SetTickEvent(BaseBotInternals, new TickEvent(turnNumber, 1, null, new List<BulletState>(), new List<BotEvent>()));
+            BaseBotInternals.AddEvent(new ScannedBotEvent(turnNumber, 1, 2, 100, 0, 0, 0, 0));
+        }
+
+        public override void OnScannedBot(ScannedBotEvent e)
+        {
+            Trace.Add($"begin {e.TurnNumber}");
+            if (e.TurnNumber == 1)
+            {
+                ScanAt(2); // the next turn arrives with a new scan
+                Rescan();
+            }
+            Trace.Add($"end {e.TurnNumber}");
+        }
+    }
+
+    /// <summary>The shared scenarios cover the queue; this covers that a bot's own Rescan() uses it.</summary>
+    [Test]
+    [Category("EVT")]
+    [Category("TR-API-EVT-013")]
+    public void RescanInScanHandlerIsInterruptedByNextScan()
+    {
+        var bot = new RescanningBot();
+
+        bot.ScanAt(1);
+        bot.BaseBotInternals.DispatchEvents(1);
+        bot.BaseBotInternals.DispatchEvents(2);
+
+        Assert.That(bot.Trace, Is.EqualTo(new[] { "begin 1", "begin 2", "end 2" }));
+    }
+
     [Test]
     public void StopThreadDoesNotThrowBeforeTheFirstTickOfARound()
     {
