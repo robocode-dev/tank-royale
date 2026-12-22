@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
 import { BaseBotInternals } from '../src/internal/BaseBotInternals.js';
+import { BotStoppedException } from '../src/internal/BotStoppedException.js';
 import { IntentValidator } from '../src/internal/intentValidator.js';
 import { BotInfo } from '../src/BotInfo.js';
 import { InitialPosition } from '../src/InitialPosition.js';
@@ -354,6 +355,8 @@ function executeScenario(testCase: TestCase): void {
         case 'dispatchLastEvents':
           queue.runOutsideHandler(() => queue.dispatchEvents(step.atTurn!, handlers));
           break;
+        case 'stopped':
+          throw new BotStoppedException();
         case 'clear':
           queue.clear();
           break;

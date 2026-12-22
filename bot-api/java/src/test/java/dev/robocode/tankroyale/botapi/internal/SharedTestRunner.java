@@ -530,6 +530,8 @@ public class SharedTestRunner {
             } else if ("dispatchLastEvents".equals(action)) {
                 int atTurn = ((Number) step.get("atTurn")).intValue();
                 queue.runOutsideHandler(() -> queue.dispatchEvents(atTurn));
+            } else if ("stopped".equals(action)) {
+                throw new ThreadInterruptedException();
             } else if ("clear".equals(action)) {
                 queue.clear();
             } else if ("setInterruptible".equals(action)) {

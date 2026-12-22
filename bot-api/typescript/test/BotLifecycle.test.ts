@@ -15,6 +15,7 @@ import { BotState } from "../src/BotState.js";
 import { Condition } from "../src/events/Condition.js";
 import { SkippedTurnEvent } from "../src/events/SkippedTurnEvent.js";
 import { DeathEvent } from "../src/events/DeathEvent.js";
+import { BotDeathEvent } from "../src/events/BotDeathEvent.js";
 import { ScannedBotEvent } from "../src/events/ScannedBotEvent.js";
 import { WonRoundEvent } from "../src/events/WonRoundEvent.js";
 import { GameSetup } from "../src/GameSetup.js";
@@ -635,6 +636,43 @@ describe("Unit: Task 5: Bot class", () => {
     internals.dispatchEvents(1);
 
     expect(trace).toEqual(["begin 1", "death 2", "begin 2", "end 2", "end 1"]);
+  });
+
+  it("TR-API-EVT-012: a blocking call in a handler of a round's last events does not cost the bot the others", () => {
+    const trace: string[] = [];
+    const bot = new TestBot();
+    const internals = (bot as unknown as { _internals: BaseBotInternals })._internals;
+    const p = internals as any;
+    p.workerMode = true;
+    p.sharedBuffer = new SharedArrayBuffer(16);
+    p.sharedView = new Int32Array(p.sharedBuffer);
+    p.sendIntentToMain = () => {};
+    internals.setRunning(true);
+    p.ownerGeneration = 1;
+    p.tickEvent = new TickEvent(1, 1, null as unknown as BotState, [], []);
+    bot.onWonRound = () => {
+      trace.push("won");
+      bot.go(); // ends the handler, because the bot has been stopped
+      trace.push("not reached");
+    };
+    bot.onBotDeath = () => { trace.push("bot death"); };
+    internals.addEvent(new WonRoundEvent(1));
+    internals.addEvent(new BotDeathEvent(1, 2));
+
+    internals.stopThread();
+    internals.flushFinalTurnEvents();
+
+    expect(trace).toEqual(["won", "bot death"]);
+  });
+
+  it("a handler that is stopped during a round stops the bot's run", () => {
+    const bot = new TestBot();
+    const internals = (bot as unknown as { _internals: BaseBotInternals })._internals;
+    (internals as any).tickEvent = new TickEvent(1, 1, null as unknown as BotState, [], []);
+    bot.onWonRound = () => { throw new BotStoppedException(); };
+    internals.addEvent(new WonRoundEvent(1));
+
+    expect(() => internals.dispatchEvents(1)).toThrow(BotStoppedException);
   });
 
   it("clearEvents() removes the events and keeps the custom-event conditions", () => {

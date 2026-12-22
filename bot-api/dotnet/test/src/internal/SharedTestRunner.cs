@@ -443,6 +443,8 @@ public class SharedTestRunner
                 case "dispatchLastEvents":
                     queue.RunOutsideHandler(() => queue.DispatchEvents(Convert.ToInt32(step["atTurn"])));
                     break;
+                case "stopped":
+                    throw new System.Threading.ThreadInterruptedException();
                 case "clear":
                     queue.Clear();
                     break;
