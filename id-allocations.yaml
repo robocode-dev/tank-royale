@@ -320,6 +320,21 @@ claims:
       state: reserved
       prefix: ADR
       component: "64"
+    - id: ADR-065
+      kind: numeric
+      state: reserved
+      prefix: ADR
+      component: "65"
+    - id: ADR-066
+      kind: numeric
+      state: reserved
+      prefix: ADR
+      component: "66"
+    - id: ADR-067
+      kind: numeric
+      state: reserved
+      prefix: ADR
+      component: "67"
     - id: AN-001
       kind: numeric
       state: reserved
@@ -5331,11 +5346,11 @@ high-water:
       state: reserved
       prefix: LOG
       component: "1"
-    - id: M-055
+    - id: M-056
       kind: numeric
       state: reserved
       prefix: M
-      component: "55"
+      component: "56"
     - id: OQ-009
       kind: numeric
       state: reserved
