@@ -2175,6 +2175,21 @@ claims:
       state: reserved
       prefix: M
       component: "56"
+    - id: M-057
+      kind: numeric
+      state: reserved
+      prefix: M
+      component: "57"
+    - id: M-058
+      kind: numeric
+      state: reserved
+      prefix: M
+      component: "58"
+    - id: M-059
+      kind: numeric
+      state: reserved
+      prefix: M
+      component: "59"
     - id: OQ-001
       kind: numeric
       state: reserved
@@ -5261,11 +5276,11 @@ claims:
       prefix: VIS
       component: "1"
 high-water:
-    - id: ADR-064
+    - id: ADR-067
       kind: numeric
       state: reserved
       prefix: ADR
-      component: "64"
+      component: "67"
     - id: AN-029
       kind: numeric
       state: reserved
