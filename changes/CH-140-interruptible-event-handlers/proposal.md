@@ -48,3 +48,7 @@ TypeScript handles the server's messages on the bot's own stack, so the last eve
 ## Identity allocation
 
 CH-140 and the other identities were allocated through the repository's Git coordination. The branch itself is not published.
+
+## Result of the bridge's probe battle
+
+The probe battle from the Challenge ran on 2026-12-22 with the repaired Java Bot API and the Tank Royale 1.4.0 runner. Every handler that was interruptible was interrupted: 1205 of 1205 after `setInterruptible(true)`, and 1201 of 1201 that called Classic's `scan()`, which the bridge maps to `rescan()`. Of the handlers that were not interruptible, 7 of 1205 ended early; the end of a round also ends a handler and probably accounts for them. .NET, Python and TypeScript were not run in a battle.

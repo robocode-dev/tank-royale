@@ -123,6 +123,7 @@ def test_flush_final_turn_events_is_a_no_op_without_a_tick():
     internals.flush_final_turn_events()  # no tick yet - must not raise
 
 
+@pytest.mark.Unit
 @pytest.mark.EVT
 def test_TR_API_EVT_013_rescan_in_scan_handler_is_interrupted_by_next_scan():
     """The shared scenarios cover the queue; this covers that a bot's own rescan() uses it."""

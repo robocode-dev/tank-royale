@@ -2127,6 +2127,10 @@ events:
     - {id: EVH-001, kind: numeric, state: live, prefix: EVH, component: "1"}
     - {id: EVH-002, kind: numeric, state: live, prefix: EVH, component: "2"}
     - {id: EVH-003, kind: numeric, state: live, prefix: EVH, component: "3"}
+    - {id: CH-140-tasks, kind: opaque, state: live}
+    - {id: CAP-026-criteria, kind: opaque, state: live}
+    - {id: CAP-026-design, kind: opaque, state: live}
+    - {id: TBA-109, kind: numeric, state: retired, prefix: TBA, component: "109"}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}
