@@ -1750,6 +1750,11 @@ claims:
       state: reserved
       prefix: CRB
       component: "6"
+    - id: EVH-001
+      kind: numeric
+      state: reserved
+      prefix: EVH
+      component: "1"
     - id: G-001
       kind: numeric
       state: reserved
@@ -5326,11 +5331,11 @@ high-water:
       state: reserved
       prefix: C
       component: "4"
-    - id: CAP-025
+    - id: CAP-026
       kind: numeric
       state: reserved
       prefix: CAP
-      component: "25"
+      component: "26"
     - id: CH-140
       kind: numeric
       state: reserved
