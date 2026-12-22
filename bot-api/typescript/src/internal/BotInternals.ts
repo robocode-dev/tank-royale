@@ -347,9 +347,8 @@ export class BotInternals implements IStopResumeListener {
   }
 
   rescan(): void {
-    this.base.eventInterruption.setInterruptible("ScannedBotEvent", true);
     this.base.setRescan();
-    this.bot.go();
+    this.base.runInterruptibleBy("ScannedBotEvent", () => this.bot.go());
   }
 
   stop(overwrite?: boolean): void {

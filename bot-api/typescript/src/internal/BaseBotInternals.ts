@@ -921,9 +921,10 @@ export class BaseBotInternals {
    */
   flushFinalTurnEvents(): void {
     if (this.tickEvent != null) {
+      const { turnNumber } = this.tickEvent;
       this.dispatchingFinalTurnEvents = true;
       try {
-        this.dispatchEvents(this.tickEvent.turnNumber);
+        this.eventQueue.runOutsideHandler(() => this.dispatchEvents(turnNumber));
       } finally {
         this.dispatchingFinalTurnEvents = false;
       }
@@ -1045,9 +1046,9 @@ export class BaseBotInternals {
   }
   getEvents(): readonly BotEvent[] {
     if (this.tickEvent == null) throw new BotException(TICK_NOT_AVAILABLE_MSG);
-    return this.eventQueue.getEvents();
+    return this.eventQueue.getEvents(this.tickEvent.turnNumber);
   }
-  clearEvents(): void { this.eventQueue.clear(); }
+  clearEvents(): void { this.eventQueue.clearEvents(); }
 
   // ---------------------------------------------------------------------------
   // Rate / speed management
@@ -1154,6 +1155,9 @@ export class BaseBotInternals {
   setFireAssist(enable: boolean): void { this.intent.fireAssist = enable; }
   setInterruptible(interruptible: boolean): void {
     this.eventQueue.setCurrentEventInterruptible(interruptible);
+  }
+  runInterruptibleBy(eventType: string, action: () => void): void {
+    this.eventQueue.runInterruptibleBy(eventType, action);
   }
 
   // ---------------------------------------------------------------------------

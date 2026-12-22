@@ -3,17 +3,21 @@ package dev.robocode.tankroyale.botapi.internal;
 import dev.robocode.tankroyale.botapi.BotInfo;
 import dev.robocode.tankroyale.botapi.IBot;
 import dev.robocode.tankroyale.botapi.IBaseBot;
+import dev.robocode.tankroyale.botapi.events.DeathEvent;
+import dev.robocode.tankroyale.botapi.events.ScannedBotEvent;
 import dev.robocode.tankroyale.botapi.events.TickEvent;
 import dev.robocode.tankroyale.botapi.events.Condition;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Proxy;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -105,6 +109,43 @@ class BaseBotInternalsLifecycleTest {
 
         assertThat(dispatchedTicks).hasValue(1);
         assertThat(customConditionEvaluations).hasValue(0);
+    }
+
+    @Test
+    @Tag("EVT")
+    @Tag("TR-API-EVT-012")
+    void waiting_handler_neither_holds_back_the_last_events_of_a_round_nor_is_interrupted_by_them() {
+        var trace = new ArrayList<String>();
+        var internalsRef = new AtomicReference<BaseBotInternals>();
+        var baseBot = (IBaseBot) Proxy.newProxyInstance(
+                IBaseBot.class.getClassLoader(),
+                new Class<?>[]{IBaseBot.class},
+                (proxy, method, args) -> {
+                    if (method.getName().equals("onDeath")) {
+                        trace.add("death " + ((DeathEvent) args[0]).getTurnNumber());
+                    } else if (method.getName().equals("onScannedBot")) {
+                        var turnNumber = ((ScannedBotEvent) args[0]).getTurnNumber();
+                        trace.add("begin " + turnNumber);
+                        if (turnNumber == 1) {
+                            var internals = internalsRef.get();
+                            internals.setInterruptible(true);
+                            internals.setTickEvent(new TickEvent(2, 1, null, List.of(), List.of()));
+                            internals.addEvent(new ScannedBotEvent(2, 1, 2, 100, 0, 0, 0, 0));
+                            internals.addEvent(new DeathEvent(2));
+                            internals.flushFinalTurnEvents();
+                        }
+                        trace.add("end " + turnNumber);
+                    }
+                    return defaultValue(method.getReturnType());
+                });
+        var internals = new BaseBotInternals(baseBot, botInfo(), null, null);
+        internalsRef.set(internals);
+        internals.setTickEvent(new TickEvent(1, 1, null, List.of(), List.of()));
+        internals.addEvent(new ScannedBotEvent(1, 1, 2, 100, 0, 0, 0, 0));
+
+        internals.dispatchEvents(1);
+
+        assertThat(trace).containsExactly("begin 1", "death 2", "begin 2", "end 2", "end 1");
     }
 
     @Tag("Unit")

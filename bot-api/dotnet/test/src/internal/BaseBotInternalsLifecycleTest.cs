@@ -105,6 +105,43 @@ public class BaseBotInternalsLifecycleTest
         Assert.That(bot.DispatchedTicks, Is.EqualTo(1));
     }
 
+    /// <summary>Handles the last events of its round while its first scan handler is still running.</summary>
+    private class RoundEndsInHandlerBot : TestBot
+    {
+        public List<string> Trace { get; } = new();
+
+        public override void OnDeath(DeathEvent e) => Trace.Add($"death {e.TurnNumber}");
+
+        public override void OnScannedBot(ScannedBotEvent e)
+        {
+            Trace.Add($"begin {e.TurnNumber}");
+            if (e.TurnNumber == 1)
+            {
+                BaseBotInternals.SetInterruptible(true);
+                SetTickEvent(BaseBotInternals, new TickEvent(2, 1, null, new List<BulletState>(), new List<BotEvent>()));
+                BaseBotInternals.AddEvent(new ScannedBotEvent(2, 1, 2, 100, 0, 0, 0, 0));
+                BaseBotInternals.AddEvent(new DeathEvent(2));
+                BaseBotInternals.FlushFinalTurnEvents();
+            }
+            Trace.Add($"end {e.TurnNumber}");
+        }
+    }
+
+    [Test]
+    [Category("EVT")]
+    [Category("TR-API-EVT-012")]
+    public void WaitingHandlerNeitherHoldsBackTheLastEventsOfARoundNorIsInterruptedByThem()
+    {
+        var bot = new RoundEndsInHandlerBot();
+        var internals = bot.BaseBotInternals;
+        SetTickEvent(internals, new TickEvent(1, 1, null, new List<BulletState>(), new List<BotEvent>()));
+        internals.AddEvent(new ScannedBotEvent(1, 1, 2, 100, 0, 0, 0, 0));
+
+        internals.DispatchEvents(1);
+
+        Assert.That(bot.Trace, Is.EqualTo(new[] { "begin 1", "death 2", "begin 2", "end 2", "end 1" }));
+    }
+
     [Test]
     public void WaitForNextTurnUnwindsWhenNoThreadOwnsTheRound()
     {

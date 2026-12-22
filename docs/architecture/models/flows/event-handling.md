@@ -455,46 +455,38 @@ sequenceDiagram
 
 ## Event Priority System
 
-All events have numeric priorities (0-100). Higher priority events interrupt lower priority ones:
+Every event type has a numeric priority, and a higher number means a higher priority. A bot can change the priority of an event type. The defaults are the constants of `DefaultEventPriority`, the same in every Bot API: the tick event is near the top, a scan is near the bottom, and the bot's own death has the lowest priority.
 
-### Standard Priorities
-
-```mermaid
-graph TB
-    A["Event Priority<br/>Hierarchy"] --> B["99: ScannedBotEvent"]
-    A --> C["80: DeathEvent"]
-    A --> D["75: WonRoundEvent"]
-    A --> E["60: BulletMissedEvent"]
-    A --> F["50: HitWallEvent"]
-    A --> G["40: HitRobotEvent"]
-    A --> H["30: BulletHitEvent"]
-    A --> I["0: Custom Events"]
-
-    J["Critical Events"] -.->|Always delivered| K["Even if bot stops"]
-    J -->|Examples:| L["DeathEvent,<br/>GameEndedEvent"]
-```
+Critical events are sorted first and never become too old to deliver. The remaining events are sorted by turn, oldest first, and then by priority.
 
 ### Interrupt Behavior
 
-When a higher-priority event fires during a lower-priority handler:
+A blocking call in an event handler takes a turn, and the events of the new turn are dispatched while the handler waits. The queue compares its first event with the waiting handler, and the priority of that event decides what happens. In this example, nothing from turn 1 is left in the queue:
 
 ```mermaid
 sequenceDiagram
     participant EventQueue
-    participant Handler99 as ScannedBot Handler
-    participant Handler30 as BulletHit Handler
+    participant Old as onScannedBot, turn 1
+    participant Tick as onTick, turn 2
+    participant New as onScannedBot, turn 2
 
-    Handler99->>Handler99: Executing onScannedBot()
-    EventQueue->>EventQueue: Higher priority event ready?
-    alt Higher priority found
-        EventQueue->>Handler99: Throw ThreadInterruptedException
-        Handler99-->>EventQueue: Exit handler
-        EventQueue->>Handler30: Dispatch BulletHitEvent
-        Handler30->>Handler30: onBulletHit() runs
-    else No higher priority
-        Handler99->>Handler99: Continue normally
+    EventQueue->>Old: Dispatch the scan of turn 1
+    Old->>Old: setInterruptible(true)
+    Old->>EventQueue: Blocking call, turn 2 arrives
+    EventQueue->>Tick: Higher priority: handled inside the waiting handler
+    Tick-->>EventQueue: Return
+    alt The waiting handler is interruptible
+        EventQueue->>Old: Same priority: interrupt
+        Old-->>EventQueue: Handler ends at the blocking call
+        EventQueue->>New: Dispatch the scan of turn 2
+    else The waiting handler is not interruptible
+        EventQueue-->>Old: Blocking call returns, the scan of turn 2 waits
+        Old-->>EventQueue: Handler runs to its end
+        EventQueue->>New: Dispatch the scan of turn 2
     end
 ```
+
+An event of lower priority waits for the handler to end, whether or not the handler is interruptible. During a round, an event that waits also holds back the events behind it in the queue. When turn 1 brought another event that waits, the events of turn 2 that are not critical are not dispatched until the handler has ended or the waiting event has become too old and is dropped. Critical events come first in the queue, so the bot's own death, which has a low priority, waits for the handler and holds back everything that is not critical. The last events of a round do not wait for a handler that is still running. [CAP-026](../../../capabilities/CAP-026-bot-api-event-interruption/README.md) states the behavior and its design.
 
 ---
 

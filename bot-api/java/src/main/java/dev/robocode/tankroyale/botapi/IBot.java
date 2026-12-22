@@ -660,6 +660,9 @@ public interface IBot extends IBaseBot {
      * movement has stopped, e.g. when {@link #stop} has been called. The last radar direction and
      * sweep angle will be used for rescanning for bots.
      *
+     * <p>If this method is called in {@link #onScannedBot} and a bot is scanned again, the event handler
+     * restarts from the top with the new event.
+     *
      * @see #stop
      */
     void rescan();

@@ -34,6 +34,7 @@ final class EventQueue {
 
     private BotEvent currentTopEvent;
     private int currentTopEventPriority;
+    private int dispatchedTurnNumber; // the newest turn whose events are dispatched, also by a handler that waited for it
 
     /**
      * Constructs an EventQueue with the specified bot internals and event handlers.
@@ -52,6 +53,8 @@ final class EventQueue {
     void clear() {
         clearEvents();
         baseBotInternals.getConditions().clear(); // conditions might be added in the bots run() method each round
+        EventInterruption.clear(); // a handler from the previous round may still be running
+        currentTopEvent = null;
         currentTopEventPriority = MIN_VALUE;
     }
 
@@ -88,8 +91,49 @@ final class EventQueue {
         EventInterruption.setInterruptible(currentEvent.getClass(), interruptible);
     }
 
+    /**
+     * Runs an action during which the current event handler is interruptible, provided that it handles an event with
+     * the priority of the specified event class. Otherwise, the action runs without marking any handler. Afterwards,
+     * the handler is as interruptible as it was before. An interruption leaves through this method.
+     *
+     * @param eventClass the class of the events that may interrupt the current handler
+     * @param action     the action to run, which typically blocks until the next turn
+     */
+    void runInterruptibleBy(Class<? extends BotEvent> eventClass, Runnable action) {
+        if (currentTopEvent == null || currentTopEventPriority != EventPriorities.getPriority(eventClass)) {
+            action.run();
+            return;
+        }
+        boolean wasInterruptible = isCurrentEventInterruptible();
+        setCurrentEventInterruptible(true);
+        try {
+            action.run();
+        } finally {
+            setCurrentEventInterruptible(wasInterruptible);
+        }
+    }
+
+    /**
+     * Runs an action as if no event handler were running. The last events of a round are handled when the bot has lost
+     * the round, possibly while a handler is still running. That handler must neither hold them back nor be interrupted.
+     *
+     * @param action the action to run
+     */
+    void runOutsideHandler(Runnable action) {
+        BotEvent oldTopEvent = currentTopEvent;
+        int oldTopEventPriority = currentTopEventPriority;
+        currentTopEvent = null;
+        currentTopEventPriority = MIN_VALUE;
+        try {
+            action.run();
+        } finally {
+            currentTopEvent = oldTopEvent;
+            currentTopEventPriority = oldTopEventPriority;
+        }
+    }
+
     private boolean isCurrentEventInterruptible() {
-        return EventInterruption.isInterruptible(currentTopEvent.getClass());
+        return currentTopEvent != null && EventInterruption.isInterruptible(currentTopEvent.getClass());
     }
 
     /**
@@ -118,6 +162,8 @@ final class EventQueue {
      * method with no next tick available.
      */
     void dispatchEvents(int turnNumber, boolean evaluateCustomEvents) {
+        dispatchedTurnNumber = turnNumber;
+
         removeOldEvents(turnNumber);
         if (evaluateCustomEvents) {
             addCustomEvents();
@@ -128,17 +174,19 @@ final class EventQueue {
 
         BotEvent currentEvent;
         while ((currentEvent = peekNextEvent()) != null
-                && currentEvent.getTurnNumber() <= turnNumber
+                && currentEvent.getTurnNumber() <= dispatchedTurnNumber
                 && getPriority(currentEvent) >= currentTopEventPriority) {
 
             if (getPriority(currentEvent) == currentTopEventPriority) {
-                if (currentTopEvent != null && currentTopEventPriority > Integer.MIN_VALUE && isCurrentEventInterruptible()) {
-                    EventInterruption.setInterruptible(currentTopEvent.getClass(), false); // clear interruptible flag
+                if (isCurrentEventInterruptible()) {
+                    setCurrentEventInterruptible(false);
                     throw new ThreadInterruptedException();
                 }
                 break;
             }
 
+            // This may run inside the handler of another event, which is the current one again afterwards
+            BotEvent oldTopEvent = currentTopEvent;
             int oldTopEventPriority = currentTopEventPriority;
 
             currentTopEventPriority = getPriority(currentEvent);
@@ -147,13 +195,11 @@ final class EventQueue {
             removeNextEvent();
 
             try {
-                dispatch(currentEvent, turnNumber);
+                dispatch(currentEvent, dispatchedTurnNumber);
             } catch (ThreadInterruptedException ignore) {
-                currentTopEvent = null;
-            } catch (RuntimeException | Error e) {
-                currentTopEvent = null;
-                throw e;
+                // The handler was interrupted, and the event that interrupted it is still in the queue
             } finally {
+                currentTopEvent = oldTopEvent;
                 currentTopEventPriority = oldTopEventPriority;
             }
         }

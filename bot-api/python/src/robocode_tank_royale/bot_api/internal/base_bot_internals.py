@@ -6,7 +6,7 @@ import math
 import os
 import sys
 import threading
-from typing import Any, Dict, Optional, Set, Sequence
+from typing import Any, Callable, Dict, Optional, Set, Sequence, Type
 
 from ..base_bot_abc import BaseBotABC
 from ..bot_abc import BotABC
@@ -372,6 +372,9 @@ class BaseBotInternals:
     def set_interruptible(self, interruptible: bool) -> None:
         self.event_queue.set_current_event_interruptible(interruptible)
 
+    def run_interruptible_by(self, event_class: Type[BotEvent], action: Callable[[], None]) -> None:
+        self.event_queue.run_interruptible_by(event_class, action)
+
     def dispatch_events(self, turn_number: int) -> None:
         caller_generation = getattr(self._bot_thread_generation, "value", None)
         if (
@@ -469,7 +472,7 @@ class BaseBotInternals:
         if tick is not None:
             self._dispatching_final_turn_events = True
             try:
-                self.dispatch_events(tick.turn_number)
+                self.event_queue.run_outside_handler(lambda: self.dispatch_events(tick.turn_number))
             finally:
                 self._dispatching_final_turn_events = False
 

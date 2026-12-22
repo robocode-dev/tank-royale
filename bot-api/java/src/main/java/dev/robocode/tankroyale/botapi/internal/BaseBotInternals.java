@@ -226,7 +226,7 @@ public final class BaseBotInternals {
         if (tick != null) {
             dispatchingFinalTurnEvents = true;
             try {
-                dispatchEvents(tick.getTurnNumber());
+                eventQueue.runOutsideHandler(() -> dispatchEvents(tick.getTurnNumber()));
             } finally {
                 dispatchingFinalTurnEvents = false;
             }
@@ -326,6 +326,10 @@ public final class BaseBotInternals {
 
     public void setInterruptible(boolean interruptible) {
         eventQueue.setCurrentEventInterruptible(interruptible);
+    }
+
+    void runInterruptibleBy(Class<? extends BotEvent> eventClass, Runnable action) {
+        eventQueue.runInterruptibleBy(eventClass, action);
     }
 
     Set<Condition> getConditions() {

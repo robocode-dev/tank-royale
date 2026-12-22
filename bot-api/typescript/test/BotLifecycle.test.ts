@@ -14,6 +14,8 @@ import { TickEvent } from "../src/events/TickEvent.js";
 import { BotState } from "../src/BotState.js";
 import { Condition } from "../src/events/Condition.js";
 import { SkippedTurnEvent } from "../src/events/SkippedTurnEvent.js";
+import { DeathEvent } from "../src/events/DeathEvent.js";
+import { ScannedBotEvent } from "../src/events/ScannedBotEvent.js";
 import { WonRoundEvent } from "../src/events/WonRoundEvent.js";
 import { GameSetup } from "../src/GameSetup.js";
 import { BotResults } from "../src/BotResults.js";
@@ -549,6 +551,106 @@ describe("Unit: Task 5: Bot class", () => {
     expect(bot.getRadarTurnRate()).toBe(20);
     bot.setTargetSpeed(4);
     expect(bot.getTargetSpeed()).toBe(4);
+  });
+
+  // The shared scenarios cover the queue; this covers that a bot's own rescan() uses it.
+  it("TR-API-EVT-013: rescan() in a scan handler is interrupted by the next scan", () => {
+    const trace: string[] = [];
+    const bot = new TestBot();
+    const internals = (bot as unknown as { _internals: BaseBotInternals })._internals;
+    const scanAt = (turn: number) => {
+      (internals as any).tickEvent = new TickEvent(turn, 1, null as unknown as BotState, [], []);
+      internals.addEvent(new ScannedBotEvent(turn, 1, 2, 100, 0, 0, 0, 0));
+    };
+    bot.onScannedBot = (e) => {
+      trace.push(`begin ${e.turnNumber}`);
+      if (e.turnNumber === 1) {
+        scanAt(2); // the next turn arrives with a new scan
+        bot.rescan();
+      }
+      trace.push(`end ${e.turnNumber}`);
+    };
+
+    scanAt(1);
+    internals.dispatchEvents(1);
+    internals.dispatchEvents(2);
+
+    expect(trace).toEqual(["begin 1", "begin 2", "end 2"]);
+  });
+
+  it("TR-API-EVT-012: in worker mode, a handler ends at the blocking call that brings the new turn", () => {
+    const trace: string[] = [];
+    const bot = new TestBot();
+    const internals = (bot as unknown as { _internals: BaseBotInternals })._internals;
+    const p = internals as any;
+    p.workerMode = true;
+    p.sharedBuffer = new SharedArrayBuffer(16);
+    p.sharedView = new Int32Array(p.sharedBuffer);
+    p.sendIntentToMain = () => {};
+    internals.setRunning(true);
+    const scanAt = (turn: number) => {
+      p.tickEvent = new TickEvent(turn, 1, null as unknown as BotState, [], []);
+      internals.addEvent(p.tickEvent);
+      internals.addEvent(new ScannedBotEvent(turn, 1, 2, 100, 0, 0, 0, 0));
+    };
+    p.waitForNextTurnWorker = (turn: number) => { scanAt(turn + 1); }; // the new turn arrives during the wait
+    bot.onScannedBot = (e) => {
+      trace.push(`begin ${e.turnNumber}`);
+      if (e.turnNumber < 3) {
+        bot.setInterruptible(e.turnNumber === 1);
+        bot.go();
+      }
+      trace.push(`end ${e.turnNumber}`);
+    };
+
+    scanAt(1);
+    internals.dispatchEvents(1);
+
+    expect(trace).toEqual(["begin 1", "begin 2", "end 2", "begin 3", "end 3"]);
+  });
+
+  // In worker mode, the end of a round is handled on the bot's own stack, inside a waiting handler.
+  it("TR-API-EVT-012: a waiting handler neither holds back a round's last events nor is interrupted by them", () => {
+    const trace: string[] = [];
+    const bot = new TestBot();
+    const internals = (bot as unknown as { _internals: BaseBotInternals })._internals;
+    const newTurn = (turn: number) => {
+      (internals as any).tickEvent = new TickEvent(turn, 1, null as unknown as BotState, [], []);
+    };
+    bot.onDeath = (e) => { trace.push(`death ${e.turnNumber}`); };
+    bot.onScannedBot = (e) => {
+      trace.push(`begin ${e.turnNumber}`);
+      if (e.turnNumber === 1) {
+        bot.setInterruptible(true);
+        newTurn(2);
+        internals.addEvent(new ScannedBotEvent(2, 1, 2, 100, 0, 0, 0, 0));
+        internals.addEvent(new DeathEvent(2));
+        internals.flushFinalTurnEvents();
+      }
+      trace.push(`end ${e.turnNumber}`);
+    };
+
+    newTurn(1);
+    internals.addEvent(new ScannedBotEvent(1, 1, 2, 100, 0, 0, 0, 0));
+    internals.dispatchEvents(1);
+
+    expect(trace).toEqual(["begin 1", "death 2", "begin 2", "end 2", "end 1"]);
+  });
+
+  it("clearEvents() removes the events and keeps the custom-event conditions", () => {
+    const bot = new TestBot();
+    const internals = (bot as unknown as { _internals: BaseBotInternals })._internals;
+    (internals as any).tickEvent = new TickEvent(1, 1, null as unknown as BotState, [], []);
+    const fired: string[] = [];
+    bot.onDeath = () => { fired.push("death"); };
+    bot.onCustomEvent = (e) => { fired.push(e.condition.name); };
+    bot.addCustomEvent(new (class extends Condition { test() { return true; } })("always"));
+    internals.addEvent(new DeathEvent(1));
+
+    bot.clearEvents();
+    internals.dispatchEvents(1);
+
+    expect(fired).toEqual(["always"]);
   });
 
   it("5.4 isRunning returns false before start", () => {

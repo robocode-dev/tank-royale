@@ -102,8 +102,8 @@
       "properties": {
         "action": {
           "type": "string",
-          "enum": ["addEvent", "dispatchEvents"],
-          "description": "The operation to perform."
+          "enum": ["addEvent", "dispatchEvents", "onEvent", "setInterruptible", "rescan", "setPriority", "clear", "dispatchLastEvents"],
+          "description": "The operation to perform. onEvent makes the handler of the next event of eventType run the nested steps once; setInterruptible is for use inside them. rescan runs the nested steps as the turn the bot takes during a rescan. setPriority applies to this scenario only. clear prepares the queue for a new round. dispatchLastEvents dispatches the last events of a round."
         },
         "eventType": {
           "type": "string",
@@ -120,7 +120,20 @@
         },
         "atTurn": {
           "type": "integer",
-          "description": "Current turn number argument passed to dispatchEvents."
+          "description": "Current turn number argument passed to dispatchEvents and dispatchLastEvents."
+        },
+        "interruptible": {
+          "type": "boolean",
+          "description": "Argument passed to setInterruptible."
+        },
+        "priority": {
+          "type": "integer",
+          "description": "Priority that setPriority gives eventType."
+        },
+        "steps": {
+          "type": "array",
+          "description": "For onEvent: the steps the handler runs, as a handler that makes a blocking call would. For rescan: the steps that run while the rescan waits for the next turn.",
+          "items": { "$ref": "#/$defs/step" }
         }
       }
     },
@@ -148,6 +161,11 @@
           "type": "array",
           "items": { "type": "string" },
           "description": "Expected sequence of dispatched team-message payloads, in order."
+        },
+        "handlerTrace": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Expected handler entries and normal returns, as 'begin <type>@<turn>' and 'end <type>@<turn>'. An interrupted handler has no end."
         }
       }
     }

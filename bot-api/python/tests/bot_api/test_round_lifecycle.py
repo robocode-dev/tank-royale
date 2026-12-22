@@ -3,6 +3,8 @@ import time
 
 import pytest
 
+from robocode_tank_royale.bot_api.events.death_event import DeathEvent
+from robocode_tank_royale.bot_api.events.scanned_bot_event import ScannedBotEvent
 from robocode_tank_royale.bot_api.events.tick_event import TickEvent
 
 from robocode_tank_royale.bot_api.bot_info import BotInfo
@@ -109,6 +111,35 @@ def test_TR_API_TCK_019_final_turn_events_flush_after_the_bot_thread_loses_owner
     internals.flush_final_turn_events()
 
     assert len(dispatched) == 1
+
+
+@pytest.mark.Unit
+@pytest.mark.EVT
+def test_TR_API_EVT_012_waiting_handler_neither_holds_back_the_last_events_of_a_round_nor_is_interrupted_by_them():
+    """Mirrored by the Java, .NET and TypeScript lifecycle tests."""
+    trace = []
+
+    class RoundEndsInHandlerBot(TestBot):
+        def on_death(self, event):
+            trace.append(f"death {event.turn_number}")
+
+        def on_scanned_bot(self, event):
+            trace.append(f"begin {event.turn_number}")
+            if event.turn_number == 1:
+                self._internals.set_interruptible(True)
+                self._internals.tick_event = TickEvent(2, 1, None, [], [])
+                self._internals.add_event(ScannedBotEvent(2, 1, 2, 100, 0, 0, 0, 0))
+                self._internals.add_event(DeathEvent(2))
+                self._internals.flush_final_turn_events()
+            trace.append(f"end {event.turn_number}")
+
+    internals = RoundEndsInHandlerBot()._internals
+    internals.tick_event = TickEvent(1, 1, None, [], [])
+    internals.add_event(ScannedBotEvent(1, 1, 2, 100, 0, 0, 0, 0))
+
+    internals.dispatch_events(1)
+
+    assert trace == ["begin 1", "death 2", "begin 2", "end 2", "end 1"]
 
 
 @pytest.mark.Unit

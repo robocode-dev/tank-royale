@@ -159,6 +159,9 @@ export interface IBot extends IBaseBot {
 
   /**
    * Rescans with the radar (blocking). Blocks until the next turn.
+   *
+   * If this method is called in `onScannedBot` and a bot is scanned again, the event handler restarts
+   * from the top with the new event.
    */
   rescan(): void;
 

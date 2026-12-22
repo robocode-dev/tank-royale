@@ -27,6 +27,7 @@ export { Condition } from "./Condition.js";
 export { NextTurnCondition } from "./NextTurnCondition.js";
 export { EventPriorities } from "./EventPriorities.js";
 export { EventInterruption } from "./EventInterruption.js";
+export { EventInterruptedException } from "./EventInterruptedException.js";
 export { EventHandler } from "./EventHandler.js";
 export { BotEventHandlers } from "./BotEventHandlers.js";
 export { EventQueue } from "./EventQueue.js";

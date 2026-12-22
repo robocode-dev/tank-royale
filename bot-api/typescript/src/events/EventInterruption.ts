@@ -6,6 +6,11 @@ export class EventInterruption {
     return this.interruptible.get(eventType) === true;
   }
 
+  /** Clears the setting of every event type. */
+  clear(): void {
+    this.interruptible.clear();
+  }
+
   setInterruptible(eventType: string, interruptible: boolean): void {
     this.interruptible.set(eventType, interruptible);
   }

@@ -297,9 +297,8 @@ sealed class BotInternals : IStopResumeListener
 
     internal void Rescan()
     {
-        EventInterruption.SetInterruptible(typeof(ScannedBotEvent), true);
         _bot.SetRescan();
-        _bot.Go();
+        _baseBotInternals.RunInterruptibleBy(typeof(ScannedBotEvent), _bot.Go);
     }
 
     internal delegate bool ConditionDelegate();
