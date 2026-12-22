@@ -31,6 +31,7 @@ The maintainer settled the look with a [clickable sketch](../../web-ui/sketch/RE
 
 - A bot has the proportions of the [Tank Royale logo](../../gfx/Tank/Tank-logo.svg) seen from above, so it is as wide as it is long, tracks included. Each track sits tightly around four round wheels. The turret has a flat top, a short slope at the back and then a vertical rear wall. The barrel is slim, and the radar is a flattened, hollow bowl that opens forward.
 - Body, turret, gun, radar, tracks and scan arc each use the colour the bot has set, and change when the bot changes it. The wheels follow the colour of the tracks. A bot that sets no colour gets the same defaults as in the Swing client.
+- The radar beam is a translucent cone that leaves the radar bowl. Nothing is painted on the floor. Seen from above it covers the same sector as the scan arc in the Swing client: as wide as the angle the radar swept in the turn, and 1200 units long. It is flatter than a round cone, brightest where the radar points now, and fades out at the floor and the walls.
 - A bullet is a ball of energy with a tail in its own colour and a glow that lights the floor. A dark bullet keeps its dark core and gets a pale glow, so it can still be seen.
 - Explosions follow the timing, growth and colours of the Swing client, drawn as translucent spheres. A destroyed bot also breaks into pieces in its own current colours, which land on the floor and disappear after a while.
 - Squares on the floor measure 100 by 100 units, which makes distances readable.

@@ -38,16 +38,27 @@ export function createView(canvas,data,cb={}){
  const N=data.bots.length,inst=(geo,mat,n,sh=true)=>{const m=new X.InstancedMesh(geo,mat,n);m.frustumCulled=false;m.castShadow=m.receiveShadow=sh;m.instanceMatrix.setUsage(X.DynamicDrawUsage);s.add(m);return m};
  const wheelG=new X.CylinderGeometry(WR,WR,9.7,32).rotateX(Math.PI/2),hubG=new X.CylinderGeometry(1.3,1.3,9.84,16).rotateX(Math.PI/2),boltG=new X.BoxGeometry(5.8,.9,9.78);
  const I={belt:inst(ext(belt,9.5),std('#fff',{roughness:.9}),N*2),lug:inst(new X.BoxGeometry(4.1,.95,9.7),std('#fff',{roughness:.8}),N*2*LUGS),wheel:inst(wheelG,std('#fff',{metalness:.45,roughness:.4}),N*2*WHEELS.length),hub:inst(hubG,std('#fff',{metalness:.5,roughness:.35}),N*2*WHEELS.length),bolt:inst(boltG,std('#fff'),N*2*WHEELS.length)};
- const planes=[[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]].map(n=>new X.Plane(new X.Vector3(...n),500));r.localClippingEnabled=true;
+ // The radar beam is a cone from the dish, wide as the angle the radar swept this turn and 1200 units long. Seen from above it
+ // covers exactly the scanned sector. It is strongest where the dish points now and fades behind it, outwards, at the floor and at the walls.
+ const coneG=new X.BufferGeometry();{const n=64,a=[],ix=[];for(let i=0;i<=n;i++){const f=i/n*2*Math.PI;a.push(f,0,0,f,1,0);if(i<n)ix.push(2*i,2*i+1,2*i+3)}coneG.setAttribute('position',new X.Float32BufferAttribute(a,3));coneG.setIndex(ix)}
+ const coneMat=()=>new X.ShaderMaterial({transparent:true,depthWrite:false,side:X.DoubleSide,uniforms:{uH:{value:0},uC:{value:new X.Color()}},
+  vertexShader:`uniform float uH;varying vec3 vW,vN;varying float vD,vL;const float V=.046,T=-.014;
+   vec3 ray(float f){float a=abs(uH)*cos(f),b=T+V*sin(f);return vec3(cos(b)*cos(a),sin(b),-cos(b)*sin(a));}
+   void main(){float f=position.x;vec3 d=ray(f);vN=normalize(mat3(modelMatrix)*cross(d,ray(f+.01)-ray(f-.01)));vD=position.y;vL=.5+.5*cos(f)*(uH<0.?-1.:1.);
+    vec4 w=modelMatrix*vec4(d*1200.*position.y,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader:`uniform vec3 uC;varying vec3 vW,vN;varying float vD,vL;
+   void main(){float edge=500.-max(abs(vW.x),abs(vW.z));if(edge<0.)discard;float rim=1.-abs(dot(normalize(vN),normalize(cameraPosition-vW)));
+    float a=(.07+.2*rim*rim)*(.45+.55*vL)*(1.-.75*vD)*smoothstep(0.,9.,vW.y)*smoothstep(0.,70.,edge);gl_FragColor=vec4(uC,a);
+    #include <colorspace_fragment>
+   }`});
  const bots=new Map();data.bots.forEach((b,n)=>{const m=b.c.map(c=>std(c)),root=new X.Group(),hull=new X.Group(),gun=new X.Group(),rad=new X.Group();m[3].metalness=.45;
   mesh(hull,g.hull,m[0]);mesh(hull,g.deck,m[0]);mesh(gun,g.tur,m[1]);mesh(gun,g.g1,m[3],9.4,18.2,0);mesh(gun,g.g2,m[3],17.4,18.2,0);mesh(gun,g.g3,m[3],23.2,18.2,0);mesh(rad,g.mast,m[2],0,23.2,0);m[2].side=X.DoubleSide;mesh(rad,g.dish,m[2],0,27.3,0);
   root.add(hull,gun,rad);root.traverse(o=>o.userData.id=b.id);s.add(root);
-  const sg=new X.BufferGeometry(),arr=new Float32Array(42),ix=[];for(let i=1;i<=12;i++)ix.push(0,i,i+1);sg.setAttribute('position',new X.BufferAttribute(arr,3));sg.setIndex(ix);
-  const scan=new X.Mesh(sg,new X.MeshBasicMaterial({color:b.c[5],transparent:true,opacity:.15,side:X.DoubleSide,depthWrite:false,clippingPlanes:planes}));scan.frustumCulled=false;scan.position.y=.6;root.add(scan);bots.set(b.id,{n,root,hull,gun,rad,scan,arr,sg,m,b,shown:null})});
+  const scan=new X.Mesh(coneG,coneMat());scan.frustumCulled=false;scan.position.y=27.3;scan.renderOrder=2;root.add(scan);bots.set(b.id,{n,root,hull,gun,rad,scan,m,b,shown:null})});
  // A bot may change any of its colours at any time. Belt, treads, wheels and hubs are all shades of its tracks colour.
  const coloursAt=(b,i)=>{let c=b.c;for(const e of b.cc??[]){if(e[0]>i)break;c=e[1]}return c};
  const TC=new X.Color(),TW=new X.Color('#ffffff'),TH=new X.Color();
- function paint(k,c){if(k.shown===c)return;k.shown=c;k.m.forEach((m,i)=>m.color.set(c[i]));k.scan.material.color.set(c[5]);TC.set(c[4]);const all=(m,n,f)=>{f(TH.copy(TC));for(let i=0;i<2*n;i++)m.setColorAt(k.n*2*n+i,TH);m.instanceColor.needsUpdate=true};all(I.belt,1,h=>h.multiplyScalar(.3));all(I.lug,LUGS,h=>h);all(I.wheel,WHEELS.length,h=>h.lerp(TW,.16));all(I.hub,WHEELS.length,h=>h.lerp(TW,.5));all(I.bolt,WHEELS.length,h=>h.multiplyScalar(.35))}
+ function paint(k,c){if(k.shown===c)return;k.shown=c;k.m.forEach((m,i)=>m.color.set(c[i]));{const u=k.scan.material.uniforms.uC.value.set(c[5]),h=Math.max(u.r,u.g,u.b);if(h<.25)u.addScalar(.25-h)}TC.set(c[4]);const all=(m,n,f)=>{f(TH.copy(TC));for(let i=0;i<2*n;i++)m.setColorAt(k.n*2*n+i,TH);m.instanceColor.needsUpdate=true};all(I.belt,1,h=>h.multiplyScalar(.3));all(I.lug,LUGS,h=>h);all(I.wheel,WHEELS.length,h=>h.lerp(TW,.16));all(I.hub,WHEELS.length,h=>h.lerp(TW,.5));all(I.bolt,WHEELS.length,h=>h.multiplyScalar(.35))}
  for(const k of bots.values())paint(k,k.b.c);
  // Distance rolled by each track, summed over the battle, so scrubbing back and forth turns the wheels correctly.
  const roll=data.bots.map(()=>[new Float32Array(data.frames.length),new Float32Array(data.frames.length)]);{const c=data.bots.map(()=>[0,0]),ix=new Map(data.bots.map((b,i)=>[b.id,i]));data.frames.forEach((f,i)=>{for(const b of f.b){const n=ix.get(b[0]),w=b[8]*R*TZ;c[n][0]+=b[7]-w;c[n][1]+=b[7]+w}c.forEach((v,n)=>{roll[n][0][i]=v[0];roll[n][1][i]=v[1]})})}
@@ -81,7 +92,7 @@ export function createView(canvas,data,cb={}){
  function pose(pos){const F=data.frames,i=Math.min(Math.max(0,Math.floor(pos)),F.length-1),j=Math.min(i+1,F.length-1),t=pos-i,nb=new Map(F[j].b.map(b=>[b[0],b])),nu=new Map(F[j].u.map(b=>[b[0],b])),seen=new Set();st.cur=[];
   for(const a of F[i].b){const b=nb.get(a[0])??a,k=bots.get(a[0]);const c=[a[0],lp(a[1],b[1],t),lp(a[2],b[2],t),la(a[3],b[3],t),la(a[4],b[4],t),la(a[5],b[5],t),a[6],a[7],a[8],a[9],a[10]];st.cur.push(c);seen.add(a[0]);
    k.root.visible=true;paint(k,coloursAt(k.b,i));k.root.position.set(c[1]-A,0,A-c[2]);k.hull.rotation.y=c[3]*R;k.gun.rotation.y=c[4]*R;k.rad.rotation.y=c[5]*R;k.scan.visible=o.radar&&Math.abs(c[6])>.05;
-   if(k.scan.visible){const a0=(c[5]-c[6])*R;for(let n=0;n<=12;n++){const an=a0+c[6]*R*n/12;k.arr[n*3+3]=Math.cos(an)*1200;k.arr[n*3+5]=-Math.sin(an)*1200}k.sg.attributes.position.needsUpdate=true}
+   if(k.scan.visible){k.scan.rotation.y=(c[5]-c[6]/2)*R;k.scan.material.uniforms.uH.value=Math.sign(c[6])*Math.max(.006,Math.abs(c[6])*R/2)}
    P.makeRotationY(c[3]*R).setPosition(c[1]-A,0,A-c[2]);for(let d=0;d<2;d++){const z=d?TZ:-TZ,ro=lp(roll[k.n][d][i],roll[k.n][d][j],t),y=TR+.48;I.belt.setMatrixAt(k.n*2+d,Q.multiplyMatrices(P,comp(0,y,z,0,0,0,1)));
     for(let n=0;n<LUGS;n++){const[x,yy,an]=track(ro+n*TL/LUGS);I.lug.setMatrixAt((k.n*2+d)*LUGS+n,Q.multiplyMatrices(P,comp(x,y+yy,z,0,0,an,1)))}
     WHEELS.forEach((x,n)=>{Q.multiplyMatrices(P,comp(x,y,z,0,0,-ro/WR+n,1));const w=(k.n*2+d)*WHEELS.length+n;I.wheel.setMatrixAt(w,Q);I.hub.setMatrixAt(w,Q);I.bolt.setMatrixAt(w,Q)})}}
