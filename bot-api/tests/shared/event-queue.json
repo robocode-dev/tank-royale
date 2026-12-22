@@ -276,6 +276,29 @@
       }
     },
     {
+      "id": "TR-API-EVT-012-higher-priority-event-too-old",
+      "type": "scenario",
+      "description": "An event of higher priority than the running handler is dropped when another handler inside it runs until the event is too old",
+      "steps": [
+        { "action": "onEvent", "eventType": "TickEvent", "steps": [
+          {"action": "dispatchEvents", "atTurn": 3},
+          {"action": "dispatchEvents", "atTurn": 4},
+          {"action": "dispatchEvents", "atTurn": 5}
+        ] },
+        { "action": "onEvent", "eventType": "ScannedBotEvent", "steps": [
+          {"action": "addEvent", "eventType": "TickEvent", "turnNumber": 2},
+          {"action": "addEvent", "eventType": "HitWallEvent", "turnNumber": 2},
+          {"action": "dispatchEvents", "atTurn": 2}
+        ] },
+        { "action": "addEvent", "eventType": "ScannedBotEvent", "turnNumber": 1 },
+        { "action": "dispatchEvents", "atTurn": 1 },
+        { "action": "dispatchEvents", "atTurn": 5 }
+      ],
+      "expectAfter": {
+        "handlerTrace": ["begin ScannedBotEvent@1", "begin TickEvent@2", "end TickEvent@2", "end ScannedBotEvent@1"]
+      }
+    },
+    {
       "id": "TR-API-EVT-012-critical-event-first",
       "type": "scenario",
       "description": "A critical event of lower priority waits first in the queue and holds back the events of its own turn, also one that would interrupt the handler",

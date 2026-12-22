@@ -29,13 +29,14 @@ Feature: interruptible event handlers — the same in the Java, .NET, Python and
     Test-type: Unit
     Given an event handler makes a blocking call
     And the queue holds critical events first, then events of older turns before newer, then higher priorities before lower
+    And no event becomes too old, the round goes on, and the bot does not clear its events, except where a line below says otherwise
     When an event occurs during the call that does not interrupt the handler
     Then an event of higher priority SHALL be handled inside the handler, which then continues, unless an event ahead of it in the queue is waiting
     And an event of the same priority SHALL wait for a handler that is not interruptible
     And an event of lower priority SHALL wait for the handler, interruptible or not
     And an event that waits SHALL hold back every event behind it in the queue, also one that would interrupt the handler
-    And an event that waits SHALL be handled after the handler has ended, unless it is too old by the time it could be handled, or the round ends or the bot clears its events first
-    And an event that is not critical SHALL stop holding back others when it becomes too old
+    And an event that waits SHALL be handled after the handler has ended
+    And an event that is not critical SHALL be dropped when it becomes too old, and SHALL then no longer hold back others
     And a handler SHALL NOT be interruptible because an earlier handler was, in the same round or the one before
     And the last events of a round SHALL be handled even when a handler is still running
 
