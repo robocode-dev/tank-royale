@@ -433,6 +433,23 @@
       }
     },
     {
+      "id": "TR-API-EVT-012-last-events-after-stopped-handler",
+      "type": "scenario",
+      "description": "A handler of a round's last events that ends at a blocking call, because the bot has been stopped, does not cost the bot the other last events",
+      "steps": [
+        { "action": "onEvent", "eventType": "WonRoundEvent", "steps": [
+          {"action": "stopped"}
+        ] },
+        { "action": "addEvent", "eventType": "WonRoundEvent", "turnNumber": 1 },
+        { "action": "addEvent", "eventType": "BotDeathEvent", "turnNumber": 1 },
+        { "action": "addEvent", "eventType": "HitWallEvent", "turnNumber": 1 },
+        { "action": "dispatchLastEvents", "atTurn": 1 }
+      ],
+      "expectAfter": {
+        "handlerTrace": ["begin WonRoundEvent@1", "begin BotDeathEvent@1", "end BotDeathEvent@1", "begin HitWallEvent@1", "end HitWallEvent@1"]
+      }
+    },
+    {
       "id": "TR-API-EVT-013-scan-handler",
       "type": "scenario",
       "description": "A rescan in a scan handler restarts the handler when the bot is scanned again",

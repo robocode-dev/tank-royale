@@ -16,6 +16,7 @@ from robocode_tank_royale.bot_api.internal.json_util import MessageEncoder
 from robocode_tank_royale.bot_api.util.color_util import ColorUtil
 from robocode_tank_royale.bot_api.internal.event_priorities import EventPriorities
 from robocode_tank_royale.bot_api.internal.event_queue import EventQueue
+from robocode_tank_royale.bot_api.internal.thread_interrupted_exception import ThreadInterruptedException
 from robocode_tank_royale.bot_api.internal.bot_event_handlers import BotEventHandlers
 from robocode_tank_royale.bot_api.base_bot import BaseBot as BaseBotClass
 from robocode_tank_royale.bot_api.bot_exception import BotException
@@ -289,6 +290,8 @@ def _run_scenario(test_case):
                 queue.dispatch_events(step['atTurn'])
             elif action == 'dispatchLastEvents':
                 queue.run_outside_handler(lambda turn=step['atTurn']: queue.dispatch_events(turn))
+            elif action == 'stopped':
+                raise ThreadInterruptedException()
             elif action == 'clear':
                 queue.clear()
             elif action == 'setInterruptible':

@@ -102,8 +102,8 @@
       "properties": {
         "action": {
           "type": "string",
-          "enum": ["addEvent", "dispatchEvents", "onEvent", "setInterruptible", "rescan", "setPriority", "clear", "dispatchLastEvents"],
-          "description": "The operation to perform. onEvent makes the handler of the next event of eventType run the nested steps once; setInterruptible is for use inside them. rescan runs the nested steps as the turn the bot takes during a rescan. setPriority applies to this scenario only. clear prepares the queue for a new round. dispatchLastEvents dispatches the last events of a round."
+          "enum": ["addEvent", "dispatchEvents", "onEvent", "setInterruptible", "rescan", "setPriority", "clear", "dispatchLastEvents", "stopped"],
+          "description": "The operation to perform. onEvent makes the handler of the next event of eventType run the nested steps once; setInterruptible is for use inside them. rescan runs the nested steps as the turn the bot takes during a rescan. setPriority applies to this scenario only. clear prepares the queue for a new round. dispatchLastEvents dispatches the last events of a round. stopped, for use inside a handler, is a blocking call after the bot has been stopped, which ends the handler."
         },
         "eventType": {
           "type": "string",
