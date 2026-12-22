@@ -932,15 +932,18 @@ class MockedServer:
                     await conn.send(text)
             asyncio.run_coroutine_threadsafe(do_send(), loop)
 
-    def close_connections(self) -> None:
-        """Close the connections to all connected bots."""
+    def close_connections(self, abort: bool = False) -> None:
+        """Close the connections to all connected bots, or cut them off without a closing handshake."""
         loop = self._loop
         if loop and loop.is_running():
             async def do_close():
                 with self._lock:
                     connections = list(self._connections)
                 for conn in connections:
-                    await conn.close()
+                    if abort:
+                        conn.transport.abort()
+                    else:
+                        await conn.close()
             asyncio.run_coroutine_threadsafe(do_close(), loop)
 
     def set_self_death_on_turn(self, turn_number: int | None) -> None:

@@ -95,6 +95,16 @@ class TestBlockingCallOutsideTurn(AbstractBotTest):
         self.assertTrue(self.stopped.wait(5), "start() returns")
         self._assert_trace("disconnected", "won round")
 
+    def test_bot_stops_when_the_connection_is_cut_off(self):
+        """Python only: its message loop ends in another way than for a connection that the server closes."""
+        self._start_bot("disconnected")
+
+        self.server.close_connections(abort=True)
+
+        self._await_trace("disconnected")
+        self.first_round_over.set()
+        self.assertTrue(self.stopped.wait(5), "start() returns")
+
     def _send(self, *messages: dict) -> None:
         for message in messages:
             self.server.send_raw(json.dumps(message))

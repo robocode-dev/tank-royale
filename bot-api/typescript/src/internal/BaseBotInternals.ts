@@ -6,6 +6,7 @@ import { IGraphics } from "../graphics/IGraphics.js";
 import { SvgGraphics } from "../graphics/SvgGraphics.js";
 import { BotEvent } from "../events/BotEvent.js";
 import { Condition } from "../events/Condition.js";
+import { EventHandler } from "../events/EventHandler.js";
 import { EventQueue } from "../events/EventQueue.js";
 import { EventPriorities } from "../events/EventPriorities.js";
 import { EventInterruption } from "../events/EventInterruption.js";
@@ -359,14 +360,14 @@ export class BaseBotInternals {
     if (this.workerMode) {
       // Worker mode: process directly (shouldn't happen — connected fires on main)
       const e = new ConnectedEvent(this.serverUrl);
-      this.botEventHandlers.onConnected.publish(e);
+      this.publishOutsideTurn(this.botEventHandlers.onConnected, e);
     } else if (this.mainPort != null) {
       // Forward to Worker
       this.forwardToWorker("connected", { serverUrl: this.serverUrl });
     } else {
       // No Worker, handle directly
       const e = new ConnectedEvent(this.serverUrl);
-      this.botEventHandlers.onConnected.publish(e);
+      this.publishOutsideTurn(this.botEventHandlers.onConnected, e);
     }
   }
 
@@ -375,7 +376,7 @@ export class BaseBotInternals {
       this.forwardToWorker("disconnected", { serverUrl: this.serverUrl, remote, code, reason });
     } else {
       const e = new DisconnectedEvent(this.serverUrl, remote, code, reason);
-      this.botEventHandlers.onDisconnected.publish(e);
+      this.publishOutsideTurn(this.botEventHandlers.onDisconnected, e);
       this.internalEventHandlers.onDisconnected.publish(e); // triggers stopThread()
       this.stopThread();
       // The bot loop no longer owns the round, so drain its final-tick events here.
@@ -394,7 +395,7 @@ export class BaseBotInternals {
       });
     } else {
       const e = new ConnectionErrorEvent(this.serverUrl, err instanceof Error ? err : new Error(String(err)));
-      this.botEventHandlers.onConnectionError.publish(e);
+      this.publishOutsideTurn(this.botEventHandlers.onConnectionError, e);
     }
   }
 
@@ -516,13 +517,13 @@ export class BaseBotInternals {
       case "connected":
         {
           const e = new ConnectedEvent(msg.data.serverUrl);
-          this.botEventHandlers.onConnected.publish(e);
+          this.publishOutsideTurn(this.botEventHandlers.onConnected, e);
         }
         break;
       case "disconnected":
         {
           const e = new DisconnectedEvent(msg.data.serverUrl, msg.data.remote, msg.data.code, msg.data.reason);
-          this.botEventHandlers.onDisconnected.publish(e);
+          this.publishOutsideTurn(this.botEventHandlers.onDisconnected, e);
           this.internalEventHandlers.onDisconnected.publish(e); // triggers stopThread()
           this.flushFinalTurnEvents();
           this.consoleCapture.restore();
@@ -531,7 +532,7 @@ export class BaseBotInternals {
       case "connectionError":
         {
           const e = new ConnectionErrorEvent(msg.data.serverUrl, new Error(msg.data.message));
-          this.botEventHandlers.onConnectionError.publish(e);
+          this.publishOutsideTurn(this.botEventHandlers.onConnectionError, e);
         }
         break;
       case "gameStarted":
@@ -569,6 +570,19 @@ export class BaseBotInternals {
   // Shared processing logic (used by both main and worker paths)
   // ---------------------------------------------------------------------------
 
+  /**
+   * Calls the bot's handler for an event that does not belong to a turn. There is no turn to wait
+   * for, so a blocking call in the handler ends it. That must not stop the message from being
+   * processed, nor reach the loop that takes the messages.
+   */
+  private publishOutsideTurn<T>(handler: EventHandler<T>, event: T): void {
+    try {
+      handler.publish(event);
+    } catch (e) {
+      if (!(e instanceof BotStoppedException)) throw e;
+    }
+  }
+
   private processGameStarted(msg: import("../protocol/schema.js").GameStartedEventForBot): void {
     this.myId = msg.myId;
     this.gameSetup = GameSetupMapper.map(msg.gameSetup);
@@ -576,13 +590,13 @@ export class BaseBotInternals {
     this.botNames = new Map((msg.botNames ?? []).map(({ botId, name }) => [botId, name]));
     this.initialPosition = new InitialPosition(msg.startX ?? null, msg.startY ?? null, msg.startDirection ?? null);
     const e = new GameStartedEvent(msg.myId, this.initialPosition, this.gameSetup);
-    this.botEventHandlers.onGameStarted.publish(e);
+    this.publishOutsideTurn(this.botEventHandlers.onGameStarted, e);
   }
 
   private processGameEnded(msg: import("../protocol/schema.js").GameEndedEventForBot): void {
     const results = ResultsMapper.map(msg.results);
     const e = new GameEndedEvent(msg.numberOfRounds, results);
-    this.botEventHandlers.onGameEnded.publish(e);
+    this.publishOutsideTurn(this.botEventHandlers.onGameEnded, e);
     this.internalEventHandlers.onGameEnded.publish(e); // triggers stopThread()
 
     this.flushFinalTurnEvents();
@@ -592,7 +606,7 @@ export class BaseBotInternals {
   private processRoundStarted(msg: import("../protocol/schema.js").RoundStartedEvent): void {
     const e = new RoundStartedEventClass(msg.roundNumber);
     this.internalEventHandlers.onRoundStarted.publish(e);
-    this.botEventHandlers.onRoundStarted.publish(e);
+    this.publishOutsideTurn(this.botEventHandlers.onRoundStarted, e);
   }
 
   private processRoundEnded(msg: import("../protocol/schema.js").RoundEndedEventForBot): void {
@@ -600,7 +614,7 @@ export class BaseBotInternals {
     const e = new RoundEndedEvent(msg.roundNumber, msg.turnNumber, results);
 
     // Publish onRoundEnded and stop the bot thread first, so dispatchEvents runs uncontested
-    this.botEventHandlers.onRoundEnded.publish(e);
+    this.publishOutsideTurn(this.botEventHandlers.onRoundEnded, e);
     this.internalEventHandlers.onRoundEnded.publish(e); // triggers stopThread()
 
     // Flush any queued events from the last tick (e.g. WonRoundEvent) before the next

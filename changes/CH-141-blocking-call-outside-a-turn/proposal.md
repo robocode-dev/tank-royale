@@ -17,12 +17,15 @@ Most event handlers run during a turn. A few run when the bot has no turn to tak
 - **Java and Python:** the bot stops receiving messages. After `go()` in `onRoundEnded`, a Java bot was alive in 1 of 12 rounds and a Python bot in 1 of 3. After `go()` in `onDisconnected`, `start()` never returns, so the bot's process stays behind.
 - **TypeScript:** the round's last events, such as `onWonRound`, are not handled. If the bot's own loop has already ended, the exception also ends the worker. That last part is read from the code and has not been observed.
 
+Python has a neighbouring fault that needs no blocking call. When the server closes the connection normally, or the connection is cut off, `on_disconnected` is not called and `start()` never returns. Its message loop ends without an exception in the first case, and fails on an assertion in the second. The tests for a lost connection found it.
+
 The bot's author sees no error that points at the call. No criterion says what should happen, so nothing was tested.
 
 ## What changes
 
 - **EVH-004 in CAP-026** states the behaviour for all four Bot APIs: the call ends its handler, and nothing else.
 - **Java, Python and TypeScript** catch the internal exception where they call a handler outside a turn. .NET already behaves this way and only gets the tests.
+- **Python** reports every closed connection to the bot and then stops, as the other Bot APIs do.
 - **Shared test identity TR-API-TCK-025** covers the end of a round, the end of a game, the start of the next game and a lost connection, against the mocked server. TypeScript has no next game, because its worker ends with the game.
 - **The event-handling description, the test registry and the changelog** say what the APIs do.
 

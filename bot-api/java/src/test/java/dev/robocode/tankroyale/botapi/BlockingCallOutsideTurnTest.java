@@ -45,7 +45,7 @@ class BlockingCallOutsideTurnTest extends AbstractBotTest {
 
         server.sendRawText(tick(1, 100, "{\"type\":\"WonRoundEvent\",\"turnNumber\":100}"));
         server.sendRawText("{\"type\":\"GameEndedEventForBot\",\"numberOfRounds\":1,\"results\":" + RESULTS + "}");
-        server.sendRawText(GAME_STARTED); // the server starts a round when the bot is ready
+        startNextGame();
 
         awaitTrace("tick in run 2");
         assertThat(trace).containsSubsequence("game ended", "won round", "game started", "tick in run 2");
@@ -59,7 +59,7 @@ class BlockingCallOutsideTurnTest extends AbstractBotTest {
         awaitTrace("game ended");
         trace.clear();
 
-        server.sendRawText(GAME_STARTED); // the server starts a round when the bot is ready
+        startNextGame();
 
         awaitTrace("tick in run 2");
         assertThat(trace).containsSubsequence("game started", "tick in run 2");
@@ -89,6 +89,11 @@ class BlockingCallOutsideTurnTest extends AbstractBotTest {
         starter.setDaemon(true);
         starter.start();
         awaitTrace("run 1");
+    }
+
+    private void startNextGame() {
+        server.continueBotIntent(); // the blocking call sends an intent, and the server takes one message at a time
+        server.sendRawText(GAME_STARTED); // the server starts a round when the bot is ready
     }
 
     private void startRound2() {
