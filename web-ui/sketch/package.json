@@ -1,0 +1,19 @@
+{
+  "name": "tank-royale-web-sketch",
+  "private": true,
+  "description": "Clickable sketch of the Tank Royale web client",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node check-flow.mjs && node check-colour-sound.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/saira": "5.3.1",
+    "@fontsource/saira-condensed": "5.3.1",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1"
+  }
+}

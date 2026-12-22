@@ -27,7 +27,7 @@ The choice is made before a test on a low-end laptop. If Three.js cannot reach t
 
 ## How a battle looks and sounds
 
-The maintainer settled the look with a clickable sketch that plays a recorded battle. The web client follows it:
+The maintainer settled the look with a [clickable sketch](../../web-ui/sketch/README.md) that plays a recorded battle. The web client follows it:
 
 - A bot has the proportions of the [Tank Royale logo](../../gfx/Tank/Tank-logo.svg) seen from above, so it is as wide as it is long, tracks included. Each track sits tightly around four round wheels. The turret has a flat top, a short slope at the back and then a vertical rear wall. The barrel is slim, and the radar is a flattened, hollow bowl that opens forward.
 - Body, turret, gun, radar, tracks and scan arc each use the colour the bot has set, and change when the bot changes it. The wheels follow the colour of the tracks. A bot that sets no colour gets the same defaults as in the Swing client.
