@@ -44,9 +44,7 @@ def tick(round_number: int, turn_number: int, *events: dict) -> dict:
     }
 
 
-@pytest.mark.Unit
 @pytest.mark.TCK
-@pytest.mark.TR_API_TCK_025
 class TestBlockingCallOutsideTurn(AbstractBotTest):
 
     def setUp(self) -> None:
@@ -59,6 +57,7 @@ class TestBlockingCallOutsideTurn(AbstractBotTest):
         self.first_round_over.set()
         super().tearDown()
 
+    @pytest.mark.TR_API_TCK_025
     def test_blocking_call_when_a_round_ends_keeps_the_last_events_and_the_next_round(self):
         self._start_bot("round ended")
 
@@ -67,6 +66,7 @@ class TestBlockingCallOutsideTurn(AbstractBotTest):
 
         self._assert_trace("round ended", "won round", "tick in run 2")
 
+    @pytest.mark.TR_API_TCK_025
     def test_blocking_call_when_a_game_ends_keeps_the_last_events_and_the_next_game(self):
         self._start_bot("game ended")
 
@@ -75,6 +75,7 @@ class TestBlockingCallOutsideTurn(AbstractBotTest):
 
         self._assert_trace("game ended", "won round", "game started", "tick in run 2")
 
+    @pytest.mark.TR_API_TCK_025
     def test_blocking_call_when_the_next_game_starts_keeps_that_game(self):
         self._start_bot("game started")
         self._send({**GAME_ENDED, "results": RESULTS})
@@ -85,6 +86,7 @@ class TestBlockingCallOutsideTurn(AbstractBotTest):
 
         self._assert_trace("game started", "tick in run 2")
 
+    @pytest.mark.TR_API_TCK_025
     def test_blocking_call_when_the_connection_is_lost_lets_the_bot_stop(self):
         self._start_bot("disconnected")
 
@@ -95,6 +97,7 @@ class TestBlockingCallOutsideTurn(AbstractBotTest):
         self.assertTrue(self.stopped.wait(5), "start() returns")
         self._assert_trace("disconnected", "won round")
 
+    @pytest.mark.TR_API_TCK_025
     def test_bot_stops_when_the_connection_is_cut_off(self):
         """Python only: its message loop ends in another way than for a connection that the server closes."""
         self._start_bot("disconnected")
