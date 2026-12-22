@@ -116,6 +116,10 @@ class WebSocketHandler:
             self.bot_event_handlers.on_connection_error,
             ConnectionErrorEvent(self.server_url, error)
         )
+
+        # No more messages arrive after an error, so the bot must stop as it does when disconnected
+        self.base_bot_internals.stop_thread()
+        self.base_bot_internals.flush_final_turn_events()
         self.closed_event.set()
 
     async def receive_messages(self):
@@ -170,8 +174,8 @@ class WebSocketHandler:
     def _publish_outside_turn(handler: EventHandler[Any], event: Any) -> None:
         """Call the bot's handler for an event that does not belong to a turn.
 
-        There is no turn to wait for, so a blocking call in the handler ends it. That must not reach the
-        message loop, which would stop delivering messages to the bot.
+        When there is no turn left to wait for, a blocking call ends the handler with an exception. It must
+        not reach the message loop, which would stop delivering messages to the bot.
         """
         try:
             handler.publish(event)
@@ -234,6 +238,9 @@ class WebSocketHandler:
         """Handle a game started event from the server."""
         assert self.websocket is not None, "WebSocket connection is not established."
         game_started_event: GameStartedEventForBot = from_json(json_msg)  # type: ignore
+
+        self.base_bot_internals.prepare_new_game()
+
         self.base_bot_internals.my_id = game_started_event.my_id
 
         if game_started_event.teammate_ids is not None:

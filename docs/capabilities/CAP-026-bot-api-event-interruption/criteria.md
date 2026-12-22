@@ -49,15 +49,16 @@ Feature: interruptible event handlers — the same in the Java, .NET, Python and
     And a rescan outside such a handler SHALL NOT make any handler interruptible
 
   @EVH-004
-  Scenario: End only the handler when a blocking call is made outside a turn
+  Scenario: End only the handler when a blocking call has no turn left to wait for
     Test-type: Unit
     Given the bot has had a turn
-    And the round has ended, the game has ended, or the connection is lost
+    And the round has ended, the game has ended, or the connection is lost, whether it is closed, cut off or fails
     And the handler for that event does not catch what ends it
     When the handler makes a blocking call
     Then the handler SHALL end at the blocking call
     And the last events of the round that have not been handled SHALL be handled afterwards
     And after the end of a round the bot SHALL take part in the next round
     And after the loss of the connection the bot SHALL stop
-    And a Java, .NET or Python bot SHALL take part in the next game on the same connection, also when its handler for the start of that game makes a blocking call
+    And after the end of a game a Java, .NET or Python bot SHALL take part in the next game on the same connection
+    And when its handler for the start of that game calls `go()`, the call SHALL return without waiting for a turn
 ```

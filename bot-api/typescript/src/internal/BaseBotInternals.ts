@@ -130,6 +130,7 @@ export class BaseBotInternals {
 
   // Worker architecture fields
   private workerMode = false;          // true when running inside the Worker thread
+  private handlingOutsideTurn = false; // Worker: a handler runs that has no turn to wait for
   private keepRunningGame = true;      // Worker bootstrap loop exit flag
   private sharedBuffer: SharedArrayBuffer | null = null;
   private sharedView: Int32Array | null = null;
@@ -521,6 +522,7 @@ export class BaseBotInternals {
         }
         break;
       case "disconnected":
+        this.keepRunningGame = false;
         {
           const e = new DisconnectedEvent(msg.data.serverUrl, msg.data.remote, msg.data.code, msg.data.reason);
           this.publishOutsideTurn(this.botEventHandlers.onDisconnected, e);
@@ -571,15 +573,18 @@ export class BaseBotInternals {
   // ---------------------------------------------------------------------------
 
   /**
-   * Calls the bot's handler for an event that does not belong to a turn. There is no turn to wait
-   * for, so a blocking call in the handler ends it. That must not stop the message from being
-   * processed, nor reach the loop that takes the messages.
+   * Calls the bot's handler for an event that does not belong to a turn. When there is no turn
+   * left to wait for, a blocking call ends the handler with an exception. It must not stop the
+   * message from being processed, nor reach the loop that takes the messages.
    */
   private publishOutsideTurn<T>(handler: EventHandler<T>, event: T): void {
+    this.handlingOutsideTurn = this.workerMode;
     try {
       handler.publish(event);
     } catch (e) {
       if (!(e instanceof BotStoppedException)) throw e;
+    } finally {
+      this.handlingOutsideTurn = false;
     }
   }
 
@@ -905,6 +910,12 @@ export class BaseBotInternals {
   }
 
   dispatchEvents(turnNumber: number): void {
+    // The worker handles messages on the bot's own stack, so ownership does not tell a handler that
+    // runs outside a turn from the bot's run. Waiting there would wait for a message that this very
+    // handler holds back.
+    if (this.handlingOutsideTurn) {
+      throw new BotStoppedException();
+    }
     // Worker mode is the TypeScript analogue of a dedicated bot thread: only the loop frame that
     // still owns the round may dispatch (mirrors the thread-ownership guard in Java/.NET/Python).
     // Once ownership is released (ownerGeneration === 0) the WebSocket side drains freely, which

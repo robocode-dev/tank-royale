@@ -13,8 +13,8 @@ import java.util.concurrent.TimeUnit;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Makes blocking calls in the handlers that run when the bot has no turn to take. Such a call ends its handler, and
- * nothing else (EVH-004). The .NET and Python twins are BlockingCallOutsideTurnTest.cs and
+ * Makes blocking calls in the handlers that run when the bot has no turn left to take. Such a call ends its
+ * handler, and nothing else (EVH-004). The .NET and Python twins are BlockingCallOutsideTurnTest.cs and
  * test_blocking_call_outside_turn.py, and the TypeScript twin is in BotLifecycle.test.ts.
  */
 @Tag("Unit")
@@ -36,7 +36,7 @@ class BlockingCallOutsideTurnTest extends AbstractBotTest {
 
         awaitTrace("tick in run 2");
         assertThat(trace).containsSubsequence("round ended", "won round", "tick in run 2");
-        assertThat(trace).doesNotContain("not reached");
+        assertThat(trace).doesNotContain("call returned");
     }
 
     @Test
@@ -49,11 +49,11 @@ class BlockingCallOutsideTurnTest extends AbstractBotTest {
 
         awaitTrace("tick in run 2");
         assertThat(trace).containsSubsequence("game ended", "won round", "game started", "tick in run 2");
-        assertThat(trace).doesNotContain("not reached");
+        assertThat(trace).doesNotContain("call returned");
     }
 
     @Test
-    void blocking_call_when_the_next_game_starts_keeps_that_game() throws Exception {
+    void blocking_call_when_the_next_game_starts_sends_the_intent_and_keeps_that_game() throws Exception {
         startBot("game started");
         server.sendRawText("{\"type\":\"GameEndedEventForBot\",\"numberOfRounds\":1,\"results\":" + RESULTS + "}");
         awaitTrace("game ended");
@@ -62,25 +62,40 @@ class BlockingCallOutsideTurnTest extends AbstractBotTest {
         startNextGame();
 
         awaitTrace("tick in run 2");
-        assertThat(trace).containsSubsequence("game started", "tick in run 2");
-        assertThat(trace).doesNotContain("not reached");
+        // The new game has had no turn, so the call returns
+        assertThat(trace).containsSubsequence("game started", "call returned", "tick in run 2");
     }
 
     @Test
-    void blocking_call_when_the_connection_is_lost_lets_the_bot_stop() throws Exception {
-        startBot("disconnected");
+    void blocking_call_when_the_connection_is_closed_lets_the_bot_stop() throws Exception {
+        assertThatBotStopsWhen(server::closeConnections);
+    }
+
+    @Test
+    void blocking_call_when_the_connection_is_cut_off_lets_the_bot_stop() throws Exception {
+        assertThatBotStopsWhen(server::cutOffConnections);
+    }
+
+    @Test
+    void blocking_call_when_a_connection_error_occurs_lets_the_bot_stop() throws Exception {
+        assertThatBotStopsWhen(() -> server.sendRawText("{\"type\":\"UnknownMessage\"}"));
+    }
+
+    private void assertThatBotStopsWhen(Runnable connectionIsLost) throws Exception {
+        var bot = startBot("connection lost");
 
         server.sendRawText(tick(1, 100, "{\"type\":\"WonRoundEvent\",\"turnNumber\":100}"));
         awaitTrace("tick 100 received");
-        server.closeConnections();
+        connectionIsLost.run();
 
         assertThat(stopped.await(5, TimeUnit.SECONDS)).as("start() returns").isTrue();
-        assertThat(trace).containsSubsequence("disconnected", "won round");
-        assertThat(trace).doesNotContain("not reached");
+        assertThat(bot.isRunning()).isFalse();
+        assertThat(trace).containsSubsequence("connection lost", "won round");
+        assertThat(trace).doesNotContain("call returned");
     }
 
     /** Starts a bot that makes a blocking call in the given handler, and waits until it runs. */
-    private void startBot(String blockingHandler) throws Exception {
+    private Bot startBot(String blockingHandler) throws Exception {
         var bot = new TracingBot(blockingHandler);
         var starter = new Thread(() -> {
             bot.start();
@@ -89,6 +104,7 @@ class BlockingCallOutsideTurnTest extends AbstractBotTest {
         starter.setDaemon(true);
         starter.start();
         awaitTrace("run 1");
+        return bot;
     }
 
     private void startNextGame() {
@@ -121,18 +137,9 @@ class BlockingCallOutsideTurnTest extends AbstractBotTest {
 
         private void handle(String handler) {
             trace.add(handler);
-            if (handler.equals(blockingHandler) && hasTurn()) {
-                go(); // ends the handler, because the bot has no turn to take
-                trace.add("not reached");
-            }
-        }
-
-        /** Before the first turn, a blocking call sends the intent and returns. */
-        private boolean hasTurn() {
-            try {
-                return getTurnNumber() >= 0;
-            } catch (BotException e) {
-                return false;
+            if (handler.equals(blockingHandler)) {
+                go(); // ends the handler when the bot has had a turn, because it has no other turn to take
+                trace.add("call returned");
             }
         }
 
@@ -168,7 +175,11 @@ class BlockingCallOutsideTurnTest extends AbstractBotTest {
 
         @Override
         public void onGameStarted(GameStartedEvent e) {
-            handle("game started");
+            if (runs == 0) {
+                trace.add("game started"); // the mocked server takes no intent before the bot is ready
+            } else {
+                handle("game started");
+            }
         }
 
         @Override
@@ -178,7 +189,12 @@ class BlockingCallOutsideTurnTest extends AbstractBotTest {
 
         @Override
         public void onDisconnected(DisconnectedEvent e) {
-            handle("disconnected");
+            handle("connection lost");
+        }
+
+        @Override
+        public void onConnectionError(ConnectionErrorEvent e) {
+            handle("connection lost");
         }
     }
 

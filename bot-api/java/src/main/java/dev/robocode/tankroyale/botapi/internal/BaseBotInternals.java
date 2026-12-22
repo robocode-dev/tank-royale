@@ -339,7 +339,17 @@ public final class BaseBotInternals {
     private boolean movementResetPending = false;
     private boolean dispatchingFinalTurnEvents;
 
+    /** Leaves the state of the previous game behind, because the new game has had no turn yet. */
+    void prepareNewGame() {
+        stopThread();
+        resetTurnState();
+    }
+
     private void onRoundStarted(RoundStartedEvent e) {
+        resetTurnState();
+    }
+
+    private void resetTurnState() {
         tickEvent = null;
         eventQueue.clear();
         isStopped = false;

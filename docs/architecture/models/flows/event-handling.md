@@ -345,7 +345,7 @@ At the end of a round, the server sends a `RoundEndedEventForBot` message. This 
 3. **Dispatch any queued events** that arrived in the final tick (e.g., `WonRoundEvent`)
 4. **Transfer captured output** from those event handlers
 
-A blocking call in `onRoundEnded` has no turn to wait for. It ends the handler, and the client goes on with the next step. The same holds for the other handlers that run outside a turn, such as `onGameEnded` and `onDisconnected`. [CAP-026](../../../capabilities/CAP-026-bot-api-event-interruption/README.md) states this behavior.
+A blocking call in `onRoundEnded` has no turn to wait for. It ends the handler, and the client goes on with the next step. The same holds when a game has ended or the connection is lost, in `onGameEnded`, `onDisconnected` and `onConnectionError`. [CAP-026](../../../capabilities/CAP-026-bot-api-event-interruption/README.md) states this behavior.
 
 Transferring the output last ensures that print statements and logs from event handlers appear in the GUI console.
 

@@ -184,8 +184,16 @@ class BaseBotInternals:
             self._on_bullet_fired, 100
         )
 
+    def prepare_new_game(self) -> None:
+        """Leave the state of the previous game behind, because the new game has had no turn yet."""
+        self.stop_thread()
+        self._reset_turn_state()
+
     def _on_round_started(self, event: RoundStartedEvent) -> None:
         """Handle round started event (matches Java's onRoundStarted)"""
+        self._reset_turn_state()
+
+    def _reset_turn_state(self) -> None:
         self.tick_event = None
         # Defer movement reset until after first intent has been sent, mirroring Java/.NET behavior
         if not hasattr(self, "_movement_reset_pending"):

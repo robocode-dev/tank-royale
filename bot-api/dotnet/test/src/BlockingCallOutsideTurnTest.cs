@@ -39,6 +39,7 @@ public class BlockingCallOutsideTurnTest : AbstractBotTest
         StartRound2();
 
         AssertTrace("round ended", "won round", "tick in run 2");
+        Assert.That(_trace, Does.Not.Contain("call returned"));
     }
 
     [Test]
@@ -48,39 +49,54 @@ public class BlockingCallOutsideTurnTest : AbstractBotTest
 
         Server.SendRaw(Tick(1, 100, WonRound));
         Server.SendRaw(GameEnded);
-        Server.SendGameStarted(); // the server starts a round when the bot is ready
+        StartNextGame();
 
         AssertTrace("game ended", "won round", "game started", "tick in run 2");
+        Assert.That(_trace, Does.Not.Contain("call returned"));
     }
 
     [Test]
-    public void BlockingCallWhenTheNextGameStartsKeepsThatGame()
+    public void BlockingCallWhenTheNextGameStartsSendsTheIntentAndKeepsThatGame()
     {
         StartBot("game started");
         Server.SendRaw(GameEnded);
         AwaitTrace("game ended");
         _trace.Clear();
 
-        Server.SendGameStarted(); // the server starts a round when the bot is ready
+        StartNextGame();
 
-        AssertTrace("game started", "tick in run 2");
+        // The new game has had no turn, so the call returns
+        AssertTrace("game started", "call returned", "tick in run 2");
     }
 
     [Test]
-    public void BlockingCallWhenTheConnectionIsLostLetsTheBotStop()
+    public void BlockingCallWhenTheConnectionIsClosedLetsTheBotStop() =>
+        AssertThatBotStopsWhen(() => Server.CloseConnection());
+
+    [Test]
+    public void BlockingCallWhenTheConnectionIsCutOffLetsTheBotStop() =>
+        AssertThatBotStopsWhen(() => Server.CutOffConnection());
+
+    [Test]
+    public void BlockingCallWhenAConnectionErrorOccursLetsTheBotStop() =>
+        AssertThatBotStopsWhen(() => Server.SendRaw("{\"type\":\"UnknownMessage\"}"));
+
+    private void AssertThatBotStopsWhen(Action connectionIsLost)
     {
-        StartBot("disconnected");
+        var bot = StartBot("connection lost");
 
         Server.SendRaw(Tick(1, 100, WonRound));
         AwaitTrace("tick 100 received");
-        Server.CloseConnection();
+        connectionIsLost();
 
         Assert.That(_stopped.Wait(CiWaitMs), Is.True, "Start() returns");
-        AssertTrace("disconnected", "won round");
+        Assert.That(bot.IsRunning, Is.False);
+        AssertTrace("connection lost", "won round");
+        Assert.That(_trace, Does.Not.Contain("call returned"));
     }
 
     /// <summary>Starts a bot that makes a blocking call in the given handler, and waits until it runs.</summary>
-    private void StartBot(string blockingHandler)
+    private Bot StartBot(string blockingHandler)
     {
         var bot = new TracingBot(Server.ServerUrl, _trace, blockingHandler);
         var stopped = _stopped;
@@ -90,6 +106,13 @@ public class BlockingCallOutsideTurnTest : AbstractBotTest
             stopped.Set();
         }) { IsBackground = true }.Start();
         AwaitTrace("run 1");
+        return bot;
+    }
+
+    private void StartNextGame()
+    {
+        Server.ContinueBotIntent(); // the blocking call sends an intent, and the server takes one message at a time
+        Server.SendGameStarted(); // the server starts a round when the bot is ready
     }
 
     private void StartRound2()
@@ -104,7 +127,7 @@ public class BlockingCallOutsideTurnTest : AbstractBotTest
         Assert.That(_trace, Does.Contain(entry));
     }
 
-    /// <summary>Asserts that the entries were traced in this order, and that no blocking call returned.</summary>
+    /// <summary>Asserts that the entries were traced in this order.</summary>
     private void AssertTrace(params string[] expected)
     {
         AwaitTrace(expected[^1]);
@@ -115,7 +138,6 @@ public class BlockingCallOutsideTurnTest : AbstractBotTest
             while (!found && entries.MoveNext()) found = entries.Current == entry;
             Assert.That(found, Is.True, $"[{string.Join(", ", expected)}] in [{string.Join(", ", _trace)}]");
         }
-        Assert.That(_trace, Does.Not.Contain("not reached"));
     }
 
     /// <summary>Leaves the events in the queue in its first run, and plays in the next.</summary>
@@ -134,22 +156,9 @@ public class BlockingCallOutsideTurnTest : AbstractBotTest
         private void Handle(string handler)
         {
             _trace.Enqueue(handler);
-            if (handler != _blockingHandler || !HasTurn()) return;
-            Go(); // ends the handler, because the bot has no turn to take
-            _trace.Enqueue("not reached");
-        }
-
-        /// <summary>Before the first turn, a blocking call sends the intent and returns.</summary>
-        private bool HasTurn()
-        {
-            try
-            {
-                return TurnNumber >= 0;
-            }
-            catch (BotException)
-            {
-                return false;
-            }
+            if (handler != _blockingHandler) return;
+            Go(); // ends the handler when the bot has had a turn, because it has no other turn to take
+            _trace.Enqueue("call returned");
         }
 
         public override void Run()
@@ -171,11 +180,17 @@ public class BlockingCallOutsideTurnTest : AbstractBotTest
 
         public override void OnRoundEnded(RoundEndedEvent e) => Handle("round ended");
 
-        public override void OnGameStarted(GameStartedEvent e) => Handle("game started");
+        public override void OnGameStarted(GameStartedEvent e)
+        {
+            if (_runs == 0) _trace.Enqueue("game started"); // the mocked server takes no intent before the bot is ready
+            else Handle("game started");
+        }
 
         public override void OnGameEnded(GameEndedEvent e) => Handle("game ended");
 
-        public override void OnDisconnected(DisconnectedEvent e) => Handle("disconnected");
+        public override void OnDisconnected(DisconnectedEvent e) => Handle("connection lost");
+
+        public override void OnConnectionError(ConnectionErrorEvent e) => Handle("connection lost");
     }
 
     private const string WonRound = "{\"type\":\"WonRoundEvent\",\"turnNumber\":100}";

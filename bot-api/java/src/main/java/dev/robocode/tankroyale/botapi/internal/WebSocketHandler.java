@@ -93,6 +93,11 @@ final class WebSocketHandler implements WebSocket.Listener {
     @Override
     public void onError(WebSocket websocket, Throwable error) {
         publishOutsideTurn(botEventHandlers.onConnectionError, new ConnectionErrorEvent(serverUrl, error));
+
+        // No more messages arrive after an error, so the bot must stop as it does when disconnected
+        baseBotInternals.stopThread();
+        baseBotInternals.flushFinalTurnEvents();
+
         closedLatch.countDown();
     }
 
@@ -146,8 +151,9 @@ final class WebSocketHandler implements WebSocket.Listener {
     }
 
     /**
-     * Calls the bot's handler for an event that does not belong to a turn. There is no turn to wait for, so a blocking
-     * call in the handler ends it. That must not reach the WebSocket, which would stop delivering messages to the bot.
+     * Calls the bot's handler for an event that does not belong to a turn. When there is no turn left to wait for,
+     * a blocking call ends the handler with an exception. It must not reach the WebSocket, which would stop delivering
+     * messages to the bot.
      */
     private static <T> void publishOutsideTurn(EventHandler<T> handler, T event) {
         try {
@@ -207,6 +213,8 @@ final class WebSocketHandler implements WebSocket.Listener {
 
     private void handleGameStarted(JsonObject jsonMsg) {
         var gameStartedEventForBot = JsonConverter.fromJson(jsonMsg, GameStartedEventForBot.class);
+
+        baseBotInternals.prepareNewGame();
 
         baseBotInternals.setMyId(gameStartedEventForBot.getMyId());
 

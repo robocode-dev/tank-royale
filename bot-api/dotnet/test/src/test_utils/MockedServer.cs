@@ -742,6 +742,9 @@ public class MockedServer
     /// <summary>Closes the connection to the bot.</summary>
     public void CloseConnection() => _conn?.Close();
 
+    /// <summary>Cuts off the connection to the bot, without a closing handshake.</summary>
+    public void CutOffConnection() => ((WebSocketConnection)_conn).Socket.Dispose();
+
     private static Schema.BulletState CreateBulletState(int id)
     {
         var bulletState = new Schema.BulletState()
