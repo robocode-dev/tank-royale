@@ -126,6 +126,12 @@ Run the window test separately.
 .\gradlew.bat :gui-window-tests:windowTest
 ```
 
+Before a release, run the same tests against the final R8-shrunk GUI jar that is published, because its smoke test only runs `--version`.
+
+```powershell
+.\gradlew.bat :gui-window-tests:releaseWindowTest
+```
+
 #### Linux and WSL2
 
 On Ubuntu or Debian, follow the [Linux setup](#option-b--plain-ubuntudebian-host). Run from a terminal in a graphical session with an X11 display, including XWayland on Wayland. On Windows 11 with WSL2, install the build tools inside the Linux distribution and use the Linux commands. WSLg can display the window on the Windows desktop. If Java reports that it cannot connect to X11, check that WSLg is running or use Xvfb for the window test. See [Microsoft's WSL GUI setup and troubleshooting](https://learn.microsoft.com/en-us/windows/wsl/tutorials/gui-apps).
@@ -201,17 +207,17 @@ Examples:
 
 ```bash
 # The desktop program from a local build, against the development Rumble, with a locally built session program
-RUMBLE_ENVIRONMENT=test java -Drumble.jar="$PWD/rumble-cli/build/libs/robocode-tankroyale-rumble-cli-1.6.0.jar" \
-  -jar gui/build/libs/robocode-tankroyale-gui-1.6.0-all.jar
+RUMBLE_ENVIRONMENT=test java -Drumble.jar="$PWD/rumble-cli/build/libs/robocode-tankroyale-rumble-cli-1.7.0.jar" \
+  -jar gui/build/libs/robocode-tankroyale-gui-1.7.0-all.jar
 
 # The command line against the development Rumble
-java -jar rumble-cli/build/libs/robocode-tankroyale-rumble-cli-1.6.0.jar session status -e test
+java -jar rumble-cli/build/libs/robocode-tankroyale-rumble-cli-1.7.0.jar session status -e test
 ```
 
 ```bat
 rem An installed desktop program on Windows: its launcher takes Java settings through JAVA_TOOL_OPTIONS
 set RUMBLE_ENVIRONMENT=test
-set JAVA_TOOL_OPTIONS=-Drumble.jar=C:\path\to\robocode-tankroyale-rumble-cli-1.6.0.jar
+set JAVA_TOOL_OPTIONS=-Drumble.jar=C:\path\to\robocode-tankroyale-rumble-cli-1.7.0.jar
 "C:\Program Files\robocode-tank-royale-gui\robocode-tank-royale-gui.exe"
 ```
 

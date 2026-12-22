@@ -78,6 +78,10 @@ Load the file(s) matching your task type before starting work:
 
 When creating or updating pull requests through the GitHub API or CLI, send real newline characters in the Markdown body; never send literal `\n` escape sequences. Prefer a real multiline body or `--body-file`, and inspect the stored body before considering the PR description complete.
 
+### Closing solved issues
+
+When closing an issue as solved, or answering that it is solved, name and link the release that first shipped the fix or feature, so the reader knows which version to upgrade to. If no published release contains it yet, say that it is unreleased.
+
 <!-- CODEGRAPH_START -->
 ## CodeGraph
 
