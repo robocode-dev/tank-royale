@@ -91,11 +91,15 @@ public class BlockingCallOutsideTurnTest : AbstractBotTest
 
     [Test]
     [Category("TR-API-TCK-026")]
-    public void BlockingCallWhenARoundStartsReturnsBeforeTheRun()
+    public void BlockingCallWhenARoundStartsSendsTheIntentAndReturnsBeforeTheRun()
     {
         StartBot("round started");
 
         AssertTrace("round started", "call returned", "run 1");
+        // The first run sends nothing, so this is the intent of the blocking call
+        Server.ContinueBotIntent();
+        Assert.That(Server.AwaitBotIntent(CiWaitMs), Is.True, "the server receives the intent");
+        Assert.That(Server.BotIntent.TargetSpeed, Is.GreaterThan(0));
     }
 
     private void AssertThatBotStopsWhen(Action connectionIsLost)

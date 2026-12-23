@@ -311,7 +311,7 @@ sealed class BotInternals : IStopResumeListener
         } while (_baseBotInternals.IsRunning && HasTurn && !condition());
     }
 
-    // Before a round's first turn, only the handler for the start of the round can wait. It holds back the turn it would
+    // Before a round's first turn, only a handler outside the queue can wait. That handler holds back the turn it would
     // wait for, so it must not.
     private bool HasTurn => _baseBotInternals.CurrentTickOrNull != null;
 

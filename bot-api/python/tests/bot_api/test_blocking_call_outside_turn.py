@@ -109,10 +109,14 @@ class TestBlockingCallOutsideTurn(AbstractBotTest):
         self.assertNotIn("run 2", self.trace)
 
     @pytest.mark.TR_API_TCK_026
-    def test_blocking_call_when_a_round_starts_returns_before_the_run(self):
+    def test_blocking_call_when_a_round_starts_sends_the_intent_and_returns_before_the_run(self):
         self._start_bot("round started")
 
         self._assert_trace("round started", "call returned", "run 1")
+        # The first run sends nothing, so this is the intent of the blocking call
+        self.server.continue_bot_intent()
+        self.assertTrue(self.server.await_bot_intent(5000), "the server receives the intent")
+        self.assertGreater(self.server.get_bot_intent().target_speed, 0)
 
     def _assert_that_bot_stops_when(self, connection_is_lost: Callable[[], None]) -> None:
         bot = self._start_bot("connection lost")

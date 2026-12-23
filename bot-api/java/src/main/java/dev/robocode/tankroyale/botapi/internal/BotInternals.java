@@ -287,7 +287,7 @@ public final class BotInternals implements IStopResumeListener {
     }
 
     /**
-     * Before a round's first turn, only the handler for the start of the round can wait. It holds back the turn it would
+     * Before a round's first turn, only a handler outside the queue can wait. That handler holds back the turn it would
      * wait for, so it must not.
      */
     private boolean hasTurn() {

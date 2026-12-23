@@ -88,10 +88,14 @@ class BlockingCallOutsideTurnTest extends AbstractBotTest {
 
     @Test
     @Tag("TR-API-TCK-026")
-    void blocking_call_when_a_round_starts_returns_before_the_run() throws Exception {
+    void blocking_call_when_a_round_starts_sends_the_intent_and_returns_before_the_run() throws Exception {
         startBot("round started");
 
         assertThat(trace).containsSubsequence("round started", "call returned", "run 1");
+        // The first run sends nothing, so this is the intent of the blocking call
+        server.continueBotIntent();
+        assertThat(server.awaitBotIntent(5000)).as("the server receives the intent").isTrue();
+        assertThat(server.getBotIntent().getTargetSpeed()).isPositive();
     }
 
     private void assertThatBotStopsWhen(Runnable connectionIsLost) throws Exception {

@@ -369,7 +369,7 @@ export class BotInternals implements IStopResumeListener {
     } while (this.base.isRunning() && this.hasTurn() && !condition());
   }
 
-  // Before a round's first turn, only the handler for the start of the round can wait. It holds back
+  // Before a round's first turn, only a handler outside the queue can wait. That handler holds back
   // the turn it would wait for, so it must not.
   private hasTurn(): boolean {
     return this.base.getCurrentTickOrNull() != null;

@@ -230,9 +230,9 @@ class BotInternals(StopResumeListenerABC):
             self._bot.go()
 
     def _has_turn(self) -> bool:
-        """Before a round's first turn, only the handler for the start of the round can wait.
+        """Before a round's first turn, only a handler outside the queue can wait.
 
-        It holds back the turn it would wait for, so it must not.
+        That handler holds back the turn it would wait for, so it must not.
         """
         return self._base_bot_internals.current_tick_or_null is not None
 
