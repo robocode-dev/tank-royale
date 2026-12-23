@@ -78,7 +78,12 @@ class BlockingCallOutsideTurnTest extends AbstractBotTest {
 
     @Test
     void blocking_call_when_a_connection_error_occurs_lets_the_bot_stop() throws Exception {
-        assertThatBotStopsWhen(() -> server.sendRawText("{\"type\":\"UnknownMessage\"}"));
+        assertThatBotStopsWhen(() -> {
+            server.sendRawText("{\"type\":\"UnknownMessage\"}");
+            startRound2();
+        });
+        Thread.sleep(200);
+        assertThat(trace).doesNotContain("run 2");
     }
 
     private void assertThatBotStopsWhen(Runnable connectionIsLost) throws Exception {

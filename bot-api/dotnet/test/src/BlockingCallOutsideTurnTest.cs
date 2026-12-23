@@ -78,8 +78,16 @@ public class BlockingCallOutsideTurnTest : AbstractBotTest
         AssertThatBotStopsWhen(() => Server.CutOffConnection());
 
     [Test]
-    public void BlockingCallWhenAConnectionErrorOccursLetsTheBotStop() =>
-        AssertThatBotStopsWhen(() => Server.SendRaw("{\"type\":\"UnknownMessage\"}"));
+    public void BlockingCallWhenAConnectionErrorOccursLetsTheBotStop()
+    {
+        AssertThatBotStopsWhen(() =>
+        {
+            Server.SendRaw("{\"type\":\"UnknownMessage\"}");
+            StartRound2();
+        });
+        Thread.Sleep(200);
+        Assert.That(_trace, Does.Not.Contain("run 2"));
+    }
 
     private void AssertThatBotStopsWhen(Action connectionIsLost)
     {

@@ -68,6 +68,13 @@ class WebSocketClient
         OnDisconnected?.Invoke(false, (int)WebSocketCloseStatus.NormalClosure, "Bot disconnected");
     }
 
+    /// <summary>Gives up the connection after an error, so that no more messages are received.</summary>
+    internal void Abort()
+    {
+        _cancelSource.Cancel();
+        _socket.Abort();
+    }
+
     /// <summary>Sends a text message to the server.</summary>
     /// <param name="text">Is the text to send.</param>
     internal void SendTextMessage(string text)

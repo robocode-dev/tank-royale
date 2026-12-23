@@ -690,6 +690,7 @@ describe("Unit: Task 5: Bot class", () => {
     bot.onRoundEnded = () => handle("round ended");
     bot.onGameEnded = () => handle("game ended");
     bot.onDisconnected = () => handle("disconnected");
+    bot.onConnectionError = () => handle("connection error");
     bot.onRoundStarted = (e) => { trace.push(`round ${e.roundNumber} started`); };
 
     p.processWorkerMessage({ type: "tick", data: makeTickEvent(1) });
@@ -721,6 +722,15 @@ describe("Unit: Task 5: Bot class", () => {
       "disconnected",
       { type: "disconnected", data: { serverUrl: "ws://localhost:7654", remote: true } },
     )).toEqual({ trace: ["disconnected", "won round"], takesMessages: false, isRunning: false });
+  });
+
+  it("TR-API-TCK-025: a blocking call when the connection fails keeps the last events and lets the bot stop", () => {
+    // A WebSocket that fails reports the error first and then that it is closed
+    expect(traceOfBlockingCallOutsideTurn(
+      "connection error",
+      { type: "connectionError", data: { serverUrl: "ws://localhost:7654", message: "failed" } },
+      { type: "disconnected", data: { serverUrl: "ws://localhost:7654", remote: true } },
+    )).toEqual({ trace: ["connection error", "disconnected", "won round"], takesMessages: false, isRunning: false });
   });
 
   it("a handler that is stopped during a round stops the bot's run", () => {

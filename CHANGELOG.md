@@ -10,7 +10,7 @@
 - Bot API (Java, Python): A blocking call such as `go()` in `onRoundEnded`, `onGameEnded` or `onDisconnected` no longer stops the bot from receiving messages. The bot stood still for the rest of the battle, and after `onDisconnected` its process never ended. The call now ends the handler and nothing else.
 - Bot API (TypeScript): A blocking call in `onRoundEnded`, `onGameEnded` or `onDisconnected` no longer costs the bot the round's last events, such as `onWonRound`.
 - Bot API (Python): A bot now calls `on_disconnected` and stops when the server closes the connection or the connection is cut off. It used to keep waiting, so its process never ended.
-- Bot API (Java, .NET, Python): A connection error now stops the bot and lets it handle the last events. The `run()` method went on, and a .NET bot's process could stay behind.
+- Bot API (Java, .NET, Python): A connection error now stops the bot and lets it handle the last events. The `run()` method went on, and the process of a .NET or Python bot could stay behind.
 - Bot API (TypeScript): The bot's process now ends when the connection is lost.
 - Bot API (Java, Python): A new game on the same connection no longer starts with the last turn of the previous game, as in the .NET Bot API.
 - Bot API (TypeScript): `clearEvents()` no longer removes the bot's custom events.

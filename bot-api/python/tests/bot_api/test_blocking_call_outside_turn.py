@@ -100,7 +100,13 @@ class TestBlockingCallOutsideTurn(AbstractBotTest):
 
     @pytest.mark.TR_API_TCK_025
     def test_blocking_call_when_a_connection_error_occurs_lets_the_bot_stop(self):
-        self._assert_that_bot_stops_when(lambda: self._send({"type": "UnknownMessage"}))
+        def fail() -> None:
+            self._send({"type": "UnknownMessage"})
+            self._start_round_2()
+
+        self._assert_that_bot_stops_when(fail)
+        time.sleep(0.2)
+        self.assertNotIn("run 2", self.trace)
 
     def _assert_that_bot_stops_when(self, connection_is_lost: Callable[[], None]) -> None:
         bot = self._start_bot("connection lost")

@@ -936,9 +936,10 @@ sealed class BaseBotInternals
         BotEventHandlers.OnConnectionError.Publish(new E.ConnectionErrorEvent(_socket.ServerUri,
             new Exception(cause.Message)));
 
-        // No more messages arrive after an error, so the bot must stop as it does when disconnected
+        // Stop the bot as when it is disconnected, and take no more messages
         StopThread();
         FlushFinalTurnEvents();
+        _socket.Abort();
 
         RestoreStdOutAndStdErr();
         _closedEvent.Set();
