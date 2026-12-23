@@ -13,6 +13,8 @@
 - Bot API (Java, .NET, Python): A connection error now stops the bot and lets it handle the last events. The `run()` method went on, and the process of a .NET or Python bot could stay behind.
 - Bot API (TypeScript): The bot's process now ends when the connection is lost.
 - Bot API (Java, Python): A new game on the same connection no longer starts with the last turn of the previous game, as in the .NET Bot API.
+- Bot API (Java, .NET, Python): A blocking call that waits until the bot has moved or turned, such as `forward(100)`, now returns at once in `onRoundStarted`, as `go()` does. It used to go on forever, so the bot never played the round and flooded the server with intents.
+- Bot API (TypeScript): `onRoundStarted` is now called before the bot's `run()` in the round. It was called when `run()` had ended.
 - Bot API (TypeScript): `clearEvents()` no longer removes the bot's custom events.
 
 ## [1.7.0] - 2026-12-21 - A longer first turn for slow-starting bots

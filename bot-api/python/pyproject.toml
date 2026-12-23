@@ -45,6 +45,7 @@ markers = [
     "TCK: Protocol conformance / tick lifecycle tests",
       "TR_API_TCK_022: Team-message batch API parity and validation",
       "TR_API_TCK_025: Blocking call in a handler that runs outside a turn",
+      "TR_API_TCK_026: Blocking call in the handler for the start of a round",
       "PRO_011: BotInfo teamMemberName handshake behavior",
       "PRO_011a: BotInfo omits unset teamMemberName",
       "PRO_012: Team name lookup behavior",

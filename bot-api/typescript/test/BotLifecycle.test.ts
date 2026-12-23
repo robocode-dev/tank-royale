@@ -733,6 +733,39 @@ describe("Unit: Task 5: Bot class", () => {
     )).toEqual({ trace: ["connection error", "disconnected", "won round"], takesMessages: false, isRunning: false });
   });
 
+  // Mirrored by the BlockingCallOutsideTurnTest of Java, .NET and Python.
+  it("TR-API-TCK-026: a blocking call when a round starts sends the intent and returns before the run", () => {
+    const trace: string[] = [];
+    const bot = new TestBot();
+    const p = (bot as unknown as { _internals: BaseBotInternals })._internals as any;
+    p.workerMode = true;
+    p.sharedBuffer = new SharedArrayBuffer(16);
+    p.sharedView = new Int32Array(p.sharedBuffer);
+    p.workerParentPort = {
+      postMessage: (message: any) => trace.push(`${message.type} with speed ${message.intent?.targetSpeed}`),
+    };
+    // The worker takes the next message while the bot's run waits for its first turn
+    const messages = [{ type: "tick", data: makeTickEvent(1) }];
+    p.workerPort = {};
+    p.workerReceiveMessageOnPort = () => {
+      const message = messages.shift();
+      return message == null ? undefined : { message };
+    };
+    bot.onRoundStarted = () => {
+      trace.push("round started");
+      bot.forward(100); // repeats go() until the bot has moved
+      trace.push("call returned");
+    };
+    bot.run = () => {
+      trace.push("run");
+      p.stopThread();
+    };
+
+    p.processWorkerMessage({ type: "roundStarted", data: { roundNumber: 1 } });
+
+    expect(trace).toEqual(["round started", "intent with speed 1", "call returned", "run"]);
+  });
+
   it("a handler that is stopped during a round stops the bot's run", () => {
     const bot = new TestBot();
     const internals = (bot as unknown as { _internals: BaseBotInternals })._internals;

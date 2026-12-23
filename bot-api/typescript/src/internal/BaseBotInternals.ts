@@ -130,6 +130,7 @@ export class BaseBotInternals {
 
   // Worker architecture fields
   private workerMode = false;          // true when running inside the Worker thread
+  private roundStarter: () => void = () => {}; // starts the bot's run in a new round
   private handlingOutsideTurn = false; // Worker: a handler runs that has no turn to wait for
   private keepRunningGame = true;      // Worker bootstrap loop exit flag
   private sharedBuffer: SharedArrayBuffer | null = null;
@@ -611,7 +612,11 @@ export class BaseBotInternals {
   private processRoundStarted(msg: import("../protocol/schema.js").RoundStartedEvent): void {
     const e = new RoundStartedEventClass(msg.roundNumber);
     this.internalEventHandlers.onRoundStarted.publish(e);
-    this.publishOutsideTurn(this.botEventHandlers.onRoundStarted, e);
+    try {
+      this.publishOutsideTurn(this.botEventHandlers.onRoundStarted, e);
+    } finally {
+      this.roundStarter();
+    }
   }
 
   private processRoundEnded(msg: import("../protocol/schema.js").RoundEndedEventForBot): void {
@@ -891,6 +896,10 @@ export class BaseBotInternals {
     if (this.eventHandlingDisabledTurn === 0) return false;
     if (this.tickEvent == null) return false;
     return this.eventHandlingDisabledTurn < this.tickEvent.turnNumber - 1;
+  }
+
+  setRoundStarter(starter: () => void): void {
+    this.roundStarter = starter;
   }
 
   setStopResumeListener(listener: IStopResumeListener): void {

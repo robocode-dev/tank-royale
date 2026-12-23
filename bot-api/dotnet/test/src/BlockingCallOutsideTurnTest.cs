@@ -89,6 +89,19 @@ public class BlockingCallOutsideTurnTest : AbstractBotTest
         Assert.That(_trace, Does.Not.Contain("run 2"));
     }
 
+    [Test]
+    [Category("TR-API-TCK-026")]
+    public void BlockingCallWhenARoundStartsSendsTheIntentAndReturnsBeforeTheRun()
+    {
+        StartBot("round started");
+
+        AssertTrace("round started", "call returned", "run 1");
+        // The first run sends nothing, so this is the intent of the blocking call
+        Server.ContinueBotIntent();
+        Assert.That(Server.AwaitBotIntent(CiWaitMs), Is.True, "the server receives the intent");
+        Assert.That(Server.BotIntent.TargetSpeed, Is.GreaterThan(0));
+    }
+
     private void AssertThatBotStopsWhen(Action connectionIsLost)
     {
         var bot = StartBot("connection lost");
@@ -185,6 +198,14 @@ public class BlockingCallOutsideTurnTest : AbstractBotTest
         public override void OnTick(TickEvent e) => _trace.Enqueue($"tick in run {_runs}");
 
         public override void OnWonRound(WonRoundEvent e) => _trace.Enqueue("won round");
+
+        public override void OnRoundStarted(RoundStartedEvent e)
+        {
+            _trace.Enqueue("round started");
+            if (_blockingHandler != "round started") return;
+            Forward(100); // repeats Go() until the bot has moved
+            _trace.Enqueue("call returned");
+        }
 
         public override void OnRoundEnded(RoundEndedEvent e) => Handle("round ended");
 

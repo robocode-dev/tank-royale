@@ -308,8 +308,12 @@ sealed class BotInternals : IStopResumeListener
         do
         {
             _bot.Go();
-        } while (_baseBotInternals.IsRunning && !condition());
+        } while (_baseBotInternals.IsRunning && HasTurn && !condition());
     }
+
+    // Before a round's first turn, only a handler outside the queue can wait. That handler holds back the turn it would
+    // wait for, so it must not.
+    private bool HasTurn => _baseBotInternals.CurrentTickOrNull != null;
 
     internal void Stop(bool overwrite)
     {

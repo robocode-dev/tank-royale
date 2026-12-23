@@ -575,6 +575,8 @@ sequenceDiagram
 
 **Why ordering matters:** If the bot handler fired first, user code could call `go()` or inspect state while `tickEvent` still holds the stale last-tick from the previous round — bypassing `waitUntilFirstTickArrived()` and potentially sending an intent for the wrong round.
 
+The TypeScript worker has one thread. It resets the state, calls the bot's handler and then starts the bot's run, because starting the run returns only when the run has ended.
+
 ### Pre-Warm Thread and First-Tick Intent (Fix for Issue [#202](https://github.com/robocode-dev/tank-royale/issues/202))
 
 ```mermaid
