@@ -374,6 +374,10 @@ class MockedServer:
         """Wait for the next tick event to be signaled."""
         return self._tick_event.wait(timeout_ms / 1000.0)
 
+    def reset_bot_ready_event(self) -> None:
+        """Reset the ready event, so that the next game's can be awaited."""
+        self._bot_ready_event.clear()
+
     def reset_tick_event(self) -> None:
         """Reset the tick event before awaiting a new tick."""
         self._tick_event.clear()
@@ -927,6 +931,20 @@ class MockedServer:
                 for conn in connections:
                     await conn.send(text)
             asyncio.run_coroutine_threadsafe(do_send(), loop)
+
+    def close_connections(self, abort: bool = False) -> None:
+        """Close the connections to all connected bots, or cut them off without a closing handshake."""
+        loop = self._loop
+        if loop and loop.is_running():
+            async def do_close():
+                with self._lock:
+                    connections = list(self._connections)
+                for conn in connections:
+                    if abort:
+                        conn.transport.abort()
+                    else:
+                        await conn.close()
+            asyncio.run_coroutine_threadsafe(do_close(), loop)
 
     def set_self_death_on_turn(self, turn_number: int | None) -> None:
         self._self_death_turn = turn_number

@@ -158,6 +158,11 @@ public final class MockedServer {
         }
     }
 
+    /** Cuts off the connections to all connected bots, without a closing handshake. */
+    public void cutOffConnections() {
+        server.getConnections().forEach(conn -> conn.closeConnection(1006, "cut off"));
+    }
+
     public void sendRawText(String text) {
         for (WebSocket conn : server.getConnections()) {
             conn.send(text);

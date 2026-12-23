@@ -7,6 +7,12 @@
 - Bot API (Java, .NET, Python, TypeScript): An event that waits for a handler is now handled as soon as that handler ends, as in Classic Robocode. If the event came during a blocking call in the handler, it used to wait for the bot's next blocking call, and your `run()` method could continue before the event was handled.
 - Bot API (TypeScript): An event no longer starts a handler inside a running handler of the same or a higher priority. It waits until that handler has ended, as in the other Bot APIs.
 - Bot API (TypeScript): A blocking call in a handler for one of a round's last events, such as `onWonRound`, no longer costs the bot the other last events. They are now handled as in the other Bot APIs.
+- Bot API (Java, Python): A blocking call such as `go()` in `onRoundEnded`, `onGameEnded` or `onDisconnected` no longer stops the bot from receiving messages. The bot stood still for the rest of the battle, and after `onDisconnected` its process never ended. The call now ends the handler and nothing else.
+- Bot API (TypeScript): A blocking call in `onRoundEnded`, `onGameEnded` or `onDisconnected` no longer costs the bot the round's last events, such as `onWonRound`.
+- Bot API (Python): A bot now calls `on_disconnected` and stops when the server closes the connection or the connection is cut off. It used to keep waiting, so its process never ended.
+- Bot API (Java, .NET, Python): A connection error now stops the bot and lets it handle the last events. The `run()` method went on, and the process of a .NET or Python bot could stay behind.
+- Bot API (TypeScript): The bot's process now ends when the connection is lost.
+- Bot API (Java, Python): A new game on the same connection no longer starts with the last turn of the previous game, as in the .NET Bot API.
 - Bot API (TypeScript): `clearEvents()` no longer removes the bot's custom events.
 
 ## [1.7.0] - 2026-12-21 - A longer first turn for slow-starting bots

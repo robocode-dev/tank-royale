@@ -340,11 +340,14 @@ sequenceDiagram
 
 At the end of a round, the server sends a `RoundEndedEventForBot` message. This triggers the client to:
 
-1. **Dispatch any queued events** that arrived in the final tick (e.g., `WonRoundEvent`)
-2. **Transfer captured output** from those event handlers
-3. **Notify the bot** that the round has ended
+1. **Notify the bot** that the round has ended (`onRoundEnded`)
+2. **Stop the bot's thread**, so that it no longer dispatches events
+3. **Dispatch any queued events** that arrived in the final tick (e.g., `WonRoundEvent`)
+4. **Transfer captured output** from those event handlers
 
-This two-step process (dispatch + output transfer) ensures that print statements and logs from event handlers appear in the GUI console.
+A blocking call in `onRoundEnded` has no turn to wait for. It ends the handler, and the client goes on with the next step. The same holds when a game has ended or the connection is lost, in `onGameEnded`, `onDisconnected` and `onConnectionError`. [CAP-026](../../../capabilities/CAP-026-bot-api-event-interruption/README.md) states this behavior.
+
+Transferring the output last ensures that print statements and logs from event handlers appear in the GUI console.
 
 ```mermaid
 graph TD
@@ -354,7 +357,7 @@ graph TD
     D --> E["waitForNextTick()"]
     E --> F["Server Sends<br/>RoundEndedEvent"]
     F --> G["handleRoundEnded()"]
-    G --> H["dispatchEvents()"]
+    G --> H["flushFinalTurnEvents()"]
     H --> I["onWonRound() FIRES<br/>Output captured"]
     I --> J["transferStdOutToBotIntent()"]
     J --> K["Output included in<br/>Final BotIntent"]
@@ -367,7 +370,7 @@ graph TD
 ```java
 private void handleRoundEnded(JsonObject jsonMsg) {
     ...
-    baseBotInternals.dispatchEvents(turnNumber);        // Fire onWonRound
+    baseBotInternals.flushFinalTurnEvents();            // Fire onWonRound
     baseBotInternals.transferStdOutToBotIntent();       // Transfer captured output
     ...
 }
@@ -377,7 +380,7 @@ private void handleRoundEnded(JsonObject jsonMsg) {
 ```python
 async def handle_round_ended(self, json_msg: Dict[Any, Any]):
     ...
-    self.event_queue.dispatch_events(turn_number)       # Fire on_won_round
+    self.base_bot_internals.flush_final_turn_events()  # Fire on_won_round
     self._transfer_std_out_to_bot_intent()             # Transfer captured output
     ...
 ```
@@ -387,7 +390,7 @@ async def handle_round_ended(self, json_msg: Dict[Any, Any]):
 private void HandleRoundEnded(string json)
 {
     ...
-    DispatchEvents(turnNumber);                        // Fire OnWonRound
+    FlushFinalTurnEvents();                            // Fire OnWonRound
     TransferStdOutToBotIntent();                       // Transfer captured output
     ...
 }

@@ -665,6 +665,74 @@ describe("Unit: Task 5: Bot class", () => {
     expect(trace).toEqual(["won", "bot death"]);
   });
 
+  // Makes a blocking call in a handler that runs when the bot has no turn left to take. Such a call ends its handler, and
+  // nothing else (EVH-004). Mirrored by the BlockingCallOutsideTurnTest of Java, .NET and Python, which also start a
+  // second game. The TypeScript worker ends with its game.
+  function traceOfBlockingCallOutsideTurn(blockingHandler: string, ...messages: { type: string; data?: unknown }[]) {
+    const trace: string[] = [];
+    const bot = new TestBot();
+    const internals = (bot as unknown as { _internals: BaseBotInternals })._internals;
+    const p = internals as any;
+    p.workerMode = true;
+    p.sharedBuffer = new SharedArrayBuffer(16);
+    p.sharedView = new Int32Array(p.sharedBuffer);
+    p.sendIntentToMain = () => {};
+    p.startThread = () => {}; // the bot's run is not under test
+    p.waitForNextTurnWorker = () => { trace.push("waited"); }; // would wait for a turn that never comes
+    const handle = (handler: string) => {
+      trace.push(handler);
+      if (handler === blockingHandler) {
+        bot.go(); // ends the handler, because the bot has no turn to take
+        trace.push("not reached");
+      }
+    };
+    bot.onWonRound = () => { trace.push("won round"); };
+    bot.onRoundEnded = () => handle("round ended");
+    bot.onGameEnded = () => handle("game ended");
+    bot.onDisconnected = () => handle("disconnected");
+    bot.onConnectionError = () => handle("connection error");
+    bot.onRoundStarted = (e) => { trace.push(`round ${e.roundNumber} started`); };
+
+    p.processWorkerMessage({ type: "tick", data: makeTickEvent(1) });
+    internals.setRunning(true);
+    p.ownerGeneration = 1;
+    internals.addEvent(new WonRoundEvent(1));
+    p.activeRunGeneration = 1; // the messages arrive while the bot's run waits for a turn
+    messages.forEach((message) => p.processWorkerMessage(message));
+    return { trace, takesMessages: p.keepRunningGame, isRunning: internals.isRunning() };
+  }
+
+  it("TR-API-TCK-025: a blocking call when a round ends keeps the last events and the next round", () => {
+    expect(traceOfBlockingCallOutsideTurn(
+      "round ended",
+      { type: "roundEnded", data: { roundNumber: 1, turnNumber: 1, results: makeResults() } },
+      { type: "roundStarted", data: { roundNumber: 2 } },
+    )).toEqual({ trace: ["round ended", "won round", "round 2 started"], takesMessages: true, isRunning: false });
+  });
+
+  it("TR-API-TCK-025: a blocking call when a game ends keeps the last events", () => {
+    expect(traceOfBlockingCallOutsideTurn(
+      "game ended",
+      { type: "gameEnded", data: { numberOfRounds: 1, results: makeResults() } },
+    )).toEqual({ trace: ["game ended", "won round"], takesMessages: false, isRunning: false });
+  });
+
+  it("TR-API-TCK-025: a blocking call when the connection is lost keeps the last events and lets the bot stop", () => {
+    expect(traceOfBlockingCallOutsideTurn(
+      "disconnected",
+      { type: "disconnected", data: { serverUrl: "ws://localhost:7654", remote: true } },
+    )).toEqual({ trace: ["disconnected", "won round"], takesMessages: false, isRunning: false });
+  });
+
+  it("TR-API-TCK-025: a blocking call when the connection fails keeps the last events and lets the bot stop", () => {
+    // A WebSocket that fails reports the error first and then that it is closed
+    expect(traceOfBlockingCallOutsideTurn(
+      "connection error",
+      { type: "connectionError", data: { serverUrl: "ws://localhost:7654", message: "failed" } },
+      { type: "disconnected", data: { serverUrl: "ws://localhost:7654", remote: true } },
+    )).toEqual({ trace: ["connection error", "disconnected", "won round"], takesMessages: false, isRunning: false });
+  });
+
   it("a handler that is stopped during a round stops the bot's run", () => {
     const bot = new TestBot();
     const internals = (bot as unknown as { _internals: BaseBotInternals })._internals;

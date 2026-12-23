@@ -44,6 +44,7 @@ markers = [
     "CMD: Command tests (fire, movement, radar)",
     "TCK: Protocol conformance / tick lifecycle tests",
       "TR_API_TCK_022: Team-message batch API parity and validation",
+      "TR_API_TCK_025: Blocking call in a handler that runs outside a turn",
       "PRO_011: BotInfo teamMemberName handshake behavior",
       "PRO_011a: BotInfo omits unset teamMemberName",
       "PRO_012: Team name lookup behavior",

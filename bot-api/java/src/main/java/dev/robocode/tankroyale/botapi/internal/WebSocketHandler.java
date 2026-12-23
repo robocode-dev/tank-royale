@@ -71,7 +71,7 @@ final class WebSocketHandler implements WebSocket.Listener {
     public void onOpen(WebSocket websocket) {
         this.socket = websocket; // To prevent null pointer exception
 
-        botEventHandlers.onConnected.publish(new ConnectedEvent(serverUrl));
+        publishOutsideTurn(botEventHandlers.onConnected, new ConnectedEvent(serverUrl));
         WebSocket.Listener.super.onOpen(websocket);
     }
 
@@ -79,7 +79,7 @@ final class WebSocketHandler implements WebSocket.Listener {
     public CompletionStage<?> onClose(WebSocket websocket, int statusCode, String reason) {
         var disconnectedEvent = new DisconnectedEvent(serverUrl, true, statusCode, reason);
 
-        botEventHandlers.onDisconnected.publish(disconnectedEvent);
+        publishOutsideTurn(botEventHandlers.onDisconnected, disconnectedEvent);
         internalEventHandlers.onDisconnected.publish(disconnectedEvent); // triggers stopThread()
 
         // The bot thread no longer owns the round after stopThread(), so drain its final-tick
@@ -92,7 +92,12 @@ final class WebSocketHandler implements WebSocket.Listener {
 
     @Override
     public void onError(WebSocket websocket, Throwable error) {
-        botEventHandlers.onConnectionError.publish(new ConnectionErrorEvent(serverUrl, error));
+        publishOutsideTurn(botEventHandlers.onConnectionError, new ConnectionErrorEvent(serverUrl, error));
+
+        // No more messages arrive after an error, so the bot must stop as it does when disconnected
+        baseBotInternals.stopThread();
+        baseBotInternals.flushFinalTurnEvents();
+
         closedLatch.countDown();
     }
 
@@ -145,6 +150,19 @@ final class WebSocketHandler implements WebSocket.Listener {
         return WebSocket.Listener.super.onText(webSocket, data, last);
     }
 
+    /**
+     * Calls the bot's handler for an event that does not belong to a turn. When there is no turn left to wait for,
+     * a blocking call ends the handler with an exception. It must not reach the WebSocket, which would stop delivering
+     * messages to the bot.
+     */
+    private static <T> void publishOutsideTurn(EventHandler<T> handler, T event) {
+        try {
+            handler.publish(event);
+        } catch (ThreadInterruptedException ignored) {
+            // Only the handler ends
+        }
+    }
+
     private void handleTick(JsonObject jsonMsg) {
         boolean disabled = baseBotInternals.isEventHandlingDisabled();
         if (disabled) return;
@@ -171,7 +189,7 @@ final class WebSocketHandler implements WebSocket.Listener {
         var mappedRoundStartedEvent = new dev.robocode.tankroyale.botapi.events.RoundStartedEvent(schemaEvent.getRoundNumber());
 
         internalEventHandlers.onRoundStarted.publish(mappedRoundStartedEvent);
-        botEventHandlers.onRoundStarted.publish(mappedRoundStartedEvent);
+        publishOutsideTurn(botEventHandlers.onRoundStarted, mappedRoundStartedEvent);
     }
 
     private void handleRoundEnded(JsonObject jsonMsg) {
@@ -181,7 +199,7 @@ final class WebSocketHandler implements WebSocket.Listener {
                 schemaEvent.getRoundNumber(), schemaEvent.getTurnNumber(),
                 schemaEvent.getResults() != null ? map(schemaEvent.getResults()) : null);
 
-        botEventHandlers.onRoundEnded.publish(mappedRoundEndedEvent);
+        publishOutsideTurn(botEventHandlers.onRoundEnded, mappedRoundEndedEvent);
         internalEventHandlers.onRoundEnded.publish(mappedRoundEndedEvent); // triggers stopThread()
 
         // Dispatch any queued events (e.g. WonRoundEvent from the last tick). Bot thread is now
@@ -195,6 +213,8 @@ final class WebSocketHandler implements WebSocket.Listener {
 
     private void handleGameStarted(JsonObject jsonMsg) {
         var gameStartedEventForBot = JsonConverter.fromJson(jsonMsg, GameStartedEventForBot.class);
+
+        baseBotInternals.prepareNewGame();
 
         baseBotInternals.setMyId(gameStartedEventForBot.getMyId());
 
@@ -218,7 +238,7 @@ final class WebSocketHandler implements WebSocket.Listener {
                 gameStartedEventForBot.getStartDirection());
         baseBotInternals.setInitialPosition(initialPosition);
 
-        botEventHandlers.onGameStarted.publish(
+        publishOutsideTurn(botEventHandlers.onGameStarted,
                 new GameStartedEvent(gameStartedEventForBot.getMyId(), initialPosition, baseBotInternals.getGameSetup()));
 
         // Send ready signal
@@ -237,14 +257,14 @@ final class WebSocketHandler implements WebSocket.Listener {
                 gameEndedEventForBot.getNumberOfRounds(),
                 map(gameEndedEventForBot.getResults()));
 
-        botEventHandlers.onGameEnded.publish(mappedGameEnded);
+        publishOutsideTurn(botEventHandlers.onGameEnded, mappedGameEnded);
         internalEventHandlers.onGameEnded.publish(mappedGameEnded); // triggers stopThread()
 
         baseBotInternals.flushFinalTurnEvents();
     }
 
     private void handleGameAborted() {
-        botEventHandlers.onGameAborted.publish(null);
+        publishOutsideTurn(botEventHandlers.onGameAborted, null);
         internalEventHandlers.onGameAborted.publish(null); // triggers stopThread()
 
         baseBotInternals.flushFinalTurnEvents();

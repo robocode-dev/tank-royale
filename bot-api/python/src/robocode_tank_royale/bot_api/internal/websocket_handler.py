@@ -22,6 +22,8 @@ from ..events import (
 from .bot_event_handlers import BotEventHandlers
 from .internal_event_handlers import InternalEventHandlers
 from .json_util import to_json, from_json
+from .event_handler import EventHandler
+from .thread_interrupted_exception import ThreadInterruptedException
 from ..initial_position import InitialPosition
 from ..bot_exception import BotException
 from ..mapper.event_mapper import EventMapper
@@ -75,12 +77,14 @@ class WebSocketHandler:
         try:
             self.websocket = await websockets.connect(self.server_url)
             # Publish connected event
-            self.bot_event_handlers.on_connected.publish(
+            self._publish_outside_turn(
+                self.bot_event_handlers.on_connected,
                 ConnectedEvent(self.server_url)
             )
             return self.websocket
         except Exception as e:
-            self.bot_event_handlers.on_connection_error.publish(
+            self._publish_outside_turn(
+                self.bot_event_handlers.on_connection_error,
                 ConnectionErrorEvent(self.server_url, e)
             )
             self.closed_event.set()
@@ -97,7 +101,7 @@ class WebSocketHandler:
         """Handle WebSocket close event.""" # Unused parameter, but kept for compatibility
         # Publish to both event handlers
         disconnected_event = DisconnectedEvent(self.server_url, True, code, reason)
-        self.bot_event_handlers.on_disconnected.publish(disconnected_event)
+        self._publish_outside_turn(self.bot_event_handlers.on_disconnected, disconnected_event)
         self.internal_event_handlers.on_disconnected.publish(disconnected_event)  # triggers stop_thread()
 
         # The bot thread no longer owns the round after stop_thread(), so drain its final-tick
@@ -108,9 +112,14 @@ class WebSocketHandler:
     async def on_error(self, websocket: websockets.ClientConnection, error: Exception):
         """Handle WebSocket error."""
         del websocket  # Unused parameter, but kept for compatibility
-        self.bot_event_handlers.on_connection_error.publish(
+        self._publish_outside_turn(
+            self.bot_event_handlers.on_connection_error,
             ConnectionErrorEvent(self.server_url, error)
         )
+
+        # No more messages arrive after an error, so the bot must stop as it does when disconnected
+        self.base_bot_internals.stop_thread()
+        self.base_bot_internals.flush_final_turn_events()
         self.closed_event.set()
 
     async def receive_messages(self):
@@ -122,12 +131,14 @@ class WebSocketHandler:
                     message = message.decode("utf-8")
                 assert isinstance(message, str), "Received message is not a string."
                 await self.process_message(message)
-        except websockets.exceptions.ConnectionClosed as e:
-            assert e.rcvd is not None, "ConnectionClosed without received data."
-            await self.on_close(self.websocket, e.rcvd.code, e.rcvd.reason)
+        except websockets.exceptions.ConnectionClosed:
+            pass  # closed with an error, or without a closing handshake
         except Exception as e:
             print(f'Unexpected error: {e}')
             await self.on_error(self.websocket, e)
+            return
+        # The loop above ends without an exception when the server closes the connection normally
+        await self.on_close(self.websocket, self.websocket.close_code or 1006, self.websocket.close_reason or "")
 
     async def process_message(self, message: str):
         """Process the received WebSocket message."""
@@ -158,6 +169,18 @@ class WebSocketHandler:
     def _is_event_handling_disabled(self, current_turn: int) -> bool:
         disabled_turn = self.base_bot_internals.event_handling_disabled_turn
         return disabled_turn != 0 and disabled_turn < (int(current_turn) - 1)
+
+    @staticmethod
+    def _publish_outside_turn(handler: EventHandler[Any], event: Any) -> None:
+        """Call the bot's handler for an event that does not belong to a turn.
+
+        When there is no turn left to wait for, a blocking call ends the handler with an exception. It must
+        not reach the message loop, which would stop delivering messages to the bot.
+        """
+        try:
+            handler.publish(event)
+        except ThreadInterruptedException:
+            pass  # only the handler ends
 
     async def handle_tick(self, json_msg: Dict[Any, Any]) -> None:
         """Handle a tick event from the server."""
@@ -191,7 +214,7 @@ class WebSocketHandler:
         round_started_event = RoundStartedEvent(schema_evt.round_number)
 
         self.internal_event_handlers.on_round_started.publish(round_started_event)
-        self.bot_event_handlers.on_round_started.publish(round_started_event)
+        self._publish_outside_turn(self.bot_event_handlers.on_round_started, round_started_event)
 
     async def handle_round_ended(self, json_msg: Dict[Any, Any]):
         """Handle a round ended event from the server."""
@@ -200,7 +223,7 @@ class WebSocketHandler:
         round_ended_event = RoundEndedEvent(
             schema_evt.round_number, schema_evt.turn_number, results
         )
-        self.bot_event_handlers.on_round_ended.publish(round_ended_event)
+        self._publish_outside_turn(self.bot_event_handlers.on_round_ended, round_ended_event)
         self.internal_event_handlers.on_round_ended.publish(round_ended_event)  # triggers stop_thread()
 
         # Dispatch any queued events (e.g. WonRoundEvent from the last tick). Bot thread is now
@@ -215,6 +238,9 @@ class WebSocketHandler:
         """Handle a game started event from the server."""
         assert self.websocket is not None, "WebSocket connection is not established."
         game_started_event: GameStartedEventForBot = from_json(json_msg)  # type: ignore
+
+        self.base_bot_internals.prepare_new_game()
+
         self.base_bot_internals.my_id = game_started_event.my_id
 
         if game_started_event.teammate_ids is not None:
@@ -236,7 +262,8 @@ class WebSocketHandler:
         )
         self.base_bot_internals.initial_position = initial_position
 
-        self.bot_event_handlers.on_game_started.publish(
+        self._publish_outside_turn(
+            self.bot_event_handlers.on_game_started,
             GameStartedEvent(
                 game_started_event.my_id,
                 initial_position,
@@ -255,14 +282,14 @@ class WebSocketHandler:
         game_ended_event.number_of_rounds = schema_evt.number_of_rounds
         game_ended_event.results = ResultsMapper.map(schema_evt.results)
 
-        self.bot_event_handlers.on_game_ended.publish(game_ended_event)
+        self._publish_outside_turn(self.bot_event_handlers.on_game_ended, game_ended_event)
         self.internal_event_handlers.on_game_ended.publish(game_ended_event)  # triggers stop_thread()
 
         self.base_bot_internals.flush_final_turn_events()
 
     async def handle_game_aborted(self) -> None:
         """Handle a game aborted event from the server."""
-        self.bot_event_handlers.on_game_aborted.publish(None)
+        self._publish_outside_turn(self.bot_event_handlers.on_game_aborted, None)
         self.internal_event_handlers.on_game_aborted.publish(None)  # triggers stop_thread()
 
         self.base_bot_internals.flush_final_turn_events()
