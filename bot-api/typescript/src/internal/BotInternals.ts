@@ -66,7 +66,9 @@ export class BotInternals implements IStopResumeListener {
     }, 110);
     // Start the replacement only after BaseBotInternals.onRoundStarted has reset state. A
     // replacement started too early can observe the previous round's tick as its first tick.
-    ih.onRoundStarted.subscribe(() => this.onRoundStartedPrewarm(), 90);
+    // It must also wait for the bot's own handler, because the worker returns from the start
+    // only when the bot's run has ended.
+    base.setRoundStarter(() => this.onRoundStartedPrewarm());
     ih.onGameAborted.subscribe(() => base.stopThread(), 100);
     ih.onRoundEnded.subscribe(() => base.stopThread(), 90);
     ih.onGameEnded.subscribe(() => base.stopThread(), 90);
@@ -364,7 +366,13 @@ export class BotInternals implements IStopResumeListener {
   waitFor(condition: () => boolean): void {
     do {
       this.bot.go();
-    } while (this.base.isRunning() && !condition());
+    } while (this.base.isRunning() && this.hasTurn() && !condition());
+  }
+
+  // Before a round's first turn, only the handler for the start of the round can wait. It holds back
+  // the turn it would wait for, so it must not.
+  private hasTurn(): boolean {
+    return this.base.getCurrentTickOrNull() != null;
   }
 
   // ---------------------------------------------------------------------------

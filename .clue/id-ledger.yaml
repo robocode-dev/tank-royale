@@ -2146,6 +2146,7 @@ events:
     - {id: EVH-005, kind: numeric, state: reserved, prefix: EVH, component: "5"}
     - {id: CH-142, kind: numeric, state: live, prefix: CH, component: "142"}
     - {id: CH-142-tasks, kind: opaque, state: live}
+    - {id: EVH-005, kind: numeric, state: live, prefix: EVH, component: "5"}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}

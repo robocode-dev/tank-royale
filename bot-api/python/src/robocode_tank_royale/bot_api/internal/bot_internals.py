@@ -226,8 +226,15 @@ class BotInternals(StopResumeListenerABC):
 
     def wait_for(self, condition: Callable[[], bool]) -> None:
         self._bot.go()
-        while self._base_bot_internals.is_running() and not condition():
+        while self._base_bot_internals.is_running() and self._has_turn() and not condition():
             self._bot.go()
+
+    def _has_turn(self) -> bool:
+        """Before a round's first turn, only the handler for the start of the round can wait.
+
+        It holds back the turn it would wait for, so it must not.
+        """
+        return self._base_bot_internals.current_tick_or_null is not None
 
     def stop(self, overwrite: bool) -> None:
         self._bot.set_stop(overwrite)

@@ -283,7 +283,15 @@ public final class BotInternals implements IStopResumeListener {
     public void waitFor(Callable<Boolean> condition) {
         do {
             bot.go();
-        } while (baseBotInternals.isRunning() && !call(condition));
+        } while (baseBotInternals.isRunning() && hasTurn() && !call(condition));
+    }
+
+    /**
+     * Before a round's first turn, only the handler for the start of the round can wait. It holds back the turn it would
+     * wait for, so it must not.
+     */
+    private boolean hasTurn() {
+        return baseBotInternals.getCurrentTickOrNull() != null;
     }
 
     private boolean call(Callable<Boolean> condition) {

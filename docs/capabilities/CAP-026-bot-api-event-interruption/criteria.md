@@ -61,4 +61,12 @@ Feature: interruptible event handlers — the same in the Java, .NET, Python and
     And after the loss of the connection the bot SHALL stop
     And after the end of a game a Java, .NET or Python bot SHALL take part in the next game on the same connection
     And when its handler for the start of that game calls `go()`, the call SHALL return without waiting for a turn
+
+  @EVH-005
+  Scenario: Handle the start of a round before the bot's run, without waiting for a turn
+    Test-type: Unit
+    Given a round has started and has not had a turn
+    When the bot's handler for the start of the round makes a blocking call, such as `go()` or a call that repeats it until the bot has moved
+    Then the call SHALL send the bot's intent and return without waiting for a turn
+    And the handler SHALL have ended before the bot's run starts in that round
 ```
