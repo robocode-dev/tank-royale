@@ -108,6 +108,12 @@ class TestBlockingCallOutsideTurn(AbstractBotTest):
         time.sleep(0.2)
         self.assertNotIn("run 2", self.trace)
 
+    @pytest.mark.TR_API_TCK_026
+    def test_blocking_call_when_a_round_starts_returns_before_the_run(self):
+        self._start_bot("round started")
+
+        self._assert_trace("round started", "call returned", "run 1")
+
     def _assert_that_bot_stops_when(self, connection_is_lost: Callable[[], None]) -> None:
         bot = self._start_bot("connection lost")
 
@@ -192,6 +198,12 @@ class TestBlockingCallOutsideTurn(AbstractBotTest):
 
             def on_won_round(self, event) -> None:
                 trace.append("won round")
+
+            def on_round_started(self, event) -> None:
+                trace.append("round started")
+                if blocking_handler == "round started":
+                    self.forward(100)  # repeats go() until the bot has moved
+                    trace.append("call returned")
 
             def on_round_ended(self, event) -> None:
                 self._handle("round ended")
