@@ -4,6 +4,10 @@ A clickable sketch of the Tank Royale web client, with a 3D battle view and page
 
 The sketch shows how the web client should look, sound and feel. It is not the start of the product: the code is compact, has no unit tests and is not part of the Gradle build. The [3D view decision](../../docs/decisions/ADR-066-web-battle-view-renders-in-3d.md) describes the look, and the [plan](../../docs/plans/P-009-web-first-battles.md) describes the work.
 
+## Theme and battle indicator
+
+The colours are those of the dark theme in the Swing client. The battle indicator (REC, LIVE or REPLAY, round and turn) and the skulls on the timeline are taken over from the Swing client, where Jan Durovec designed them. As there, LIVE is red while the battle is recorded and blue when it is not, a skull marks each turn where a bot was destroyed, and the skull that ends the round is bright. In the sketch a click on a skull goes to that turn.
+
 ## What is not real
 
 - Every battle is the same recorded melee round with 20 sample bots, whatever is chosen on the Play page.

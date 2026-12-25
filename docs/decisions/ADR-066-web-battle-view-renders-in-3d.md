@@ -35,6 +35,9 @@ The maintainer settled the look with a [clickable sketch](../../web-ui/sketch/RE
 - A bullet is a ball of energy with a tail in its own colour and a glow that lights the floor. A dark bullet keeps its dark core and gets a pale glow, so it can still be seen.
 - Explosions follow the timing, growth and colours of the Swing client, drawn as translucent spheres. A destroyed bot also breaks into pieces in its own current colours, which land on the floor and disappear after a while.
 - Squares on the floor measure 100 by 100 units, which makes distances readable.
+- The web client uses the colours of the dark theme in the Swing client: charcoal surfaces, light text, and green for the main button and for what is chosen. The arena is neutral grey and not black, so that shadows and dark bots can be seen.
+- The battle indicator from the Swing client, designed by Jan Durovec, shows REC while the battle is recorded, LIVE or REPLAY, the round and the turn. LIVE is red while recording and otherwise blue.
+- The timeline of a recorded battle marks each turn where a bot was destroyed with a skull, also as in the Swing client. The skull that ends a round is brighter. A click on a skull goes to that turn.
 - The same six events have sound as in the Swing client, using the files from the [sounds repository](https://github.com/robocode-dev/sounds). The web client adds direction and distance, lets a more powerful bullet sound deeper, and has a switch and a volume control.
 
 None of this changes the server or the protocol. Physics, hit areas and scores do not depend on the drawing.

@@ -10,25 +10,25 @@ function stadium(s,r,h){s.moveTo(-h,r);s.lineTo(h,r);s.absarc(h,0,r,Math.PI/2,-M
 const ext=(s,d,b=0)=>new X.ExtrudeGeometry(s,{depth:d-2*b,bevelEnabled:b>0,bevelSize:b,bevelThickness:b,bevelOffset:-b,bevelSegments:2,curveSegments:16}).translate(0,0,-(d-2*b)/2);
 const poly=p=>new X.Shape(p.map(q=>new X.Vector2(...q)));
 function rrect(w,h,r){const s=new X.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s}
-function floorTexture(){const c=document.createElement('canvas');c.width=c.height=2048;const g=c.getContext('2d');g.fillStyle='#3b4260';g.fillRect(0,0,2048,2048);
+function floorTexture(){const c=document.createElement('canvas');c.width=c.height=2048;const g=c.getContext('2d');g.fillStyle='#3d3d41';g.fillRect(0,0,2048,2048);
  for(let i=0;i<10;i++)for(let j=0;j<10;j++){g.fillStyle=(i+j)%2?'rgba(255,255,255,.022)':'rgba(0,0,0,.03)';g.fillRect(i*204.8,j*204.8,204.8,204.8)}
- g.strokeStyle='rgba(170,176,255,.13)';g.lineWidth=2;for(let i=1;i<10;i++){g.beginPath();g.moveTo(i*204.8,0);g.lineTo(i*204.8,2048);g.moveTo(0,i*204.8);g.lineTo(2048,i*204.8);g.stroke()}
+ g.strokeStyle='rgba(255,255,255,.1)';g.lineWidth=2;for(let i=1;i<10;i++){g.beginPath();g.moveTo(i*204.8,0);g.lineTo(i*204.8,2048);g.moveTo(0,i*204.8);g.lineTo(2048,i*204.8);g.stroke()}
  for(let i=0;i<9000;i++){g.fillStyle=`rgba(0,0,0,${hash(i)*.09})`;g.fillRect(hash(i+.3)*2048,hash(i+.7)*2048,2+hash(i+.1)*5,2)}
  const t=new X.CanvasTexture(c);t.colorSpace=X.SRGBColorSpace;t.anisotropy=4;return t}
 export function createView(canvas,data,cb={}){
  const r=new X.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});r.shadowMap.enabled=true;r.shadowMap.type=X.PCFShadowMap;r.toneMapping=X.NeutralToneMapping;
- const s=new X.Scene();s.background=new X.Color('#0b0e1b');s.fog=new X.Fog('#0b0e1b',1900,4200);
+ const s=new X.Scene();s.background=new X.Color('#1b1b1f');s.fog=new X.Fog('#1b1b1f',1900,4200);
  const cam=new X.PerspectiveCamera(36,1,4,7000),ctl=new OrbitControls(cam,canvas);ctl.maxPolarAngle=1.5;ctl.minDistance=70;ctl.maxDistance=2600;ctl.enableDamping=false;
- s.add(new X.HemisphereLight('#dfe4ff','#2a2c44',1.9));const sun=new X.DirectionalLight('#fff3df',3);sun.position.set(-560,950,420);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);Object.assign(sun.shadow.camera,{left:-760,right:760,top:760,bottom:-760,near:100,far:2300});sun.shadow.bias=-.0004;sun.shadow.normalBias=.8;s.add(sun);
+ s.add(new X.HemisphereLight('#f0f0f0','#303030',1.9));const sun=new X.DirectionalLight('#fffaf4',3);sun.position.set(-560,950,420);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);Object.assign(sun.shadow.camera,{left:-760,right:760,top:760,bottom:-760,near:100,far:2300});sun.shadow.bias=-.0004;sun.shadow.normalBias=.8;s.add(sun);
  const std=(c,o={})=>new X.MeshStandardMaterial({color:c,roughness:.55,metalness:.15,...o});
  // Floor, walls and tracks are matt and cover most of the picture, so they get a material without highlights, which is much cheaper per pixel.
  // The large flat parts glow faintly to make up for the light the highlights gave them.
- const matt=(c,o={})=>new X.MeshLambertMaterial({color:c,...o}),lit={emissive:new X.Color(.022,.021,.0195)};
+ const matt=(c,o={})=>new X.MeshLambertMaterial({color:c,...o}),lit={emissive:new X.Color(.012,.012,.0125)};
  const mesh=(p,g,m,x=0,y=0,z=0,sh=true)=>{const k=new X.Mesh(g,m);k.position.set(x,y,z);k.castShadow=k.receiveShadow=sh;p.add(k);return k};
- const ground=mesh(s,new X.PlaneGeometry(9000,9000),matt('#14182a',lit),0,-14,0);ground.rotation.x=-Math.PI/2;ground.castShadow=false;
- mesh(s,new X.BoxGeometry(1040,13,1040),matt('#20263d',lit),0,-7,0);
+ const ground=mesh(s,new X.PlaneGeometry(9000,9000),matt('#1d1d1f',lit),0,-14,0);ground.rotation.x=-Math.PI/2;ground.castShadow=false;
+ mesh(s,new X.BoxGeometry(1040,13,1040),matt('#2a2a2c',lit),0,-7,0);
  const fl=mesh(s,new X.PlaneGeometry(1000,1000),matt('#fff',{map:floorTexture(),...lit}));fl.rotation.x=-Math.PI/2;fl.castShadow=false;
- const wm=matt('#4a5374',lit),cap=new X.MeshBasicMaterial({color:'#8f93e6'});for(const[x,z,w,d]of[[0,-506,1024,12],[0,506,1024,12],[-506,0,12,1000],[506,0,12,1000]]){mesh(s,new X.BoxGeometry(w,13,d),wm,x,6.5,z);mesh(s,new X.BoxGeometry(w-(w>d?18:9),.8,d-(d>w?18:9)),cap,x,13.2,z,false)}
+ const wm=matt('#55555a',lit),cap=new X.MeshBasicMaterial({color:'#85888f'});for(const[x,z,w,d]of[[0,-506,1024,12],[0,506,1024,12],[-506,0,12,1000],[506,0,12,1000]]){mesh(s,new X.BoxGeometry(w,13,d),wm,x,6.5,z);mesh(s,new X.BoxGeometry(w-(w>d?18:9),.8,d-(d>w?18:9)),cap,x,13.2,z,false)}
  // Tank, modelled on the Tank Royale logo: rounded turret, stepped gun, crescent radar, tracks around road wheels.
  const flat=g=>g.rotateX(-Math.PI/2);
  const g={hull:ext(poly([[-12.5,3],[12,3],[15,7.5],[15,11.5],[-15,11.5],[-15,7.5]]),16,.6),
@@ -79,7 +79,7 @@ export function createView(canvas,data,cb={}){
  const FADE=['#c0c0c0','#ffffff','#ffff00','#ffc800','#7f3300','#787878','#646464','#505050','#464646','#3c3c3c','#323232','#282828','#1e1e1e','#141414','#0a0a0a','#000000'].map(c=>new X.Color(c)),PC=new X.Color();
  // A dark bullet keeps its dark core but gets pale light, so it can still be seen.
  const pale=new X.Color('#b4b8ff'),lights=new Map(),lightOf=c=>{let l=lights.get(c);if(!l){l=new X.Color(c);const m=Math.max(l.r,l.g,l.b),k=Math.min(1,m/.16);l.multiplyScalar(1/Math.max(m,.001));l.lerpColors(pale,l,k);lights.set(c,l)}return l};
- const sel=new X.Mesh(flat(new X.RingGeometry(27,30,56)),new X.MeshBasicMaterial({color:'#aaaaff',transparent:true,opacity:.95,depthWrite:false}));sel.position.y=.9;s.add(sel);
+ const sel=new X.Mesh(flat(new X.RingGeometry(27,30,56)),new X.MeshBasicMaterial({color:'#00cc00',transparent:true,opacity:.95,depthWrite:false}));sel.position.y=.9;s.add(sel);
  const dbg=new X.Group();s.add(dbg);const dl=new X.Mesh(new X.PlaneGeometry(1,2.4).rotateX(-Math.PI/2).translate(.5,0,0),new X.MeshBasicMaterial({color:'#ffd84a',depthWrite:false,transparent:true})),dr=new X.Mesh(flat(new X.RingGeometry(38,40.5,56)),new X.MeshBasicMaterial({color:'#59f08a',depthWrite:false,transparent:true}));dl.position.y=dr.position.y=1.1;dbg.add(dl,dr);
  const fires=new Map();for(const e of data.ev)if(e.k==='fire')fires.set(e.id,e);const byTurn=data.frames.map(()=>[]);for(const e of data.ev)byTurn[e.t].push(e);
  const M=new X.Matrix4(),P=new X.Matrix4(),Q=new X.Matrix4(),q=new X.Quaternion(),q2=new X.Quaternion(),v=new X.Vector3(),sc=new X.Vector3(),eu=new X.Euler(),C=new X.Color(),zero=new X.Matrix4().makeScale(0,0,0);
