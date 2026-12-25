@@ -114,7 +114,7 @@ Feature: gui-bot-console — Define behavior and quality requirements for GUI pa
     Given a list of events that is longer than the window
     When new events arrive
     Then an opened event SHALL stay open, and what the player is reading SHALL stay in view for as long as the console keeps it
-    And the newest event SHALL be kept in view while the player is at the bottom of the list and has not chosen or opened an event
+    And the newest event SHALL be kept in view while the player is at the bottom of the list and has not chosen or opened an event, and again when the player scrolls back to the bottom or presses the End key
 
   @GBC-012
   Scenario: Copying the events

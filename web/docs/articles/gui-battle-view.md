@@ -119,7 +119,7 @@ and its most important values. Click on a line to see all the fields of the even
 You can also use the arrow keys: up and down choose an event, right opens it and left closes it.
 
 The list follows the newest event. It stops when you choose or open an event or scroll up, so you can read while the
-battle runs, and starts again when you go back to the bottom of the list.
+battle runs, and starts again when you scroll back to the bottom of the list or press **End**.
 
 **Copy to clipboard** copies the events with all their fields, also those you have not opened. The tab keeps the newest
 10,000 events.

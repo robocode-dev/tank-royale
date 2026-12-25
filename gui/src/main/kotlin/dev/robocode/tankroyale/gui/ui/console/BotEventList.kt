@@ -26,7 +26,7 @@ import javax.swing.SwingUtilities
  * The list of a bot's events, one line for each until it is opened with the mouse or the arrow keys.
  *
  * It follows the newest event until the player chooses or opens an event or scrolls up, and again when the player
- * goes back to the bottom. All methods must be called on the EDT.
+ * scrolls back to the bottom or presses End. All methods must be called on the EDT.
  */
 class BotEventList(private val events: BotEventListModel = BotEventListModel()) : JList<BotEventRow>(events) {
 
@@ -63,11 +63,12 @@ class BotEventList(private val events: BotEventListModel = BotEventListModel()) 
                 pressed?.let { setOpen(it, !it.isOpen) }
             }
         })
-        bindKey(KeyEvent.VK_RIGHT) { setOpen(it, true) }
-        bindKey(KeyEvent.VK_LEFT) { setOpen(it, false) }
+        bindKey(KeyEvent.VK_RIGHT) { setChosenOpen(true) }
+        bindKey(KeyEvent.VK_LEFT) { setChosenOpen(false) }
+        bindKey(KeyEvent.VK_END) { followNewest() }
 
         addListSelectionListener {
-            if (!isUpdating && !isSelectionEmpty) isFollowing = leadSelectionIndex == events.size - 1
+            if (!isUpdating && !isSelectionEmpty) isFollowing = false
         }
     }
 
@@ -83,6 +84,18 @@ class BotEventList(private val events: BotEventListModel = BotEventListModel()) 
         val scrollY = viewport?.viewPosition?.y ?: return
         if (!isUpdating && scrollY != lastScrollY) isFollowing = isAtBottom()
         lastScrollY = scrollY
+    }
+
+    /** The list scrolls itself to show the line the player has chosen. That is not going back to the bottom. */
+    override fun scrollRectToVisible(rect: Rectangle) = update { super.scrollRectToVisible(rect) }
+
+    private fun followNewest() = update {
+        clearSelection()
+        // Forget the last choice, so that the arrow keys start from the newest event again.
+        selectionModel.anchorSelectionIndex = -1
+        selectionModel.leadSelectionIndex = -1
+        isFollowing = true
+        scrollTo(height)
     }
 
     fun add(entries: List<BotEventEntry>) = update {
@@ -136,13 +149,15 @@ class BotEventList(private val events: BotEventListModel = BotEventListModel()) 
         return (events.getElementAt(index) as? BotEventRow.Headline)?.entry
     }
 
-    private fun bindKey(keyCode: Int, action: (BotEventEntry.Event) -> Unit) {
+    private fun setChosenOpen(open: Boolean) {
+        val index = leadSelectionIndex.takeIf { it in 0 until events.size && isSelectedIndex(it) } ?: return
+        (events.getElementAt(index).entry as? BotEventEntry.Event)?.let { setOpen(it, open) }
+    }
+
+    private fun bindKey(keyCode: Int, action: () -> Unit) {
         getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke(keyCode, 0), "events.$keyCode")
         actionMap.put("events.$keyCode", object : AbstractAction() {
-            override fun actionPerformed(e: ActionEvent) {
-                val index = leadSelectionIndex.takeIf { it in 0 until events.size && isSelectedIndex(it) } ?: return
-                (events.getElementAt(index).entry as? BotEventEntry.Event)?.let(action)
-            }
+            override fun actionPerformed(e: ActionEvent) = action()
         })
     }
 

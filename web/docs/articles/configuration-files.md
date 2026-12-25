@@ -37,6 +37,8 @@ window-y=100
 | `window-width`           | Main window width in pixels                | `1200`  |
 | `window-height`          | Main window height in pixels               | `800`   |
 
+`console-max-characters` does not apply to the Events tab, which keeps the newest 10,000 events.
+
 Edit the file manually if needed, but the GUI Options dialog is usually the safer way to change these values.
 
 ## server.properties

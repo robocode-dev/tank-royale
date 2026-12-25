@@ -139,6 +139,32 @@ class BotEventsPanelTest : FunSpec({
         }
     }
 
+    test("GBC-011: Positive: a chosen event stays in view, also the newest, until End is pressed").config(tags = setOf(Tag("GBC-011"))) {
+        onEdt {
+            val panel = panel()
+            (1..60).forEach { panel.receive(tick(it)) }
+            for (keys in listOf(listOf(KeyEvent.VK_UP), listOf(KeyEvent.VK_UP, KeyEvent.VK_UP, KeyEvent.VK_DOWN))) {
+                keys.forEach { panel.press(it) }
+                val chosen = panel.list.selectedIndex
+                chosen shouldBe panel.lines().lastIndex
+                val y = panel.viewY()
+
+                (61..90).forEach { panel.receive(tick(it)) }
+                panel.viewY() shouldBe y
+                // Moving down to the last line in view scrolls the list, but is still choosing
+                repeat(5) { panel.press(KeyEvent.VK_DOWN) }
+                panel.list.selectedIndex shouldBe chosen + 5
+                val scrolledY = panel.viewY()
+                panel.receive(tick(91))
+                panel.viewY() shouldBe scrolledY
+
+                panel.press(KeyEvent.VK_END)
+                panel.receive(tick(92))
+                panel.isAtBottom() shouldBe true
+            }
+        }
+    }
+
     test("GBC-011: Negative: the newest event is followed only at the bottom of the list").config(tags = setOf(Tag("GBC-011"))) {
         onEdt {
             val panel = panel()
