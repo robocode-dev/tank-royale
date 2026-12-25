@@ -6,7 +6,7 @@ The sketch shows how the web client should look, sound and feel. It is not the s
 
 ## Theme and battle indicator
 
-The colours are those of the dark theme in the Swing client. The battle indicator (REC, LIVE or REPLAY, round and turn) and the skulls on the timeline are taken over from the Swing client, where Jan Durovec designed them. As there, LIVE is red while the battle is recorded and blue when it is not, a skull marks each turn where a bot was destroyed, and the skull that ends the round is bright. In the sketch a click on a skull goes to that turn.
+The sketch has the dark and the light theme of the Swing client, with the same colours. It follows the system until the viewer chooses one at the top of the page. The battle itself is dark in both themes, as in the Swing client. The battle indicator (REC, LIVE or REPLAY, round and turn) and the skulls on the timeline are taken over from the Swing client, where Jan Durovec designed them. As there, LIVE is red while the battle is recorded and blue when it is not, a skull marks each turn where a bot was destroyed, and the skull that ends the round is bright. In the sketch a click on a skull goes to that turn.
 
 ## What is not real
 
