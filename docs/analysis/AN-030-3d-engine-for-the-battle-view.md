@@ -15,7 +15,7 @@ Can a common web 3D engine show a full Tank Royale battle smoothly from above an
 
 Both engines can show the battle. Three.js is the recommended choice, mainly because it needs about a third of the download and less code for the same picture. Speed does not separate them clearly: Babylon.js was slower with default settings and close to Three.js once its own performance setting was turned on.
 
-The low-end laptop requirement is not yet shown to be met by either engine. This is one trial by one maintainer's agent on one machine.
+The low-end laptop requirement is not yet shown to be met by either engine, because no frame rate has been measured on such a laptop. The maintainer has since run the Three.js sketch on an old MacBook Air and found that it [ran very well](#seen-on-an-old-laptop). The measurements are one trial by one maintainer's agent on one machine.
 
 ## Evidence boundary
 
@@ -55,14 +55,31 @@ An earlier pair of runs under the same slowdown gave higher times for both, up t
 | Time to build the first picture | about 0.1 s | about 0.4 to 0.5 s |
 | Trial code for the scene | 4.8 kB | 6.9 kB |
 
+## Seen on an old laptop
+
+On 2026-12-25 the maintainer ran the [sketch of the web client](../../web-ui/sketch/README.md), which draws a recorded battle with 20 bots in Three.js, on an old laptop and reported that it ran very well.
+
+| Part | Value |
+|---|---|
+| Model | MacBook Air, `MacBookAir7,2` |
+| Processor | Intel Core i5-5250U, two cores, 1.6 GHz |
+| Graphics | Intel HD Graphics 6000, built in |
+| Memory | 8 GB |
+| Screen | 13 inches, 1440x900 |
+| System | macOS Monterey 12.7.6 |
+| Browser | Safari, version not recorded |
+
+This is an impression and not a measurement. The frame rate and whether shadows were on were not recorded. The screen has about 63 percent of the pixels in the 1920x1080 the limit is set for, so a good result here does not by itself meet the limit. Babylon.js was not run on this laptop. The sketch now has a [benchmark page](../../web-ui/sketch/README.md#benchmark) that always draws at 1920x1080 or 2560x1440, so the laptop and other old computers can be measured against the limits.
+
 ## What this means
 
 - The desktop limit is met by both with a wide margin on this machine, which is faster than a typical desktop.
 - Neither engine met the low-end limit when drawing entirely without a graphics card. That is harsher than a laptop with built-in graphics, so it neither passes nor fails the requirement.
+- The old MacBook Air suggests that Three.js is usable on an old laptop with built-in graphics. Nothing seen there speaks against the choice of engine.
 - Looking at still pictures of one moment, colours, gun direction and radar direction can be told apart from above. Who fired is hard to tell when bots use the default bullet colour. A muzzle flash or a trail would help in either engine.
 - Radar arcs reach outside the arena in both versions and need clipping.
 - Three.js expects more to be built by hand. The trial needed nothing that was missing. Babylon.js offers more built in, such as an inspector and user interface controls, which the battle view does not need because the page around it is ordinary HTML.
 
 ## Not tested
 
-A real low-end laptop, Linux, macOS, Firefox, Chrome, Safari, WebGPU, finished tank models, fast playback with skipped frames, long sessions, and whether a viewer can follow a moving battle. The engine milestone in the [web client plan](../plans/P-009-web-first-battles.md) therefore stays open.
+Frame rate on a real low-end laptop, Linux, Firefox, Chrome, WebGPU, finished tank models, fast playback with skipped frames, long sessions, and whether a viewer can follow a moving battle. The engine milestone in the [web client plan](../plans/P-009-web-first-battles.md) therefore stays open.

@@ -11,6 +11,21 @@ The sketch shows how the web client should look, sound and feel. It is not the s
 - The Rumble numbers are invented.
 - It never connects to a server, and some buttons only say that the sketch stops there.
 
+## Benchmark
+
+The Benchmark page measures how fast a computer draws the battle. Close other programs, press **Run benchmark** and leave the page open for about a minute. Then take a screenshot or press **Copy result**.
+
+It plays the busiest nine seconds of the battle from above, from the side and from behind one bot, with and without shadows, and also the whole battle at the fastest playback, where turns are skipped. Every test warms up for a second, shows the battle for six seconds and then times the drawing by itself for two seconds. The picture is always drawn at 1920x1080 or 2560x1440, whatever the size of the screen, so computers can be compared.
+
+| Column | Meaning |
+|---|---|
+| FPS | Frames shown per second. It cannot be higher than the screen's refresh rate, and Safari may halve it in low power mode. |
+| 95% of frames within | Time between two frames, leaving out the slowest five percent. |
+| Drawing takes | Time to draw one frame and wait for the graphics card, also leaving out the slowest five percent. It is measured on many frames in a row that are not shown, so waiting for the screen does not count. A fast graphics card may slow itself down to save power, so small differences here mean little. |
+| Limit | The [limits set for the 3D view](../../docs/analysis/AN-030-3d-engine-for-the-battle-view.md): 30 FPS at 1920x1080 without shadows for a low-end laptop, and 60 FPS at 2560x1440 with shadows for a desktop. |
+
+Only the battle view is measured, without the names above the bots, the consoles and the sound.
+
 ## Build and check
 
 ```bash
@@ -25,6 +40,7 @@ The checks click through the sketch in Microsoft Edge and Google Chrome. Set `BR
 |---|---|
 | `app.js`, `app.css` | Pages and controls |
 | `scene.js` | The 3D battle view |
+| `bench.js` | The benchmark page |
 | `sound.js`, `sounds/` | Playback, and MP3 copies of version 1.1.0 of the [sounds](https://github.com/robocode-dev/sounds) |
 | `data.b64` | The recorded battle, compressed. `prep.mjs` makes it from a recording. |
 | `licenses/` | Licences of Three.js and the Saira fonts, which are included in the HTML file |

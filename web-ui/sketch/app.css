@@ -1,7 +1,7 @@
 @font-face{font-family:Saira;src:url(./node_modules/@fontsource-variable/saira/files/saira-latin-wght-normal.woff2);font-weight:100 900}
 @font-face{font-family:SairaC;src:url(./node_modules/@fontsource/saira-condensed/files/saira-condensed-latin-600-normal.woff2);font-weight:600}
 :root{color-scheme:dark;--ink:#0b0e1b;--p1:#131729;--p2:#1b2038;--p3:#262c4a;--ln:#2c3355;--tx:#e9ebfa;--mu:#9aa1c4;--ac:#aaaaff;--go:#1668dc;--hot:#ffb347;--bad:#ff7d72;--ok:#6fdc9c}
-*{box-sizing:border-box;margin:0}[hidden]{display:none!important}html,body{height:100%}body{background:var(--ink);color:var(--tx);font:15px/1.45 Saira,system-ui,sans-serif;font-variant-numeric:tabular-nums;display:grid;grid-template-rows:auto 1fr;overflow:hidden}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}html,body{height:100%}body{background:var(--ink);color:var(--tx);font:15px/1.45 Saira,system-ui,sans-serif;font-variant-numeric:tabular-nums;display:grid;grid-template:auto 1fr/minmax(0,1fr);overflow:hidden}
 h1,h2,h3,.cd{font-family:SairaC,Saira,sans-serif;font-weight:600;line-height:1.1}h1{font-size:32px}h2{font-size:21px}h3{font-size:17px}p{max-width:68ch}.mu{color:var(--mu)}small{font-size:13px}
 button,select,input{font:inherit;color:inherit}button{cursor:pointer;background:var(--p2);border:1px solid var(--ln);border-radius:7px;padding:7px 13px;min-height:36px}button:hover:not(:disabled){background:var(--p3)}button:disabled{opacity:.45;cursor:not-allowed}
 .go{background:var(--go);border-color:var(--go);font-weight:600}.go:hover:not(:disabled){background:#2b7bec}.pl{background:none;border-color:transparent}[aria-pressed=true],[aria-selected=true]{background:var(--p3);border-color:var(--ac);color:#fff}
@@ -28,3 +28,4 @@ main{min-height:0;overflow:auto;position:relative}.pg{padding:26px 28px 60px;max
 
 .snd input[type=range]{width:80px}@media(max-width:700px){.snd input[type=range]{display:none}}
 .snd input[type=checkbox]{width:auto;min-width:0;flex:none;margin:0}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(560px,1fr);gap:22px;padding:20px 24px;align-items:start}.bench>section{display:grid;gap:12px;min-width:0}.bench .view{aspect-ratio:16/9;border-radius:10px}.bench .view canvas{pointer-events:none}.bench .f{display:grid;gap:5px}.bench dl div{display:grid;grid-template-columns:140px 1fr;padding:2px 0}.bench dt{color:var(--mu)}.bench dd{margin:0;overflow-wrap:anywhere}.bench td{height:37px;white-space:nowrap}.bench tr.now td{background:var(--p2)}.good{color:var(--ok)}@media(max-width:1180px){.bench{grid-template-columns:minmax(0,1fr)}}

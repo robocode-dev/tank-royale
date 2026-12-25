@@ -1,0 +1,15 @@
+import{chromium}from'playwright-core';import{pathToFileURL}from'url';
+const U=pathToFileURL('tank-royale-web-sketch.html').href,ok=(n,c)=>{console.log(c?'ok  ':'FAIL',n);if(!c)process.exitCode=1};
+const run=async(n,o)=>{const b=await chromium.launch(o),p=await b.newPage({viewport:{width:1440,height:790}});p.setDefaultTimeout(60000);let errors=0;p.on('pageerror',e=>{errors++;console.log(n,e.message)});
+ await p.goto(U+'#/benchmark');await p.waitForFunction(()=>window.sketch);await p.evaluate(()=>{sketch.bench.B.seconds=1});
+ ok(n+' draws at 1920x1080 on a smaller screen',await p.evaluate(()=>{const c=document.querySelector('canvas');return c.width===1920&&c.height===1080}));
+ await p.fill('#bn','Test <b>PC</b>');await p.click('#bg');await p.waitForTimeout(500);await p.click('#bg');ok(n+' stops',await p.evaluate(()=>!sketch.bench.B.running&&!sketch.bench.B.rows.length));
+ await p.click('#bg');await p.waitForFunction(()=>!sketch.bench.B.running&&sketch.bench.B.rows.length===7);
+ const t=await p.evaluate(()=>sketch.bench.text());console.log(t);ok(n+' seven results with numbers',(t.match(/\d+ FPS, 95%/g)||[]).length===7&&!/NaN|undefined/.test(t));
+ ok(n+' result fits one screenshot',await p.evaluate(()=>{const m=document.querySelector('main');return m.scrollHeight<=m.clientHeight&&document.querySelector('#bc').getBoundingClientRect().bottom<innerHeight}));
+ await p.screenshot({path:`out/s-${n}-benchmark.png`});
+ await p.selectOption('#bz','2560x1440');ok(n+' other size clears the result',await p.evaluate(()=>document.querySelector('canvas').width===2560&&!sketch.bench.B.rows.length));
+ await p.click('#bg');await p.waitForTimeout(300);await p.click('nav a[href="#/watch"]');await p.waitForFunction(()=>sketch.S.run&&sketch.S.pos>5);
+ ok(n+' watching works after leaving a test',await p.evaluate(()=>{const c=document.querySelector('.watch canvas'),v=c.parentElement;return Math.abs(c.width-v.clientWidth*Math.min(devicePixelRatio,2))<2&&!document.querySelector('.bench')}));
+ await p.click('nav a[href="#/benchmark"]');await p.waitForSelector('#bg');ok(n+' ready again, no errors',await p.evaluate(()=>!sketch.bench.B.running&&document.querySelector('#bg').textContent==='Run benchmark')&&!errors);await b.close()};
+await Promise.all([run('edge',{channel:'msedge'}),run('second',process.env.BROWSER_2?{executablePath:process.env.BROWSER_2}:{channel:'chrome'})]);

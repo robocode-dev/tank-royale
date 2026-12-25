@@ -81,7 +81,7 @@ export function createView(canvas,data,cb={}){
  const fires=new Map();for(const e of data.ev)if(e.k==='fire')fires.set(e.id,e);const byTurn=data.frames.map(()=>[]);for(const e of data.ev)byTurn[e.t].push(e);
  const M=new X.Matrix4(),P=new X.Matrix4(),Q=new X.Matrix4(),q=new X.Quaternion(),q2=new X.Quaternion(),v=new X.Vector3(),sc=new X.Vector3(),eu=new X.Euler(),C=new X.Color(),zero=new X.Matrix4().makeScale(0,0,0);
  const comp=(x,y,z,rx,ry,rz,a,b=a,c=a)=>M.compose(v.set(x,y,z),q.setFromEuler(eu.set(rx,ry,rz,'YXZ')),sc.set(a,b,c));
- const o={radar:true,shadows:true,debug:false},st={mode:'top',id:data.bots[0].id,pos:0,jump:true,cur:[]};let W=1,H=1;
+ const o={radar:true,shadows:true,debug:false},st={mode:'top',id:data.bots[0].id,pos:0,jump:true,cur:[]};let W=1,H=1,fixed=null;
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  function fit(){const t=Math.tan(cam.fov*R/2),as=W/H,b=st.cur.find(b=>b[0]===st.id);
   if(st.mode==='top')return[[0,Math.max(580/t,540/(t*as)),-21.5],[0,0,-22]];
@@ -112,8 +112,12 @@ export function createView(canvas,data,cb={}){
   glow.count=ng;chips.count=nc;rings.count=nr;for(const m of[bullets,trails,glow,chips,rings,halo,pool,puffs]){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
   const c=st.cur.find(b=>b[0]===st.id);sel.visible=!!c&&cb.selected!==false;if(c)sel.position.set(c[1]-A,.9,A-c[2]);dbg.visible=o.debug&&!!c;
   if(dbg.visible){let best,bd=1e9;for(const e of st.cur)if(e[0]!==st.id){const d=Math.hypot(e[1]-c[1],e[2]-c[2]);if(d<bd)bd=d,best=e}if(best){dr.position.set(best[1]-A,1.1,A-best[2]);dl.position.set(c[1]-A,1.1,A-c[2]);dl.scale.set(bd,1,1);dl.rotation.y=Math.atan2(best[2]-c[2],best[1]-c[1])}else dbg.visible=false}}
- const n0=()=>0,tp=new X.Vector3(),tt=new X.Vector3();
- return{state:st,cam,ctl,resize(){const b=canvas.parentElement.getBoundingClientRect();if(b.width<2||(b.width===W&&b.height===H))return;W=b.width;H=b.height;r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();st.jump=true},
+ const PX=new Uint8Array(4),n0=()=>0,tp=new X.Vector3(),tt=new X.Vector3();
+ return{state:st,cam,ctl,resize(){if(fixed)return;const b=canvas.parentElement.getBoundingClientRect();if(b.width<2||(b.width===W&&b.height===H))return;W=b.width;H=b.height;r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();st.jump=true},
+  // Draws at a fixed number of pixels whatever the size on screen; null goes back to following the page.
+  fix(z){fixed=z;W=H=1;if(z){[W,H]=z;r.setPixelRatio(1);r.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();st.jump=true}},cut(){st.jump=true},
+  // Returns when the graphics card has finished the frame, by reading one pixel back.
+  wait(){const g=r.getContext();g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,PX)},gpu(){const g=r.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');return String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER))},
   mode(m){st.mode=m;st.jump=reduce},select(id){st.id=id},opt(k,v){o[k]=v;if(k==='shadows'){sun.castShadow=v}},
   draw(pos,dt){st.pos=pos;pose(pos);const f=fit();if(f){const k=st.jump?1:1-Math.exp(-dt*(st.mode==='follow'?5:4.5));cam.position.lerp(tp.set(...f[0]),k);ctl.target.lerp(tt.set(...f[1]),k);st.jump=false}ctl.update();r.render(s,cam)},
   labels(){return st.cur.map(c=>{v.set(c[1]-A,st.mode==='top'?18:36,A-c[2]-(st.mode==='top'?25:0)).project(cam);return[c[0],(v.x+1)/2*W,(1-v.y)/2*H,c[9],v.z<1&&Math.abs(v.x)<1.1]})},info:()=>r.info.render,
