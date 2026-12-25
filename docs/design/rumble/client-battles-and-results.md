@@ -81,7 +81,7 @@ sequenceDiagram
     C->>Inbox: find posted issues and read public receipts
     Inbox-->>C: per-result receipts after fact publication
     C->>C: acknowledge only successful receipted records
-    Note over U,Inbox: contributor signs in to GitHub; client holds no submission credential
+    Note over U,Inbox: contributor signs in to GitHub#59; client holds no submission credential
 ```
 
 In ranked mode, every finished battle is appended to a local **journal** automatically; the user never gets a convenient "keep this result?" decision point (this matters for the trust model below). The journal is then submitted in **batches**, not one payload per battle.
