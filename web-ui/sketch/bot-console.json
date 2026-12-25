@@ -1,0 +1,26 @@
+{
+  "about": "What a bot's console shows, shared by every client. A field that holds the id of the bot itself is left out. An event is shown when it concerns the bot, and only on turns where the bot is alive or has just been destroyed.",
+  "events": {
+    "TickEvent": {"group": "turns", "concerns": "every bot", "fields": ["roundNumber", "bulletStates"]},
+    "BotDeathEvent": {"group": "deaths", "concerns": "every bot", "name": {"victimId": "DeathEvent"}, "fields": ["victimId"]},
+    "BotHitWallEvent": {"group": "collisions", "concerns": ["victimId"], "fields": []},
+    "BotHitBotEvent": {"group": "collisions", "concerns": ["botId", "victimId"], "fields": ["victimId", "botId", "energy", "x", "y", "rammed"]},
+    "BulletFiredEvent": {"group": "bullets", "concerns": ["bullet.ownerId"], "fields": ["bullet"]},
+    "BulletHitBotEvent": {"group": "bullets", "concerns": ["bullet.ownerId", "victimId"], "name": {"victimId": "HitByBulletEvent"}, "fields": ["victimId", "bullet", "damage", "energy"]},
+    "BulletHitBulletEvent": {"group": "bullets", "concerns": ["bullet.ownerId", "hitBullet.ownerId"], "fields": ["bullet", "hitBullet"]},
+    "BulletHitWallEvent": {"group": "bullets", "concerns": ["bullet.ownerId"], "fields": ["bullet"]},
+    "ScannedBotEvent": {"group": "scans", "concerns": ["scannedByBotId"], "fields": ["scannedBotId", "energy", "x", "y", "direction", "speed"]}
+  },
+  "bots": ["victimId", "botId", "scannedBotId", "ownerId"],
+  "bullets": {"in": ["bullet", "hitBullet"], "ownBulletsIn": {"bulletStates": "bulletState"}, "fields": ["bulletId", "ownerId", "power", "x", "y", "direction", "color"]},
+  "groups": ["scans", "bullets", "collisions", "deaths", "turns"],
+  "properties": [
+    ["session id", "sessionId"], ["id", "id"], ["round", "roundNumber"], ["turn", "turnNumber"], ["energy", "energy"], ["x", "x"], ["y", "y"], ["speed", "speed"], ["direction", "direction"], ["gun direction", "gunDirection"], ["radar direction", "radarDirection"], ["radar sweep", "radarSweep"], ["gun heat", "gunHeat"],
+    ["enemy count", "enemyCount"], ["body color", "bodyColor"], ["turret color", "turretColor"], ["radar color", "radarColor"], ["bullet color", "bulletColor"], ["scan color", "scanColor"], ["tracks color", "tracksColor"], ["gun color", "gunColor"], ["turn rate", "turnRate"], ["gun turn rate", "gunTurnRate"], ["radar turn rate", "radarTurnRate"], ["standard output", "stdOut"], ["standard error", "stdErr"], ["graph. debugging", "isDebuggingEnabled"]
+  ],
+  "ansi": {
+    "order": ["black", "red", "green", "yellow", "blue", "magenta", "cyan", "white", "bright black", "bright red", "bright green", "bright yellow", "bright blue", "bright magenta", "bright cyan", "bright white"],
+    "dark": {"default": "#ffffff", "colors": ["#000000", "#aa0000", "#00aa00", "#aaaa00", "#0000aa", "#aa00aa", "#00aaaa", "#aaaaaa", "#555555", "#ff5555", "#55ff55", "#ffff55", "#5555ff", "#ff55ff", "#55ffff", "#ffffff"]},
+    "light": {"default": "#1a1a1a", "colors": ["#3d3d3d", "#b03030", "#1a6b30", "#8a6000", "#1a5276", "#6c3182", "#0e6655", "#7f7f7f", "#555555", "#c0392b", "#1a6b30", "#8a6000", "#1a5276", "#7d3c98", "#0e6655", "#7f7f7f"]}
+  }
+}

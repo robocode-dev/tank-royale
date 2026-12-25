@@ -11,9 +11,18 @@ The sketch has the dark and the light theme of the Swing client, with the same c
 ## What is not real
 
 - Every battle is the same recorded melee round with 20 sample bots, whatever is chosen on the Play page.
-- The console text is derived from battle events, not from what the bots wrote.
+- The console text is made up from battle events, except the line that says the bot is connected, because the sample bots write nothing else. The events and nearly all properties come from the recording, rounded to one or two decimals.
+- Breakpoint mode does nothing, and the debug graphics are a sample drawing.
 - The Rumble numbers are invented.
 - It never connects to a server, and some buttons only say that the sketch stops there.
+
+## Bot console
+
+Each bot has a console with the same three tabs as in the Swing client: what the bot writes, its properties, and its events. The web client may show them differently. Events are one line each until they are opened, and kinds of events can be hidden.
+
+What the tabs contain is described once, in `bot-console.json`: which events concern a bot, what they are called seen from that bot, which fields they have and in what order, the list of properties, and the 16 ANSI colours for the dark and the light theme. `console.js` reads the file and knows nothing about how the page looks. The Swing client has the same rules written in Kotlin today, and could read the same file instead.
+
+On 2026-12-25 the rules for events were compared with the events tab of the Swing client, build 1.6.0, on the whole recording and for all 20 bots. The 283,773 lines of text were the same, apart from how whole numbers are written (`100.0` in the Swing client and `100` here) and with bot names left out. All nine event types occurred. The properties and the ANSI colours were copied from the Swing code and have not been compared this way.
 
 ## Benchmark
 
@@ -49,6 +58,7 @@ The checks click through the sketch in Microsoft Edge and Google Chrome. Set `BR
 | `app.js`, `app.css` | Pages and controls |
 | `scene.js` | The 3D battle view |
 | `bench.js` | The benchmark page |
+| `bot-console.json`, `console.js` | What a bot's console contains, and the code that reads it |
 | `sound.js`, `sounds/` | Playback, and MP3 copies of version 1.1.0 of the [sounds](https://github.com/robocode-dev/sounds) |
 | `data.b64` | The recorded battle, compressed. `prep.mjs` makes it from a recording. |
 | `licenses/` | Licences of Three.js and the Saira fonts, which are included in the HTML file |
