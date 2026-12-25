@@ -128,9 +128,11 @@ class BotEventList(private val events: BotEventListModel = BotEventListModel()) 
         rows.forEach { widenFor(events.getElementAt(it)) }
         selectedIndex = rows.first()
         resizeToContents()
+        // Closing can leave the view below the last line. A later correction by Swing would look like the player scrolling.
+        viewport?.let { scrollTo(it.viewPosition.y) }
         if (open && !wasOpen) scrollRectToVisible(getCellBounds(rows.first(), rows.last()).apply { width = 1 })
         scrollRectToVisible(getCellBounds(rows.first(), rows.first()).apply { width = 1 })
-        isFollowing = !open && isAtBottom()
+        isFollowing = false
     }
 
     private inline fun update(block: () -> Unit) {

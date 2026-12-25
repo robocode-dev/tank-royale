@@ -143,7 +143,8 @@ class BotEventsPanelTest : FunSpec({
         onEdt {
             val panel = panel()
             (1..60).forEach { panel.receive(tick(it)) }
-            for (keys in listOf(listOf(KeyEvent.VK_UP), listOf(KeyEvent.VK_UP, KeyEvent.VK_UP, KeyEvent.VK_DOWN))) {
+            val up = KeyEvent.VK_UP
+            for (keys in listOf(listOf(up), listOf(up, KeyEvent.VK_LEFT), listOf(up, KeyEvent.VK_RIGHT, KeyEvent.VK_LEFT), listOf(up, up, KeyEvent.VK_DOWN))) {
                 keys.forEach { panel.press(it) }
                 val chosen = panel.list.selectedIndex
                 chosen shouldBe panel.lines().lastIndex
