@@ -20,9 +20,9 @@ The sketch has the dark and the light theme of the Swing client, with the same c
 
 Each bot has a console with the same three tabs as in the Swing client: what the bot writes, its properties, and its events. The web client may show them differently. Events are one line each until they are opened, and kinds of events can be hidden.
 
-What the tabs contain is described once, in `bot-console.json`: which events concern a bot, what they are called seen from that bot, which fields they have and in what order, the list of properties, and the 16 ANSI colours for the dark and the light theme. `console.js` reads the file and knows nothing about how the page looks. The Swing client has the same rules written in Kotlin today, and could read the same file instead.
+What the tabs contain is described once, in [`bot-console.json`](../../lib/look/src/main/resources/bot-console.json): which events concern a bot, what they are called seen from that bot, which fields they have and in what order, the list of properties, and the 16 ANSI colours for the dark and the light theme. The Swing client reads the same file. Both read it when they are built or started, and nothing is written to it during a battle. `console.js` turns the rules into data and knows nothing about how the page looks.
 
-On 2026-12-25 the rules for events were compared with the events tab of the Swing client, build 1.6.0, on the whole recording and for all 20 bots. The 283,773 lines of text were the same, apart from how whole numbers are written (`100.0` in the Swing client and `100` here) and with bot names left out. All nine event types occurred. The properties and the ANSI colours were copied from the Swing code and have not been compared this way.
+On 2026-12-25 the rules for events were compared with the events tab of the Swing client, build 1.6.0, on the whole recording and for all 20 bots. The 283,773 lines of text were the same, apart from how whole numbers are written (`100.0` in the Swing client and `100` here) and with bot names left out. All nine event types occurred. That build still had the rules written in Kotlin.
 
 ## Benchmark
 
@@ -58,7 +58,7 @@ The checks click through the sketch in Microsoft Edge and Google Chrome. Set `BR
 | `app.js`, `app.css` | Pages and controls |
 | `scene.js` | The 3D battle view |
 | `bench.js` | The benchmark page |
-| `bot-console.json`, `console.js` | What a bot's console contains, and the code that reads it |
+| `console.js` | Reads the description of what a bot's console contains |
 | `sound.js`, `sounds/` | Playback, and MP3 copies of version 1.1.0 of the [sounds](https://github.com/robocode-dev/sounds) |
 | `data.b64` | The recorded battle, compressed. `prep.mjs` makes it from a recording. |
 | `licenses/` | Licences of Three.js and the Saira fonts, which are included in the HTML file |

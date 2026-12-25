@@ -1,5 +1,5 @@
-// What a bot's console shows, read from bot-console.json. Nothing here knows how a page or a window looks.
-import spec from './bot-console.json';
+// What a bot's console shows, read from bot-console.json, which the Swing client reads too. Nothing here knows how a page or a window looks.
+import spec from '../../lib/look/src/main/resources/bot-console.json';
 export {spec};
 const at=(o,path)=>path.split('.').reduce((v,k)=>v?.[k],o);
 // The events of one turn as the bot sees them: [{turn, name, group, fields: [[name, value]]}]. A bullet is a value with fields of its own.
@@ -10,7 +10,7 @@ export function eventsFor(id,tick,botName){
   if(spec.bullets.in.includes(n))return[[n,fields(v,spec.bullets.fields)]];
   const own=spec.bullets.ownBulletsIn[n];if(own){const mine=v.filter(b=>b.ownerId===id);return mine.length?[[n,mine.map(b=>[own,fields(b,spec.bullets.fields)])]]:[]}
   return[[n,v??null]]});
- return[{...tick,type:'TickEvent'},...tick.events.filter(e=>e.turnNumber===tick.turnNumber)].flatMap(e=>{const s=spec.events[e.type];if(!s||(Array.isArray(s.concerns)&&!s.concerns.some(p=>at(e,p)===id)))return[];
+ return[{...tick,type:'TickEvent'},...tick.events.filter(e=>e.turnNumber===tick.turnNumber)].flatMap(e=>{const s=spec.events[e.type];if(!s||(s.concerns&&!s.concerns.some(p=>at(e,p)===id)))return[];
   const own=Object.entries(s.name??{}).find(([f])=>e[f]===id);return[{turn:e.turnNumber,name:own?own[1]:e.type,group:s.group,fields:fields(e,s.fields)}]})}
 export const properties=state=>spec.properties.map(([label,key])=>[label,state[key]??null]);
 // Splits text with terminal colour codes into pieces: [{text, fg, bg, bold, italic, underline}]. A colour is 0-15, '#rrggbb' or null.

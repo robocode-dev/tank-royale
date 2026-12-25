@@ -6,6 +6,7 @@ import dev.robocode.tankroyale.client.model.Participant
 import dev.robocode.tankroyale.client.model.TickEvent
 import dev.robocode.tankroyale.gui.client.Client
 import dev.robocode.tankroyale.gui.client.ClientEvents
+import dev.robocode.tankroyale.gui.console.BotConsoleRules
 import dev.robocode.tankroyale.gui.ui.Hints
 import dev.robocode.tankroyale.gui.ui.Strings
 import dev.robocode.tankroyale.gui.ui.components.ToggleSwitch
@@ -74,40 +75,13 @@ class BotPropertiesPanel(var bot: Participant) : ConsolePanel() {
         Strings.get("bot_console.properties.value")
     )
 
-    private val properties1 = listOf(
-        "session id",
-        "id",
-        "round",
-        "turn",
-        "energy",
-        "x",
-        "y",
-        "speed",
-        "direction",
-        "gun direction",
-        "radar direction",
-        "radar sweep",
-        "gun heat",
-    )
+    // The properties are shown in two columns, the first half in the left one
+    private val rowsInFirstColumn = BotConsoleRules.propertyNames.size / 2
 
-    private val properties2 = listOf(
-        "enemy count",
-        "body color",
-        "turret color",
-        "radar color",
-        "bullet color",
-        "scan color",
-        "tracks color",
-        "gun color",
-        "turn rate",
-        "gun turn rate",
-        "radar turn rate",
-        "standard output",
-        "standard error",
-        "graph. debugging"
-    )
+    private fun cellOf(property: Int): Pair<Int /* row */, Int /* column */> =
+        if (property < rowsInFirstColumn) property to 0 else property - rowsInFirstColumn to 3
 
-    private val model = DefaultTableModel(columns, properties1.count().coerceAtLeast(properties2.count()))
+    private val model = DefaultTableModel(columns, BotConsoleRules.propertyNames.size - rowsInFirstColumn)
 
     init {
         setupTable()
@@ -149,13 +123,9 @@ class BotPropertiesPanel(var bot: Participant) : ConsolePanel() {
             maxWidth = 120
         }
 
-        var row = 0
-        properties1.forEach {
-            model.setValueAt(it, row++, 0)
-        }
-        row = 0
-        properties2.forEach {
-            model.setValueAt(it, row++, 3)
+        BotConsoleRules.propertyNames.forEachIndexed { property, name ->
+            val (row, column) = cellOf(property)
+            model.setValueAt(name, row, column)
         }
     }
 
@@ -209,39 +179,9 @@ class BotPropertiesPanel(var bot: Participant) : ConsolePanel() {
 
         debugGraphicsToggleSwitch.setIsOnSilent(botState.isDebuggingEnabled)
 
-        model.apply {
-            // Column 1
-
-            setValueAt(botState.sessionId, 0, 1)
-            setValueAt(botState.id, 1, 1)
-            setValueAt(tickEvent.roundNumber, 2, 1)
-            setValueAt(tickEvent.turnNumber, 3, 1)
-            setValueAt(botState.energy, 4, 1)
-            setValueAt(botState.x, 5, 1)
-            setValueAt(botState.y, 6, 1)
-            setValueAt(botState.speed, 7, 1)
-            setValueAt(botState.direction, 8, 1)
-            setValueAt(botState.gunDirection, 9, 1)
-            setValueAt(botState.radarDirection, 10, 1)
-            setValueAt(botState.radarSweep, 11, 1)
-            setValueAt(botState.gunHeat, 12, 1)
-
-            // Column 2
-
-            setValueAt(botState.enemyCount, 0, 4)
-            setValueAt(botState.bodyColor, 1, 4)
-            setValueAt(botState.turretColor, 2, 4)
-            setValueAt(botState.radarColor, 3, 4)
-            setValueAt(botState.bulletColor, 4, 4)
-            setValueAt(botState.scanColor, 5, 4)
-            setValueAt(botState.tracksColor, 6, 4)
-            setValueAt(botState.gunColor, 7, 4)
-            setValueAt(botState.turnRate, 8, 4)
-            setValueAt(botState.gunTurnRate, 9, 4)
-            setValueAt(botState.radarTurnRate, 10, 4)
-            setValueAt(botState.stdOut, 11, 4)
-            setValueAt(botState.stdErr, 12, 4)
-            setValueAt(botState.isDebuggingEnabled, 13, 4)
+        BotConsoleRules.propertyValues(tickEvent, botState).forEachIndexed { property, value ->
+            val (row, column) = cellOf(property)
+            model.setValueAt(value, row, column + 1)
         }
     }
 

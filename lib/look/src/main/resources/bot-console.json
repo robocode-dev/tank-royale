@@ -1,8 +1,8 @@
 {
-  "about": "What a bot's console shows, shared by every client. A field that holds the id of the bot itself is left out. An event is shown when it concerns the bot, and only on turns where the bot is alive or has just been destroyed.",
+  "about": "What a bot's console shows, shared by every client. A field that holds the id of the bot itself is left out. An event is shown when one of the fields under concerns holds the id of the bot, or when there are none, and only on turns where the bot is alive or has just been destroyed.",
   "events": {
-    "TickEvent": {"group": "turns", "concerns": "every bot", "fields": ["roundNumber", "bulletStates"]},
-    "BotDeathEvent": {"group": "deaths", "concerns": "every bot", "name": {"victimId": "DeathEvent"}, "fields": ["victimId"]},
+    "TickEvent": {"group": "turns", "fields": ["roundNumber", "bulletStates"]},
+    "BotDeathEvent": {"group": "deaths", "name": {"victimId": "DeathEvent"}, "fields": ["victimId"]},
     "BotHitWallEvent": {"group": "collisions", "concerns": ["victimId"], "fields": []},
     "BotHitBotEvent": {"group": "collisions", "concerns": ["botId", "victimId"], "fields": ["victimId", "botId", "energy", "x", "y", "rammed"]},
     "BulletFiredEvent": {"group": "bullets", "concerns": ["bullet.ownerId"], "fields": ["bullet"]},
