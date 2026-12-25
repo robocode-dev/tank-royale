@@ -6,9 +6,10 @@ import dev.robocode.tankroyale.gui.client.Client
 import dev.robocode.tankroyale.gui.client.ClientEvents
 import dev.robocode.tankroyale.gui.ui.Strings
 
-class BotConsolePanel(bot: Participant) : BaseBotConsolePanel(bot) {
+class BotConsolePanel(private val bot: Participant) : ConsolePanel() {
 
     init {
+        BotRoundBanners(this, ::appendBanner)
         subscribeToEvents()
         printInitialStdOutput()
     }

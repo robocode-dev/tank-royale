@@ -2157,6 +2157,12 @@ events:
     - {id: CH-143, kind: numeric, state: live, prefix: CH, component: "143"}
     - {id: CH-143-tasks, kind: opaque, state: live}
     - {id: CH-143-open-questions, kind: opaque, state: live}
+    - {id: GBC-006, kind: numeric, state: retired, prefix: GBC, component: "6"}
+    - {id: GBC-007, kind: numeric, state: retired, prefix: GBC, component: "7"}
+    - {id: GBC-009, kind: numeric, state: live, prefix: GBC, component: "9"}
+    - {id: GBC-010, kind: numeric, state: live, prefix: GBC, component: "10"}
+    - {id: GBC-011, kind: numeric, state: live, prefix: GBC, component: "11"}
+    - {id: GBC-012, kind: numeric, state: live, prefix: GBC, component: "12"}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}

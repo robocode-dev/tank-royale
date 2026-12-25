@@ -1,15 +1,15 @@
 {
-  "about": "What a bot's console shows, shared by every client. A field that holds the id of the bot itself is left out. An event is shown when one of the fields under concerns holds the id of the bot, or when there are none, and only on turns where the bot is alive or has just been destroyed.",
+  "about": "What a bot's console shows, shared by every client. A field that holds the id of the bot itself is left out. An event is shown when one of the fields under concerns holds the id of the bot, or when there are none, and only on turns where the bot is alive or has just been destroyed. The summary is what a line about the event says before it is opened: each part names a field, a part whose field is left out or not set is left out too, a list gives the number of its entries, and decimals are cut to one.",
   "events": {
-    "TickEvent": {"group": "turns", "fields": ["roundNumber", "bulletStates"]},
-    "BotDeathEvent": {"group": "deaths", "name": {"victimId": "DeathEvent"}, "fields": ["victimId"]},
-    "BotHitWallEvent": {"group": "collisions", "concerns": ["victimId"], "fields": []},
-    "BotHitBotEvent": {"group": "collisions", "concerns": ["botId", "victimId"], "fields": ["victimId", "botId", "energy", "x", "y", "rammed"]},
-    "BulletFiredEvent": {"group": "bullets", "concerns": ["bullet.ownerId"], "fields": ["bullet"]},
-    "BulletHitBotEvent": {"group": "bullets", "concerns": ["bullet.ownerId", "victimId"], "name": {"victimId": "HitByBulletEvent"}, "fields": ["victimId", "bullet", "damage", "energy"]},
-    "BulletHitBulletEvent": {"group": "bullets", "concerns": ["bullet.ownerId", "hitBullet.ownerId"], "fields": ["bullet", "hitBullet"]},
-    "BulletHitWallEvent": {"group": "bullets", "concerns": ["bullet.ownerId"], "fields": ["bullet"]},
-    "ScannedBotEvent": {"group": "scans", "concerns": ["scannedByBotId"], "fields": ["scannedBotId", "energy", "x", "y", "direction", "speed"]}
+    "TickEvent": {"group": "turns", "fields": ["roundNumber", "bulletStates"], "summary": ["round {roundNumber}", "bullets in flight {bulletStates}"]},
+    "BotDeathEvent": {"group": "deaths", "name": {"victimId": "DeathEvent"}, "fields": ["victimId"], "summary": ["{victimId}"]},
+    "BotHitWallEvent": {"group": "collisions", "concerns": ["victimId"], "fields": [], "summary": []},
+    "BotHitBotEvent": {"group": "collisions", "concerns": ["botId", "victimId"], "fields": ["victimId", "botId", "energy", "x", "y", "rammed"], "summary": ["{victimId}", "{botId}", "energy {energy}", "x {x}", "y {y}", "rammed {rammed}"]},
+    "BulletFiredEvent": {"group": "bullets", "concerns": ["bullet.ownerId"], "fields": ["bullet"], "summary": ["power {bullet.power}", "direction {bullet.direction}"]},
+    "BulletHitBotEvent": {"group": "bullets", "concerns": ["bullet.ownerId", "victimId"], "name": {"victimId": "HitByBulletEvent"}, "fields": ["victimId", "bullet", "damage", "energy"], "summary": ["{victimId}", "bullet from {bullet.ownerId}", "power {bullet.power}", "damage {damage}", "energy {energy}"]},
+    "BulletHitBulletEvent": {"group": "bullets", "concerns": ["bullet.ownerId", "hitBullet.ownerId"], "fields": ["bullet", "hitBullet"], "summary": ["bullet from {bullet.ownerId}", "power {bullet.power}", "hit bullet from {hitBullet.ownerId}", "power {hitBullet.power}"]},
+    "BulletHitWallEvent": {"group": "bullets", "concerns": ["bullet.ownerId"], "fields": ["bullet"], "summary": ["power {bullet.power}", "x {bullet.x}", "y {bullet.y}"]},
+    "ScannedBotEvent": {"group": "scans", "concerns": ["scannedByBotId"], "fields": ["scannedBotId", "energy", "x", "y", "direction", "speed"], "summary": ["{scannedBotId}", "energy {energy}", "x {x}", "y {y}"]}
   },
   "bots": ["victimId", "botId", "scannedBotId", "ownerId"],
   "bullets": {"in": ["bullet", "hitBullet"], "ownBulletsIn": {"bulletStates": "bulletState"}, "fields": ["bulletId", "ownerId", "power", "x", "y", "direction", "color"]},

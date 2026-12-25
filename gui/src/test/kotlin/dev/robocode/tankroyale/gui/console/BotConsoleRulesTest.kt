@@ -26,11 +26,12 @@ class BotConsoleRulesTest : FunSpec({
                 listOf("TickEvent" to TURN, "BotHitWallEvent" to TURN)
     }
 
-    test("GBC-006: Positive: an event is named as the bot sees it and has all its fields").config(tags = setOf(Tag("GBC-006"))) {
+    test("GBC-009: Positive: an event is named as the bot sees it and has all its fields").config(tags = setOf(Tag("GBC-009"))) {
         val tick = tick(events = setOf(BulletHitBotEvent(TURN, 1, bullet(7, ownerId = 2), 4.0, 96.0)))
 
         val hitByBullet = eventsFor(1, tick).last()
         hitByBullet.name shouldBe "HitByBulletEvent"
+        hitByBullet.summary shouldBe "bullet from 2 (Bot2 1.0) · power 1 · damage 4 · energy 96"
         hitByBullet.fields shouldContainExactly listOf(
             BotConsoleField(
                 "bullet", fields = listOf(
@@ -46,10 +47,12 @@ class BotConsoleRulesTest : FunSpec({
             BotConsoleField("damage", "4.0"),
             BotConsoleField("energy", "96.0"),
         )
-        eventsFor(2, tick).last().name shouldBe "BulletHitBotEvent"
+        val hitBot = eventsFor(2, tick).last()
+        hitBot.name shouldBe "BulletHitBotEvent"
+        hitBot.summary shouldBe "1 (Bot1 1.0) · power 1 · damage 4 · energy 96" // its own id is left out
     }
 
-    test("GBC-006: Negative: events that do not concern the bot are left out").config(tags = setOf(Tag("GBC-006"))) {
+    test("GBC-009: Negative: events that do not concern the bot are left out").config(tags = setOf(Tag("GBC-009"))) {
         val tick = tick(
             events = setOf(
                 BotHitWallEvent(TURN, 2),
@@ -61,7 +64,7 @@ class BotConsoleRulesTest : FunSpec({
         eventsFor(1, tick).map { it.name } shouldContainExactly listOf("TickEvent")
     }
 
-    test("GBC-006: Negative: a bot sees its own death and nothing afterwards").config(tags = setOf(Tag("GBC-006"))) {
+    test("GBC-009: Negative: a bot sees its own death and nothing afterwards").config(tags = setOf(Tag("GBC-009"))) {
         val survivor = setOf(botState(2))
 
         eventsFor(1, tick(survivor, events = setOf(BotDeathEvent(TURN, 1)))).map { it.name } shouldContainExactly
@@ -69,19 +72,21 @@ class BotConsoleRulesTest : FunSpec({
         eventsFor(1, tick(survivor)).shouldBeEmpty()
     }
 
-    test("GBC-007: Positive: the bot's own bullets are grouped under bulletStates").config(tags = setOf(Tag("GBC-007"))) {
+    test("GBC-010: Positive: the bot's own bullets are grouped under bulletStates").config(tags = setOf(Tag("GBC-010"))) {
         val tick = tick(bullets = setOf(bullet(7, ownerId = 1), bullet(8, ownerId = 2), bullet(9, ownerId = 1)))
 
         val bulletStates = eventsFor(1, tick).single().fields.last()
+        eventsFor(1, tick).single().summary shouldBe "round 3 · bullets in flight 2"
         bulletStates.name shouldBe "bulletStates"
         bulletStates.fields!!.map { it.name } shouldContainExactly listOf("bulletState", "bulletState")
         bulletStates.fields.map { it.fields!!.first().text } shouldContainExactly listOf("7", "9")
     }
 
-    test("GBC-007: Negative: a bot without bullets has no bulletStates").config(tags = setOf(Tag("GBC-007"))) {
+    test("GBC-010: Negative: a bot without bullets has no bulletStates").config(tags = setOf(Tag("GBC-010"))) {
         val tick = tick(bullets = setOf(bullet(8, ownerId = 2)))
 
         eventsFor(1, tick).single().fields.map { it.name } shouldContainExactly listOf("roundNumber")
+        eventsFor(1, tick).single().summary shouldBe "round 3"
     }
 
     test("every property has its value, and a value that is not set stays empty").config(tags = setOf(Tag("Unit"))) {

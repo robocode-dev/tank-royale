@@ -2,7 +2,10 @@
 import spec from '../../lib/look/src/main/resources/bot-console.json';
 export {spec};
 const at=(o,path)=>path.split('.').reduce((v,k)=>v?.[k],o);
-// The events of one turn as the bot sees them: [{turn, name, group, fields: [[name, value]]}]. A bullet is a value with fields of its own.
+const short=v=>typeof v==='number'&&!Number.isInteger(v)?v.toFixed(1):String(v);
+// The line about an event: every part of the summary whose field is shown and set. A list gives the number of its entries.
+const summary=(parts,shown)=>parts.flatMap(part=>{let ok=true;const text=part.replace(/\{([^}]+)\}/,(_,path)=>{const v=path.split('.').reduce((f,k)=>f?.find(([n])=>n===k)?.[1],shown);ok=v!=null;return Array.isArray(v)?v.length:short(v)});return ok?[text]:[]}).join(' · ');
+// The events of one turn as the bot sees them: [{turn, name, group, summary, fields: [[name, value]]}]. A bullet is a value with fields of its own.
 export function eventsFor(id,tick,botName){
  const alive=tick.botStates.some(b=>b.id===id&&b.energy>=0),died=tick.events.some(e=>e.type==='BotDeathEvent'&&e.victimId===id);if(!alive&&!died)return[];
  const bot=v=>`${v} (${botName(v)})`,fields=(o,names)=>names.flatMap(n=>{const v=o[n];
@@ -11,7 +14,7 @@ export function eventsFor(id,tick,botName){
   const own=spec.bullets.ownBulletsIn[n];if(own){const mine=v.filter(b=>b.ownerId===id);return mine.length?[[n,mine.map(b=>[own,fields(b,spec.bullets.fields)])]]:[]}
   return[[n,v??null]]});
  return[{...tick,type:'TickEvent'},...tick.events.filter(e=>e.turnNumber===tick.turnNumber)].flatMap(e=>{const s=spec.events[e.type];if(!s||(s.concerns&&!s.concerns.some(p=>at(e,p)===id)))return[];
-  const own=Object.entries(s.name??{}).find(([f])=>e[f]===id);return[{turn:e.turnNumber,name:own?own[1]:e.type,group:s.group,fields:fields(e,s.fields)}]})}
+  const own=Object.entries(s.name??{}).find(([f])=>e[f]===id);return[{turn:e.turnNumber,name:own?own[1]:e.type,group:s.group,summary:summary(s.summary,fields(e,s.fields)),fields:fields(e,s.fields)}]})}
 export const properties=state=>spec.properties.map(([label,key])=>[label,state[key]??null]);
 // Splits text with terminal colour codes into pieces: [{text, fg, bg, bold, italic, underline}]. A colour is 0-15, '#rrggbb' or null.
 export function terminalText(text){const out=[];let st={fg:null,bg:null},i=0;const hex=(...c)=>'#'+c.map(v=>(v||0).toString(16).padStart(2,'0')).join(''),

@@ -107,13 +107,22 @@ Breakpoint mode suspends the turn clock for that bot whenever it is late deliver
 
 ## Viewing the bot events
 
-The **Events** tab shows all bot events for debugging:
+The **Events** tab lists all bot events for debugging. Each event is one line with the turn number, the name of the event
+and its most important values. Click on a line to see all the fields of the event, and click again to close it:
 
 <ThemeImage
   dark-src="/images/gui/dark/bot-events.png"
   light-src="/images/gui/light/bot-events.png"
   alt="Bot events"
 />
+
+You can also use the arrow keys: up and down choose an event, right opens it and left closes it.
+
+The list follows the newest event. It stops when you choose or open an event or scroll up, so you can read while the
+battle runs, and starts again when you go back to the bottom of the list.
+
+**Copy to clipboard** copies the events with all their fields, also those you have not opened. The tab keeps the newest
+10,000 events.
 
 Events include the turn number where they were observed. The exact timing can still vary slightly because of system load
 or network latency.
