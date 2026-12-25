@@ -13,3 +13,8 @@ const run=async(n,o)=>{const b=await chromium.launch(o),p=await b.newPage({viewp
  ok(n+' watching works after leaving a test',await p.evaluate(()=>{const c=document.querySelector('.watch canvas'),v=c.parentElement;return Math.abs(c.width-v.clientWidth*Math.min(devicePixelRatio,2))<2&&!document.querySelector('.bench')}));
  await p.click('nav a[href="#/benchmark"]');await p.waitForSelector('#bg');ok(n+' ready again, no errors',await p.evaluate(()=>!sketch.bench.B.running&&document.querySelector('#bg').textContent==='Run benchmark')&&!errors);await b.close()};
 await Promise.all([run('edge',{channel:'msedge'}),run('second',process.env.BROWSER_2?{executablePath:process.env.BROWSER_2}:{channel:'chrome'})]);
+// Shadows go off by themselves when drawing is slow, stay on when it is fast, and stay as the viewer set them.
+const auto=async(n,args,slow)=>{const b=await chromium.launch({channel:'msedge',args}),p=await b.newPage({viewport:{width:1440,height:790}});await p.goto(U+'#/watch');await p.waitForFunction(()=>window.sketch?.S.run);await p.waitForTimeout(6000);
+ ok(n+(slow?' turns shadows off':' keeps shadows'),await p.evaluate(s=>sketch.S.shadows===!s&&document.querySelector('[data-t=shadows]').checked===!s,slow));
+ if(slow){ok(n+' says so',(await p.locator('.note').textContent()).startsWith('Shadows are off'));await p.click('.tg summary');await p.check('[data-t=shadows]');await p.waitForTimeout(6000);ok(n+' keeps the choice to turn them on',await p.evaluate(()=>sketch.S.shadows))}await b.close()};
+await auto('fast computer',[],false);await auto('slow computer',['--use-angle=swiftshader','--enable-unsafe-swiftshader'],true);

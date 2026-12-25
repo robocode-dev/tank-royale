@@ -89,8 +89,8 @@ These are single runs. The frame rate cannot exceed the refresh rate of the scre
 
 - The desktop limit is met by both with a wide margin on this machine, which is faster than a typical desktop.
 - Neither engine met the low-end limit when drawing entirely without a graphics card. That is harsher than a laptop with built-in graphics.
-- Three.js is usable on old laptops with built-in graphics, so the measurements support the choice of engine. The view that follows one bot needs to become cheaper to draw for the weakest machines.
-- Shadows cost the old laptops much more than anything else measured. The web client should be able to turn them off by itself when a computer cannot keep up.
+- Three.js is usable on old laptops with built-in graphics, so the measurements support the choice of engine. The view that follows one bot was too expensive for the weakest machine. After these measurements the matt surfaces of the sketch (floor, walls and tracks) got a cheaper material, because the floor alone was about half the drawing time. In software drawing this cut the time for that view by about a quarter, and by about a third in its slowest frames. The MacBook Air has not been measured again.
+- Shadows cost the old laptops much more than anything else measured. The sketch now turns them off by itself when a computer cannot keep up, and the web client should do the same.
 - Looking at still pictures of one moment, colours, gun direction and radar direction can be told apart from above. Who fired is hard to tell when bots use the default bullet colour. A muzzle flash or a trail would help in either engine.
 - Radar arcs reach outside the arena in both versions and need clipping.
 - Three.js expects more to be built by hand. The trial needed nothing that was missing. Babylon.js offers more built in, such as an inspector and user interface controls, which the battle view does not need because the page around it is ordinary HTML.

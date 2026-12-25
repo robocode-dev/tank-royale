@@ -26,6 +26,10 @@ It plays the busiest nine seconds of the battle from above, from the side and fr
 
 Only the battle view is measured, without the names above the bots, the consoles and the sound.
 
+## Shadows on slow computers
+
+While a battle is shown, the sketch turns shadows off by itself if more than five percent of the frames in three seconds take longer than about 1/30 second. It says so, and the viewer can turn them on again under **Show**. After that the choice stands until the page is loaded again. The benchmark is not affected, because each of its tests sets shadows itself.
+
 ## Build and check
 
 ```bash
