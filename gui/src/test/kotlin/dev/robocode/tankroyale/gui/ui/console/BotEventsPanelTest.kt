@@ -14,12 +14,14 @@ import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import java.awt.Container
+import java.awt.GraphicsEnvironment
 import java.awt.Point
 import java.awt.event.ActionEvent
 import java.awt.event.InputEvent
 import java.awt.event.KeyEvent
 import java.awt.event.MouseEvent
 import java.lang.reflect.InvocationTargetException
+import javax.swing.JFrame
 import javax.swing.JViewport
 import javax.swing.KeyStroke
 import javax.swing.SwingUtilities
@@ -165,6 +167,31 @@ class BotEventsPanelTest : FunSpec({
             }
         }
     }
+
+    // Swing corrects the scroll position itself only in a window, so this needs one. It is never shown.
+    test("GBC-010: Positive: an event longer than the window is in view when it is closed from its last field")
+        .config(tags = setOf(Tag("GBC-010")), enabled = !GraphicsEnvironment.isHeadless()) {
+            onEdt {
+                val panel = panel()
+                val frame = JFrame().apply { add(panel); pack(); setSize(500, 300); validate() }
+                try {
+                    val bullets = (1..5).map { BulletState(it, BOT_ID, 1.0, 1.0, 2.0, 3.0) }.toSet()
+                    (1..60).forEach { panel.receive(TickEvent(it, 1, setOf(botState(BOT_ID)), bullets, emptySet())) }
+                    panel.press(KeyEvent.VK_UP)
+                    val headline = panel.list.selectedIndex
+                    panel.press(KeyEvent.VK_RIGHT)
+                    while (panel.list.selectedIndex < panel.lines().lastIndex) panel.press(KeyEvent.VK_DOWN)
+
+                    panel.press(KeyEvent.VK_LEFT)
+
+                    panel.list.selectedIndex shouldBe headline
+                    val line = panel.list.getCellBounds(headline, headline).apply { width = 1 }
+                    (panel.list.parent as JViewport).viewRect.contains(line) shouldBe true
+                } finally {
+                    frame.dispose()
+                }
+            }
+        }
 
     test("GBC-011: Positive: a chosen event stays in view when the window is enlarged").config(tags = setOf(Tag("GBC-011"))) {
         onEdt {

@@ -131,6 +131,9 @@ class BotEventList(private val events: BotEventListModel = BotEventListModel()) 
         rows.forEach { widenFor(events.getElementAt(it)) }
         selectedIndex = rows.first()
         resizeToContents()
+        // Closing can leave the view below the last line. It must be inside the list before Swing works out how far to
+        // scroll to show the event, or it scrolls too far.
+        viewport?.let { scrollTo(it.viewPosition.y) }
         if (open && !wasOpen) scrollRectToVisible(getCellBounds(rows.first(), rows.last()).apply { width = 1 })
         scrollRectToVisible(getCellBounds(rows.first(), rows.first()).apply { width = 1 })
         isFollowing = false
