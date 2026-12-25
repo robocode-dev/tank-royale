@@ -166,6 +166,24 @@ class BotEventsPanelTest : FunSpec({
         }
     }
 
+    test("GBC-011: Positive: a chosen event stays in view when the window is enlarged").config(tags = setOf(Tag("GBC-011"))) {
+        onEdt {
+            val panel = panel()
+            (1..60).forEach { panel.receive(tick(it)) }
+            panel.press(KeyEvent.VK_UP)
+            panel.setSize(500, 500)
+            layOut(panel)
+            val y = panel.viewY()
+
+            (61..120).forEach { panel.receive(tick(it)) }
+            panel.viewY() shouldBe y
+
+            panel.scrollTo(panel.list.height)
+            panel.receive(tick(121))
+            panel.isAtBottom() shouldBe true
+        }
+    }
+
     test("GBC-011: Negative: the newest event is followed only at the bottom of the list").config(tags = setOf(Tag("GBC-011"))) {
         onEdt {
             val panel = panel()

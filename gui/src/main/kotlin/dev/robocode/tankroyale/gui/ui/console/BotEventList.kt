@@ -82,7 +82,10 @@ class BotEventList(private val events: BotEventListModel = BotEventListModel()) 
     /** Tells that the view has been scrolled. */
     fun onScrolled() {
         val scrollY = viewport?.viewPosition?.y ?: return
-        if (!isUpdating && scrollY != lastScrollY) isFollowing = isAtBottom()
+        if (!isUpdating && scrollY != lastScrollY) {
+            // Swing moves the view up when the window grows or the list gets shorter. Only the player moves it down.
+            isFollowing = isAtBottom() && (isFollowing || scrollY > lastScrollY)
+        }
         lastScrollY = scrollY
     }
 
@@ -128,8 +131,6 @@ class BotEventList(private val events: BotEventListModel = BotEventListModel()) 
         rows.forEach { widenFor(events.getElementAt(it)) }
         selectedIndex = rows.first()
         resizeToContents()
-        // Closing can leave the view below the last line. A later correction by Swing would look like the player scrolling.
-        viewport?.let { scrollTo(it.viewPosition.y) }
         if (open && !wasOpen) scrollRectToVisible(getCellBounds(rows.first(), rows.last()).apply { width = 1 })
         scrollRectToVisible(getCellBounds(rows.first(), rows.first()).apply { width = 1 })
         isFollowing = false
