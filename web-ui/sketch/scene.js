@@ -14,18 +14,21 @@ function floorTexture(){const c=document.createElement('canvas');c.width=c.heigh
  for(let i=0;i<10;i++)for(let j=0;j<10;j++){g.fillStyle=(i+j)%2?'rgba(255,255,255,.022)':'rgba(0,0,0,.03)';g.fillRect(i*204.8,j*204.8,204.8,204.8)}
  g.strokeStyle='rgba(170,176,255,.13)';g.lineWidth=2;for(let i=1;i<10;i++){g.beginPath();g.moveTo(i*204.8,0);g.lineTo(i*204.8,2048);g.moveTo(0,i*204.8);g.lineTo(2048,i*204.8);g.stroke()}
  for(let i=0;i<9000;i++){g.fillStyle=`rgba(0,0,0,${hash(i)*.09})`;g.fillRect(hash(i+.3)*2048,hash(i+.7)*2048,2+hash(i+.1)*5,2)}
- const t=new X.CanvasTexture(c);t.colorSpace=X.SRGBColorSpace;t.anisotropy=8;return t}
+ const t=new X.CanvasTexture(c);t.colorSpace=X.SRGBColorSpace;t.anisotropy=4;return t}
 export function createView(canvas,data,cb={}){
  const r=new X.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});r.shadowMap.enabled=true;r.shadowMap.type=X.PCFShadowMap;r.toneMapping=X.NeutralToneMapping;
  const s=new X.Scene();s.background=new X.Color('#0b0e1b');s.fog=new X.Fog('#0b0e1b',1900,4200);
  const cam=new X.PerspectiveCamera(36,1,4,7000),ctl=new OrbitControls(cam,canvas);ctl.maxPolarAngle=1.5;ctl.minDistance=70;ctl.maxDistance=2600;ctl.enableDamping=false;
  s.add(new X.HemisphereLight('#dfe4ff','#2a2c44',1.9));const sun=new X.DirectionalLight('#fff3df',3);sun.position.set(-560,950,420);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);Object.assign(sun.shadow.camera,{left:-760,right:760,top:760,bottom:-760,near:100,far:2300});sun.shadow.bias=-.0004;sun.shadow.normalBias=.8;s.add(sun);
  const std=(c,o={})=>new X.MeshStandardMaterial({color:c,roughness:.55,metalness:.15,...o});
+ // Floor, walls and tracks are matt and cover most of the picture, so they get a material without highlights, which is much cheaper per pixel.
+ // The large flat parts glow faintly to make up for the light the highlights gave them.
+ const matt=(c,o={})=>new X.MeshLambertMaterial({color:c,...o}),lit={emissive:new X.Color(.022,.021,.0195)};
  const mesh=(p,g,m,x=0,y=0,z=0,sh=true)=>{const k=new X.Mesh(g,m);k.position.set(x,y,z);k.castShadow=k.receiveShadow=sh;p.add(k);return k};
- const ground=mesh(s,new X.PlaneGeometry(9000,9000),std('#14182a',{roughness:1}),0,-14,0);ground.rotation.x=-Math.PI/2;ground.castShadow=false;
- mesh(s,new X.BoxGeometry(1040,13,1040),std('#20263d'),0,-7,0);
- const fl=mesh(s,new X.PlaneGeometry(1000,1000),std('#fff',{map:floorTexture(),roughness:.92,metalness:0}));fl.rotation.x=-Math.PI/2;fl.castShadow=false;
- const wm=std('#4a5374'),cap=new X.MeshBasicMaterial({color:'#8f93e6'});for(const[x,z,w,d]of[[0,-506,1024,12],[0,506,1024,12],[-506,0,12,1000],[506,0,12,1000]]){mesh(s,new X.BoxGeometry(w,13,d),wm,x,6.5,z);mesh(s,new X.BoxGeometry(w-(w>d?18:9),.8,d-(d>w?18:9)),cap,x,13.2,z,false)}
+ const ground=mesh(s,new X.PlaneGeometry(9000,9000),matt('#14182a',lit),0,-14,0);ground.rotation.x=-Math.PI/2;ground.castShadow=false;
+ mesh(s,new X.BoxGeometry(1040,13,1040),matt('#20263d',lit),0,-7,0);
+ const fl=mesh(s,new X.PlaneGeometry(1000,1000),matt('#fff',{map:floorTexture(),...lit}));fl.rotation.x=-Math.PI/2;fl.castShadow=false;
+ const wm=matt('#4a5374',lit),cap=new X.MeshBasicMaterial({color:'#8f93e6'});for(const[x,z,w,d]of[[0,-506,1024,12],[0,506,1024,12],[-506,0,12,1000],[506,0,12,1000]]){mesh(s,new X.BoxGeometry(w,13,d),wm,x,6.5,z);mesh(s,new X.BoxGeometry(w-(w>d?18:9),.8,d-(d>w?18:9)),cap,x,13.2,z,false)}
  // Tank, modelled on the Tank Royale logo: rounded turret, stepped gun, crescent radar, tracks around road wheels.
  const flat=g=>g.rotateX(-Math.PI/2);
  const g={hull:ext(poly([[-12.5,3],[12,3],[15,7.5],[15,11.5],[-15,11.5],[-15,7.5]]),16,.6),
@@ -36,8 +39,8 @@ export function createView(canvas,data,cb={}){
   g.dish=new X.LatheGeometry(p,48).rotateZ(-Math.PI/2).scale(1,3.8,8.9).translate(-.72,0,0)}
  const belt=stadium(new X.Shape(),TR-.35,HX);belt.holes.push(stadium(new X.Path(),WR,HX));
  const N=data.bots.length,inst=(geo,mat,n,sh=true)=>{const m=new X.InstancedMesh(geo,mat,n);m.frustumCulled=false;m.castShadow=m.receiveShadow=sh;m.instanceMatrix.setUsage(X.DynamicDrawUsage);s.add(m);return m};
- const wheelG=new X.CylinderGeometry(WR,WR,9.7,32).rotateX(Math.PI/2),hubG=new X.CylinderGeometry(1.3,1.3,9.84,16).rotateX(Math.PI/2),boltG=new X.BoxGeometry(5.8,.9,9.78);
- const I={belt:inst(ext(belt,9.5),std('#fff',{roughness:.9}),N*2),lug:inst(new X.BoxGeometry(4.1,.95,9.7),std('#fff',{roughness:.8}),N*2*LUGS),wheel:inst(wheelG,std('#fff',{metalness:.45,roughness:.4}),N*2*WHEELS.length),hub:inst(hubG,std('#fff',{metalness:.5,roughness:.35}),N*2*WHEELS.length),bolt:inst(boltG,std('#fff'),N*2*WHEELS.length)};
+ const wheelG=new X.CylinderGeometry(WR,WR,9.7,24).rotateX(Math.PI/2),hubG=new X.CylinderGeometry(1.3,1.3,9.84,12).rotateX(Math.PI/2),boltG=new X.BoxGeometry(5.8,.9,9.78);
+ const I={belt:inst(ext(belt,9.5),matt('#fff'),N*2),lug:inst(new X.BoxGeometry(4.1,.95,9.7),matt('#fff'),N*2*LUGS),wheel:inst(wheelG,std('#fff',{metalness:.45,roughness:.4}),N*2*WHEELS.length),hub:inst(hubG,std('#fff',{metalness:.5,roughness:.35}),N*2*WHEELS.length),bolt:inst(boltG,matt('#fff'),N*2*WHEELS.length)};
  // The radar beam is a cone from the dish, wide as the angle the radar swept this turn and 1200 units long. Seen from above it
  // covers exactly the scanned sector. It is strongest where the dish points now and fades behind it, outwards, at the floor and at the walls.
  const coneG=new X.BufferGeometry();{const n=64,a=[],ix=[];for(let i=0;i<=n;i++){const f=i/n*2*Math.PI;a.push(f,0,0,f,1,0);if(i<n)ix.push(2*i,2*i+1,2*i+3)}coneG.setAttribute('position',new X.Float32BufferAttribute(a,3));coneG.setIndex(ix)}
