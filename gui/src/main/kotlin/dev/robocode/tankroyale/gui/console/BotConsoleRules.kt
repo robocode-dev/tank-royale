@@ -17,9 +17,18 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import java.util.Locale
+import kotlin.math.floor
 
-/** One event as a bot sees it: its name seen from that bot, and its fields in the order they are shown. */
-data class BotConsoleEvent(val turnNumber: Int, val name: String, val fields: List<BotConsoleField>)
+/**
+ * One event as a bot sees it: its name seen from that bot, its most important values on one line, and its fields in the
+ * order they are shown.
+ */
+data class BotConsoleEvent(val turnNumber: Int, val name: String, val summary: String, val fields: List<BotConsoleField>) {
+
+    /** The turn number, which every event has, and the [fields]. */
+    val allFields get() = listOf(BotConsoleField("turnNumber", turnNumber.toString())) + fields
+}
 
 /** A field of an event. It holds either a text, where `null` means that the value is not set, or fields of its own. */
 data class BotConsoleField(val name: String, val text: String? = null, val fields: List<BotConsoleField>? = null)
@@ -32,6 +41,7 @@ object BotConsoleRules {
 
     private const val FILE = "/bot-console.json"
     private const val TICK_EVENT = "TickEvent"
+    private val PLACEHOLDER = Regex("\\{([^}]+)}")
 
     // Writes every field, also those that hold their default value.
     private val messageJson = Json(MessageConstants.json) { encodeDefaults = true }
@@ -46,6 +56,7 @@ object BotConsoleRules {
     )
 
     /**
+     * @param summary the parts of the line about the event, each with the path of a field in braces.
      * @param concerns the paths of the fields that name the bots the event concerns, or `null` when it concerns every bot.
      * @param name another name for the event, by the field that holds the id of the bot itself.
      */
@@ -54,6 +65,7 @@ object BotConsoleRules {
         val concerns: List<String>? = null,
         val name: Map<String, String> = emptyMap(),
         val fields: List<String>,
+        val summary: List<String>,
     )
 
     /** @param ownBulletsIn the lists of which only the bot's own bullets are shown, with the name of each entry. */
@@ -130,7 +142,30 @@ object BotConsoleRules {
             if (rule.concerns != null && rule.concerns.none { path -> valueAt(values, path).text() == ownId }) return null
 
             val name = rule.name.entries.firstOrNull { (field, _) -> values[field].text() == ownId }?.value ?: type
-            return BotConsoleEvent(turnNumber, name, fields(values, rule.fields))
+            val fields = fields(values, rule.fields)
+            return BotConsoleEvent(turnNumber, name, summary(rule.summary, fields), fields)
+        }
+
+        /** The parts whose field is shown and set. */
+        private fun summary(parts: List<String>, shownFields: List<BotConsoleField>): String =
+            parts.mapNotNull { part ->
+                val placeholder = PLACEHOLDER.find(part) ?: return@mapNotNull part
+                summaryValue(placeholder.groupValues[1], shownFields)?.let { part.replaceRange(placeholder.range, it) }
+            }.joinToString(" · ")
+
+        private fun summaryValue(path: String, shownFields: List<BotConsoleField>): String? {
+            val (parents, name) = path.split('.').let { it.dropLast(1) to it.last() }
+            val siblings = parents.fold(shownFields) { fields, parent ->
+                fields.firstOrNull { it.name == parent }?.fields ?: return null
+            }
+            val field = siblings.firstOrNull { it.name == name } ?: return null
+            return field.fields?.size?.toString() ?: field.text?.let(::shorten)
+        }
+
+        /** Cuts decimals to one, and to none when the number is whole. */
+        private fun shorten(text: String): String {
+            val number = text.takeIf { '.' in it }?.toDoubleOrNull() ?: return text
+            return if (number == floor(number)) "%.0f".format(Locale.ROOT, number) else "%.1f".format(Locale.ROOT, number)
         }
 
         private fun valueAt(values: JsonObject, path: String): JsonElement? =

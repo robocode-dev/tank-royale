@@ -1,40 +1,17 @@
 package dev.robocode.tankroyale.gui.ui.console
 
-import dev.robocode.tankroyale.common.event.Event
 import dev.robocode.tankroyale.gui.ansi.AnsiEditorPane
 import dev.robocode.tankroyale.gui.ansi.AnsiTextBuilder
 import dev.robocode.tankroyale.gui.settings.ConfigSettings
-import dev.robocode.tankroyale.gui.ui.extensions.JComponentExt.addButton
-import dev.robocode.tankroyale.gui.ui.extensions.JComponentExt.addOkButton
-import dev.robocode.tankroyale.gui.util.Clipboard
-import java.awt.BorderLayout
 import java.util.concurrent.ConcurrentLinkedQueue
-import javax.swing.*
+import javax.swing.SwingUtilities
 import javax.swing.Timer
 
-open class ConsolePanel : JPanel() {
+/** A console that shows ANSI text. */
+open class ConsolePanel private constructor(internal val ansiEditorPane: AnsiEditorPane) :
+    BaseConsolePanel(ansiEditorPane) {
 
-    internal val ansiEditorPane = AnsiEditorPane()
-    private val scrollPane = JScrollPane(ansiEditorPane).apply {
-        border = null
-    }
-
-    private val onOk = Event<JButton>().apply {
-        this.on(this@ConsolePanel) {
-            val parentFrame = SwingUtilities.getAncestorOfClass(JFrame::class.java, ansiEditorPane) as JFrame
-            parentFrame.dispose()
-        }
-    }
-    private val onClear = Event<JButton>().apply {
-        this.on(this@ConsolePanel) { clear() }
-    }
-    private val onCopyToClipboard = Event<JButton>().apply {
-        this.on(this@ConsolePanel) { copyToClipboard() }
-    }
-
-    protected val okButton = JPanel().addOkButton(onOk)
-    private val clearButton = JPanel().addButton("clear", onClear)
-    private val copyToClipboardButton = JPanel().addButton("copy_to_clipboard", onCopyToClipboard)
+    constructor() : this(AnsiEditorPane())
 
     private val logQueue = ConcurrentLinkedQueue<String>()
 
@@ -45,22 +22,7 @@ open class ConsolePanel : JPanel() {
         start()
     }
 
-    protected open val buttonPanel
-        get() = JPanel().apply {
-            add(okButton)
-            add(clearButton)
-            add(copyToClipboardButton)
-        }
-
-    init {
-        layout = BorderLayout()
-        apply {
-            add(scrollPane)
-            add(buttonPanel, BorderLayout.SOUTH)
-        }
-    }
-
-    fun clear() {
+    override fun clear() {
         logQueue.clear()
         ansiEditorPane.text = ""
     }
@@ -118,18 +80,11 @@ open class ConsolePanel : JPanel() {
         flushLogQueue()
     }
 
-    fun scrollToBottom() {
-        scrollPane.verticalScrollBar.apply { value = maximum }
-    }
-
-    private fun copyToClipboard() {
+    override fun textToCopy(): String {
         // trick to get the text only without HTML tags
         ansiEditorPane.select(0, ansiEditorPane.text.length)
 
         // Replace no-break spaces with ordinary spaces
-        val text = ansiEditorPane.selectedText.replace("\u00a0", " ")
-
-        // copy the text to the clipboard
-        Clipboard.set(text)
+        return ansiEditorPane.selectedText.replace("\u00a0", " ")
     }
 }

@@ -59,7 +59,8 @@ Feature: gui-bot-console — Define behavior and quality requirements for GUI pa
   # The bot events console SHALL dump all events relevant to the specific bot being monitored, including all their relevant
   # fields.
 
-  @GBC-006
+  # GBC-006 retired (CH-143): an event is one line until the player opens it. Replaced by GBC-009, GBC-010 and GBC-012.
+  @GBC-006 @retired
   Scenario: Bot involved in multiple events
     When events like hits, scans, or firing occur involving the monitored bot
     Then all such events SHALL be displayed in the console
@@ -70,7 +71,8 @@ Feature: gui-bot-console — Define behavior and quality requirements for GUI pa
   # The bot events console SHALL log relevant fields from the TickEvent itself, specifically including bullet states grouped
   # under a `bulletStates` header.
 
-  @GBC-007
+  # GBC-007 retired (CH-143): an event is one line until the player opens it. Replaced by GBC-010.
+  @GBC-007 @retired
   Scenario: TickEvent contains bullet states
     When a TickEvent is processed
     Then the console SHALL list all bullet states relevant to the monitored bot from that tick
@@ -85,4 +87,38 @@ Feature: gui-bot-console — Define behavior and quality requirements for GUI pa
     When an event contains complex objects like BulletState
     Then the nested fields SHALL be indented relative to the parent event
     And the formatting SHALL follow a standardized pattern for all fields
+
+  # Requirement: One line for each event until it is opened
+  # The bot events console SHALL list all events that concern the monitored bot with one line for each, and SHALL show
+  # all the fields of an event when the player opens it. This replaces GBC-006 and GBC-007.
+
+  @GBC-009
+  Scenario: An event is one line with its most important values
+    Test-type: Integration
+    When a turn has events that concern the monitored bot
+    Then the console SHALL show one line for the turn and for each of those events, with the turn number, the name of the event as the bot sees it and its most important values
+    And its other fields SHALL NOT be shown until the event is opened
+    And events that do not concern the bot SHALL NOT be shown
+
+  @GBC-010
+  Scenario: Opening and closing an event
+    Test-type: Integration
+    When the player clicks on the line of an event, or chooses it and presses the right arrow key
+    Then all the fields of that event SHALL be shown below its line, and the bot's own bullets SHALL be grouped under `bulletStates`
+    And the other events SHALL stay as they are
+    And clicking on the line again, or pressing the left arrow key, SHALL leave the one line
+
+  @GBC-011
+  Scenario: Reading an event while the battle runs
+    Test-type: Integration
+    Given a list of events that is longer than the window
+    When new events arrive
+    Then an opened event SHALL stay open, and what the player is reading SHALL stay in view for as long as the console keeps it
+    And the newest event SHALL be kept in view while the player is at the bottom of the list and has not chosen or opened an event, and again when the player scrolls back to the bottom or presses the End key
+
+  @GBC-012
+  Scenario: Copying the events
+    Test-type: Integration
+    When the player copies the events to the clipboard
+    Then the text SHALL hold every event in the list with all its fields, whether the event is opened or not
 ```

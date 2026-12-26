@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### 🚀 Improvements
+
+- GUI: The Events tab of a bot's console now shows each event on one line with its most important values. Click on the line, or use the arrow keys, to see all its fields. The list no longer jumps to the bottom while you read. **Copy to clipboard** still copies every event with all its fields. The tab now keeps the newest 10,000 events, and the setting for the largest number of characters in a console no longer applies to it.
+
 ### 🐞 Bug Fixes
 
 - Bot API (Java, .NET, Python, TypeScript): An event handler that has called `setInterruptible(true)` now restarts when another event of the same priority occurs, as documented and as in Classic Robocode. The handler almost always ran to its end instead. If your bot makes a handler interruptible, the code after a blocking call in it can now be skipped.

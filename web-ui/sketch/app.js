@@ -49,10 +49,10 @@ function consoles(){const el=$('.cons');if(!el)return;el.hidden=!S.cons.length;
 const tick=n=>({roundNumber:1,turnNumber:n+1,botStates:D.frames[n].b.map(b=>({id:b[0],energy:b[9]})),bulletStates:D.frames[n].u.map(u=>({bulletId:u[0],ownerId:u[1],power:u[4],x:u[2],y:u[3],direction:u[5],color:u[6]})),events:D.raw[n]});
 const memo=new Map(),evs=id=>{let l=memo.get(id);if(!l)memo.set(id,l=D.frames.flatMap((_,n)=>eventsFor(id,tick(n),v=>`${by.get(v).name} ${by.get(v).version}`)));return l};
 const shown=id=>evs(id).filter(e=>S.ev.has(e.group));
-const val=v=>v===null?'not set':String(v),brief=f=>f.map(([k,v])=>Array.isArray(v)?(k==='bulletStates'?`${v.length} ${v.length===1?'bullet':'bullets'} in flight`:`${k} ${brief(v.filter(([n])=>['ownerId','power'].includes(n)))}`):spec.bots.includes(k)?(k==='ownerId'?'from ':'')+v:`${k} ${val(v)}`).join(' · ');
+const val=v=>v===null?'not set':String(v);
 const full=f=>`<dl>${f.map(([k,v])=>`<div><dt>${k}</dt><dd>${Array.isArray(v)?full(v):/^#[0-9a-f]{6}/i.test(v)?swatch(v):esc(val(v))}</dd></div>`).join('')}</dl>`;
 const swatch=c=>c?`<i class="sw" style="background:${c}"></i>${esc(c)}`:'<span class="mu">not set</span>';
-const evRow=(e,i)=>`<details class="ev ${e.group}" data-i="${i}"><summary><span class="t">${e.turn}</span><b>${e.name}</b><span class="mu">${esc(brief(e.fields))}</span></summary>${full(e.fields)}</details>`;
+const evRow=(e,i)=>`<details class="ev ${e.group}" data-i="${i}"><summary><span class="t">${e.turn}</span><b>${e.name}</b><span class="mu">${esc(e.summary)}</span></summary>${full(e.fields)}</details>`;
 const plain=e=>{const w=(f,d)=>f.map(([k,v])=>`${'  '.repeat(d)}${k}: ${Array.isArray(v)?'\n'+w(v,d+1):val(v)+'\n'}`).join('');return`${e.turn} ${e.name}\n${w(e.fields,1)}`};
 const paintText=t=>terminalText(t).map(p=>{const c=v=>typeof v==='number'?`var(--t${v})`:v,st=(p.fg!=null?`color:${c(p.fg)};`:'')+(p.bg!=null?`background:${c(p.bg)};`:'')+(p.bold?'font-weight:700;':'')+(p.italic?'font-style:italic;':'')+(p.underline?'text-decoration:underline;':'');return st?`<span style="${st}">${esc(p.text)}</span>`:esc(p.text)}).join('');
 // What the bot wrote. The sample bots only say that they are connected, so the rest is made up from what happened to them.
