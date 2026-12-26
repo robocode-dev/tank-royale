@@ -1,0 +1,88 @@
+package dev.robocode.tankroyale.gui.web
+
+import dev.robocode.tankroyale.common.util.UserDataDirectory
+import dev.robocode.tankroyale.gui.audio.SoundActions
+import dev.robocode.tankroyale.gui.client.Client
+import dev.robocode.tankroyale.gui.player.ReplayBattlePlayer
+import dev.robocode.tankroyale.gui.ui.arena.ArenaPanel
+import dev.robocode.tankroyale.gui.ui.arena.BattleInBrowserPanel
+import dev.robocode.tankroyale.gui.ui.arena.BattlePanel
+import dev.robocode.tankroyale.gui.ui.menu.MenuEventHandlers
+import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers
+import io.kotest.assertions.nondeterministic.eventually
+import io.kotest.core.Tag
+import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.shouldBe
+import java.io.File
+import java.nio.file.Files
+import javax.swing.JButton
+import javax.swing.JMenuItem
+import kotlin.time.Duration.Companion.seconds
+
+/** The build gives the tests a user data folder of their own, so the player's settings are not touched. */
+class WebClientTest : FunSpec({
+
+    beforeSpec {
+        File(UserDataDirectory.get().apply { mkdirs() }, "server.properties")
+            .writeText("local-port=7999\nserver-secrets-enabled=true\ncontroller-secrets=from-the-settings\n")
+        MenuEventHandlers
+        BattlePanel
+    }
+
+    suspend fun battleIsShownIn(browser: Boolean) = eventually(5.seconds) {
+        BattleInBrowserPanel.isVisible shouldBe browser
+        ArenaPanel.isVisible shouldBe !browser
+        SoundActions.isHeard shouldBe !browser
+    }
+
+    test("WEB-001: Positive: the command in the menu opens a page that gets the server from the settings")
+        .config(tags = setOf(Tag("WEB-001"))) {
+            val opened = mutableListOf<String>()
+            val browse = WebClient.browse
+            WebClient.browse = opened::add
+            try {
+                MenuEventTriggers.onOpenInBrowser(JMenuItem())
+            } finally {
+                WebClient.browse = browse
+            }
+            TestPage(opened.single()).use {
+                it.server shouldBe mapOf("url" to "ws://localhost:7999", "secret" to "from-the-settings")
+            }
+        }
+
+    test("WEB-005: Positive: the battle view and its sounds are off until the page is closed")
+        .config(tags = setOf(Tag("WEB-005"))) {
+            battleIsShownIn(browser = false)
+            TestPage(WebClient.pageUrl()).use {
+                battleIsShownIn(browser = false) // the page is not ready yet
+                it.show()
+                battleIsShownIn(browser = true)
+            }
+            battleIsShownIn(browser = false)
+        }
+
+    test("WEB-007: Positive: the button shows the battle in the Swing client and lets the page rest")
+        .config(tags = setOf(Tag("WEB-007"))) {
+            TestPage(WebClient.pageUrl()).use {
+                it.show()
+                battleIsShownIn(browser = true)
+                BattleInBrowserPanel.components.filterIsInstance<JButton>().single().doClick()
+                it.nextType() shouldBe "rest"
+                battleIsShownIn(browser = false)
+            }
+        }
+
+    test("WEB-005: Negative: a recorded battle is shown in the Swing client even when a page is open")
+        .config(tags = setOf(Tag("WEB-005"))) {
+            val recording = Files.createTempFile("recording", ".battle").toFile()
+            recording.writeText("""{"type":"RoundStartedEvent","roundNumber":1}""")
+            TestPage(WebClient.pageUrl()).use {
+                it.show()
+                battleIsShownIn(browser = true)
+                Client.setPlayer(ReplayBattlePlayer(recording))
+                battleIsShownIn(browser = false)
+            }
+            Client.stopGame()
+            recording.delete()
+        }
+})

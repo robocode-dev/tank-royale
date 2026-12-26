@@ -16,6 +16,7 @@ import dev.robocode.tankroyale.gui.client.ClientEvents.onStdOutputUpdated
 import dev.robocode.tankroyale.gui.client.ClientEvents.onTickEvent
 import dev.robocode.tankroyale.gui.player.BattlePlayer
 import dev.robocode.tankroyale.gui.player.LiveBattlePlayer
+import dev.robocode.tankroyale.gui.player.ReplayBattlePlayer
 import dev.robocode.tankroyale.gui.ui.tps.TpsEvents
 
 /**
@@ -73,6 +74,8 @@ object Client {
 
     fun isLivePlayerConnected(): Boolean =
         currentPlayer == liveBattlePlayer && liveBattlePlayer.isCorrectlyConnected()
+
+    fun isReplaying(): Boolean = currentPlayer is ReplayBattlePlayer
 
     fun close() {
         liveBattlePlayer.close()

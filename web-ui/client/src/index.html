@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tank Royale</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><svg viewBox="-19 -19 45 38" aria-hidden="true"></svg>Tank Royale</div>
+    <select id="theme" data-label="theme">
+      <option value="system" data-text="themeSystem"></option>
+      <option value="dark" data-text="themeDark"></option>
+      <option value="light" data-text="themeLight"></option>
+    </select>
+  </header>
+  <main>
+    <aside class="standing" id="standing">
+      <div class="heading"><h2 data-text="standing"></h2><span class="muted" id="left"></span></div>
+      <ol id="bots"></ol>
+    </aside>
+    <div class="view">
+      <canvas id="canvas" tabindex="0" role="img" data-label="battle"></canvas>
+      <div id="labels" aria-hidden="true"></div>
+      <div class="indicator" id="indicator" hidden>
+        <span class="mode" data-text="live"></span><span class="round" id="round"></span><span class="turn" id="turn"></span>
+      </div>
+      <div class="cameras" role="group" data-label="view">
+        <button data-camera="top" data-text="top" aria-pressed="true"></button>
+        <button data-camera="side" data-text="side" aria-pressed="false"></button>
+        <button data-camera="follow" data-text="follow" aria-pressed="false"></button>
+      </div>
+      <details class="options">
+        <summary data-text="show"></summary>
+        <label><input type="checkbox" id="names" checked><span data-text="names"></span></label>
+        <label><input type="checkbox" id="radar" checked><span data-text="radar"></span></label>
+        <label><input type="checkbox" id="shadows" checked><span data-text="shadows"></span></label>
+      </details>
+      <div class="notice" id="notice" role="status" hidden></div>
+      <div class="cover" id="cover" hidden>
+        <section class="box" role="status">
+          <h1 id="cover-title"></h1>
+          <p id="cover-help"></p>
+          <div id="cover-results"></div>
+          <button class="primary" id="cover-button"></button>
+        </section>
+      </div>
+    </div>
+    <footer>
+      <button id="toggle-standing" data-text="standing" aria-pressed="true"></button>
+      <span class="muted" id="paused" data-text="paused" hidden></span>
+      <span class="muted" id="sound-help" data-text="soundHelp" hidden></span>
+      <label class="sound"><input type="checkbox" id="sound" checked><span data-text="sound"></span></label>
+      <input type="range" id="volume" min="0" max="100" value="70" data-label="volume">
+    </footer>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

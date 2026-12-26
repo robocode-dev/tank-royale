@@ -6,6 +6,7 @@ import javax.swing.JMenuItem
 object MenuEventTriggers {
     val onStartBattle = MenuEvent()
     val onReplayFromFile = MenuEvent()
+    val onOpenInBrowser = MenuEvent()
     val onSetupRules = MenuEvent()
     val onRumbleReport = MenuEvent()
     val onRumbleSuggest = MenuEvent()

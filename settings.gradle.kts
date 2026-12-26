@@ -47,6 +47,9 @@ include("sample-bots:csharp")
 include("sample-bots:python")
 include("sample-bots:typescript")
 
+// Web client
+include("web-ui:client")
+
 // Docs
 include("web")
 

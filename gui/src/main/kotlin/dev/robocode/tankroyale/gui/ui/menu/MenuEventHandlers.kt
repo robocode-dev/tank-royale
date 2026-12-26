@@ -30,6 +30,7 @@ import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 import dev.robocode.tankroyale.gui.util.MessageDialog
 import dev.robocode.tankroyale.gui.util.isRemoteEndpoint
+import dev.robocode.tankroyale.gui.web.WebClient
 
 object MenuEventHandlers {
 
@@ -75,6 +76,9 @@ object MenuEventHandlers {
             }
             onReplayFromFile.on(this) {
                 startReplayFromFile()
+            }
+            onOpenInBrowser.on(this) {
+                WebClient.open()
             }
             onShowServerLog.on(this) {
                 ServerLogFrame.isVisible = true

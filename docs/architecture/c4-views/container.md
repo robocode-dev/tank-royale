@@ -30,6 +30,7 @@ The **Tank Royale Container View** illustrates the complete container architectu
 |-----------|------|----------|-------------|
 | **Server** | CLI Application | JAR (Maven Central) | Battle orchestration and physics engine |
 | **GUI** | Desktop Application | JAR (Maven Central) | Visualization, control, and configuration |
+| **Web client** | Web page | Packed in the GUI JAR | Live battles in 3D in the browser |
 | **Booter** | CLI Application | JAR (Maven Central) | Bot process launcher and manager |
 | **Recorder** | CLI Application | JAR (Maven Central) | Game event recorder for playback |
 | **Runner** | Library | JAR (Maven Central) | Headless battle orchestration API |
@@ -50,6 +51,7 @@ graph TD
     APIs["📚 Bot APIs<br/>Java / Python / .NET / TypeScript<br/>Libraries for bot development"]
     Server["⚙️ Server<br/>Runs battles in real-time<br/>Manages game state"]
     GUI["🖥️ GUI<br/>Visualizes battles<br/>Control & Configuration"]
+    Web["🌐 Web client<br/>Live battles in 3D<br/>In the browser"]
     Runner["🏃 Runner<br/>Headless battle orchestration<br/>Programmatic API"]
     Booter["🚀 Booter<br/>Launches bots<br/>Process Manager"]
     Recorder["🎥 Recorder<br/>Records games<br/>ND-JSON Writer"]
@@ -58,6 +60,8 @@ graph TD
     BotDev -->|Uses| APIs
     APIs -->|WebSocket<br/>Bot intents & state| Server
     Server -->|WebSocket<br/>Control commands| GUI
+    Server -->|WebSocket<br/>Game events| Web
+    GUI -->|HTTP on this computer<br/>Files & server address| Web
     Server -->|WebSocket<br/>Observer + Controller| Runner
     Server -->|WebSocket<br/>Bot handshake| Booter
     Server -->|WebSocket<br/>Game events| Recorder
@@ -72,6 +76,7 @@ graph TD
     style APIs fill:#438dd5,color:#000
     style Server fill:#438dd5,color:#000
     style GUI fill:#438dd5,color:#000
+    style Web fill:#438dd5,color:#000
     style Runner fill:#438dd5,color:#000
     style Booter fill:#438dd5,color:#000
     style Recorder fill:#438dd5,color:#000
@@ -98,6 +103,14 @@ graph TD
 - **Communication:** WebSocket client to Server
 - **Embedded Components:** Can embed Server, Booter, Recorder for convenience
 - **Details:** [GUI Components (L3)](./gui-components.md)
+
+### Web client 🌐
+
+- **Technology:** TypeScript + Three.js
+- **Artifact:** Static files packed in `robocode-tank-royale-gui.jar`
+- **Responsibility:** Shows a live battle in 3D in the player's browser
+- **Communication:** WebSocket observer connection to Server. The GUI serves the files over HTTP on `127.0.0.1` and gives the page the server's address and secret
+- **Details:** [Web client design](../../capabilities/CAP-027-web-client/design.md)
 
 ### Booter 🚀
 

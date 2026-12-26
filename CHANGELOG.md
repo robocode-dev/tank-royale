@@ -1,5 +1,10 @@
 ## [Unreleased]
 
+### ✨ Features
+
+- GUI:
+  - **Open in Browser** in the Battle menu shows the live battle in 3D in your web browser, from above, from the side or from behind a bot. The GUI does not draw the battle or play its sounds in the meantime, and takes over again when you close the page or click **Show the battle here**. Recorded battles, consoles and debug graphics are still shown only in the GUI.
+
 ### 🚀 Improvements
 
 - GUI:

@@ -1,0 +1,225 @@
+@font-face {
+  font-family: Saira;
+  src: url(@fontsource-variable/saira/files/saira-latin-wght-normal.woff2);
+  font-weight: 100 900;
+}
+
+@font-face {
+  font-family: SairaCondensed;
+  src: url(@fontsource/saira-condensed/files/saira-condensed-latin-600-normal.woff2);
+  font-weight: 600;
+}
+
+/* The colors of the dark and the light theme in the Swing client, from RobocodeThemeColors and StatusColors.
+   The battle itself is dark in both, as in the Swing client. */
+:root,
+.view {
+  color-scheme: dark;
+  --background: #1b1b1f;
+  --field: #161618;
+  --panel: #202127;
+  --raised: #2c2e34;
+  --hover: #3c3f44;
+  --line: #3c3f44;
+  --text: #dfdfd6;
+  --muted: #a3a49e;
+  --accent: #00cc00;
+  --primary: #00cc00;
+  --primary-hover: #2fe02f;
+  --primary-text: #10240f;
+  --chosen: #008800;
+}
+
+:root[data-theme=light] {
+  color-scheme: light;
+  --background: #fff;
+  --field: #fff;
+  --panel: #f6f6f7;
+  --raised: #ebebee;
+  --hover: #dcdce1;
+  --line: #c2c2c4;
+  --text: #3c3c43;
+  --muted: #66666d;
+  --accent: #009900;
+  --primary: #008a00;
+  --primary-hover: #007600;
+  --primary-text: #fff;
+  --chosen: #008a00;
+}
+
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+
+body {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  overflow: hidden;
+  background: var(--background);
+  color: var(--text);
+  font: 15px/1.45 Saira, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+h1, h2, .brand { font-family: SairaCondensed, Saira, sans-serif; font-weight: 600; line-height: 1.1; }
+h1 { font-size: 28px; }
+h2 { font-size: 21px; }
+p { max-width: 60ch; }
+.muted { color: var(--muted); }
+
+button, select, input { font: inherit; color: inherit; }
+
+button {
+  min-height: 36px;
+  padding: 7px 13px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--raised);
+  cursor: pointer;
+}
+
+button:hover { background: var(--hover); }
+button[aria-pressed=true] { border-color: var(--chosen); background: var(--chosen); color: #fff; }
+.primary { justify-self: start; border-color: var(--primary); background: var(--primary); color: var(--primary-text); font-weight: 650; }
+.primary:hover { background: var(--primary-hover); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+select {
+  min-height: 36px;
+  padding: 7px 11px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--field);
+}
+
+input { accent-color: var(--accent); }
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 54px;
+  padding: 0 14px 0 18px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.brand { display: flex; align-items: center; gap: 10px; font-size: 19px; white-space: nowrap; }
+.brand svg { width: 30px; height: 26px; }
+
+main { display: grid; grid-template: minmax(0, 1fr) auto / auto minmax(0, 1fr); }
+
+.standing { width: 270px; padding: 12px 8px; overflow: auto; border-right: 1px solid var(--line); background: var(--panel); }
+.heading { display: flex; align-items: baseline; justify-content: space-between; padding: 2px 8px 9px; }
+.standing ol { padding: 0; list-style: none; }
+
+.bot {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 9px;
+  width: 100%;
+  min-height: 40px;
+  padding: 5px 8px;
+  border-color: transparent;
+  background: none;
+  text-align: left;
+}
+
+.bot svg { grid-row: span 2; width: 29px; height: 25px; }
+.bot b { overflow: hidden; font-weight: 550; text-overflow: ellipsis; white-space: nowrap; }
+.bot .bar { grid-column: 2 / 4; height: 3px; border-radius: 2px; background: var(--hover); }
+.bot .bar i { display: block; height: 100%; border-radius: 2px; background: var(--accent); }
+.bot[aria-pressed=true] { border-color: var(--accent); background: var(--hover); color: var(--text); }
+.bot.destroyed { opacity: .45; }
+
+.view { position: relative; grid-column: 2; min-width: 0; min-height: 0; overflow: hidden; background: var(--background); color: var(--text); }
+.view canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; outline-offset: -3px; touch-action: none; }
+
+.label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: #fff;
+  font: 600 13px/1.1 SairaCondensed, sans-serif;
+  text-align: center;
+  text-shadow: 0 1px 3px #000, 0 0 5px #000;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.label i { display: block; width: 38px; height: 3px; margin: 3px auto 0; overflow: hidden; border-radius: 2px; background: #0009; }
+.label i::after { content: ""; display: block; width: var(--energy); height: 100%; background: var(--state); }
+.label.selected { color: #5cf05c; }
+
+/* The battle indicator that Jan Durovec designed for the Swing client. */
+.indicator {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  display: flex;
+  height: 27px;
+  border-radius: 5px;
+  box-shadow: 2px 2px 0 #0005;
+  color: #fff;
+  font: 13px/27px system-ui, "Segoe UI", sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.indicator span { padding: 0 9px; }
+.indicator .mode { position: relative; z-index: 1; border-radius: 5px; background: #0078d7; font-size: 14.5px; font-weight: 700; }
+.indicator .round { margin-left: -5px; padding-left: 14px; background: #3c3c3ccc; }
+.indicator .turn { border-radius: 0 5px 5px 0; background: #505050cc; }
+
+.cameras { position: absolute; top: 12px; right: 12px; display: inline-flex; gap: 3px; padding: 3px; border-radius: 9px; background: #202127e6; }
+.cameras button { min-height: 32px; padding: 4px 13px; border-color: transparent; white-space: nowrap; }
+.cameras button[aria-pressed=false] { background: none; }
+
+.options { position: absolute; top: 62px; right: 12px; padding: 9px 13px; border-radius: 9px; background: #202127e6; }
+.options summary { cursor: pointer; text-align: right; }
+.options[open] summary { margin-bottom: 6px; }
+.options label { display: flex; align-items: center; gap: 9px; }
+
+.notice {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  max-width: calc(100% - 28px);
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #202127f2;
+  transform: translateX(-50%);
+}
+
+.cover { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; padding: 20px; overflow: auto; background: #0f0f12a8; }
+.box { display: grid; gap: 15px; max-width: 560px; padding: 22px 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.box #cover-results { max-height: 44vh; overflow: auto; }
+.box #cover-results:empty, .box p:empty { display: none; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 5px 12px 5px 0; border-bottom: 1px solid var(--line); text-align: left; }
+th { color: var(--muted); font-weight: 500; }
+.number { padding-right: 0; text-align: right; }
+
+footer {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px 14px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.sound { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+
+@media (max-width: 760px) {
+  main { grid-template: minmax(0, 1fr) minmax(0, 34%) auto / minmax(0, 1fr); }
+  .view { grid-column: 1; grid-row: 1; }
+  .standing { width: auto; border-top: 1px solid var(--line); border-right: 0; }
+  .cameras { top: auto; bottom: 12px; }
+  .cameras button { padding: 4px 9px; }
+  .options { top: 12px; }
+}
