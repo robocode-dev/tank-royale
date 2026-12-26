@@ -16,14 +16,13 @@ import kotlin.time.Duration.Companion.seconds
 
 class WebClientServerTest : FunSpec({
 
-    var address = ServerAddress("ws://localhost:7654", "the-secret")
+    val address = ServerAddress("ws://localhost:7654", "the-secret")
     val changes = CopyOnWriteArrayList<Boolean>()
     lateinit var server: WebClientServer
 
     beforeTest {
-        address = ServerAddress("ws://localhost:7654", "the-secret")
         changes.clear()
-        server = WebClientServer({ address }, changes::add)
+        server = WebClientServer(address) { changes += server.isPageShowing }
     }
     afterTest { server.close() }
 
@@ -42,14 +41,13 @@ class WebClientServerTest : FunSpec({
         }
         test("WEB-001: Positive: a page is told when the Swing client begins to use another server") {
             TestPage(server.pageUrl("en")).use {
-                address = ServerAddress("ws://example.org:7654", "")
-                server.updateServerAddress()
+                server.useServer(ServerAddress("ws://example.org:7654", ""))
                 it.next().toString() shouldBe """{"type":"server","server":{"url":"ws://example.org:7654"}}"""
             }
         }
         test("WEB-001: Negative: a page is not told when the server is the same") {
             TestPage(server.pageUrl("en")).use {
-                server.updateServerAddress()
+                server.useServer(address)
                 it.next(300) shouldBe null
             }
         }
@@ -96,7 +94,7 @@ class WebClientServerTest : FunSpec({
             }
         }
         test("WEB-006: Positive: every key is new, and the secret is not in the address of the page") {
-            WebClientServer({ address }, {}).use { other ->
+            WebClientServer(address) {}.use { other ->
                 val keys = listOf(server, other).map { it.pageUrl("en").substringAfter("#") }
                 keys.toSet().size shouldBe 2
                 keys.all { it.length >= 43 } shouldBe true

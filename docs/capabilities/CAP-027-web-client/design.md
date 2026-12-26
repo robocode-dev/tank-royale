@@ -19,7 +19,7 @@ The Swing client's `WebClientServer` listens on `127.0.0.1` on a free port. It h
 | Request | Use |
 |---|---|
 | `GET /session` | Stays open for as long as the page is there. The first line gives the page a number and the server's address and secret. Later lines tell of another server or that the page must rest. An empty line each second makes a closed page show itself as a failed write. |
-| `POST /show?page=N` | The page is connected and able to draw, so it takes over the battle. |
+| `POST /show?page=N` | The page has received a turn and is able to draw it, so it takes over the battle. |
 
 Both need a random key that is made when the program starts. The key is after the `#` in the address the browser is opened with, a part browsers do not send to servers, and the page removes it from the address bar at once. It keeps the key for its own tab, so it can be loaded again. A request also has to name `127.0.0.1` and the port as its host. Otherwise a foreign web page could point its own name at this computer and be treated as the same site.
 
@@ -27,7 +27,9 @@ A program that runs as the same user on the same computer can read the key and t
 
 ## One place at a time
 
-The Swing client keeps showing the battle until the page asks for it. A page that cannot show 3D or reach the server therefore never leaves the player without a battle. A page that has to rest closes both its connections and draws nothing. It connects again when the player asks for the battle there. A browser allows six open requests to one address, so at most two pages hold one: the page that shows the battle and the newest one.
+The Swing client keeps showing the battle until the page asks for it. A page asks when it has received the first turn. A page that cannot show 3D, cannot reach the server or is opened while the battle is paused therefore never leaves the player without a battle. A page that has to rest closes both its connections and draws nothing. It connects again when the player asks for the battle there. A browser allows six open requests to one address, so at most two pages hold one: the page that shows the battle and the newest one.
+
+The address and secret are read from the settings on the Swing event thread and handed to the web server. Even a read reloads the settings from their file, so a read on another thread can undo a change that is only half saved.
 
 In the Swing client the hidden arena is a card behind the message, so it is not painted. It still receives the turns, so it is up to date when it comes back. In one trial with nine bots at 30 turns a second, the Swing client used about 40 % of one processor core with the arena shown and 2 % while the browser showed the battle.
 
@@ -37,7 +39,7 @@ In the Swing client the hidden arena is a card behind the message, so it is not 
 
 The server is counted as connected at its first message after the greeting, because it closes the connection there if it refuses the secret.
 
-Turns arrive unevenly, and often several at a time. `Playhead` shows a moment a little behind the newest turn and moves at the measured speed of the turns, so that the view can glide between two of them. Sounds are played when the shown moment passes the turn they belong to.
+Turns arrive unevenly, and often several at a time. `Playhead` shows a moment a little behind the newest turn and moves at the measured speed of the turns, so that the view can glide between two of them. Sounds are played when the shown moment passes the turn they belong to. The first turn of a new round can arrive before the last turn of the old one has been shown, so the page holds the new round back until then. Otherwise the shot that decided the round would be neither seen nor heard.
 
 Shadows cost the most to draw. The page turns them off and says so when more than one picture in twenty takes too long over three seconds. The player's own choice is never overruled.
 

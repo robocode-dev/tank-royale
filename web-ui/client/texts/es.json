@@ -27,7 +27,7 @@
   "refused": "El servidor no dejó entrar a la página",
   "refusedHelp": "El secreto del servidor no es correcto. Compruébalo en las opciones del servidor de Tank Royale y abre la página de nuevo.",
   "noBattle": "No hay ninguna batalla en curso",
-  "noBattleHelp": "Inicia una batalla en Tank Royale. Se mostrará aquí cuando empiece.",
+  "noBattleHelp": "Inicia una batalla en Tank Royale. Se mostrará aquí cuando empiece. Una batalla en pausa se mostrará cuando continúe.",
   "aborted": "La batalla se detuvo",
   "elsewhere": "La batalla se muestra en otro lugar",
   "elsewhereHelp": "Se muestra en la ventana de Tank Royale o en otra página.",

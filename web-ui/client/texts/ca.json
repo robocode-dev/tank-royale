@@ -27,7 +27,7 @@
   "refused": "El servidor no ha deixat entrar la pàgina",
   "refusedHelp": "El secret del servidor no és correcte. Comprova'l a les opcions del servidor de Tank Royale i torna a obrir la pàgina.",
   "noBattle": "No hi ha cap batalla en curs",
-  "noBattleHelp": "Inicia una batalla a Tank Royale. Es mostrarà aquí quan comenci.",
+  "noBattleHelp": "Inicia una batalla a Tank Royale. Es mostrarà aquí quan comenci. Una batalla en pausa es mostrarà quan continuï.",
   "aborted": "La batalla s'ha aturat",
   "elsewhere": "La batalla es mostra en un altre lloc",
   "elsewhereHelp": "Es mostra a la finestra de Tank Royale o en una altra pàgina.",

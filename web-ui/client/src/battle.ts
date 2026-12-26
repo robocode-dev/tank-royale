@@ -133,9 +133,12 @@ export class Battle {
     this.roundKey++;
   }
 
+  isNewRound(tick: TickEvent) {
+    return tick.roundNumber !== this.round || tick.turnNumber <= (this.latest?.number ?? 0);
+  }
+
   private addTurn(tick: TickEvent) {
-    const isNewRound = tick.roundNumber !== this.round || tick.turnNumber <= (this.latest?.number ?? 0);
-    if (isNewRound) this.startRound(tick.roundNumber);
+    if (this.isNewRound(tick)) this.startRound(tick.roundNumber);
     this.phase = 'running';
 
     const before = this.latest;

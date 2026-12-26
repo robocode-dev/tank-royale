@@ -4,6 +4,7 @@ import dev.robocode.tankroyale.common.util.UserDataDirectory
 import dev.robocode.tankroyale.gui.audio.SoundActions
 import dev.robocode.tankroyale.gui.client.Client
 import dev.robocode.tankroyale.gui.player.ReplayBattlePlayer
+import dev.robocode.tankroyale.gui.settings.ServerSettings
 import dev.robocode.tankroyale.gui.ui.arena.ArenaPanel
 import dev.robocode.tankroyale.gui.ui.arena.BattleInBrowserPanel
 import dev.robocode.tankroyale.gui.ui.arena.BattlePanel
@@ -13,6 +14,7 @@ import io.kotest.assertions.nondeterministic.eventually
 import io.kotest.core.Tag
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import java.awt.EventQueue
 import java.io.File
 import java.nio.file.Files
 import javax.swing.JButton
@@ -47,6 +49,31 @@ class WebClientTest : FunSpec({
             }
             TestPage(opened.single()).use {
                 it.server shouldBe mapOf("url" to "ws://localhost:7999", "secret" to "from-the-settings")
+            }
+        }
+
+    test("WEB-001: Positive: a server chosen in the settings reaches the page, and nothing in the settings is lost")
+        .config(tags = setOf(Tag("WEB-001"))) {
+            TestPage(WebClient.pageUrl()).use { page ->
+                try {
+                    EventQueue.invokeAndWait {
+                        repeat(100) { ServerSettings.addRemoteServer("ws://server-$it:7654", "controller-$it", "bot-$it") }
+                        ServerSettings.useRemoteServerUrl = "ws://server-7:7654"
+                        ServerSettings.useRemoteServer = true
+                    }
+                    page.next().toString() shouldBe
+                        """{"type":"server","server":{"url":"ws://server-7:7654","secret":"controller-7"}}"""
+                    val saved = mutableListOf<Pair<String, String>>()
+                    EventQueue.invokeAndWait {
+                        repeat(100) {
+                            val server = ServerSettings.getRemoteServerData("ws://server-$it:7654")
+                            saved += server.controllerSecret to server.botSecret
+                        }
+                    }
+                    saved shouldBe List(100) { "controller-$it" to "bot-$it" }
+                } finally {
+                    EventQueue.invokeAndWait { ServerSettings.useRemoteServer = false }
+                }
             }
         }
 

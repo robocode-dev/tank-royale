@@ -13,4 +13,4 @@ Let a player watch a live battle in 3D in the browser. The player opens the page
 
 The battle is shown in one place at a time. While the browser shows it, the Swing client neither draws it nor plays its sounds, and the player can take it back with one click. Everything else in the Swing client works as before.
 
-The web client cannot yet show recorded battles, a bot's console or debug graphics, and it cannot control a battle. The [plan](../../plans/P-009-web-client-and-command-line.md) says what comes next.
+The web client cannot yet show recorded battles, a bot's console or debug graphics, and it cannot control a battle. The [plan](../../plans/P-009-web-first-battles.md) says what comes next.

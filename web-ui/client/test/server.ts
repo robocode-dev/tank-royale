@@ -43,6 +43,10 @@ export class TestServer {
     return self;
   }
 
+  get openConnections() {
+    return this.sockets.filter(socket => socket.readyState === socket.OPEN).length;
+  }
+
   get url() {
     return `ws://localhost:${this.port}`;
   }

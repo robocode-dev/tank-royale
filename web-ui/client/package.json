@@ -15,10 +15,12 @@
     "three": "0.188.0"
   },
   "devDependencies": {
+    "@types/jsdom": "21.1.7",
     "@types/node": "22.19.1",
     "@types/three": "0.188.0",
     "@types/ws": "8.18.2",
     "esbuild": "0.28.2",
+    "jsdom": "26.1.0",
     "playwright-core": "1.66.1",
     "typescript": "5.9.3",
     "vitest": "5.1.2",

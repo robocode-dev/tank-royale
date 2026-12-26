@@ -27,7 +27,7 @@
   "refused": "Serveren lukkede ikke siden ind",
   "refusedHelp": "Hemmeligheden til serveren er forkert. Se efter under Serverindstillinger i Tank Royale, og åbn siden igen.",
   "noBattle": "Der er ingen kamp i gang",
-  "noBattleHelp": "Start en kamp i Tank Royale. Den vises her, når den begynder.",
+  "noBattleHelp": "Start en kamp i Tank Royale. Den vises her, når den begynder. En kamp på pause vises, når den fortsætter.",
   "aborted": "Kampen blev stoppet",
   "elsewhere": "Kampen vises et andet sted",
   "elsewhereHelp": "Den vises i vinduet med Tank Royale eller på en anden side.",

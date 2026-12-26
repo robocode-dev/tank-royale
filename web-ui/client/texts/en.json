@@ -27,7 +27,7 @@
   "refused": "The server did not let the page in",
   "refusedHelp": "The secret for the server is wrong. Check it under Server Options in Tank Royale, and open the page again.",
   "noBattle": "No battle is running",
-  "noBattleHelp": "Start a battle in Tank Royale. It is shown here when it begins.",
+  "noBattleHelp": "Start a battle in Tank Royale. It is shown here when it begins. A paused battle is shown when it goes on.",
   "aborted": "The battle was stopped",
   "elsewhere": "The battle is shown somewhere else",
   "elsewhereHelp": "It is shown in the Tank Royale window or on another page.",

@@ -28,17 +28,16 @@ data class ServerAddress(val url: String, val secret: String)
  * Any web page the player visits can send requests to a server on the same computer. The address and secret of the
  * Tank Royale server are therefore given only to a page that knows the random key in the address it was opened with.
  *
- * @param serverAddress gives the server the Swing client uses now.
- * @param onShowingChanged is told, on any thread, when a page begins and stops showing the battle.
+ * @param address the server the Swing client uses now.
+ * @param onShowingChanged is told, on any thread, that [isPageShowing] has changed.
  */
 class WebClientServer(
-    private val serverAddress: () -> ServerAddress,
-    private val onShowingChanged: (isPageShowing: Boolean) -> Unit,
+    private var address: ServerAddress,
+    private val onShowingChanged: () -> Unit,
 ) : AutoCloseable {
 
     private class Page(val id: Int) {
         val messages = LinkedBlockingQueue<JsonObject>()
-        var address: ServerAddress? = null
     }
 
     private val key = ByteArray(32).also { SecureRandom().nextBytes(it) }
@@ -68,17 +67,18 @@ class WebClientServer(
     /** The address to open in a browser. The key is after the `#`, which a browser never sends to a server. */
     fun pageUrl(language: String) = "http://$host/?lang=$language#$key"
 
+    /** A page shows the battle. */
+    val isPageShowing: Boolean get() = synchronized(lock) { showing != null }
+
     /** Takes the battle back from the page that shows it. */
     fun stopShowing() = change { showing = null }
 
     /** Tells the pages when the Swing client has begun to use another server. */
-    fun updateServerAddress() {
-        val address = serverAddress()
+    fun useServer(newAddress: ServerAddress) {
         synchronized(lock) {
-            pages.values.filter { it.address != address }.forEach {
-                it.address = address
-                it.messages += message("server", address)
-            }
+            if (newAddress == address) return
+            address = newAddress
+            pages.values.forEach { it.messages += message("server", newAddress) }
         }
     }
 
@@ -121,11 +121,9 @@ class WebClientServer(
 
     /** Sends messages to a page, one on each line, until it is closed or has to rest. */
     private fun follow(exchange: HttpExchange) {
-        val address = serverAddress()
         val page = synchronized(lock) {
             pages.values.filter { it != showing }.forEach(::rest)
             Page(nextPageId++).also {
-                it.address = address
                 it.messages += message("hello", address, it.id)
                 pages[it.id] = it
             }
@@ -157,7 +155,7 @@ class WebClientServer(
             if (before != null && before != showing) rest(before)
             Triple(result, before != null, showing != null)
         }
-        if (before != after) onShowingChanged(after)
+        if (before != after) onShowingChanged()
         return result
     }
 

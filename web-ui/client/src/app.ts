@@ -2,6 +2,7 @@ import {Battle, DEFAULT_COLORS} from './battle.js';
 import {Connection, type ConnectionState, type ServerAddress} from './connection.js';
 import {Desktop} from './desktop.js';
 import {Playhead} from './playhead.js';
+import type {ServerMessage} from './protocol.js';
 import {type Camera, View} from './scene/view.js';
 import {Sound} from './sound.js';
 import {Standing} from './standing.js';
@@ -52,6 +53,11 @@ let isDesktopGone = false;
 let hasClosedResults = false;
 let roundShown = -1;
 let turnHeard = 0;
+/** The Swing client has been told that this page shows the battle. */
+let hasTakenOver = false;
+/** Messages that wait until the end of the round before them has been shown. */
+const waiting: ServerMessage[] = [];
+const MAX_WAITING = 30;
 
 const view = createView();
 const standing = new Standing(find('bots'), pick);
@@ -61,8 +67,8 @@ const desktop = new Desktop({
     isDesktopGone = false;
     const isSame = connection && server?.url === address.url && server.secret === address.secret;
     server = address;
+    hasTakenOver = false;
     if (!isSame) connect();
-    else if (connectionState === 'connected' && view) void desktop.show();
   },
   onRest() {
     isResting = true;
@@ -79,31 +85,51 @@ const desktop = new Desktop({
 
 function connect() {
   connection?.close();
+  waiting.length = 0;
   if (!server) return;
   connection = new Connection(server, {
     onState(state) {
       connectionState = state;
-      // The Swing client shows the battle until this page is able to.
-      if (state === 'connected' && view) void desktop.show();
       updateCover();
     },
     onMessage(message) {
-      battle.receive(message);
-      if (message.type === 'TickEventForObserver') {
-        if (battle.roundKey !== roundShown) {
-          roundShown = battle.roundKey;
-          playhead.restart();
-          turnHeard = message.turnNumber - 1;
-          hasClosedResults = false;
-          updateCover();
-        }
-        playhead.onTurn(message.turnNumber, performance.now());
-      } else {
-        updateCover();
-      }
-      find('paused').hidden = !battle.isPaused || battle.phase !== 'running';
+      waiting.push(message);
+      receiveWaiting();
     },
   });
+}
+
+function receiveWaiting() {
+  while (waiting.length && !hasToWait(waiting[0]!)) receive(waiting.shift()!);
+}
+
+/** A new round would remove the end of the old one before it has been seen and heard. */
+function hasToWait(message: ServerMessage) {
+  return message.type === 'TickEventForObserver' && battle.isNewRound(message)
+    && playhead.position < (battle.latest?.number ?? 0)
+    && isBattleShown() && !document.hidden && waiting.length <= MAX_WAITING;
+}
+
+function receive(message: ServerMessage) {
+  battle.receive(message);
+  if (message.type === 'TickEventForObserver') {
+    // The Swing client shows the battle until this page is able to.
+    if (view && !hasTakenOver) {
+      hasTakenOver = true;
+      void desktop.show();
+    }
+    if (battle.roundKey !== roundShown) {
+      roundShown = battle.roundKey;
+      playhead.restart();
+      turnHeard = message.turnNumber - 1;
+      hasClosedResults = false;
+      updateCover();
+    }
+    playhead.onTurn(message.turnNumber, performance.now());
+  } else {
+    updateCover();
+  }
+  find('paused').hidden = !battle.isPaused || battle.phase !== 'running';
 }
 
 function createView(): View | undefined {
@@ -197,7 +223,7 @@ function showHere() {
   desktop.resume();
 }
 
-const isBattleShown = () => !isResting && connectionState === 'connected' && battle.phase !== 'none';
+const isBattleShown = () => view !== undefined && !isResting && connectionState === 'connected' && battle.phase !== 'none';
 
 // ---- Controls
 
@@ -322,6 +348,7 @@ function drawPicture(now: number) {
   view.draw(battle, playhead.position, seconds);
   drawLabels();
   playSounds();
+  receiveWaiting();
   keepUp(now, gap);
 
   find('turn').textContent = format(texts.turn, Math.floor(playhead.position));
