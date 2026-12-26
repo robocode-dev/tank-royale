@@ -1,8 +1,10 @@
 import {Battle, DEFAULT_COLORS} from './battle.js';
 import {Connection, type ConnectionState, type ServerAddress} from './connection.js';
 import {Desktop} from './desktop.js';
+import {Playback} from './playback.js';
 import {Playhead} from './playhead.js';
 import type {ServerMessage} from './protocol.js';
+import {Recording, UnreadableRecording} from './recording.js';
 import {type Camera, View} from './scene/view.js';
 import {Sound} from './sound.js';
 import {Standing} from './standing.js';
@@ -41,7 +43,11 @@ showTheme();
 
 // ---- The battle
 
+/** The battle on the server. */
 const battle = new Battle();
+/** The recording that is shown instead of it. */
+let playback: Playback | undefined;
+const shownBattle = () => playback?.battle ?? battle;
 const playhead = new Playhead();
 const sound = new Sound(() => updateSound());
 let connection: Connection | undefined;
@@ -157,6 +163,7 @@ interface Cover {
 function coverNow(): Cover | undefined {
   const say = (title: TextKey, help: TextKey): Cover => ({title: texts[title], help: texts[help]});
   if (!view) return say('no3d', 'no3dHelp');
+  if (playback) return resultsCover(playback.battle);
   if (isDesktopGone && connectionState !== 'connected' && !isResting) return say('gone', 'goneHelp');
   if (isResting) return {...say('elsewhere', 'elsewhereHelp'), button: {text: texts.showHere, action: showHere}};
   if (connectionState !== 'connected') {
@@ -166,17 +173,19 @@ function coverNow(): Cover | undefined {
   }
   if (battle.phase === 'none') return say('noBattle', 'noBattleHelp');
   if (battle.phase === 'aborted') return say('aborted', 'noBattleHelp');
-  if (battle.phase === 'ended' && !hasClosedResults) {
-    return {
-      title: format(texts.wins, battle.results[0]?.name ?? ''),
-      hasResults: true,
-      button: {text: texts.close, action: () => {
-        hasClosedResults = true;
-        updateCover();
-      }},
-    };
-  }
-  return undefined;
+  return resultsCover(battle);
+}
+
+function resultsCover({phase, results}: Battle): Cover | undefined {
+  if (phase !== 'ended' || hasClosedResults) return undefined;
+  return {
+    title: format(texts.wins, results[0]?.name ?? ''),
+    hasResults: true,
+    button: {text: texts.close, action: () => {
+      hasClosedResults = true;
+      updateCover();
+    }},
+  };
 }
 
 let hasLostConnection = false;
@@ -186,6 +195,8 @@ function updateCover() {
   const cover = coverNow();
   find('cover').hidden = !cover;
   find('indicator').hidden = !isBattleShown();
+  find('mode').textContent = playback ? texts.replay : texts.live;
+  find('mode').classList.toggle('replay', playback !== undefined);
   if (!cover) return;
   find('cover-title').textContent = cover.title;
   find('cover-help').textContent = cover.help ?? '';
@@ -208,7 +219,7 @@ function resultsTable() {
     });
   };
   addRow('th', [texts.place, texts.bot, texts.score]);
-  battle.results.forEach(({rank, name, version, totalScore}) =>
+  shownBattle().results.forEach(({rank, name, version, totalScore}) =>
     addRow('td', [String(rank), `${name} ${version}`, String(Math.round(totalScore))]));
   return table;
 }
@@ -223,9 +234,249 @@ function showHere() {
   desktop.resume();
 }
 
-const isBattleShown = () => view !== undefined && !isResting && connectionState === 'connected' && battle.phase !== 'none';
+const isBattleShown = () => view !== undefined
+  && (playback !== undefined || !isResting && connectionState === 'connected' && battle.phase !== 'none');
+
+// ---- Recordings
+
+const SPEEDS = [5, 10, 15, 30, 60, 120, 250, 500, 1000];
+const PLAY_ICON = 'M3 1l12 7-12 7z';
+const PAUSE_ICON = 'M2 1h4v14H2zM10 1h4v14h-4z';
+const timeline = find<HTMLInputElement>('timeline');
+const speed = find<HTMLSelectElement>('speed');
+const file = find<HTMLInputElement>('file');
+let filesChosen = 0;
+/** The turn the viewer has dragged the timeline to. It is shown with the next picture. */
+let wantedIndex: number | undefined;
+let isDragging = false;
+let wasPlaying = false;
+
+speed.append(...SPEEDS.map(value => new Option(format(texts.turnsPerSecond, value), String(value), value === 30, value === 30)));
+
+async function openRecording(chosen: File) {
+  if (!view) return;
+  const attempt = ++filesChosen;
+  notify(format(texts.opening, chosen.name));
+  let recording: Recording;
+  try {
+    recording = await Recording.read(chosen);
+  } catch (error) {
+    if (attempt !== filesChosen) return;
+    notify(format(texts[error instanceof UnreadableRecording ? error.reason : 'damaged'], chosen.name), 12000);
+    return;
+  }
+  if (attempt !== filesChosen) return; // another file has been chosen since
+  find('notice').hidden = true;
+  leaveLiveBattle();
+  forgetDragging();
+  playback = new Playback(recording);
+  playback.turnsPerSecond = Number(speed.value);
+  view.selected = undefined;
+  timeline.max = String(recording.length - 1);
+  drawMarks(recording);
+  hasJumped();
+  playback.play();
+  updatePlayback();
+}
+
+/** A live battle goes on in the Swing client. */
+function leaveLiveBattle() {
+  desktop.rest();
+  connection?.close();
+  connection = undefined;
+  waiting.length = 0;
+  hasTakenOver = false;
+  find('paused').hidden = true;
+}
+
+function returnToLiveBattle() {
+  filesChosen++; // a file that is being opened is not wanted any more
+  find('notice').hidden = true;
+  forgetDragging();
+  playback = undefined;
+  roundShown = -1;
+  if (view) view.selected = undefined;
+  updatePlayback();
+  showHere();
+}
+
+function forgetDragging() {
+  isDragging = false;
+  wantedIndex = undefined;
+}
+
+function drawMarks({length, rounds, losses}: Recording) {
+  const mark = (index: number, kind: string, title = '') => {
+    const element = document.createElement('i');
+    element.className = kind;
+    element.style.setProperty('--place', `${index / Math.max(1, length - 1) * 100}%`);
+    element.title = title;
+    element.dataset.index = String(index);
+    return element;
+  };
+  find('marks').replaceChildren(
+    ...rounds.slice(1).map(({first}) => mark(first, 'round')),
+    ...losses.map(({index, names, endsRound}) => mark(index, endsRound ? 'skull last' : 'skull', names.join(', '))));
+}
+
+function goTo(index: number) {
+  playback!.goTo(index);
+  hasJumped();
+}
+
+/** What lies before the moment shown is not heard after a jump. */
+function hasJumped() {
+  hasClosedResults = false;
+  turnHeard = Math.floor(playback!.turn);
+  roundShown = playback!.recording.roundAt(Math.floor(playback!.position)).first;
+  updateCover();
+}
+
+function step(turns: number) {
+  playback!.step(turns);
+  if (turns < 0) hasJumped();
+  updateCover(); // the results are gone
+  updatePlayback();
+}
+
+function playOrPause() {
+  if (playback!.isPlaying) {
+    playback!.pause();
+  } else {
+    const isAgain = playback!.hasFinished;
+    playback!.play();
+    if (isAgain) hasJumped();
+  }
+  updatePlayback();
+}
+
+function updatePlayback() {
+  find('playback').hidden = !playback;
+  find('to-live').hidden = !playback || !desktop.isKnown;
+  const isPlaying = playback?.isPlaying || (isDragging && wasPlaying);
+  find('play').setAttribute('aria-label', isPlaying ? texts.pause : texts.play);
+  document.getElementById('play-icon')!.setAttribute('d', isPlaying ? PAUSE_ICON : PLAY_ICON);
+}
+
+/** Moves the recording on and tells whether a new round has begun. */
+function followPlayback(playback: Playback, seconds: number) {
+  if (wantedIndex !== undefined) {
+    goTo(wantedIndex);
+    wantedIndex = undefined;
+  }
+  const wasFinished = playback.hasFinished;
+  playback.advance(seconds);
+  const index = Math.floor(playback.position);
+  const {first, number} = playback.recording.roundAt(index);
+  if (first !== roundShown) {
+    roundShown = first;
+    turnHeard = playback.recording.turnNumber(first) - 1;
+  }
+  if (playback.hasFinished !== wasFinished) {
+    hasClosedResults = false;
+    updateCover();
+    updatePlayback();
+  }
+  if (!isDragging) timeline.value = String(index);
+  timeline.setAttribute('aria-valuetext',
+    `${format(texts.round, number)}, ${format(texts.turn, playback.recording.turnNumber(index))}`);
+}
+
+function stopDragging() {
+  if (!isDragging) return;
+  isDragging = false;
+  if (wantedIndex !== undefined) goTo(wantedIndex);
+  wantedIndex = undefined;
+  if (wasPlaying) playback?.play();
+  updatePlayback();
+}
+
+find('open').addEventListener('click', () => file.click());
+file.addEventListener('change', () => {
+  const [chosen] = file.files ?? [];
+  if (chosen) void openRecording(chosen);
+  file.value = ''; // so that the same file can be chosen again
+});
+find('to-live').addEventListener('click', returnToLiveBattle);
+find('play').addEventListener('click', playOrPause);
+find('back').addEventListener('click', () => step(-1));
+find('forward').addEventListener('click', () => step(1));
+speed.addEventListener('change', () => {
+  if (playback) playback.turnsPerSecond = Number(speed.value);
+  if (usesPointer) speed.blur(); // the keys are for the recording again
+});
+timeline.addEventListener('input', () => {
+  if (!playback) return;
+  if (!isDragging) {
+    isDragging = true;
+    wasPlaying = playback.isPlaying;
+    playback.pause();
+  }
+  wantedIndex = Number(timeline.value);
+});
+timeline.addEventListener('change', stopDragging);
+addEventListener('pointerup', stopDragging); // `change` does not come when it is let go where it was taken
+addEventListener('pointercancel', stopDragging);
+find('marks').addEventListener('click', ({target}) => {
+  const {index} = (target as HTMLElement).dataset;
+  if (index) goTo(Number(index));
+});
+
+/** A button keeps the focus after a click, but only a viewer who goes to it with the keyboard means to press it with a key. */
+let usesPointer = false;
+document.addEventListener('pointerdown', () => {
+  usesPointer = true;
+}, {capture: true});
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Tab') usesPointer = false;
+  if (!playback || event.ctrlKey || event.altKey || event.metaKey) return;
+  const target = event.target as HTMLElement;
+  const isOnTimeline = target === timeline;
+  if (event.key === ' ') {
+    if (!isOnTimeline && target.closest(usesPointer ? 'select' : 'button, select, summary, input')) return;
+    playOrPause();
+  } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    if (!isOnTimeline && target.closest('select, input')) return;
+    step(event.key === 'ArrowLeft' ? -1 : 1);
+  } else {
+    return;
+  }
+  event.preventDefault();
+});
+
+const hasFiles = (event: DragEvent) => event.dataTransfer?.types.includes('Files') ?? false;
+document.addEventListener('dragover', event => {
+  if (!hasFiles(event)) return;
+  event.preventDefault();
+  find('drop').hidden = false;
+});
+document.addEventListener('dragleave', event => {
+  if (!event.relatedTarget) find('drop').hidden = true; // it has left the page and not only a part of it
+});
+document.addEventListener('drop', event => {
+  if (!hasFiles(event)) return;
+  event.preventDefault(); // or the browser would leave the page and open the file
+  find('drop').hidden = true;
+  const [dropped] = event.dataTransfer!.files;
+  if (dropped) void openRecording(dropped);
+});
 
 // ---- Controls
+
+let noticeTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** Shows a short message, until it is replaced or for some time. */
+function notify(message: string, millis?: number) {
+  clearTimeout(noticeTimer);
+  find('notice').textContent = message;
+  find('notice').hidden = false;
+  if (millis) {
+    noticeTimer = setTimeout(() => {
+      find('notice').hidden = true;
+    }, millis);
+  }
+}
 
 function showCamera(camera: Camera) {
   document.querySelectorAll<HTMLElement>('[data-camera]').forEach(button =>
@@ -272,7 +523,7 @@ function updateSound() {
 
 const labels = new Map<number, HTMLElement>();
 
-function drawLabels() {
+function drawLabels(battle: Battle) {
   const energy = new Map(battle.latest?.bots.map(bot => [bot.id, bot.energy]));
   const shown = new Set<number>();
   for (const {id, x, y} of showNames.checked && view ? view.labels() : []) {
@@ -295,8 +546,8 @@ function drawLabels() {
   for (const [id, label] of labels) label.hidden = !shown.has(id);
 }
 
-function playSounds() {
-  const turnShown = Math.floor(playhead.position);
+function playSounds(battle: Battle, position: number) {
+  const turnShown = Math.floor(position);
   // After a jump, only the latest are heard.
   const from = Math.max(turnHeard, turnShown - 5);
   for (const turn of battle.turns) {
@@ -322,11 +573,7 @@ function keepUp(now: number, gap: number) {
   if (pace.slow > pace.pictures * 0.05) {
     showShadows.checked = false;
     view?.setShadows(false);
-    find('notice').textContent = texts.shadowsOff;
-    find('notice').hidden = false;
-    setTimeout(() => {
-      find('notice').hidden = true;
-    }, 9000);
+    notify(texts.shadowsOff, 9000);
   }
   Object.assign(pace, {since: now, pictures: 0, slow: 0});
 }
@@ -338,27 +585,32 @@ function drawPicture(now: number) {
   requestAnimationFrame(drawPicture);
   const gap = now - lastPicture;
   lastPicture = now;
-  if (!view || !isBattleShown() || !battle.latest) {
+  if (!view || !isBattleShown() || !shownBattle().latest) {
     pace.since = 0;
     return;
   }
   const seconds = Math.min(0.1, gap / 1000);
-  playhead.advance(seconds);
+  if (playback) followPlayback(playback, seconds);
+  else playhead.advance(seconds);
+  const position = playback?.turn ?? playhead.position;
+  const shown = shownBattle();
   view.resize();
-  view.draw(battle, playhead.position, seconds);
-  drawLabels();
-  playSounds();
-  receiveWaiting();
+  view.draw(shown, position, seconds);
+  drawLabels(shown);
+  playSounds(shown, position);
   keepUp(now, gap);
 
-  find('turn').textContent = format(texts.turn, Math.floor(playhead.position));
+  find('turn').textContent = format(texts.turn, Math.floor(position));
   if (now - lastStanding > 200) {
     lastStanding = now;
-    find('round').textContent = format(texts.round, battle.round);
-    find('left').textContent = format(texts.left, battle.latest.bots.length);
-    standing.show(battle, view.selected);
+    const round = playback ? playback.recording.roundAt(Math.floor(playback.position)).number : shown.round;
+    find('round').textContent = format(texts.round, round);
+    find('left').textContent = format(texts.left, shown.latest?.bots.length ?? 0);
+    standing.show(shown, view.selected);
     updateSound();
   }
+  // Last, because it can remove the battle that has just been drawn.
+  receiveWaiting();
 }
 
 updateCover();

@@ -43,6 +43,26 @@ Turns arrive unevenly, and often several at a time. `Playhead` shows a moment a 
 
 Shadows cost the most to draw. The page turns them off and says so when more than one picture in twenty takes too long over three seconds. The player's own choice is never overruled.
 
+## Recorded battles
+
+A recording holds the same messages as the server sends to an observer, with one on each line. `Battle` therefore keeps the state of a recorded battle too, and the view and the sounds are the same.
+
+`Recording` reads the file. It goes through all the messages once to find the rounds and the turns where bots were destroyed, and keeps each turn as text until it is shown. In one trial in Edge on Windows, ten rounds with 20 bots, 119 MB unpacked, opened in 0.7 seconds, and 712 MB in 3.2 seconds. A recording of more than 1.5 GB unpacked is refused.
+
+A turn cannot be drawn alone. Wrecks, explosions and bullet tails come from up to 90 turns before it, and how far the tracks have rolled comes from the whole round. `Recording` therefore remembers the state after the first turn of each round and every 64 turns. `Playback` begins at least 89 turns before the wanted one, or at the start of the round, and plays from there. Going to a turn took 2 milliseconds at the median and 4 at the 95th percentile in the same trial.
+
+At high speed several turns pass between two pictures. The last turn of a round and the first of the next are always shown, so that the shot that decided the round is seen and heard.
+
+When the page opens a recording, it closes its connection to the Swing client, just as if the page had been closed. The live battle is then back in the Swing client, and the page asks for it again when the player wants it.
+
+A recording can come from somebody else. The numbers it needs are checked while it is read, colors that are not colors are ignored, and names are only ever shown as text.
+
+A recording that began during a battle does not hold the size of the arena. The page uses 800 x 600, the size the Swing client uses, or as many hundreds more as the bots have needed.
+
+## Dropping a recording on the Swing client
+
+`ReplayDropHandler` belongs to the main window and does the same as **Replay from File**. It always asks for a copy, because the program a file is dragged from may otherwise remove the file after a move. The small field for the speed takes text itself, so a file dropped there is not played.
+
 ## Languages
 
 The texts are in one JSON file for each language in `web-ui/client/texts`, in the same languages as the Swing client. A test fails when a language lacks a text or a place for a value. The page uses the language of the Swing client that opened it, or else the browser's. There is no translation library, because the page has few and short texts. i18next is the likely choice if plural forms or many more texts are needed, and it can use the same kind of files. The maintainer has decided to wait with a choice of language on the page while it is opened from the Swing client.

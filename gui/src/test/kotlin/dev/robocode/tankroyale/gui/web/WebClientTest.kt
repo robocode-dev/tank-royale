@@ -3,6 +3,8 @@ package dev.robocode.tankroyale.gui.web
 import dev.robocode.tankroyale.common.util.UserDataDirectory
 import dev.robocode.tankroyale.gui.audio.SoundActions
 import dev.robocode.tankroyale.gui.client.Client
+import dev.robocode.tankroyale.gui.client.ClientEvents
+import dev.robocode.tankroyale.gui.player.BattlePlayer
 import dev.robocode.tankroyale.gui.player.ReplayBattlePlayer
 import dev.robocode.tankroyale.gui.settings.ServerSettings
 import dev.robocode.tankroyale.gui.ui.arena.ArenaPanel
@@ -10,11 +12,15 @@ import dev.robocode.tankroyale.gui.ui.arena.BattleInBrowserPanel
 import dev.robocode.tankroyale.gui.ui.arena.BattlePanel
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventHandlers
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers
+import dev.robocode.tankroyale.gui.ui.replay.ReplayDropHandler
+import dev.robocode.tankroyale.gui.ui.replay.drop
 import io.kotest.assertions.nondeterministic.eventually
 import io.kotest.core.Tag
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import java.awt.EventQueue
+import java.awt.datatransfer.DataFlavor
+import java.awt.datatransfer.Transferable
 import java.io.File
 import java.nio.file.Files
 import javax.swing.JButton
@@ -109,6 +115,27 @@ class WebClientTest : FunSpec({
                 Client.setPlayer(ReplayBattlePlayer(recording))
                 battleIsShownIn(browser = false)
             }
+            Client.stopGame()
+            recording.delete()
+        }
+
+    // Leaves the recording as what the Swing client shows, as the test before it does, so they are last.
+    test("WEB-014: Positive: a dropped recording is played in the Swing client in place of the one before")
+        .config(tags = setOf(Tag("WEB-014"))) {
+            val recording = Files.createTempFile("dropped", ".battle").toFile()
+            recording.writeText("""{"type":"RoundStartedEvent","roundNumber":1}""")
+            val earlier = ReplayBattlePlayer(recording)
+            Client.setPlayer(earlier)
+            val dropped = object : Transferable {
+                override fun getTransferDataFlavors() = arrayOf(DataFlavor.javaFileListFlavor)
+                override fun isDataFlavorSupported(flavor: DataFlavor) = flavor == DataFlavor.javaFileListFlavor
+                override fun getTransferData(flavor: DataFlavor) = listOf(recording)
+            }
+            val players = mutableListOf<BattlePlayer>()
+            ClientEvents.onPlayerChanged.on(players) { players += it }
+            drop(dropped, ReplayDropHandler()).first shouldBe true
+            ClientEvents.onPlayerChanged.off(players)
+            (players.single() is ReplayBattlePlayer && players.single() != earlier) shouldBe true
             Client.stopGame()
             recording.delete()
         }

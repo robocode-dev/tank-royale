@@ -9,8 +9,10 @@ title: Web client
 
 # CAP-027 — Web client
 
-Let a player watch a live battle in 3D in the browser. The player opens the page from the Swing client, and the page follows the battle on the server the Swing client uses. The battle can be seen from above, from the side and from behind one bot, and it looks and sounds as [decided for the web client](../../decisions/ADR-066-web-battle-view-renders-in-3d.md).
+Let a player watch live and recorded battles in 3D in the browser. The player opens the page from the Swing client, and the page follows the battle on the server the Swing client uses. The battle can be seen from above, from the side and from behind one bot, and it looks and sounds as [decided for the web client](../../decisions/ADR-066-web-battle-view-renders-in-3d.md).
 
 The battle is shown in one place at a time. While the browser shows it, the Swing client neither draws it nor plays its sounds, and the player can take it back with one click. Everything else in the Swing client works as before.
 
-The web client cannot yet show recorded battles, a bot's console or debug graphics, and it cannot control a battle. The [plan](../../plans/P-009-web-first-battles.md) says what comes next.
+The player can also open a recording on the page and play it, with a timeline over all its rounds. The page reads the file itself, so neither a server nor the Swing client is needed.
+
+The web client cannot yet show a bot's console or debug graphics, and it cannot control a live battle. The [plan](../../plans/P-009-web-first-battles.md) says what comes next.

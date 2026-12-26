@@ -25,7 +25,9 @@ const MAX_ATTEMPTS = 5;
  */
 export class Desktop {
   private page?: number;
-  private isResting = false;
+  /** Changes when the page begins to rest or stops resting, so that what was under way before it ends. */
+  private visit = 0;
+  private session?: AbortController;
   private readonly key: string | null;
 
   constructor(private readonly listener: DesktopListener) {
@@ -35,7 +37,12 @@ export class Desktop {
       history.replaceState(null, '', location.pathname + location.search);
     }
     this.key = key || sessionStorage.getItem(KEY);
-    void this.follow();
+    void this.follow(this.visit);
+  }
+
+  /** The page was opened from the Swing client. */
+  get isKnown() {
+    return this.key !== null;
   }
 
   /** Asks to show the battle on this page and nowhere else. */
@@ -44,37 +51,46 @@ export class Desktop {
     await this.send(`show?page=${this.page}`, 'POST').catch(() => undefined); // `follow` finds out if it is gone
   }
 
-  /** Connects again after a rest. */
-  resume() {
-    if (!this.isResting) return;
-    this.isResting = false;
-    void this.follow();
+  /** Leaves the Swing client, which then shows the battle itself. */
+  rest() {
+    this.visit++;
+    this.page = undefined;
+    this.session?.abort();
   }
 
-  private async follow() {
+  /** Connects again after a rest. */
+  resume() {
+    this.rest();
+    void this.follow(this.visit);
+  }
+
+  private async follow(visit: number) {
     for (let attempt = 0; attempt < MAX_ATTEMPTS && this.key; attempt++) {
       try {
-        const response = await this.send('session', 'GET');
+        this.session = new AbortController();
+        const response = await this.send('session', 'GET', this.session.signal);
+        if (visit !== this.visit) return void response.body?.cancel().catch(() => undefined);
         if (!response.ok || !response.body) break;
-        await this.read(response.body, () => {
+        await this.read(visit, response.body, () => {
           attempt = 0;
         });
       } catch {
         // Closed, or the computer has been asleep.
       }
+      if (visit !== this.visit) return;
       this.page = undefined;
-      if (this.isResting) return;
       await new Promise(resolve => setTimeout(resolve, RETRY_MILLIS));
+      if (visit !== this.visit) return;
     }
     this.listener.onGone();
   }
 
-  private send(path: string, method: string) {
-    return fetch(path, {method, headers: {Authorization: `Bearer ${this.key}`}, cache: 'no-store'});
+  private send(path: string, method: string, signal?: AbortSignal) {
+    return fetch(path, {method, signal, headers: {Authorization: `Bearer ${this.key}`}, cache: 'no-store'});
   }
 
   /** One message on each line. Empty lines show that the Swing client is still there. */
-  private async read(body: ReadableStream<Uint8Array>, onMessage: () => void) {
+  private async read(visit: number, body: ReadableStream<Uint8Array>, onMessage: () => void) {
     const reader = body.pipeThrough(new TextDecoderStream() as ReadableWritablePair<string, Uint8Array>).getReader();
     let unread = '';
     for (;;) {
@@ -83,9 +99,11 @@ export class Desktop {
       const lines = (unread + value).split('\n');
       unread = lines.pop()!;
       for (const line of lines.filter(text => text.trim())) {
-        onMessage();
-        this.receive(JSON.parse(line) as DesktopMessage);
-        if (this.isResting) return void reader.cancel().catch(() => undefined);
+        if (visit === this.visit) {
+          onMessage();
+          this.receive(JSON.parse(line) as DesktopMessage);
+        }
+        if (visit !== this.visit) return void reader.cancel().catch(() => undefined);
       }
     }
   }
@@ -100,7 +118,7 @@ export class Desktop {
         this.listener.onServer(message.server);
         break;
       case 'rest':
-        this.isResting = true;
+        this.rest();
         this.listener.onRest();
         break;
     }

@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
+import {File as NodeFile} from 'node:buffer';
 import {readFileSync} from 'node:fs';
+import {gzipSync} from 'node:zlib';
 import {afterEach, beforeEach, expect, it, vi} from 'vitest';
 import {WebSocket} from 'ws';
 import type {Happening} from '../src/battle.js';
-import {bot, killed, SETUP, TestServer, tick} from './server.js';
+import {bot, ended, killed, recorded, SETUP, started, TestServer, tick} from './server.js';
 
 const shown = vi.hoisted(() => ({pictures: 0, positions: [] as number[], heard: [] as string[], silenced: 0, has3d: true}));
 
@@ -48,13 +50,17 @@ class PageSocket extends WebSocket {
 /** Stands in for the Swing client. */
 class TestDesktop {
   readonly shows: string[] = [];
+  /** Whether each session is still open. */
+  readonly sessions: boolean[] = [];
   private pages = 0;
   private stream?: ReadableStreamDefaultController<Uint8Array>;
 
   constructor(private readonly server: object) {
-    vi.stubGlobal('fetch', async (path: string) => {
+    vi.stubGlobal('fetch', async (path: string, {signal}: {signal?: AbortSignal}) => {
       if (path === 'session') {
         const body = new ReadableStream<Uint8Array>({start: stream => { this.stream = stream; }});
+        const session = this.sessions.push(true) - 1;
+        signal?.addEventListener('abort', () => { this.sessions[session] = false; });
         this.tell({type: 'hello', page: ++this.pages, server: this.server});
         return {ok: true, body};
       }
@@ -70,12 +76,32 @@ class TestDesktop {
 
 let server: TestServer;
 let desktop: TestDesktop;
+/** Ends what the page of a test would go on with during the next: its pictures, and what it hears from the document. */
+let endPage = () => {};
+
+function followPage() {
+  const ending = new AbortController();
+  for (const target of [document, window]) {
+    const add = target.addEventListener.bind(target) as typeof window.addEventListener;
+    vi.spyOn(target as Window, 'addEventListener').mockImplementation((type: string, listener: EventListenerOrEventListenerObject) =>
+      add(type, listener, {signal: ending.signal}));
+  }
+  const request = requestAnimationFrame;
+  vi.stubGlobal('requestAnimationFrame', (draw: FrameRequestCallback) =>
+    request(now => { if (!ending.signal.aborted) draw(now); }));
+  endPage = () => {
+    ending.abort();
+    vi.restoreAllMocks();
+    vi.stubGlobal('requestAnimationFrame', request);
+  };
+}
 
 async function open(address: object = {url: server.url}, search = '') {
   desktop = new TestDesktop(address);
   history.replaceState(null, '', `/${search}#key`);
   document.body.innerHTML = /<body>([\s\S]*)<\/body>/.exec(html)![1]!.replace(/<script.*<\/script>/, '');
   vi.resetModules();
+  followPage();
   await import('../src/app.js');
 }
 
@@ -89,6 +115,7 @@ beforeEach(async () => {
 afterEach(async () => {
   desktop.tell({type: 'rest'}); // so that the page of this test does nothing during the next
   await pause(20);
+  endPage();
   await server.stop();
 });
 
@@ -179,4 +206,159 @@ it('WEB-001: Positive: the page speaks the language of the Swing client', async 
   await open(undefined, '?lang=da');
   await until(() => expect(text('cover-title')).toBe('Der er ingen kamp i gang'));
   expect(document.documentElement.lang).toBe('da');
+});
+
+const shortBattle = (turns = 40) => [started(), {type: 'RoundStartedEvent', roundNumber: 1},
+  ...Array.from({length: turns}, (_, index) => tick(index + 1)),
+  tick(turns + 1, {botStates: [bot(2)], events: [killed(1)]}), {type: 'RoundEndedEventForObserver'}, ended];
+
+const fileOf = (content: Uint8Array, name = 'battle.battle') => new NodeFile([content], name);
+
+function choose(file: NodeFile) {
+  const input = document.getElementById('file') as HTMLInputElement;
+  Object.defineProperty(input, 'files', {value: [file], configurable: true});
+  Object.defineProperty(input, 'value', {value: '', writable: true, configurable: true});
+  input.dispatchEvent(new Event('change'));
+}
+
+function drop(file: NodeFile) {
+  const event = new Event('drop', {bubbles: true, cancelable: true});
+  Object.assign(event, {dataTransfer: {types: ['Files'], files: [file]}});
+  document.dispatchEvent(event);
+  return event;
+}
+
+const press = (key: string, target: Element = document.body) => {
+  const event = new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true});
+  target.dispatchEvent(event);
+  return event;
+};
+const click = (id: string) => document.getElementById(id)!.click();
+
+it('WEB-009: Positive: a chosen recording is played to its results without a server', async () => {
+  await server.stop();
+  await open();
+  await until(() => expect(text('cover-title')).toBe('No connection to the server'));
+  choose(fileOf(gzipSync(recorded(...shortBattle())), 'battle.battle.gz'));
+  await until(() => expect(text('mode')).toBe('REPLAY'));
+  expect(isVisible('cover')).toBe(false);
+  await until(() => expect(text('bots')).toContain('Corners'));
+  await until(() => expect(text('cover-title')).toBe('Walls wins'));
+  expect(text('turn')).toBe('TURN 41');
+  expect(shown.heard).toEqual(['death']);
+  click('forward'); // there is no later turn, but the battle is seen again
+  expect(isVisible('cover')).toBe(false);
+  click('play'); // to the end
+  await until(() => expect(isVisible('cover')).toBe(true));
+  click('play'); // again from the beginning
+  await until(() => expect(isVisible('cover')).toBe(false));
+  await until(() => expect(text('turn')).toMatch(/^TURN [1-9]$/));
+});
+
+it('WEB-009: Positive: a dropped recording is played, and the browser does not leave the page', async () => {
+  await open();
+  expect(drop(fileOf(recorded(...shortBattle()))).defaultPrevented).toBe(true);
+  await until(() => expect(text('mode')).toBe('REPLAY'));
+});
+
+it('WEB-009: Negative: what is written in a recording does not become a part of the page', async () => {
+  await open();
+  const evil = '<img src=x>';
+  drop(fileOf(recorded(tick(1, {botStates: [bot(1, {name: evil, bodyColor: '"><img>'})], events: [killed(1)]}), tick(2))));
+  await until(() => expect(text('bots')).toContain(evil));
+  expect(document.querySelector('img')).toBeNull();
+});
+
+it('WEB-010: Positive: the player pauses, steps and jumps with the keys, the buttons and the timeline', async () => {
+  await open();
+  drop(fileOf(recorded(...shortBattle(300))));
+  await until(() => expect(isVisible('playback')).toBe(true));
+  press(' ');
+  expect(document.getElementById('play')!.getAttribute('aria-label')).toBe('Play');
+  const timeline = document.getElementById('timeline') as HTMLInputElement;
+  expect(timeline.max).toBe('300');
+  timeline.value = '100';
+  timeline.dispatchEvent(new Event('input'));
+  await until(() => expect(text('turn')).toBe('TURN 101'));
+  dispatchEvent(new Event('pointerup'));
+  await pause(100);
+  expect(text('turn')).toBe('TURN 101'); // it was not playing before, so it does not play now
+  press('ArrowRight', timeline);
+  await until(() => expect(text('turn')).toBe('TURN 102'));
+  click('back');
+  click('back');
+  await until(() => expect(text('turn')).toBe('TURN 100'));
+
+  const skull = document.querySelector<HTMLElement>('#marks .skull.last')!;
+  expect(skull.title).toBe('Corners');
+  skull.click();
+  await until(() => expect(text('turn')).toBe('TURN 301'));
+  await until(() => expect(text('left')).toBe('1 left'));
+  expect(shown.heard).toEqual([]);
+  click('back');
+  click('forward');
+  await until(() => expect(shown.heard).toEqual(['death']));
+});
+
+it('WEB-010: Positive: the recording plays on after the timeline has been dragged, also when it is let go where it was', async () => {
+  await open();
+  drop(fileOf(recorded(...shortBattle(3000))));
+  await until(() => expect(isVisible('playback')).toBe(true));
+  const timeline = document.getElementById('timeline') as HTMLInputElement;
+  timeline.value = '1000';
+  timeline.dispatchEvent(new Event('input'));
+  await until(() => expect(text('turn')).toBe('TURN 1001'));
+  await pause(100);
+  expect(text('turn')).toBe('TURN 1001');
+  dispatchEvent(new Event('pointerup'));
+  await until(() => expect(Number(text('turn').slice(5))).toBeGreaterThan(1003));
+});
+
+it('WEB-010: Negative: keys that belong to a button or a list are left to it, unless it was clicked', async () => {
+  await open();
+  drop(fileOf(recorded(...shortBattle(300))));
+  await until(() => expect(isVisible('playback')).toBe(true));
+  expect(press(' ', document.getElementById('open')!).defaultPrevented).toBe(false);
+  expect(press('ArrowRight', document.getElementById('speed')!).defaultPrevented).toBe(false);
+  expect(document.getElementById('play')!.getAttribute('aria-label')).toBe('Pause');
+
+  // A button that was clicked with the mouse has the focus too, but the viewer means the recording.
+  document.body.dispatchEvent(new Event('pointerdown', {bubbles: true}));
+  expect(press(' ', document.getElementById('open')!).defaultPrevented).toBe(true);
+  expect(document.getElementById('play')!.getAttribute('aria-label')).toBe('Play');
+});
+
+it('WEB-011: Negative: a file that is not a recording gives a message, and the live battle stays', async () => {
+  await open();
+  await until(() => expect(server.openConnections).toBe(1));
+  server.send(tick(1));
+  await until(() => expect(isVisible('cover')).toBe(false));
+  choose(fileOf(Buffer.from('{"hello": 1}'), 'notes.txt'));
+  await until(() => expect(text('notice')).toMatch(/^notes\.txt cannot be played\./));
+  expect(isVisible('notice')).toBe(true);
+  expect(text('mode')).toBe('LIVE');
+  server.send(tick(2));
+  await until(() => expect(text('turn')).toBe('TURN 2'));
+  expect(desktop.sessions).toEqual([true]);
+});
+
+it('WEB-012: Positive: the live battle is left to the Swing client while a recording plays, and is shown again when asked', async () => {
+  await open();
+  await until(() => expect(server.openConnections).toBe(1));
+  server.send(tick(7));
+  await until(() => expect(desktop.shows).toEqual(['show?page=1']));
+  expect(isVisible('to-live')).toBe(false);
+
+  drop(fileOf(recorded(...shortBattle(300))));
+  await until(() => expect(text('mode')).toBe('REPLAY'));
+  await until(() => expect(server.openConnections).toBe(0));
+  expect(desktop.sessions).toEqual([false]);
+
+  click('to-live');
+  await until(() => expect(server.openConnections).toBe(1));
+  expect(isVisible('playback')).toBe(false);
+  server.send(tick(9));
+  await until(() => expect(text('turn')).toBe('TURN 9'));
+  expect(text('mode')).toBe('LIVE');
+  expect(desktop.shows).toEqual(['show?page=1', 'show?page=2']);
 });
