@@ -1745,6 +1745,11 @@ claims:
       state: reserved
       prefix: CH
       component: "144"
+    - id: CH-145
+      kind: numeric
+      state: reserved
+      prefix: CH
+      component: "145"
     - id: CRB-001
       kind: numeric
       state: reserved
@@ -5611,8 +5616,8 @@ high-water:
       state: reserved
       prefix: VIS
       component: "1"
-    - id: WEB-007
+    - id: WEB-008
       kind: numeric
       state: reserved
       prefix: WEB
-      component: "7"
+      component: "8"
