@@ -17,6 +17,6 @@ The maintainer approved the content of the proposal in conversation on 2026-12-2
 - [x] Serve the page from the Swing client and pack it in the jar and the installers (WEB-001, WEB-006).
 - [x] Turn the Swing battle view and its sounds off while the browser shows the battle (WEB-005, WEB-007).
 - [x] Measure what the Swing client uses with and without its battle view.
-- [ ] Try it with the real jar, a real server and real bots, and let the maintainer watch it (WEB-008).
+- [x] Try it with the real jar, a real server and real bots, and let the maintainer watch it (WEB-008).
 - [x] Change the exit criterion for choosing the engine and close that milestone.
 - [x] Update the architecture overview, the website and the changelog.

@@ -51,3 +51,9 @@ The first milestone of the plan asks for Babylon.js to be measured on macOS and 
 ## Not part of this change
 
 Recorded battles, consoles, a timeline, control of the battle from the page, debug graphics, a remote server over an encrypted connection, and a release.
+
+## Human evidence
+
+**WEB-008, a battle that moves well.** On 2026-12-26 Flemming N. Larsen watched a live battle in the browser on the Windows desktop, opened from the Swing client in the jar built from this branch. The battle was already running when the page was opened. The maintainer reported that it runs smoothly and that the sound fits, and answered yes to whether it looks and sounds as it should. The maintainer then closed the browser tab and saw the battle go on well in the Swing client.
+
+The report does not say which views were used or which browser. Watching on Linux or macOS and on a slow computer was not reported.
