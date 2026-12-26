@@ -2191,6 +2191,9 @@ events:
     - {id: WEB-007, kind: numeric, state: live, prefix: WEB, component: "7"}
     - {id: WEB-008, kind: numeric, state: live, prefix: WEB, component: "8"}
     - {id: M-056, kind: numeric, state: retired, prefix: M, component: "56"}
+    - {id: CH-144, kind: numeric, state: retired, prefix: CH, component: "144"}
+    - {id: CH-144-tasks, kind: opaque, state: retired}
+    - {id: CH-144-open-questions, kind: opaque, state: retired}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}
