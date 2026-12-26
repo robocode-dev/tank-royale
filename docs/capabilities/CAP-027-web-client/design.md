@@ -41,6 +41,10 @@ Turns arrive unevenly, and often several at a time. `Playhead` shows a moment a 
 
 Shadows cost the most to draw. The page turns them off and says so when more than one picture in twenty takes too long over three seconds. The player's own choice is never overruled.
 
+## Languages
+
+The texts are in one JSON file for each language in `web-ui/client/texts`, in the same languages as the Swing client. A test fails when a language lacks a text or a place for a value. The page uses the language of the Swing client that opened it, or else the browser's. There is no translation library, because the page has few and short texts. i18next is the likely choice if plural forms or many more texts are needed, and it can use the same kind of files. The maintainer has decided to wait with a choice of language on the page while it is opened from the Swing client.
+
 ## Not the same as in the Swing client
 
 The setting for which colors to use on bots, the sound settings and debug graphics apply to the Swing client only.
