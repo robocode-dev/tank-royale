@@ -1735,6 +1735,11 @@ claims:
       state: reserved
       prefix: CH
       component: "143"
+    - id: CH-144
+      kind: numeric
+      state: reserved
+      prefix: CH
+      component: "144"
     - id: CRB-001
       kind: numeric
       state: reserved
@@ -5411,11 +5416,11 @@ high-water:
       state: reserved
       prefix: G
       component: "4"
-    - id: GBC-008
+    - id: GBC-012
       kind: numeric
       state: reserved
       prefix: GBC
-      component: "8"
+      component: "12"
     - id: GBP-010
       kind: numeric
       state: reserved
