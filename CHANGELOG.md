@@ -2,29 +2,41 @@
 
 ### 🚀 Improvements
 
-- GUI: The Events tab of a bot's console now shows each event on one line with its most important values. Click on the line, or use the arrow keys, to see all its fields. The list no longer jumps to the bottom while you read. **Copy to clipboard** still copies every event with all its fields. The tab now keeps the newest 10,000 events, and the setting for the largest number of characters in a console no longer applies to it.
-- GUI: The Console tab, the server log and the booter error log are much faster, which is most noticeable on slow computers and with bots that write a lot. The time it takes no longer grows with the amount of text kept. The view stays where you are reading while new text arrives, and follows the newest text again when you scroll to the bottom or press End.
-- GUI: A console now keeps the newest 100,000 characters by default instead of 10,000. If the GUI has already saved the old limit in your settings, it still applies until you change **Console max characters** in the GUI options.
+- GUI:
+  - The Events tab of a bot's console now shows each event on one line with its most important values. Click on the line, or use the arrow keys, to see all its fields. The list no longer jumps to the bottom while you read. **Copy to clipboard** still copies every event with all its fields. The tab now keeps the newest 10,000 events, and the setting for the largest number of characters in a console no longer applies to it.
+  - The Console tab, the server log and the booter error log are much faster, which is most noticeable on slow computers and with bots that write a lot. The time it takes no longer grows with the amount of text kept. The view stays where you are reading while new text arrives, and follows the newest text again when you scroll to the bottom or press End.
+  - A console now keeps the newest 100,000 characters by default instead of 10,000. If the GUI has already saved the old limit in your settings, it still applies until you change **Console max characters** in the GUI options.
 
 ### 🐞 Bug Fixes
 
-- GUI: The bot directories in the New Battle window are shown from the left again when the paths fit in the list. They were always moved to the right.
-- GUI: Text in a bot's console that sets several styles at once, such as bold and a color, now gets all of them. Only the first one was used.
-- GUI: A color or style that a bot does not reset no longer continues in what the console shows for the next turns.
-- Bot API (Java, .NET, Python, TypeScript): An event handler that has called `setInterruptible(true)` now restarts when another event of the same priority occurs, as documented and as in Classic Robocode. The handler almost always ran to its end instead. If your bot makes a handler interruptible, the code after a blocking call in it can now be skipped.
-- Bot API (Java, .NET, Python, TypeScript): `rescan()` in `onScannedBot` now restarts the handler when the bot is scanned again. Called anywhere else, it no longer makes the next `onScannedBot` interruptible.
-- Bot API (Java, .NET, Python, TypeScript): An event that waits for a handler is now handled as soon as that handler ends, as in Classic Robocode. If the event came during a blocking call in the handler, it used to wait for the bot's next blocking call, and your `run()` method could continue before the event was handled.
-- Bot API (TypeScript): An event no longer starts a handler inside a running handler of the same or a higher priority. It waits until that handler has ended, as in the other Bot APIs.
-- Bot API (TypeScript): A blocking call in a handler for one of a round's last events, such as `onWonRound`, no longer costs the bot the other last events. They are now handled as in the other Bot APIs.
-- Bot API (Java, Python): A blocking call such as `go()` in `onRoundEnded`, `onGameEnded` or `onDisconnected` no longer stops the bot from receiving messages. The bot stood still for the rest of the battle, and after `onDisconnected` its process never ended. The call now ends the handler and nothing else.
-- Bot API (TypeScript): A blocking call in `onRoundEnded`, `onGameEnded` or `onDisconnected` no longer costs the bot the round's last events, such as `onWonRound`.
-- Bot API (Python): A bot now calls `on_disconnected` and stops when the server closes the connection or the connection is cut off. It used to keep waiting, so its process never ended.
-- Bot API (Java, .NET, Python): A connection error now stops the bot and lets it handle the last events. The `run()` method went on, and the process of a .NET or Python bot could stay behind.
-- Bot API (TypeScript): The bot's process now ends when the connection is lost.
-- Bot API (Java, Python): A new game on the same connection no longer starts with the last turn of the previous game, as in the .NET Bot API.
-- Bot API (Java, .NET, Python): A blocking call that waits until the bot has moved or turned, such as `forward(100)`, now returns at once in `onRoundStarted`, as `go()` does. It used to go on forever, so the bot never played the round and flooded the server with intents.
-- Bot API (TypeScript): `onRoundStarted` is now called before the bot's `run()` in the round. It was called when `run()` had ended.
-- Bot API (TypeScript): `clearEvents()` no longer removes the bot's custom events.
+- GUI:
+  - The bot directories in the New Battle window are shown from the left again when the paths fit in the list. They were always moved to the right.
+  - Text in a bot's console that sets several styles at once, such as bold and a color, now gets all of them. Only the first one was used.
+  - A color or style that a bot does not reset no longer continues in what the console shows for the next turns.
+
+- Bot API (Java, .NET, Python, TypeScript):
+  - An event handler that has called `setInterruptible(true)` now restarts when another event of the same priority occurs, as documented and as in Classic Robocode. The handler almost always ran to its end instead. If your bot makes a handler interruptible, the code after a blocking call in it can now be skipped.
+  - `rescan()` in `onScannedBot` now restarts the handler when the bot is scanned again. Called anywhere else, it no longer makes the next `onScannedBot` interruptible.
+  - An event that waits for a handler is now handled as soon as that handler ends, as in Classic Robocode. If the event came during a blocking call in the handler, it used to wait for the bot's next blocking call, and your `run()` method could continue before the event was handled.
+
+- Bot API (Java, .NET, Python):
+  - A connection error now stops the bot and lets it handle the last events. The `run()` method went on, and the process of a .NET or Python bot could stay behind.
+  - A blocking call that waits until the bot has moved or turned, such as `forward(100)`, now returns at once in `onRoundStarted`, as `go()` does. It used to go on forever, so the bot never played the round and flooded the server with intents.
+
+- Bot API (Java, Python):
+  - A blocking call such as `go()` in `onRoundEnded`, `onGameEnded` or `onDisconnected` no longer stops the bot from receiving messages. The bot stood still for the rest of the battle, and after `onDisconnected` its process never ended. The call now ends the handler and nothing else.
+  - A new game on the same connection no longer starts with the last turn of the previous game, as in the .NET Bot API.
+
+- Bot API (Python):
+  - A bot now calls `on_disconnected` and stops when the server closes the connection or the connection is cut off. It used to keep waiting, so its process never ended.
+
+- Bot API (TypeScript):
+  - An event no longer starts a handler inside a running handler of the same or a higher priority. It waits until that handler has ended, as in the other Bot APIs.
+  - A blocking call in a handler for one of a round's last events, such as `onWonRound`, no longer costs the bot the other last events. They are now handled as in the other Bot APIs.
+  - A blocking call in `onRoundEnded`, `onGameEnded` or `onDisconnected` no longer costs the bot the round's last events, such as `onWonRound`.
+  - The bot's process now ends when the connection is lost.
+  - `onRoundStarted` is now called before the bot's `run()` in the round. It was called when `run()` had ended.
+  - `clearEvents()` no longer removes the bot's custom events.
 
 ## [1.7.0] - 2026-12-21 - A longer first turn for slow-starting bots
 
