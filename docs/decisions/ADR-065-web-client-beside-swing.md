@@ -1,11 +1,11 @@
 ---
 id: ADR-065
 type: decision
-status: inferred
+status: verified
 links: [VIS-001, P-009, ADR-007, ADR-014, ADR-021, ADR-023, C-004, CAP-006]
 title: Tank Royale gets an official web client with the same rights as the Swing client
 author: agent
-accepted-by: []
+accepted-by: Flemming N. Larsen (2026-12-26, Claude Code conversation)
 supersedes: [ADR-062, ADR-063]
 ---
 

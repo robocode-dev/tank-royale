@@ -85,6 +85,10 @@ The Linux laptop was sold for gaming, so its processor is stronger than that of 
 
 These are single runs. The frame rate cannot exceed the refresh rate of the screen. The page also times the drawing by itself, but on the Linux laptop that time was longer than the average time between shown frames, so it is not used to compare the computers. Only the battle view was measured, without names, consoles and sound.
 
+## Checked in Firefox
+
+On 2026-12-26 the maintainer's agent ran the click-through check of the [web client sketch](../../web-ui/sketch/README.md) in Firefox 162.0.1, the build that comes with Playwright, without a window on the Windows 11 desktop. Every check passed, among them the views from above, from the side and behind one bot, and the pages at phone size. Firefox warned that smooth shadow edges may look different on some graphics cards. The speed was not measured in Firefox, and nobody looked at the moving picture there.
+
 ## What this means
 
 - The desktop limit is met by both with a wide margin on this machine, which is faster than a typical desktop.
@@ -97,4 +101,4 @@ These are single runs. The frame rate cannot exceed the refresh rate of the scre
 
 ## Not tested
 
-Babylon.js on a low-end laptop, Firefox, Chrome, WebGPU, finished tank models, long sessions, and whether a viewer can follow a moving battle. The engine milestone in the [web client plan](../plans/P-009-web-first-battles.md) therefore stays open.
+Babylon.js on a low-end laptop and on macOS and Linux, Babylon.js in Firefox, the speed of Three.js in Firefox, Chrome, WebGPU, finished tank models, long sessions, and whether a viewer can follow a moving battle. The engine milestone in the [web client plan](../plans/P-009-web-first-battles.md) therefore stays open.

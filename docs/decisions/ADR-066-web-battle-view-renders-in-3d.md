@@ -1,11 +1,11 @@
 ---
 id: ADR-066
 type: decision
-status: inferred
+status: verified
 links: [VIS-001, P-009, ADR-065, AN-030]
 title: The web client renders battles in 3D with Three.js
 author: agent
-accepted-by: []
+accepted-by: Flemming N. Larsen (2026-12-26, Claude Code conversation)
 supersedes: [ADR-064]
 ---
 
