@@ -5365,6 +5365,11 @@ claims:
       state: reserved
       prefix: WEB
       component: "1"
+    - id: WEB-002
+      kind: numeric
+      state: reserved
+      prefix: WEB
+      component: "2"
 high-water:
     - id: ADR-067
       kind: numeric
@@ -5575,4 +5580,9 @@ high-water:
       kind: numeric
       state: reserved
       prefix: VIS
+      component: "1"
+    - id: WEB-001
+      kind: numeric
+      state: reserved
+      prefix: WEB
       component: "1"
