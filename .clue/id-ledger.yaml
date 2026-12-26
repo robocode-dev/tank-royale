@@ -2166,6 +2166,19 @@ events:
     - {id: CH-143-tasks, kind: opaque, state: retired}
     - {id: CH-143-open-questions, kind: opaque, state: retired}
     - {id: CH-143, kind: numeric, state: retired, prefix: CH, component: "143"}
+    - {id: CH-144, kind: numeric, state: reserved, prefix: CH, component: "144"}
+    - {id: CAP-027, kind: numeric, state: reserved, prefix: CAP, component: "27"}
+    - {id: WEB-001, kind: numeric, state: reserved, prefix: WEB, component: "1"}
+    - {id: WEB-002, kind: numeric, state: reserved, prefix: WEB, component: "2"}
+    - {id: WEB-003, kind: numeric, state: reserved, prefix: WEB, component: "3"}
+    - {id: WEB-004, kind: numeric, state: reserved, prefix: WEB, component: "4"}
+    - {id: WEB-005, kind: numeric, state: reserved, prefix: WEB, component: "5"}
+    - {id: WEB-006, kind: numeric, state: reserved, prefix: WEB, component: "6"}
+    - {id: WEB-007, kind: numeric, state: reserved, prefix: WEB, component: "7"}
+    - {id: WEB-008, kind: numeric, state: reserved, prefix: WEB, component: "8"}
+    - {id: CH-144, kind: numeric, state: live, prefix: CH, component: "144"}
+    - {id: CH-144-tasks, kind: opaque, state: live}
+    - {id: CH-144-open-questions, kind: opaque, state: live}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}
