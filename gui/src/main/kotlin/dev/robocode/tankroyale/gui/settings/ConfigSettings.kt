@@ -24,7 +24,7 @@ object ConfigSettings : PropertiesStore("Robocode Misc Settings", "gui.propertie
     private const val RUMBLE_MY_BOTS_SHOW_INACTIVE = "rumble-my-bots-show-inactive"
     private const val RUMBLE_SESSION_SHOW = "rumble-session-show"
 
-    private const val DEFAULT_CONSOLE_MAX_CHARACTERS = 10000
+    private const val DEFAULT_CONSOLE_MAX_CHARACTERS = 100000
     const val DEFAULT_BOOT_TIMEOUT = 30
 
     private const val ENABLE_SOUNDS = "enable-sounds"

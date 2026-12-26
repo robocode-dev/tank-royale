@@ -125,13 +125,17 @@ class BotEventsPanelTest : FunSpec({
 
     test("GBC-011: Positive: what is read stays in view when the oldest events are dropped").config(tags = setOf(Tag("GBC-011"))) {
         onEdt {
-            val list = BotEventList(BotEventListModel(maxEntries = 100))
-            val viewport = JViewport().apply { view = list; setSize(400, 200); doLayout() }
+            val list = BotEventList(BotEventListModel(maxSize = 100))
+            val viewport = JViewport().apply {
+                view = list
+                addChangeListener { list.onViewChanged() }
+                setSize(400, 200)
+                doLayout()
+            }
             fun add(turns: IntRange) = list.add(turns.map { BotEventEntry.Banner("line $it") })
             fun firstLineInView() = list.model.getElementAt(list.locationToIndex(viewport.viewPosition)).toString()
             add(1..100)
             viewport.viewPosition = Point(0, 50 * list.fixedCellHeight)
-            list.onScrolled()
             firstLineInView() shouldBe "line 51"
 
             add(101..130)
@@ -285,7 +289,7 @@ class BotEventsPanelTest : FunSpec({
     }
 
     test("a long battle keeps a limited number of events").config(tags = setOf(Tag("Unit"))) {
-        val model = BotEventListModel(maxEntries = 10)
+        val model = BotEventListModel(maxSize = 10)
         (1..50).forEach { model.add(listOf(BotEventEntry.Banner("$it"), BotEventEntry.Banner("$it"))) }
 
         model.size shouldBe 10

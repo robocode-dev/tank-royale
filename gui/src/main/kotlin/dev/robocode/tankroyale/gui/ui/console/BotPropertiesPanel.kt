@@ -4,6 +4,7 @@ import dev.robocode.tankroyale.client.model.BotPolicyUpdate
 import dev.robocode.tankroyale.client.model.GameStartedEvent
 import dev.robocode.tankroyale.client.model.Participant
 import dev.robocode.tankroyale.client.model.TickEvent
+import dev.robocode.tankroyale.common.event.Event
 import dev.robocode.tankroyale.gui.client.Client
 import dev.robocode.tankroyale.gui.client.ClientEvents
 import dev.robocode.tankroyale.gui.console.BotConsoleRules
@@ -11,19 +12,25 @@ import dev.robocode.tankroyale.gui.ui.Hints
 import dev.robocode.tankroyale.gui.ui.Strings
 import dev.robocode.tankroyale.gui.ui.components.ToggleSwitch
 import dev.robocode.tankroyale.gui.ui.extensions.JComponentExt.addLabel
+import dev.robocode.tankroyale.gui.ui.extensions.JComponentExt.addOkButton
 import java.awt.BorderLayout
 import java.awt.Component
 import java.awt.Dimension
 import java.awt.Font
 import java.util.concurrent.ConcurrentHashMap
+import javax.swing.JButton
 import javax.swing.JLabel
 import javax.swing.JPanel
 import javax.swing.JTable
+import javax.swing.SwingUtilities
 import javax.swing.plaf.FontUIResource
 import javax.swing.table.DefaultTableCellRenderer
 import javax.swing.table.DefaultTableModel
 
-class BotPropertiesPanel(var bot: Participant) : ConsolePanel() {
+class BotPropertiesPanel(var bot: Participant) : JPanel() {
+    private val onOk = Event<JButton>().apply {
+        on(this@BotPropertiesPanel) { SwingUtilities.getWindowAncestor(this@BotPropertiesPanel).dispose() }
+    }
     private val debugGraphicsToggleSwitch = createDebugGraphicsToggleSwitch()
     private val breakpointToggleSwitch = createBreakpointToggleSwitch()
     private val debuggerAttachedLabel = createDebuggerAttachedLabel()
@@ -33,7 +40,7 @@ class BotPropertiesPanel(var bot: Participant) : ConsolePanel() {
             val spacer = JLabel().apply {
                 preferredSize = Dimension(20, 1)
             }
-            add(okButton)
+            addOkButton(onOk)
             add(spacer)
             addLabel("toggle_graphical_debugging")
             add(debugGraphicsToggleSwitch)

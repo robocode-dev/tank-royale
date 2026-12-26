@@ -106,7 +106,7 @@ object ServerProcess {
             "ServerProcess-Log-Thread",
             process.inputStream
         ) { line ->
-            // Forward raw ANSI to the GUI console; AnsiEditorPane will render colors
+            // Forward raw ANSI to the GUI console; the console shows the colors
             EDT.enqueue { ServerLogFrame.append(line + "\n") }
         }
         logReaderRef.set(logReader)

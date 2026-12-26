@@ -3,10 +3,14 @@
 ### 🚀 Improvements
 
 - GUI: The Events tab of a bot's console now shows each event on one line with its most important values. Click on the line, or use the arrow keys, to see all its fields. The list no longer jumps to the bottom while you read. **Copy to clipboard** still copies every event with all its fields. The tab now keeps the newest 10,000 events, and the setting for the largest number of characters in a console no longer applies to it.
+- GUI: The Console tab, the server log and the booter error log are much faster, which is most noticeable on slow computers and with bots that write a lot. The time it takes no longer grows with the amount of text kept. The view stays where you are reading while new text arrives, and follows the newest text again when you scroll to the bottom or press End.
+- GUI: A console now keeps the newest 100,000 characters by default instead of 10,000. If the GUI has already saved the old limit in your settings, it still applies until you change **Console max characters** in the GUI options.
 
 ### 🐞 Bug Fixes
 
 - GUI: The bot directories in the New Battle window are shown from the left again when the paths fit in the list. They were always moved to the right.
+- GUI: Text in a bot's console that sets several styles at once, such as bold and a color, now gets all of them. Only the first one was used.
+- GUI: A color or style that a bot does not reset no longer continues in what the console shows for the next turns.
 - Bot API (Java, .NET, Python, TypeScript): An event handler that has called `setInterruptible(true)` now restarts when another event of the same priority occurs, as documented and as in Classic Robocode. The handler almost always ran to its end instead. If your bot makes a handler interruptible, the code after a blocking call in it can now be skipped.
 - Bot API (Java, .NET, Python, TypeScript): `rescan()` in `onScannedBot` now restarts the handler when the bot is scanned again. Called anywhere else, it no longer makes the next `onScannedBot` interruptible.
 - Bot API (Java, .NET, Python, TypeScript): An event that waits for a handler is now handled as soon as that handler ends, as in Classic Robocode. If the event came during a blocking call in the handler, it used to wait for the bot's next blocking call, and your `run()` method could continue before the event was handled.

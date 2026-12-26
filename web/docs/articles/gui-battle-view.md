@@ -81,10 +81,23 @@ local bots.
 
 Output includes:
 
-- <font color=gray>Gray</font> turn labels
+- <font color=#00AAAA>Cyan</font> turn labels
 - <font color=lightgray>White</font> standard output
 - <font color=#FF5733>Red</font> standard error
 - <font color=#377B37>Green</font> game info messages
+
+The console scrolls along with the newest text. It stops when you scroll up or mark text with the mouse, so you can read
+or copy while the battle runs. New text is still added below.
+
+::: tip Make the console scroll along again
+Scroll all the way down to the bottom, or click in the text and press **End**.
+:::
+
+To copy a part of the text, mark it with the mouse and press **Ctrl+C** (**Cmd+C** on macOS). **Copy to clipboard**
+copies all the text in the console. The console keeps the newest 100,000 characters, which you can change with
+**Console max characters** in the GUI options.
+
+The server log scrolls and copies in the same way.
 
 ## Viewing the bot properties
 

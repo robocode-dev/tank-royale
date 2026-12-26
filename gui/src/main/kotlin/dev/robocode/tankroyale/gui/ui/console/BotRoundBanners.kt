@@ -9,7 +9,7 @@ import dev.robocode.tankroyale.gui.ui.Strings
  * @param owner owns the subscriptions to the client events.
  * @param show shows a banner.
  */
-class BotRoundBanners(owner: Any, private val show: (String) -> Unit) {
+class BotRoundBanners(private val owner: Any, private val show: (String) -> Unit) {
 
     private var numberOfRounds: Int = 0
 
@@ -20,6 +20,12 @@ class BotRoundBanners(owner: Any, private val show: (String) -> Unit) {
             onGameStarted.on(owner) { numberOfRounds = it.gameSetup.numberOfRounds }
             onRoundStarted.on(owner) { updateRoundInfo(it.roundNumber) }
             onSeekToTurn.on(owner) { informAboutSeek(it) }
+        }
+    }
+
+    fun close() {
+        ClientEvents.apply {
+            listOf(onGameStarted, onRoundStarted, onSeekToTurn).forEach { it.off(owner) }
         }
     }
 

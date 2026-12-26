@@ -6,7 +6,7 @@ object ServerLogFrame : ConsoleFrame("local_server_log_frame") {
 
     init {
         name = "server_log_frame"
-        consolePanel.ansiEditorPane.name = "server.log"
+        consolePanel.list.name = "server.log"
         setSize(700, 550)
     }
 }

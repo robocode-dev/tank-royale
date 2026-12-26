@@ -8,10 +8,19 @@ import dev.robocode.tankroyale.gui.ui.Strings
 
 class BotConsolePanel(private val bot: Participant) : ConsolePanel() {
 
+    private val banners = BotRoundBanners(this, ::appendBanner)
+
     init {
-        BotRoundBanners(this, ::appendBanner)
         subscribeToEvents()
         printInitialStdOutput()
+    }
+
+    override fun close() {
+        banners.close()
+        ClientEvents.apply {
+            listOf(onStdOutputUpdated, onTickEvent, onGameEnded, onGameAborted).forEach { it.off(this@BotConsolePanel) }
+        }
+        super.close()
     }
 
     private fun subscribeToEvents() {

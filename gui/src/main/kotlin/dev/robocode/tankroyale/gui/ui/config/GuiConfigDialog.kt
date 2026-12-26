@@ -62,7 +62,7 @@ object GuiConfigPanel : JPanel(MigLayout("fill, insets 10", "[][grow]", "")) {
     )
     private val themeCombo = JComboBox(themeOptions)
 
-    private val maxCharsSpinner = JSpinner(SpinnerNumberModel(10000, 1000, 1000000, 1000))
+    private val maxCharsSpinner = JSpinner(SpinnerNumberModel(100000, 1000, 1000000, 1000))
 
     private val bootTimeoutSpinner = JSpinner(SpinnerNumberModel(30, 1, 600, 1)).apply {
         (editor as? JSpinner.DefaultEditor)?.textField?.columns = 4

@@ -1,6 +1,9 @@
 package dev.robocode.tankroyale.gui.ui.console
 
+import dev.robocode.tankroyale.gui.ansi.AnsiColor
 import dev.robocode.tankroyale.gui.ansi.AnsiTextBuilder
+import dev.robocode.tankroyale.gui.ansi.StyledText
+import dev.robocode.tankroyale.gui.ansi.TextStyle
 import dev.robocode.tankroyale.gui.settings.ConfigSettings
 import io.kotest.core.Tag
 import io.kotest.core.spec.style.StringSpec
@@ -18,8 +21,8 @@ class ConsolePanelTest : StringSpec({
         var documentText = ""
         SwingUtilities.invokeAndWait {
             consolePanel.append(textWithBackslashes)
-            consolePanel.flushNow()
-            documentText = consolePanel.ansiEditorPane.document.getText(0, consolePanel.ansiEditorPane.document.length)
+            consolePanel.flush()
+            documentText = consolePanel.textToCopy()
         }
 
         documentText shouldContain "\\\\_\\\\_\\\\"
@@ -33,8 +36,8 @@ class ConsolePanelTest : StringSpec({
         var documentText = ""
         SwingUtilities.invokeAndWait {
             consolePanel.append(textWithLiteralEscapes)
-            consolePanel.flushNow()
-            documentText = consolePanel.ansiEditorPane.document.getText(0, consolePanel.ansiEditorPane.document.length)
+            consolePanel.flush()
+            documentText = consolePanel.textToCopy()
         }
 
         documentText shouldContain "C:\\\\temp\\\\file.txt"
@@ -51,8 +54,8 @@ class ConsolePanelTest : StringSpec({
         var documentText = ""
         SwingUtilities.invokeAndWait {
             consolePanel.append(ansiText)
-            consolePanel.flushNow()
-            documentText = consolePanel.ansiEditorPane.document.getText(0, consolePanel.ansiEditorPane.document.length)
+            consolePanel.flush()
+            documentText = consolePanel.textToCopy()
         }
 
         documentText shouldContain "\\\\"
@@ -68,8 +71,8 @@ class ConsolePanelTest : StringSpec({
         SwingUtilities.invokeAndWait {
             consolePanel.append(bannerLine + "\n")
             consolePanel.append(bannerLine2)
-            consolePanel.flushNow()
-            documentText = consolePanel.ansiEditorPane.document.getText(0, consolePanel.ansiEditorPane.document.length)
+            consolePanel.flush()
+            documentText = consolePanel.textToCopy()
         }
 
         documentText shouldContain "\\\\_\\\\_\\\\"
@@ -85,8 +88,8 @@ class ConsolePanelTest : StringSpec({
         try {
             SwingUtilities.invokeAndWait {
                 consolePanel.append("a".repeat(150))
-                consolePanel.flushNow()
-                documentLength = consolePanel.ansiEditorPane.document.length
+                consolePanel.flush()
+                documentLength = consolePanel.textToCopy().length
             }
         } finally {
             ConfigSettings.consoleMaxCharacters = originalLimit
@@ -106,13 +109,50 @@ class ConsolePanelTest : StringSpec({
             consolePanel.append("1")
             consolePanel.append("2")
             consolePanel.append("3")
-            documentTextBeforeFlush = consolePanel.ansiEditorPane.text
-            consolePanel.flushNow()
-            documentTextAfterFlush = consolePanel.ansiEditorPane.text
+            documentTextBeforeFlush = consolePanel.textToCopy()
+            consolePanel.flush()
+            documentTextAfterFlush = consolePanel.textToCopy()
         }
 
         documentTextBeforeFlush shouldBe ""
         documentTextAfterFlush shouldContain "123"
     }
-})
 
+    "should not color text by what an earlier turn left unfinished" {
+        SwingUtilities.invokeAndWait {
+            val consolePanel = ConsolePanel()
+            consolePanel.append("\u001b[31mred\n", 1)
+            consolePanel.append("plain", 2)
+            consolePanel.flush()
+
+            val lastRow = consolePanel.list.model.run { getElementAt(size - 1) }
+            lastRow.parts.last() shouldBe StyledText(" plain")
+        }
+    }
+
+    "should go on in the same color when text without a turn comes in pieces" {
+        SwingUtilities.invokeAndWait {
+            val consolePanel = ConsolePanel()
+            consolePanel.append("\u001b[31mred\n")
+            consolePanel.append("also red")
+            consolePanel.flush()
+
+            consolePanel.list.model.getElementAt(1).parts shouldBe
+                listOf(StyledText("also red", TextStyle(AnsiColor.Indexed(1))))
+        }
+    }
+
+    "should start over when it is cleared" {
+        SwingUtilities.invokeAndWait {
+            val consolePanel = ConsolePanel()
+            consolePanel.append("\u001b[31munfinished")
+            consolePanel.flush()
+            consolePanel.clear()
+            consolePanel.append("new")
+            consolePanel.flush()
+
+            consolePanel.list.model.size shouldBe 1
+            consolePanel.list.model.getElementAt(0).parts shouldBe listOf(StyledText("new"))
+        }
+    }
+})

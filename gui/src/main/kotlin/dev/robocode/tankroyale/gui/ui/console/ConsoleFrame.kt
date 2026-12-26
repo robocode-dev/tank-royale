@@ -7,6 +7,7 @@ import java.awt.event.KeyEvent
 import javax.swing.AbstractAction
 import javax.swing.JPanel
 import javax.swing.KeyStroke
+import javax.swing.SwingUtilities
 
 abstract class ConsoleFrame(
     title: String, isTitlePropertyName: Boolean = true,
@@ -21,13 +22,13 @@ abstract class ConsoleFrame(
         contentPane.add(consolePanel)
 
         onActivated {
-            consolePanel.scrollToBottom()
             isFocusable = true // to close it by pressing the enter key
         }
     }
 
+    /** Can be called from any thread. */
     fun clear() {
-        consolePanel.clear()
+        if (SwingUtilities.isEventDispatchThread()) consolePanel.clear() else SwingUtilities.invokeLater(consolePanel::clear)
     }
 
     fun append(text: String) {

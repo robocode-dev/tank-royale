@@ -5,52 +5,31 @@ import dev.robocode.tankroyale.gui.client.Client
 import dev.robocode.tankroyale.gui.client.ClientEvents
 import dev.robocode.tankroyale.gui.console.BotConsoleField
 import dev.robocode.tankroyale.gui.console.BotConsoleRules
-import java.util.concurrent.ConcurrentLinkedQueue
-import javax.swing.SwingUtilities
-import javax.swing.Timer
 
 /** Shows the events of a bot. [BotConsoleRules] decides which events, fields and values; [BotEventList] shows them. */
-class BotEventsPanel private constructor(bot: Participant, internal val list: BotEventList) : BaseConsolePanel(list) {
+class BotEventsPanel private constructor(bot: Participant, internal val list: BotEventList) :
+    BaseConsolePanel<BotEventEntry>(list) {
 
     constructor(bot: Participant) : this(bot, BotEventList())
 
-    // The events come from another thread, and many at a time in a fast battle.
-    private val queue = ConcurrentLinkedQueue<BotEventEntry>()
-    private val flushTimer = Timer(100) { flush() }.apply { start() }
+    private val banners = BotRoundBanners(this) { enqueue(BotEventEntry.Banner(it)) }
 
     init {
-        scrollPane.viewport.addChangeListener { list.onScrolled() }
-
-        BotRoundBanners(this) { queue += BotEventEntry.Banner(it) }
-
         ClientEvents.onTickEvent.on(this) { tickEvent ->
-            queue += BotConsoleRules.eventsFor(bot.id, tickEvent, ::botName).map { BotEventEntry.Event(it) }
+            BotConsoleRules.eventsFor(bot.id, tickEvent, ::botName).forEach { enqueue(BotEventEntry.Event(it)) }
         }
     }
 
-    /** Shows the events that have arrived. Must be called on the EDT. */
-    internal fun flush() {
-        require(SwingUtilities.isEventDispatchThread()) { "flush() must be called on the EDT" }
-        val entries = generateSequence { queue.poll() }.toList()
-        if (entries.isNotEmpty()) list.add(entries)
-    }
+    override fun show(items: List<BotEventEntry>) = list.add(items)
 
-    override fun clear() {
-        queue.clear()
-        list.clear()
-    }
-
-    /** Stops listening to the battle. The panel is not used afterwards. */
-    fun close() {
-        ClientEvents.apply {
-            listOf(onTickEvent, onGameStarted, onRoundStarted, onSeekToTurn).forEach { it.off(this@BotEventsPanel) }
-        }
-        flushTimer.stop()
-        clear()
+    override fun close() {
+        banners.close()
+        ClientEvents.onTickEvent.off(this)
+        super.close()
     }
 
     /** Every event with all its fields, whether it is opened or not. */
-    public override fun textToCopy(): String = buildString {
+    override fun textToCopy(): String = buildString {
         list.entries().forEach { entry ->
             when (entry) {
                 is BotEventEntry.Banner -> appendLine(entry.text)

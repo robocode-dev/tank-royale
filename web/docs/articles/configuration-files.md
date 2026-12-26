@@ -21,7 +21,7 @@ locale=en
 # UI Scaling for high-DPI displays
 ui-scale=1.0
 # Console settings
-console-max-characters=10000
+console-max-characters=100000
 # Last used window dimensions and position
 window-width=1200
 window-height=800
@@ -33,7 +33,7 @@ window-y=100
 |:-------------------------|:-------------------------------------------|:--------|
 | `locale`                 | GUI language                               | `en`    |
 | `ui-scale`               | UI scaling factor for high-DPI displays    | `1.0`   |
-| `console-max-characters` | Maximum characters retained in bot console | `10000` |
+| `console-max-characters` | Maximum characters retained in bot console | `100000` |
 | `window-width`           | Main window width in pixels                | `1200`  |
 | `window-height`          | Main window height in pixels               | `800`   |
 

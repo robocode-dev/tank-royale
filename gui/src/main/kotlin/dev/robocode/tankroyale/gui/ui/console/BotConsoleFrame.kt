@@ -14,7 +14,10 @@ class BotConsoleFrame(val bot: Participant, frameCounter: Int = 0) :
     init {
         setLocation(10, 10 + frameCounter * 50) // increment y for each bot console frame
         setSize(600, 400)
-        onClosing { eventsPanel.close() }
+        onClosing {
+            consolePanel.close()
+            eventsPanel.close()
+        }
 
         add(JTabbedPane().apply {
             addTab(Strings.get("bot_console.console"), consolePanel)
