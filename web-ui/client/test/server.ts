@@ -1,0 +1,63 @@
+import {once} from 'node:events';
+import {type AddressInfo} from 'node:net';
+import {type WebSocket as Socket, WebSocketServer} from 'ws';
+import type {BattleEvent, BotState, BulletState, GameSetup, TickEvent} from '../src/protocol.js';
+
+export const SETUP: GameSetup = {arenaWidth: 1000, arenaHeight: 800, numberOfRounds: 3};
+
+export const bot = (id: number, more: Partial<BotState> = {}): BotState => ({
+  id, name: `Bot ${id}`, version: '1.0', energy: 100, x: 100 * id, y: 200, direction: 0, gunDirection: 0,
+  radarDirection: 0, radarSweep: 0, speed: 0, turnRate: 0, ...more,
+});
+
+export const bullet = (bulletId: number, more: Partial<BulletState> = {}): BulletState =>
+  ({bulletId, ownerId: 1, power: 1, x: 300, y: 300, direction: 0, ...more});
+
+export const tick = (turnNumber: number, more: Partial<TickEvent> = {}): TickEvent => ({
+  type: 'TickEventForObserver', roundNumber: 1, turnNumber, botStates: [bot(1), bot(2)], bulletStates: [], events: [], ...more,
+});
+
+export const killed = (victimId: number): BattleEvent => ({type: 'BotDeathEvent', victimId});
+
+/** Greets like the real server, also in the order of the messages. */
+export class TestServer {
+  handshakes: Record<string, unknown>[] = [];
+  private sockets: Socket[] = [];
+
+  private constructor(private readonly server: WebSocketServer, readonly port: number) {}
+
+  static async start({port = 0, secret, gameSetup}: {port?: number; secret?: string; gameSetup?: GameSetup} = {}) {
+    const server = new WebSocketServer({port});
+    await once(server, 'listening');
+    const self = new TestServer(server, (server.address() as AddressInfo).port);
+    server.on('connection', socket => {
+      self.sockets.push(socket);
+      socket.on('message', data => {
+        const handshake = JSON.parse(String(data)) as Record<string, unknown>;
+        self.handshakes.push(handshake);
+        if (secret && handshake.secret !== secret) socket.close(1008, 'Invalid secret');
+        else socket.send(JSON.stringify({type: 'BotListUpdate', bots: []}));
+      });
+      socket.send(JSON.stringify({type: 'ServerHandshake', sessionId: 'session', gameSetup}));
+    });
+    return self;
+  }
+
+  get openConnections() {
+    return this.sockets.filter(socket => socket.readyState === socket.OPEN).length;
+  }
+
+  get url() {
+    return `ws://localhost:${this.port}`;
+  }
+
+  send(...messages: object[]) {
+    for (const message of messages) this.sockets.at(-1)!.send(JSON.stringify(message));
+  }
+
+  async stop() {
+    this.sockets.forEach(socket => socket.terminate());
+    this.server.close();
+    await once(this.server, 'close');
+  }
+}

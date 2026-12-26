@@ -1,0 +1,30 @@
+{
+  "name": "tank-royale-web-client",
+  "private": true,
+  "description": "The web client of Robocode Tank Royale",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && node build.mjs",
+    "test": "vitest run",
+    "check": "node scripts/check-browsers.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/saira": "5.3.1",
+    "@fontsource/saira-condensed": "5.3.1",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@types/jsdom": "21.1.7",
+    "@types/node": "22.19.1",
+    "@types/three": "0.188.0",
+    "@types/ws": "8.18.2",
+    "esbuild": "0.28.2",
+    "jsdom": "26.1.0",
+    "playwright-core": "1.66.1",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2",
+    "ws": "8.23.4",
+    "yaml": "2.8.1"
+  }
+}

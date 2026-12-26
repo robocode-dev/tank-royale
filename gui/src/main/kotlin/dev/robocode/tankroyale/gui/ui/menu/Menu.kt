@@ -10,6 +10,7 @@ import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onClassicReport
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onClassicUpdate
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onShowServerLog
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onReplayFromFile
+import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onOpenInBrowser
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onStartBattle
 import dev.robocode.tankroyale.gui.server.ServerProcess
 import dev.robocode.tankroyale.gui.ui.MenuTitles
@@ -78,6 +79,10 @@ object Menu : JMenuBar() {
             addNewMenuItem("item.replay_from_file", onReplayFromFile).apply {
                 mnemonic = KeyEvent.VK_F
                 accelerator = ctrlDown(KeyEvent.VK_O)
+            }
+            addNewMenuItem("item.open_in_browser", onOpenInBrowser).apply {
+                name = "item.open_in_browser"
+                mnemonic = KeyEvent.VK_W
             }
             addSeparator()
             addNewMenuItem("item.setup_rules", onSetupRules).apply {

@@ -34,4 +34,5 @@ Each capability folder holds `README.md` (what and why), `criteria.md` (acceptan
 - [CAP-024-rumble-command-line/](CAP-024-rumble-command-line/README.md)
 - [CAP-025-classic-robots-through-the-bridge/](CAP-025-classic-robots-through-the-bridge/README.md)
 - [CAP-026 — Interruptible event handlers in the Bot APIs](CAP-026-bot-api-event-interruption/README.md) · `draft`
+- [CAP-027-web-client/](CAP-027-web-client/README.md)
 <!-- clue:index:end -->

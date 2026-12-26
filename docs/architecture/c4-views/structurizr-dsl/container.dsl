@@ -15,6 +15,7 @@ workspace "Robocode Tank Royale" {
             # Containers (all independent artifacts published to Maven Central)
             server = container "Server" "Kotlin (JVM)" "Runs battles at 30 TPS, manages state, enforces rules. Independent CLI artifact."
             gui = container "GUI" "Kotlin + Java Swing" "Desktop application for visualizing battles. Can optionally embed Server, Booter, Recorder."
+            web = container "Web client" "TypeScript + Three.js" "Shows live battles in 3D in the browser. Packed in the GUI."
             booter = container "Booter" "Kotlin (JVM)" "Boots up bots from local directories, manages bot processes. Independent CLI artifact."
             recorder = container "Recorder" "Kotlin (JVM)" "Records game events to ND-JSON files for playback. Independent CLI artifact."
             javaApi = container "Java Bot API" "Java library (JAR)" "Enables bot developers to write bots in Java"
@@ -24,6 +25,8 @@ workspace "Robocode Tank Royale" {
 
             # Container relationships
             gui -> server "WebSocket" "Game state, control commands"
+            gui -> web "HTTP on this computer" "Files, server address"
+            web -> server "WebSocket" "Game events"
             gui -> booter "Optionally embeds" "For convenient local bot launching"
             gui -> recorder "Optionally embeds" "For convenient local recording"
             booter -> server "WebSocket" "Bot handshake on behalf of bots"
@@ -42,6 +45,7 @@ workspace "Robocode Tank Royale" {
         botDev -> dotnetApi "Uses"
         botDev -> typescriptApi "Uses"
         spectator -> gui "Watches battles"
+        spectator -> web "Watches battles"
         admin -> gui "Configures tournaments"
         gui -> fileSystem "Read/Write" "Replays, configurations"
         recorder -> fileSystem "Write" "ND-JSON recordings"

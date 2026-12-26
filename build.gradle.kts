@@ -377,7 +377,9 @@ fun Project.registerJpackageTasks(
                 "java.datatransfer",
                 "java.prefs",
                 "java.net.http",
-                "jdk.crypto.ec"
+                "jdk.crypto.ec",
+                // Serves the web client to the browser on this computer
+                "jdk.httpserver"
             ).joinToString(",")
             args = listOf(
                 "--add-modules", modules,

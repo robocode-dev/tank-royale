@@ -163,16 +163,23 @@ tasks {
         rename(".*", "robocode-tank-royale-bot-api-typescript.tgz")
     }
 
+    val copyWebClient by registering(Copy::class) {
+        dependsOn(":web-ui:client:npmBuild")
+
+        from(project(":web-ui:client").file("dist"))
+        into(file("./build/classes/kotlin/main/web-client"))
+    }
+
     // The copies put files into the folder the compilers write their classes to, and a compile from nothing empties that
     // folder, so they run after it. Without this a build on a clean machine made a jar without them.
-    listOf(copyBooterJar, copyServerJar, copyRecorderJar, copyBotApiJavaJar, copyBotApiDotnetNupkg, copyBotApiPythonWhl, copyBotApiTypescriptTgz).forEach { copy ->
+    listOf(copyBooterJar, copyServerJar, copyRecorderJar, copyBotApiJavaJar, copyBotApiDotnetNupkg, copyBotApiPythonWhl, copyBotApiTypescriptTgz, copyWebClient).forEach { copy ->
         copy.configure { dependsOn("compileKotlin", "compileJava") }
     }
 
     val copyJars = register("copyJars") {
         dependsOn(
             copyBooterJar, copyServerJar, copyRecorderJar,
-            copyBotApiJavaJar, copyBotApiDotnetNupkg, copyBotApiPythonWhl, copyBotApiTypescriptTgz
+            copyBotApiJavaJar, copyBotApiDotnetNupkg, copyBotApiPythonWhl, copyBotApiTypescriptTgz, copyWebClient
         )
 
         // Make copyJars properly declare its outputs
@@ -249,6 +256,7 @@ tasks {
                     "robocode-tankroyale-booter.jar", "robocode-tankroyale-server.jar", "robocode-tankroyale-recorder.jar",
                     "robocode-tankroyale-bot-api-java.jar", "Robocode.TankRoyale.BotApi.nupkg",
                     "robocode-tank-royale-bot-api-python.whl", "robocode-tank-royale-bot-api-typescript.tgz",
+                    "web-client/index.html", "web-client/app.js",
                 ).forEach { if (zip.getEntry(it) == null) throw GradleException("The GUI jar does not carry $it.") }
             }
         }
@@ -267,6 +275,11 @@ tasks {
 
     test {
         useJUnitPlatform()
+        // The tests get a user data folder of their own, so they never read or change the settings of the person who runs them.
+        val userData = layout.buildDirectory.dir("test-user-data").get().asFile
+        doFirst { userData.deleteRecursively() }
+        listOf("LOCALAPPDATA", "XDG_CONFIG_HOME").forEach { environment(it, userData.path) }
+        systemProperty("user.home", userData.path)
     }
 
     withType<AbstractPublishToMaven> {

@@ -3,6 +3,7 @@
 This guide covers the GUI features you use after a battle has started:
 
 - watching the live arena
+- watching the battle in 3D in your browser
 - controlling playback speed and debug stepping
 - reading battle results
 - inspecting bot console output, properties, and events
@@ -16,6 +17,30 @@ When a battle begins, the GUI switches to the battle arena:
   light-src="/images/gui/light/battle-view.png"
   alt="Battle View"
 />
+
+## Watching in the browser
+
+Choose **Battle > Open in Browser** to watch the live battle in 3D in your web browser:
+
+<ThemeImage
+  dark-src="/images/gui/dark/battle-in-browser.png"
+  light-src="/images/gui/light/battle-in-browser.png"
+  alt="Battle shown in the browser"
+/>
+
+You can see the battle from above, from the side or from behind a bot. Drag to turn the view, scroll to come closer, and
+click on a bot to choose it. **Show** turns names, radar and shadows on and off. The page turns shadows off by itself if
+your computer cannot keep up.
+
+The battle is shown in one place at a time. While the browser shows it, the GUI neither draws the battle nor plays its
+sounds. Everything else in the GUI works as usual, so you still start, pause and stop battles there. Click on
+**Show the battle here** in the GUI, or close the page, to get the battle back.
+
+::: tip No sound?
+Browsers play no sound until you have clicked somewhere on the page.
+:::
+
+The page cannot show recorded battles, bot consoles or debug graphics yet. Use the GUI for those.
 
 ## Battle results
 

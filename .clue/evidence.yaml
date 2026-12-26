@@ -277,7 +277,7 @@
         },
         {
           "path": "gui/build.gradle.kts",
-          "sha256": "cceba014f5731e250d5ee1f3d481f73fff4b709153494716b2248a078cba0b6a"
+          "sha256": "3aa62267fdde69ba3f7ab3dc43ca18420f13f81e2cbab55da99e3377c97b4f6d"
         },
         {
           "path": "gui/src/test/kotlin/dev/robocode/tankroyale/gui/ui/newbattle/GameTypeDropdownTest.kt",

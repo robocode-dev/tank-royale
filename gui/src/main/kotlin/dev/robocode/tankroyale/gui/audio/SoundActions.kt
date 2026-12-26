@@ -4,6 +4,7 @@ import dev.robocode.tankroyale.client.model.*
 import dev.robocode.tankroyale.gui.client.ClientEvents
 import dev.robocode.tankroyale.gui.settings.ConfigSettings
 import dev.robocode.tankroyale.gui.settings.ConfigSettings.SOUNDS_DIR
+import dev.robocode.tankroyale.gui.web.WebClient
 
 object SoundActions {
 
@@ -18,8 +19,11 @@ object SoundActions {
         ClientEvents.onTickEvent.on(this) { playEventSounds(it) }
     }
 
+    /** The page plays the sounds of the battle it shows. */
+    internal val isHeard get() = ConfigSettings.enableSounds && !WebClient.isShowingBattle
+
     private fun playEventSounds(tickEvent: TickEvent) {
-        if (ConfigSettings.enableSounds) {
+        if (isHeard) {
             tickEvent.events.forEach { event ->
                 when (event) {
                     is BulletFiredEvent -> playGunshot()
