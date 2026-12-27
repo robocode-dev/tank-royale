@@ -97,9 +97,18 @@ class BotInternals(StopResumeListenerABC):
         if self._bot.disabled:
             self._clear_remaining()
             return
-        self._update_turn_remaining()
-        self._update_gun_turn_remaining()
-        self._update_radar_turn_remaining()
+        body_turn = self._bot.calc_delta_angle(self._bot.direction, self._previous_direction)
+        gun_turn = self._bot.calc_delta_angle(self._bot.gun_direction, self._previous_gun_direction)
+        radar_turn = self._bot.calc_delta_angle(self._bot.radar_direction, self._previous_radar_direction)
+        self._previous_direction = self._bot.direction
+        self._previous_gun_direction = self._bot.gun_direction
+        self._previous_radar_direction = self._bot.radar_direction
+
+        # What the body and gun carry the parts above them is not a part of the turn that the bot has asked for
+        base = self._base_bot_internals
+        self._update_turn_remaining(body_turn)
+        self._update_gun_turn_remaining(base.get_requested_gun_turn(body_turn, gun_turn))
+        self._update_radar_turn_remaining(base.get_requested_radar_turn(body_turn, gun_turn, radar_turn))
         self._update_movement()
 
     def on_hit_wall(self):
@@ -264,13 +273,8 @@ class BotInternals(StopResumeListenerABC):
         self.gun_turn_remaining = self._saved_gun_turn_remaining
         self.radar_turn_remaining = self._saved_radar_turn_remaining
 
-    def _update_turn_remaining(self) -> None:
-        """Update the turn remaining value based on the bot's current direction."""
-        delta = self._bot.calc_delta_angle(
-            self._bot.direction, self._previous_direction
-        )
-        self._previous_direction = self._bot.direction
-
+    def _update_turn_remaining(self, delta: float) -> None:
+        """Update the turn remaining value with the turn made."""
         if not self._override_turn_rate:
             self._base_bot_internals.turn_rate = self._continuous_turn_rate
             return
@@ -284,13 +288,8 @@ class BotInternals(StopResumeListenerABC):
 
         self._base_bot_internals.turn_rate = self.turn_remaining
 
-    def _update_gun_turn_remaining(self) -> None:
-        """Update the gun turn remaining value based on the bot's current gun direction."""
-        delta = self._bot.calc_delta_angle(
-            self._bot.gun_direction, self._previous_gun_direction
-        )
-        self._previous_gun_direction = self._bot.gun_direction
-
+    def _update_gun_turn_remaining(self, delta: float) -> None:
+        """Update the gun turn remaining value with the turn made."""
         if not self._override_gun_turn_rate:
             self._base_bot_internals.gun_turn_rate = self._continuous_gun_turn_rate
             return
@@ -304,13 +303,8 @@ class BotInternals(StopResumeListenerABC):
 
         self._base_bot_internals.gun_turn_rate = self.gun_turn_remaining
 
-    def _update_radar_turn_remaining(self) -> None:
-        """Update the radar turn remaining value based on the bot's current radar direction."""
-        delta = self._bot.calc_delta_angle(
-            self._bot.radar_direction, self._previous_radar_direction
-        )
-        self._previous_radar_direction = self._bot.radar_direction
-
+    def _update_radar_turn_remaining(self, delta: float) -> None:
+        """Update the radar turn remaining value with the turn made."""
         if not self._override_radar_turn_rate:
             self._base_bot_internals.radar_turn_rate = self._continuous_radar_turn_rate
             return

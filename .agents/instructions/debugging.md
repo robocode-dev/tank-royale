@@ -162,7 +162,8 @@ Turn 1 shows `15.0`, turns 2+ show `null` → confirms this bug.
 
 ## Known Pitfall: Radar turn rate is cumulative
 
-**Rule:** In Tank Royale, the radar's absolute turn = bodyTurnRate + gunTurnRate + radarTurnRate.
+**Rule:** In Tank Royale, the radar's absolute turn = bodyTurnRate + gunTurnRate + radarTurnRate, with the rates in the
+bot's state. The rates a bot sets add up like this only when the parts are not independent (ADR-068).
 Setting `setRadarTurnRate(X)` adds X *on top of* the gun's rotation — it does **not** set an
 absolute rate.
 

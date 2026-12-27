@@ -126,9 +126,17 @@ public final class BotInternals implements IStopResumeListener {
         if (bot.isDisabled()) {
             clearRemaining();
         } else {
-            updateTurnRemaining();
-            updateGunTurnRemaining();
-            updateRadarTurnRemaining();
+            double bodyTurn = bot.calcDeltaAngle(bot.getDirection(), previousDirection);
+            double gunTurn = bot.calcDeltaAngle(bot.getGunDirection(), previousGunDirection);
+            double radarTurn = bot.calcDeltaAngle(bot.getRadarDirection(), previousRadarDirection);
+            previousDirection = bot.getDirection();
+            previousGunDirection = bot.getGunDirection();
+            previousRadarDirection = bot.getRadarDirection();
+
+            // What the body and gun carry the parts above them is not a part of the turn that the bot has asked for
+            updateTurnRemaining(bodyTurn);
+            updateGunTurnRemaining(baseBotInternals.getRequestedGunTurn(bodyTurn, gunTurn));
+            updateRadarTurnRemaining(baseBotInternals.getRequestedRadarTurn(bodyTurn, gunTurn, radarTurn));
             updateMovement();
         }
     }
@@ -334,10 +342,7 @@ public final class BotInternals implements IStopResumeListener {
         radarTurnRemaining = savedRadarTurnRemaining;
     }
 
-    private void updateTurnRemaining() {
-        double delta = bot.calcDeltaAngle(bot.getDirection(), previousDirection);
-        previousDirection = bot.getDirection();
-
+    private void updateTurnRemaining(double delta) {
         if (!overrideTurnRate) {
             baseBotInternals.setTurnRate(continuousTurnRate);
             return;
@@ -354,10 +359,7 @@ public final class BotInternals implements IStopResumeListener {
         baseBotInternals.setTurnRate(turnRemaining);
     }
 
-    private void updateGunTurnRemaining() {
-        double delta = bot.calcDeltaAngle(bot.getGunDirection(), previousGunDirection);
-        previousGunDirection = bot.getGunDirection();
-
+    private void updateGunTurnRemaining(double delta) {
         if (!overrideGunTurnRate) {
             baseBotInternals.setGunTurnRate(continuousGunTurnRate);
             return;
@@ -374,10 +376,7 @@ public final class BotInternals implements IStopResumeListener {
         baseBotInternals.setGunTurnRate(gunTurnRemaining);
     }
 
-    private void updateRadarTurnRemaining() {
-        double delta = bot.calcDeltaAngle(bot.getRadarDirection(), previousRadarDirection);
-        previousRadarDirection = bot.getRadarDirection();
-
+    private void updateRadarTurnRemaining(double delta) {
         if (!overrideRadarTurnRate) {
             baseBotInternals.setRadarTurnRate(continuousRadarTurnRate);
             return;

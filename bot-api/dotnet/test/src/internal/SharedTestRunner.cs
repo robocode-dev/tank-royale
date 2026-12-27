@@ -123,6 +123,8 @@ public class SharedTestRunner
                 case "setMaxTurnRate": internals.MaxTurnRate = (double)args[0]; break;
                 case "getNewTargetSpeed": lastActionValue = IntentValidator.GetNewTargetSpeed((double)args[0], (double)args[1], (double)args[2]); break;
                 case "getDistanceTraveledUntilStop": lastActionValue = IntentValidator.GetDistanceTraveledUntilStop((double)args[0], (double)args[1]); break;
+                case "getRequestedGunTurn": lastActionValue = IntentValidator.GetRequestedGunTurn((double)args[0], (double)args[1], (bool)args[2]); break;
+                case "getRequestedRadarTurn": lastActionValue = IntentValidator.GetRequestedRadarTurn((double)args[0], (double)args[1], (double)args[2], (bool)args[3], (bool)args[4], (bool)args[5]); break;
                 case "BotInfo":
                     lastActionValue = new ApiBotInfo(
                         (string)args[0], (string)args[1], (List<string>)args[2],
@@ -229,6 +231,8 @@ public class SharedTestRunner
             case "turnRate": return intent.TurnRate;
             case "gunTurnRate": return intent.GunTurnRate;
             case "radarTurnRate": return intent.RadarTurnRate;
+            case "getGunTurnRate": return internals.GunTurnRate;
+            case "getRadarTurnRate": return internals.RadarTurnRate;
             case "targetSpeed": return intent.TargetSpeed;
             case "maxSpeed": return internals.MaxSpeed;
             case "maxTurnRate": return internals.MaxTurnRate;

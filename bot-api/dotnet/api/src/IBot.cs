@@ -430,6 +430,7 @@ public interface IBot : IBaseBot
     /// The remaining turn in degrees till the gun has finished turning after having called
     /// <see cref="SetTurnGunLeft"/>, <see cref="SetTurnGunRight"/>, <see cref="TurnGunLeft"/>, or
     /// <see cref="TurnGunRight"/>". When the turn remaining has reached 0, the gun has finished turning.
+    /// Only the turn of the gun itself counts. What the body carries the gun does not.
     ///
     /// When the turn remaining is positive, the bot is turning to the left (along the unit circle).
     /// When the turn remaining is negative, the bot is turning to the right.
@@ -557,6 +558,7 @@ public interface IBot : IBaseBot
     /// The remaining turn in degrees till the radar has finished turning after having called
     /// <see cref="SetTurnRadarLeft"/>, <see cref="SetTurnRadarRight"/>, <see cref="TurnRadarLeft"/>, or
     /// <see cref="TurnRadarRight"/>. When the turn remaining has reached 0, the radar has finished turning.
+    /// Only the turn of the radar itself counts. What the body and gun carry the radar does not.
     ///
     /// When the turn remaining is positive, the bot is turning to the left (along the unit circle).
     /// When the turn remaining is negative, the bot is turning to the right.

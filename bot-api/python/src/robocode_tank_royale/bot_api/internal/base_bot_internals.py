@@ -107,6 +107,10 @@ class BaseBotInternals:
         self.saved_turn_rate: Optional[float] = None
         self.saved_gun_turn_rate: Optional[float] = None
         self.saved_radar_turn_rate: Optional[float] = None
+        # The settings in the last intent sent before the tick arrives, which the turn in that tick was made with
+        self._sent_adjust_gun_for_body_turn: bool = False
+        self._sent_adjust_radar_for_body_turn: bool = False
+        self._sent_adjust_radar_for_gun_turn: bool = False
         # Flag set when the current event handler was interrupted by a new event
         self.was_current_event_interrupted: bool = False
         # Recording writers for capturing stdout/stderr
@@ -647,10 +651,24 @@ class BaseBotInternals:
         if new_tick is not None:
             self.dispatch_events(new_tick.turn_number)
 
+    def get_requested_gun_turn(self, body_turn: float, gun_turn: float) -> float:
+        """How much of the turn asked of the gun was made, with the settings the server used in that turn."""
+        return IntentValidator.get_requested_gun_turn(body_turn, gun_turn, self._sent_adjust_gun_for_body_turn)
+
+    def get_requested_radar_turn(self, body_turn: float, gun_turn: float, radar_turn: float) -> float:
+        """How much of the turn asked of the radar was made, with the settings the server used in that turn."""
+        return IntentValidator.get_requested_radar_turn(
+            body_turn, gun_turn, radar_turn, self._sent_adjust_gun_for_body_turn,
+            self._sent_adjust_radar_for_body_turn, self._sent_adjust_radar_for_gun_turn,
+        )
+
     def _send_intent(self) -> None:
         """Send bot intent to server (synchronous)"""
         self._render_graphics_to_bot_intent()
         self._transfer_std_out_to_bot_intent()
+        self._sent_adjust_gun_for_body_turn = self.bot_intent.adjust_gun_for_body_turn is True
+        self._sent_adjust_radar_for_body_turn = self.bot_intent.adjust_radar_for_body_turn is True
+        self._sent_adjust_radar_for_gun_turn = self.bot_intent.adjust_radar_for_gun_turn is True
 
         if self.socket and self._ws_loop:
             try:
@@ -765,7 +783,7 @@ class BaseBotInternals:
     @property
     def gun_turn_rate(self) -> float:
         if self.bot_intent.gun_turn_rate is not None:
-            return self.bot_intent.gun_turn_rate
+            return MathUtil.clamp(self.bot_intent.gun_turn_rate, -MAX_GUN_TURN_RATE, MAX_GUN_TURN_RATE)
         tick = self.current_tick_or_null
         return tick.bot_state.gun_turn_rate if tick and tick.bot_state else 0.0
 
@@ -778,7 +796,7 @@ class BaseBotInternals:
     @property
     def radar_turn_rate(self) -> float:
         if self.bot_intent.radar_turn_rate is not None:
-            return self.bot_intent.radar_turn_rate
+            return MathUtil.clamp(self.bot_intent.radar_turn_rate, -MAX_RADAR_TURN_RATE, MAX_RADAR_TURN_RATE)
         tick = self.current_tick_or_null
         return tick.bot_state.radar_turn_rate if tick and tick.bot_state else 0.0
 

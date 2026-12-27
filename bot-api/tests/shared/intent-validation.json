@@ -193,21 +193,66 @@
     },
     {
       "id": "TR-API-CMD-001-gunturnrate-clamping",
-      "description": "setGunTurnRate above max is clamped to max",
+      "description": "setGunTurnRate above max is clamped, with room for compensating for the body",
       "type": "negative",
       "method": "setGunTurnRate",
       "setup": { "maxGunTurnRate": 20.0 },
       "args": [999.0],
-      "expected": { "gunTurnRate": 20.0 }
+      "expected": { "gunTurnRate": 30.0, "getGunTurnRate": 20.0 }
+    },
+    {
+      "id": "TR-API-CMD-001-gunturnrate-clamping-negative",
+      "description": "setGunTurnRate below -max is clamped, with room for compensating for the body",
+      "type": "negative",
+      "method": "setGunTurnRate",
+      "setup": { "maxGunTurnRate": 20.0 },
+      "args": [-999.0],
+      "expected": { "gunTurnRate": -30.0, "getGunTurnRate": -20.0 }
+    },
+    {
+      "id": "TR-API-CMD-001-gunturnrate-within-max",
+      "description": "setGunTurnRate within max is sent as it is",
+      "type": "positive",
+      "method": "setGunTurnRate",
+      "setup": { "maxGunTurnRate": 20.0 },
+      "args": [20.0],
+      "expected": { "gunTurnRate": 20.0, "getGunTurnRate": 20.0 }
+    },
+    {
+      "id": "TR-API-CMD-001-gunturnrate-lower-max",
+      "description": "setGunTurnRate never exceeds a lower max that the bot has set",
+      "type": "negative",
+      "method": "setGunTurnRate",
+      "setup": { "maxGunTurnRate": 5.0 },
+      "args": [999.0],
+      "expected": { "gunTurnRate": 5.0, "getGunTurnRate": 5.0 }
     },
     {
       "id": "TR-API-CMD-001-radarturnrate-clamping",
-      "description": "setRadarTurnRate above max is clamped to max",
+      "description": "setRadarTurnRate above max is clamped, with room for compensating for the body and gun",
       "type": "negative",
       "method": "setRadarTurnRate",
       "setup": { "maxRadarTurnRate": 45.0 },
       "args": [999.0],
-      "expected": { "radarTurnRate": 45.0 }
+      "expected": { "radarTurnRate": 75.0, "getRadarTurnRate": 45.0 }
+    },
+    {
+      "id": "TR-API-CMD-001-radarturnrate-clamping-negative",
+      "description": "setRadarTurnRate below -max is clamped, with room for compensating for the body and gun",
+      "type": "negative",
+      "method": "setRadarTurnRate",
+      "setup": { "maxRadarTurnRate": 45.0 },
+      "args": [-999.0],
+      "expected": { "radarTurnRate": -75.0, "getRadarTurnRate": -45.0 }
+    },
+    {
+      "id": "TR-API-CMD-001-radarturnrate-lower-max",
+      "description": "setRadarTurnRate never exceeds a lower max that the bot has set",
+      "type": "negative",
+      "method": "setRadarTurnRate",
+      "setup": { "maxRadarTurnRate": 5.0 },
+      "args": [999.0],
+      "expected": { "radarTurnRate": 5.0, "getRadarTurnRate": 5.0 }
     },
     {
       "id": "TR-API-CMD-001-targetspeed-clamping",

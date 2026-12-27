@@ -170,6 +170,13 @@ public class SharedTestRunner {
                 case "getDistanceTraveledUntilStop":
                     lastActionValue[0] = IntentValidator.getDistanceTraveledUntilStop((Double) args[0], (Double) args[1]);
                     break;
+                case "getRequestedGunTurn":
+                    lastActionValue[0] = IntentValidator.getRequestedGunTurn((Double) args[0], (Double) args[1], (Boolean) args[2]);
+                    break;
+                case "getRequestedRadarTurn":
+                    lastActionValue[0] = IntentValidator.getRequestedRadarTurn((Double) args[0], (Double) args[1], (Double) args[2],
+                            (Boolean) args[3], (Boolean) args[4], (Boolean) args[5]);
+                    break;
                 case "BotInfo":
                     lastActionValue[0] = new BotInfo(
                             (String) args[0],
@@ -298,6 +305,8 @@ public class SharedTestRunner {
             case "turnRate": return intent.getTurnRate();
             case "gunTurnRate": return intent.getGunTurnRate();
             case "radarTurnRate": return intent.getRadarTurnRate();
+            case "getGunTurnRate": return internals.getGunTurnRate();
+            case "getRadarTurnRate": return internals.getRadarTurnRate();
             case "targetSpeed": return intent.getTargetSpeed();
             case "maxSpeed": return internals.getMaxSpeed();
             case "maxTurnRate": return internals.getMaxTurnRate();

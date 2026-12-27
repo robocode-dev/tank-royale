@@ -23,16 +23,57 @@ public static class IntentValidator
         return Math.Clamp(turnRate, -maxTurnRate, maxTurnRate);
     }
 
+    /// <summary>
+    /// Limits the turn asked of the gun. The server limits what the gun's motor turns, after it has compensated for the
+    /// body. A request may therefore exceed the motor's rate by what the body can turn, unless the bot has set a lower max.
+    /// </summary>
     public static double ValidateGunTurnRate(double gunTurnRate, double maxGunTurnRate)
     {
         if (double.IsNaN(gunTurnRate)) throw new ArgumentException("'GunTurnRate' cannot be NaN");
-        return Math.Clamp(gunTurnRate, -maxGunTurnRate, maxGunTurnRate);
+        var limit = maxGunTurnRate < Constants.MaxGunTurnRate
+            ? maxGunTurnRate
+            : Constants.MaxGunTurnRate + Constants.MaxTurnRate;
+        return Math.Clamp(gunTurnRate, -limit, limit);
     }
 
+    /// <summary>
+    /// Limits the turn asked of the radar, like <see cref="ValidateGunTurnRate"/> but with room for the body and the gun.
+    /// </summary>
     public static double ValidateRadarTurnRate(double radarTurnRate, double maxRadarTurnRate)
     {
         if (double.IsNaN(radarTurnRate)) throw new ArgumentException("'RadarTurnRate' cannot be NaN");
-        return Math.Clamp(radarTurnRate, -maxRadarTurnRate, maxRadarTurnRate);
+        var limit = maxRadarTurnRate < Constants.MaxRadarTurnRate
+            ? maxRadarTurnRate
+            : Constants.MaxRadarTurnRate + Constants.MaxGunTurnRate + Constants.MaxTurnRate;
+        return Math.Clamp(radarTurnRate, -limit, limit);
+    }
+
+    /// <summary>
+    /// Returns how much of the turn asked of the gun was made in a turn, which excludes what the body carried the gun.
+    /// </summary>
+    /// <param name="bodyTurn">How far the body turned.</param>
+    /// <param name="gunTurn">How far the direction of the gun turned.</param>
+    /// <param name="gunForBody">Whether the gun compensated for the body.</param>
+    public static double GetRequestedGunTurn(double bodyTurn, double gunTurn, bool gunForBody) =>
+        gunForBody ? gunTurn : gunTurn - bodyTurn;
+
+    /// <summary>
+    /// Returns how much of the turn asked of the radar was made in a turn, which excludes what the body and gun carried it.
+    /// </summary>
+    /// <param name="bodyTurn">How far the body turned.</param>
+    /// <param name="gunTurn">How far the direction of the gun turned.</param>
+    /// <param name="radarTurn">How far the direction of the radar turned.</param>
+    /// <param name="gunForBody">Whether the gun compensated for the body.</param>
+    /// <param name="radarForBody">Whether the radar compensated for the body.</param>
+    /// <param name="radarForGun">Whether the radar compensated for the gun.</param>
+    public static double GetRequestedRadarTurn(double bodyTurn, double gunTurn, double radarTurn,
+        bool gunForBody, bool radarForBody, bool radarForGun)
+    {
+        if (radarForGun) return radarForBody ? radarTurn : radarTurn - bodyTurn;
+
+        // The radar follows the gun. If the gun compensates for the body, the radar has nothing more to compensate for
+        var carried = radarForBody && !gunForBody ? gunTurn - bodyTurn : gunTurn;
+        return radarTurn - carried;
     }
 
     public static double ValidateTargetSpeed(double targetSpeed, double maxSpeed)

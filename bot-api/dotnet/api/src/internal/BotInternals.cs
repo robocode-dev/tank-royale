@@ -135,9 +135,17 @@ sealed class BotInternals : IStopResumeListener
         }
         else
         {
-            UpdateTurnRemaining();
-            UpdateGunTurnRemaining();
-            UpdateRadarTurnRemaining();
+            var bodyTurn = _bot.CalcDeltaAngle(_bot.Direction, _previousDirection);
+            var gunTurn = _bot.CalcDeltaAngle(_bot.GunDirection, _previousGunDirection);
+            var radarTurn = _bot.CalcDeltaAngle(_bot.RadarDirection, _previousRadarDirection);
+            _previousDirection = _bot.Direction;
+            _previousGunDirection = _bot.GunDirection;
+            _previousRadarDirection = _bot.RadarDirection;
+
+            // What the body and gun carry the parts above them is not a part of the turn that the bot has asked for
+            UpdateTurnRemaining(bodyTurn);
+            UpdateGunTurnRemaining(_baseBotInternals.GetRequestedGunTurn(bodyTurn, gunTurn));
+            UpdateRadarTurnRemaining(_baseBotInternals.GetRequestedRadarTurn(bodyTurn, gunTurn, radarTurn));
             UpdateMovement();
         }
     }
@@ -351,11 +359,8 @@ sealed class BotInternals : IStopResumeListener
         RadarTurnRemaining = _savedRadarTurnRemaining;
     }
 
-    private void UpdateTurnRemaining()
+    private void UpdateTurnRemaining(double delta)
     {
-        var delta = _bot.CalcDeltaAngle(_bot.Direction, _previousDirection);
-        _previousDirection = _bot.Direction;
-
         if (!_overrideTurnRate)
         {
             _baseBotInternals.TurnRate = _continuousTurnRate;
@@ -374,11 +379,8 @@ sealed class BotInternals : IStopResumeListener
         _baseBotInternals.TurnRate = TurnRemaining;
     }
 
-    private void UpdateGunTurnRemaining()
+    private void UpdateGunTurnRemaining(double delta)
     {
-        var delta = _bot.CalcDeltaAngle(_bot.GunDirection, _previousGunDirection);
-        _previousGunDirection = _bot.GunDirection;
-
         if (!_overrideGunTurnRate)
         {
             _baseBotInternals.GunTurnRate = _continuousGunTurnRate;
@@ -397,11 +399,8 @@ sealed class BotInternals : IStopResumeListener
         _baseBotInternals.GunTurnRate = GunTurnRemaining;
     }
 
-    private void UpdateRadarTurnRemaining()
+    private void UpdateRadarTurnRemaining(double delta)
     {
-        var delta = _bot.CalcDeltaAngle(_bot.RadarDirection, _previousRadarDirection);
-        _previousRadarDirection = _bot.RadarDirection;
-
         if (!_overrideRadarTurnRate)
         {
             _baseBotInternals.RadarTurnRate = _continuousRadarTurnRate;

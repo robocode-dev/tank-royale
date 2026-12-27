@@ -243,8 +243,8 @@ public void onTick() {
 | Field | Range | Description |
 |-------|-------|-------------|
 | `turnRate` | ±180 | Body rotation rate (degrees/turn) |
-| `gunTurnRate` | ±180 | Gun rotation rate (degrees/turn) |
-| `radarTurnRate` | ±180 | Radar rotation rate (degrees/turn) |
+| `gunTurnRate` | ±30 | Turn asked of the gun (degrees/turn). Its motor turns at most 20 |
+| `radarTurnRate` | ±75 | Turn asked of the radar (degrees/turn). Its motor turns at most 45 |
 | `targetSpeed` | -8 to 8 | Desired movement speed |
 | `firepower` | 0.1-3.0 | Bullet firepower (0 = no fire). Values above 0 are limited to this range |
 | `adjustGunForBodyTurn` | bool | Compensate gun for body turn |
@@ -328,10 +328,15 @@ flowchart TD
 for (Bot bot : bots) {
     Intent intent = intents.get(bot);
 
-    // Step 8a: Update rotations
-    bot.direction += intent.turnRate;
-    bot.gunDirection += intent.gunTurnRate;
-    bot.radarDirection += intent.radarTurnRate;
+    // Step 8a: Update rotations. Each part is carried by the part below it, and turned by its own motor (ADR-068).
+    // The compensation is what the adjust flags ask for, and is a part of what the motor can turn.
+    bodyMotor = limitTurnRate(intent.turnRate, bot.speed);
+    gunMotor = clamp(intent.gunTurnRate + gunCompensation, -20, 20);
+    radarMotor = clamp(intent.radarTurnRate + radarCompensation, -45, 45);
+
+    bot.direction += bodyMotor;
+    bot.gunDirection += bodyMotor + gunMotor;
+    bot.radarDirection += bodyMotor + gunMotor + radarMotor;
 
     // Normalize angles to 0-360
     bot.direction = normalize(bot.direction);

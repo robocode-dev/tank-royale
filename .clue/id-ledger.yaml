@@ -2240,6 +2240,26 @@ events:
     - {id: CH-145, kind: numeric, state: retired, prefix: CH, component: "145"}
     - {id: CH-145-tasks, kind: opaque, state: retired}
     - {id: CH-145-open-questions, kind: opaque, state: retired}
+    - {id: CH-147, kind: numeric, state: reserved, prefix: CH, component: "147"}
+    - {id: CAP-029, kind: numeric, state: reserved, prefix: CAP, component: "29"}
+    - {id: TURN-001, kind: numeric, state: reserved, prefix: TURN, component: "1"}
+    - {id: TURN-002, kind: numeric, state: reserved, prefix: TURN, component: "2"}
+    - {id: TURN-003, kind: numeric, state: reserved, prefix: TURN, component: "3"}
+    - {id: TURN-004, kind: numeric, state: reserved, prefix: TURN, component: "4"}
+    - {id: CH-147, kind: numeric, state: live, prefix: CH, component: "147"}
+    - {id: ADR-068, kind: numeric, state: live, prefix: ADR, component: "68"}
+    - {id: CH-147-tasks, kind: opaque, state: live}
+    - {id: CH-147-open-questions, kind: opaque, state: live}
+    - {id: CAP-029-criteria, kind: opaque, state: live}
+    - {id: CAP-029-design, kind: opaque, state: live}
+    - {id: CAP-029, kind: numeric, state: live, prefix: CAP, component: "29"}
+    - {id: TURN-001, kind: numeric, state: live, prefix: TURN, component: "1"}
+    - {id: TURN-002, kind: numeric, state: live, prefix: TURN, component: "2"}
+    - {id: TURN-003, kind: numeric, state: live, prefix: TURN, component: "3"}
+    - {id: TURN-004, kind: numeric, state: live, prefix: TURN, component: "4"}
+    - {id: CH-147, kind: numeric, state: retired, prefix: CH, component: "147"}
+    - {id: CH-147-tasks, kind: opaque, state: retired}
+    - {id: CH-147-open-questions, kind: opaque, state: retired}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}

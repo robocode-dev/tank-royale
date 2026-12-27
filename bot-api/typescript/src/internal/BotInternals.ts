@@ -130,16 +130,22 @@ export class BotInternals implements IStopResumeListener {
     if (this.bot.isDisabled()) {
       this.clearRemaining();
     } else {
-      this.updateTurnRemaining();
-      this.updateGunTurnRemaining();
-      this.updateRadarTurnRemaining();
+      const bodyTurn = this.bot.calcDeltaAngle(this.bot.getDirection(), this.previousDirection);
+      const gunTurn = this.bot.calcDeltaAngle(this.bot.getGunDirection(), this.previousGunDirection);
+      const radarTurn = this.bot.calcDeltaAngle(this.bot.getRadarDirection(), this.previousRadarDirection);
+      this.previousDirection = this.bot.getDirection();
+      this.previousGunDirection = this.bot.getGunDirection();
+      this.previousRadarDirection = this.bot.getRadarDirection();
+
+      // What the body and gun carry the parts above them is not a part of the turn that the bot has asked for
+      this.updateTurnRemaining(bodyTurn);
+      this.updateGunTurnRemaining(this.base.getRequestedGunTurn(bodyTurn, gunTurn));
+      this.updateRadarTurnRemaining(this.base.getRequestedRadarTurn(bodyTurn, gunTurn, radarTurn));
       this.updateMovement();
     }
   }
 
-  private updateTurnRemaining(): void {
-    const delta = this.bot.calcDeltaAngle(this.bot.getDirection(), this.previousDirection);
-    this.previousDirection = this.bot.getDirection();
+  private updateTurnRemaining(delta: number): void {
     if (!this.overrideTurnRate) {
       this.base.setTurnRate(this.continuousTurnRate);
       return;
@@ -153,9 +159,7 @@ export class BotInternals implements IStopResumeListener {
     this.base.setTurnRate(this.turnRemaining);
   }
 
-  private updateGunTurnRemaining(): void {
-    const delta = this.bot.calcDeltaAngle(this.bot.getGunDirection(), this.previousGunDirection);
-    this.previousGunDirection = this.bot.getGunDirection();
+  private updateGunTurnRemaining(delta: number): void {
     if (!this.overrideGunTurnRate) {
       this.base.setGunTurnRate(this.continuousGunTurnRate);
       return;
@@ -169,9 +173,7 @@ export class BotInternals implements IStopResumeListener {
     this.base.setGunTurnRate(this.gunTurnRemaining);
   }
 
-  private updateRadarTurnRemaining(): void {
-    const delta = this.bot.calcDeltaAngle(this.bot.getRadarDirection(), this.previousRadarDirection);
-    this.previousRadarDirection = this.bot.getRadarDirection();
+  private updateRadarTurnRemaining(delta: number): void {
     if (!this.overrideRadarTurnRate) {
       this.base.setRadarTurnRate(this.continuousRadarTurnRate);
       return;

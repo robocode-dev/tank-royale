@@ -35,6 +35,8 @@ import type {
 // Helpers
 // ---------------------------------------------------------------------------
 
+const sentSettings = { gunForBody: false, radarForBody: false, radarForGun: false };
+
 function makeBotInfo(): BotInfo {
   return new BotInfo("TestBot", "1.0", ["Author"], null, null, null, ["classic"], null, null);
 }
@@ -693,7 +695,7 @@ describe("Unit: Task 5: Bot class", () => {
     bot.onConnectionError = () => handle("connection error");
     bot.onRoundStarted = (e) => { trace.push(`round ${e.roundNumber} started`); };
 
-    p.processWorkerMessage({ type: "tick", data: makeTickEvent(1) });
+    p.processWorkerMessage({ type: "tick", data: { tick: makeTickEvent(1), sentSettings } });
     internals.setRunning(true);
     p.ownerGeneration = 1;
     internals.addEvent(new WonRoundEvent(1));
@@ -745,7 +747,7 @@ describe("Unit: Task 5: Bot class", () => {
       postMessage: (message: any) => trace.push(`${message.type} with speed ${message.intent?.targetSpeed}`),
     };
     // The worker takes the next message while the bot's run waits for its first turn
-    const messages = [{ type: "tick", data: makeTickEvent(1) }];
+    const messages = [{ type: "tick", data: { tick: makeTickEvent(1), sentSettings } }];
     p.workerPort = {};
     p.workerReceiveMessageOnPort = () => {
       const message = messages.shift();

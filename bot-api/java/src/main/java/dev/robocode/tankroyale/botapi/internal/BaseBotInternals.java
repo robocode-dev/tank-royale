@@ -97,6 +97,11 @@ public final class BaseBotInternals {
     private Double savedGunTurnRate;
     private Double savedRadarTurnRate;
 
+    // The settings in the last intent sent before the tick arrives, which the turn in that tick was made with
+    private volatile boolean sentAdjustGunForBodyTurn;
+    private volatile boolean sentAdjustRadarForBodyTurn;
+    private volatile boolean sentAdjustRadarForGunTurn;
+
     private int eventHandlingDisabledTurn;
 
     private RecordingPrintStream recordedStdOut;
@@ -439,6 +444,17 @@ public final class BaseBotInternals {
         }
     }
 
+    /** How much of the turn asked of the gun was made, with the settings the server used in that turn. */
+    double getRequestedGunTurn(double bodyTurn, double gunTurn) {
+        return IntentValidator.getRequestedGunTurn(bodyTurn, gunTurn, sentAdjustGunForBodyTurn);
+    }
+
+    /** How much of the turn asked of the radar was made, with the settings the server used in that turn. */
+    double getRequestedRadarTurn(double bodyTurn, double gunTurn, double radarTurn) {
+        return IntentValidator.getRequestedRadarTurn(bodyTurn, gunTurn, radarTurn,
+                sentAdjustGunForBodyTurn, sentAdjustRadarForBodyTurn, sentAdjustRadarForGunTurn);
+    }
+
     private void sendIntent() {
         sendIntent(-1);
     }
@@ -447,6 +463,9 @@ public final class BaseBotInternals {
         synchronized (this) {
             renderGraphicsToBotIntent();
             transferStdOutToBotIntent();
+            sentAdjustGunForBodyTurn = Boolean.TRUE.equals(botIntent.getAdjustGunForBodyTurn());
+            sentAdjustRadarForBodyTurn = Boolean.TRUE.equals(botIntent.getAdjustRadarForBodyTurn());
+            sentAdjustRadarForGunTurn = Boolean.TRUE.equals(botIntent.getAdjustRadarForGunTurn());
             socket.sendText(JsonConverter.toJson(botIntent), true);
             // Clear rescan flag after serializing — consumed by this intent
             if (Boolean.TRUE.equals(botIntent.getRescan())) {
@@ -675,14 +694,14 @@ public final class BaseBotInternals {
 
     public double getGunTurnRate() {
         if (botIntent.getGunTurnRate() != null) { // if the turn rate was modified during the turn
-            return botIntent.getGunTurnRate();
+            return clamp(botIntent.getGunTurnRate(), -MAX_GUN_TURN_RATE, MAX_GUN_TURN_RATE);
         }
         return tickEvent == null ? 0 : tickEvent.getBotState().getGunTurnRate();
     }
 
     public double getRadarTurnRate() {
         if (botIntent.getRadarTurnRate() != null) { // if the turn rate was modified during the turn
-            return botIntent.getRadarTurnRate();
+            return clamp(botIntent.getRadarTurnRate(), -MAX_RADAR_TURN_RATE, MAX_RADAR_TURN_RATE);
         }
         return tickEvent == null ? 0 : tickEvent.getBotState().getRadarTurnRate();
     }

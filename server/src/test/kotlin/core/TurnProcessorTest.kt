@@ -4,6 +4,7 @@ package core
 
 import dev.robocode.tankroyale.server.core.*
 import dev.robocode.tankroyale.server.event.BotDeathEvent
+import dev.robocode.tankroyale.server.event.ScannedBotEvent
 import dev.robocode.tankroyale.server.model.*
 import dev.robocode.tankroyale.server.score.ScoreTracker
 import dev.robocode.tankroyale.server.score.ScoreCalculator
@@ -12,6 +13,8 @@ import io.kotest.core.Tag
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
+import kotlin.math.cos
+import kotlin.math.sin
 
 class TurnProcessorTest : FunSpec({
     tags(Tag("Unit"))
@@ -102,6 +105,126 @@ class TurnProcessorTest : FunSpec({
         test("Positive: what the bot writes with its last shot is shown once") {
             fireWithAllEnergy(distance = 500.0, turns = 1).first.stdOut shouldBe "last shot"
             fireWithAllEnergy(distance = 500.0, turns = 2).first.stdOut shouldBe null
+        }
+    }
+
+    context("Turning the body, gun and radar") {
+
+        // How far the parts of a bot turned in one turn, how far its radar scanned, and what its motors did
+        data class Turned(val body: Double, val gun: Double, val radar: Double, val scanned: Double, val gunMotor: Double, val radarMotor: Double)
+
+        fun turn(
+            body: Double, gun: Double, radar: Double,
+            gunForBody: Boolean = false, radarForBody: Boolean = false, radarForGun: Boolean = false,
+            speed: Double = 0.0,
+        ): Turned {
+            // All parts start at 180 degrees, so that no direction passes 0
+            val bot = MutableBot(botId1, position = Point(400.0, 300.0), direction = 180.0, gunDirection = 180.0, radarDirection = 180.0)
+            bot.speed = speed
+            val other = MutableBot(botId2, position = Point(700.0, 500.0), direction = 0.0, gunDirection = 0.0, radarDirection = 0.0)
+            val intent = BotIntent(
+                targetSpeed = speed, turnRate = body, gunTurnRate = gun, radarTurnRate = radar,
+                adjustGunForBodyTurn = gunForBody, adjustRadarForBodyTurn = radarForBody, adjustRadarForGunTurn = radarForGun,
+            )
+            turnProcessor.processTurn(
+                MutableTurn(1), mutableMapOf(botId1 to bot, botId2 to other), mutableMapOf(botId1 to intent, botId2 to BotIntent()),
+                mutableMapOf(), MutableRound(1), mutableSetOf(), 0,
+            )
+            return Turned(
+                bot.direction - 180, bot.gunDirection - 180, bot.radarDirection - 180,
+                bot.radarSpreadAngle, bot.gunTurnRate, bot.radarTurnRate,
+            )
+        }
+
+        fun Turned.directions() = listOf(body, gun, radar)
+
+        context("TURN-001: carried by the part below, and turned by its own motor").config(tags = setOf(Tag("TURN-001"))) {
+
+            // gun independent of body, radar independent of body, radar independent of gun
+            val combinations = mapOf(
+                Triple(false, false, false) to listOf(8.0, 18.0, 21.0),
+                Triple(false, false, true) to listOf(8.0, 18.0, 11.0),
+                Triple(false, true, false) to listOf(8.0, 18.0, 13.0),
+                Triple(false, true, true) to listOf(8.0, 18.0, 3.0),
+                Triple(true, false, false) to listOf(8.0, 10.0, 13.0),
+                Triple(true, false, true) to listOf(8.0, 10.0, 11.0),
+                Triple(true, true, false) to listOf(8.0, 10.0, 13.0), // the gun has already taken the body's turn away
+                Triple(true, true, true) to listOf(8.0, 10.0, 3.0),
+            )
+
+            combinations.forEach { (flags, expected) ->
+                val (gunForBody, radarForBody, radarForGun) = flags
+                test("Positive: body 8, gun 10, radar 3 with gunForBody=$gunForBody, radarForBody=$radarForBody, radarForGun=$radarForGun") {
+                    turn(8.0, 10.0, 3.0, gunForBody, radarForBody, radarForGun).directions() shouldBe expected
+                    turn(-8.0, -10.0, -3.0, gunForBody, radarForBody, radarForGun).directions() shouldBe expected.map { -it }
+                }
+            }
+
+            test("Positive: a radar that follows an independent gun stands still with it when only the body turns") {
+                turn(10.0, 0.0, 0.0, gunForBody = true, radarForBody = true).directions() shouldBe listOf(10.0, 0.0, 0.0)
+            }
+
+            test("Positive: the turn rates in the bot's state are what the motors turned") {
+                val turned = turn(8.0, 10.0, 3.0, gunForBody = true, radarForBody = true, radarForGun = true)
+                turned.gunMotor shouldBe 2.0
+                turned.radarMotor shouldBe -7.0
+                turned.gun shouldBe turned.body + turned.gunMotor
+                turned.radar shouldBe turned.gun + turned.radarMotor
+            }
+        }
+
+        context("TURN-002: the compensation uses the motor").config(tags = setOf(Tag("TURN-002"))) {
+
+            test("Positive: everything locked and turned the same way sweeps the radar 75 degrees") {
+                val turned = turn(10.0, 20.0, 45.0)
+                turned.directions() shouldBe listOf(10.0, 30.0, 75.0)
+                turned.scanned shouldBe 75.0
+            }
+
+            test("Positive: an independent gun turns 30 degrees with the body and 10 against it") {
+                turn(10.0, 30.0, 0.0, gunForBody = true).directions() shouldBe listOf(10.0, 30.0, 30.0)
+                turn(10.0, -30.0, 0.0, gunForBody = true).directions() shouldBe listOf(10.0, -10.0, -10.0)
+            }
+
+            test("Positive: an independent gun without a turn of its own stands still") {
+                turn(10.0, 0.0, 0.0, gunForBody = true).gun shouldBe 0.0
+            }
+
+            test("Positive: an independent radar turns up to 75 degrees with the body and gun, and 15 against them") {
+                fun radar(rate: Double) = turn(10.0, 30.0, rate, gunForBody = true, radarForBody = true, radarForGun = true)
+                radar(75.0).directions() shouldBe listOf(10.0, 30.0, 75.0)
+                radar(75.0).scanned shouldBe 75.0
+                radar(-75.0).directions() shouldBe listOf(10.0, 30.0, -15.0)
+                radar(-75.0).scanned shouldBe -15.0
+            }
+
+            test("Positive: a request the motor can reach with the compensation is met exactly") {
+                turn(10.0, 20.0, 45.0, gunForBody = true, radarForBody = true, radarForGun = true).directions() shouldBe listOf(10.0, 20.0, 45.0)
+            }
+
+            test("Positive: only the turn the body can make at its speed is compensated for") {
+                turn(10.0, 0.0, 0.0, gunForBody = true, speed = 8.0).directions() shouldBe listOf(4.0, 0.0, 0.0)
+            }
+
+            test("Negative: a motor never turns more than its highest rate") {
+                val turned = turn(100.0, 100.0, 100.0)
+                turned.directions() shouldBe listOf(10.0, 30.0, 75.0)
+                turned.gunMotor shouldBe 20.0
+                turned.radarMotor shouldBe 45.0
+            }
+
+            test("Positive: a bot at the far end of the sweep is scanned") {
+                // The radar turns from 0 to 75 degrees, and the other bot stands at 70 degrees
+                val bot = MutableBot(botId1, position = Point(100.0, 100.0), direction = 0.0, gunDirection = 0.0, radarDirection = 0.0)
+                val other = MutableBot(botId2, position = Point(100.0 + 300 * cos(Math.toRadians(70.0)), 100.0 + 300 * sin(Math.toRadians(70.0))), direction = 0.0, gunDirection = 0.0, radarDirection = 0.0)
+                val turn = MutableTurn(1)
+                turnProcessor.processTurn(
+                    turn, mutableMapOf(botId1 to bot, botId2 to other),
+                    mutableMapOf(botId1 to BotIntent(turnRate = 10.0, gunTurnRate = 20.0, radarTurnRate = 45.0), botId2 to BotIntent()),
+                    mutableMapOf(), MutableRound(1), mutableSetOf(), 0,
+                )
+                turn.getEvents(botId1).filterIsInstance<ScannedBotEvent>() shouldHaveSize 1
+            }
         }
     }
 

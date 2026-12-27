@@ -313,8 +313,8 @@ public interface IBaseBot
     /// rate of the gun by subtracting the turn rate of the gun from the turn rate of the radar.
     /// But be aware that the turn limits defined for the radar cannot be exceeded.
     ///
-    /// The gun turn rate is truncated to <see cref="Constants.MaxGunTurnRate"/> if the gun turn rate exceeds
-    /// this value.
+    /// The motor of the gun turns at most <see cref="Constants.MaxGunTurnRate"/> per turn, including what it turns to
+    /// compensate for the body, see <see cref="AdjustGunForBodyTurn"/>.
     ///
     /// If this property is set multiple times, the last value set before <see cref="Go"/> counts.
     /// </summary>
@@ -355,8 +355,8 @@ public interface IBaseBot
     /// subtracting the turn rate of the bot and gun from the turn rate of the radar. But be aware
     /// that the turn limits defined for the radar cannot be exceeded.
     ///
-    /// The radar turn rate is truncated to <see cref="Constants.MaxRadarTurnRate"/> if the radar turn rate
-    /// exceeds this value.
+    /// The motor of the radar turns at most <see cref="Constants.MaxRadarTurnRate"/> per turn, including what it turns to
+    /// compensate for the body and gun, see <see cref="AdjustRadarForBodyTurn"/> and <see cref="AdjustRadarForGunTurn"/>.
     ///
     /// If this property is set multiple times, the last value set before <see cref="Go"/> counts.
     /// </summary>
@@ -555,11 +555,9 @@ public interface IBaseBot
     /// When this is set, the gun will turn independent of the body turning.
     ///
     /// <note>
-    /// This property is additive until you reach the maximum the gun can turn <see
-    /// cref="Constants.MaxGunTurnRate"/>. The "adjust" is added to the amount, you set for turning the bot
-    /// by the turn rate, then capped by the physics of the game.
-    ///
-    /// The gun compensating this way does count as "turning the gun".
+    /// The body still carries the gun. The motor of the gun turns the opposite way to compensate for it, and this is a
+    /// part of the <see cref="Constants.MaxGunTurnRate"/> it can turn. If the body turns 10 degrees, the gun can turn up
+    /// to 30 degrees the same way, but only 10 degrees the other way.
     /// </note>
     /// </summary>
     /// <value><c>true</c> if the gun is set to adjust for the body turning; <c>false</c>
@@ -579,11 +577,11 @@ public interface IBaseBot
     /// independent of the body's turn.
     ///
     /// <note>
-    /// This property is additive until you reach the maximum the radar can turn <see
-    /// cref="Constants.MaxRadarTurnRate"/>. The "adjust" is added to the amount, you set for turning the body
-    /// by the body turn rate, then capped by the physics of the game.
+    /// The motor of the radar turns the opposite way of the body to compensate for it, and this is a part of the
+    /// <see cref="Constants.MaxRadarTurnRate"/> it can turn.
     ///
-    /// The radar compensating this way does count as "turning the radar".
+    /// If the radar follows the gun, and the gun already compensates for the body, then the body does not turn the radar,
+    /// and this setting has no effect.
     /// </note>
     /// </summary>
     /// <value><c>true</c> if the radar is set to adjust for the body turning; <c>false</c>
@@ -602,16 +600,13 @@ public interface IBaseBot
     /// set, the radar will turn independent of the gun turning.
     ///
     /// <note>
-    /// This property is additive until you reach the maximum the radar can turn <see
-    /// cref="Constants.MaxRadarTurnRate"/>. The "adjust" is added to the amount, you set for turning the gun
-    /// by the gun turn rate, then capped by the physics of the game.
+    /// The motor of the radar turns the opposite way of the motor of the gun to compensate for it, and this is a part of
+    /// the <see cref="Constants.MaxRadarTurnRate"/> it can turn. It does so even when the radar is not explicitly turned
+    /// by calling a method for turning the radar.
     ///
-    /// When the radar compensates this way it counts as "turning the radar", even when it is not
-    /// explicitly turned by calling a method for turning the radar.
+    /// The body still turns the radar, unless <see cref="AdjustRadarForBodyTurn"/> is set as well.
     /// </note>
-    /// 
-    /// When the radar compensates this way it counts as "turning the radar", even when it is not
-    /// explicitly turned by calling a method for turning the radar.
+    ///
     /// <note>
     /// This method automatically disables fire assistance when set to <c>true</c>, and automatically
     /// enables fire assistance when set to <c>false</c>. This is <em>not</em> the case for <see

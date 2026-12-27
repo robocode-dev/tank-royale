@@ -15,14 +15,17 @@ properties:
     type: number
   gunTurnRate:
     description: |
-      Turn rate of the gun in degrees per turn (can be positive and negative).
-      Server clamps to the allowed range each tick.
+      Turn asked of the gun in degrees per turn (can be positive and negative).
+      Server adds the compensation from adjustGunForBodyTurn, and then clamps what the gun's motor turns each tick.
+      The value may therefore exceed the maximum gun turn rate by what the body can turn.
       Omitting this field means no change from previous intent.
     type: number
   radarTurnRate:
     description: |
-      Turn rate of the radar in degrees per turn (can be positive and negative).
-      Server clamps to the allowed range each tick.
+      Turn asked of the radar in degrees per turn (can be positive and negative).
+      Server adds the compensation from adjustRadarForBodyTurn and adjustRadarForGunTurn, and then clamps what the
+      radar's motor turns each tick. The value may therefore exceed the maximum radar turn rate by what the body and gun
+      can turn.
       Omitting this field means no change from previous intent.
     type: number
   targetSpeed:
@@ -46,7 +49,7 @@ properties:
     description: Flag indicating if the gun must be adjusted to compensate for the body turn. Default is false.
     type: boolean
   adjustRadarForBodyTurn:
-    description: Flag indicating if the radar must be adjusted to compensate for the body turn. Default is false.
+    description: Flag indicating if the radar must be adjusted to compensate for the body turn. It has no effect when the radar follows a gun that already compensates for the body. Default is false.
     type: boolean
   adjustRadarForGunTurn:
     description: Flag indicating if the radar must be adjusted to compensate for the gun turn. Default is false.
