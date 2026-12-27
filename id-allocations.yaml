@@ -4390,6 +4390,11 @@ claims:
       state: reserved
       prefix: RCV
       component: "2"
+    - id: RCV-003
+      kind: numeric
+      state: reserved
+      prefix: RCV
+      component: "3"
     - id: RDA-001
       kind: numeric
       state: reserved
@@ -5871,11 +5876,11 @@ high-water:
       state: reserved
       prefix: TASKS
       component: "13"
-    - id: TBA-136
+    - id: TBA-139
       kind: numeric
       state: reserved
       prefix: TBA
-      component: "136"
+      component: "139"
     - id: TCS-009
       kind: numeric
       state: reserved
