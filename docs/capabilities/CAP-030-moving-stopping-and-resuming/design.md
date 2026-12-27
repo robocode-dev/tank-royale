@@ -10,7 +10,7 @@ title: Design notes for CAP-030 (moving, stopping and resuming)
 
 `calcNewBotSpeed` on the server changes the speed of a bot that can move. Apart from that, only hitting a wall or ramming another bot changes it, to 0. A bot that passes a speed of 0 uses a part of the turn to brake and the rest to speed up. From a speed of 1 it brakes for half a turn, so it can reach a speed of 0.5 the other way.
 
-The server turns the body, gun and radar before it moves the bot, as Classic Robocode does. The speed that limits the turn is therefore the one the bot read when it gave its orders, so it can work out its own path exactly. Guns are fired before that, and collisions and scans come after the move.
+The server turns the body, gun and radar before it moves the bot, as Classic Robocode does. The speed that limits the turn is therefore the one the bot read when it gave its orders, so it can work out its own path exactly as long as it hits nothing and is not disabled. Guns are fired before that, and collisions and scans come after the move.
 
 The Bot APIs keep each order for a move or turn as one object with what is left of it. The object also tells if the bot asked for a rate, which goes on until the next order. When a turn has passed, `BotInternals` first counts what was made, and then works out the next intent from what is left.
 
@@ -28,6 +28,7 @@ A blocking call such as `forward(100)` only skips a turn while the bot is stoppe
 
 A classic robot that stopped and resumed in many ways was compared on Classic Robocode and, through the bridge, on this server and Java Bot API. The robot moved, braked and counted its distance in the same way. Another robot that turned while it sped up, drove, braked and reversed followed the same path on both, turn by turn. Apart from the differences above, these remain:
 
+- In Classic Robocode a robot that rams another robot does not turn its body in the next turn. In Tank Royale it does.
 - In Classic Robocode the first stop in a round saves nothing, so the robot resumes with what was saved in the round before. This is an error in Classic Robocode.
 - In Classic Robocode a robot that is stopped and stops again drops the orders it got while it was stopped. In Tank Royale the second stop has no effect, as the Bot API documentation says.
 
