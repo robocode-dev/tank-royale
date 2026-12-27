@@ -2,7 +2,7 @@
 id: ADR-068
 type: decision
 status: inferred
-links: [CH-147, ADR-008, ADR-038, ADR-042]
+links: [CAP-029, ADR-008, ADR-038, ADR-042]
 title: The gun and radar turn with their own motors, also where Classic Robocode differs
 author: agent
 accepted-by: []
