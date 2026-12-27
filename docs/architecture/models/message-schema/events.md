@@ -78,6 +78,8 @@ classDiagram
     class TickEventForBot {
         +int roundNumber
         +BotState botState
+        +number gunTurnMade
+        +number radarTurnMade
         +BulletState[] bulletStates
         +Event[] events
     }
@@ -352,6 +354,8 @@ classDiagram
         +int turnNumber
         +int roundNumber
         +BotState botState
+        +number gunTurnMade
+        +number radarTurnMade
         +BulletState[] bulletStates
         +Event[] events
     }
@@ -395,6 +399,8 @@ classDiagram
     "gunHeat": 0.5,
     "enemyCount": 2
   },
+  "gunTurnMade": 10.0,
+  "radarTurnMade": 20.0,
   "bulletStates": [
     {
       "bulletId": 1,
@@ -421,6 +427,8 @@ classDiagram
   ]
 }
 ```
+
+`gunTurnMade` and `radarTurnMade` tell how many degrees of the turn asked of the gun and radar were made in the turn. This is what their motors turned, less what they turned to compensate for the parts below. The Bot APIs count the remaining turn down by them. They are optional, because servers up to 1.7.0 do not send them.
 
 ---
 
