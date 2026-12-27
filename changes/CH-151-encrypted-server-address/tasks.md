@@ -19,4 +19,4 @@ The maintainer approved the content of the proposal in conversation on 2026-12-2
 - [x] Check that the runtime in the installers can make encrypted connections
 - [x] Write the guide for those who run a server, tried with Caddy and nginx, and the agent instructions
 - [x] Update the design of the web client, the website's page about remote servers and the changelog
-- [ ] Add the criteria, digest, verify and hand over
+- [x] Add the criteria, digest, verify and hand over
