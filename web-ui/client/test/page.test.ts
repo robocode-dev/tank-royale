@@ -52,20 +52,30 @@ class TestDesktop {
   readonly shows: string[] = [];
   /** Whether each session is still open. */
   readonly sessions: boolean[] = [];
+  /** What the page has told about how far it has come. */
+  readonly reached: string[] = [];
+  /** The recording the Swing client plays, and where it is when a page takes it. */
+  file?: Uint8Array;
+  position = {turn: 0, paused: false};
   private pages = 0;
   private stream?: ReadableStreamDefaultController<Uint8Array>;
 
-  constructor(private readonly server: object) {
+  constructor(private readonly server: object, private readonly recording?: object) {
     vi.stubGlobal('fetch', async (path: string, {signal}: {signal?: AbortSignal}) => {
       if (path === 'session') {
         const body = new ReadableStream<Uint8Array>({start: stream => { this.stream = stream; }});
         const session = this.sessions.push(true) - 1;
         signal?.addEventListener('abort', () => { this.sessions[session] = false; });
-        this.tell({type: 'hello', page: ++this.pages, server: this.server});
+        this.tell({type: 'hello', page: ++this.pages, server: this.server, recording: this.recording});
         return {ok: true, body};
       }
+      if (path.startsWith('recording?')) return {ok: this.file !== undefined, blob: async () => new NodeFile([this.file!], 'file')};
+      if (path.startsWith('reached?')) {
+        this.reached.push(path.slice(path.indexOf('&') + 1));
+        return {ok: true};
+      }
       this.shows.push(path);
-      return {ok: true};
+      return path.includes('recording=') ? {ok: true, status: 200, json: async () => this.position} : {ok: true, status: 204};
     });
   }
 
@@ -96,8 +106,8 @@ function followPage() {
   };
 }
 
-async function open(address: object = {url: server.url}, search = '') {
-  desktop = new TestDesktop(address);
+async function open(address: object = {url: server.url}, search = '', prepared?: TestDesktop) {
+  desktop = prepared ?? new TestDesktop(address);
   history.replaceState(null, '', `/${search}#key`);
   document.body.innerHTML = /<body>([\s\S]*)<\/body>/.exec(html)![1]!.replace(/<script.*<\/script>/, '');
   vi.resetModules();
@@ -347,18 +357,105 @@ it('WEB-012: Positive: the live battle is left to the Swing client while a recor
   await until(() => expect(server.openConnections).toBe(1));
   server.send(tick(7));
   await until(() => expect(desktop.shows).toEqual(['show?page=1']));
-  expect(isVisible('to-live')).toBe(false);
+  expect(isVisible('to-desktop')).toBe(false);
 
   drop(fileOf(recorded(...shortBattle(300))));
   await until(() => expect(text('mode')).toBe('REPLAY'));
   await until(() => expect(server.openConnections).toBe(0));
   expect(desktop.sessions).toEqual([false]);
 
-  click('to-live');
+  click('to-desktop');
   await until(() => expect(server.openConnections).toBe(1));
   expect(isVisible('playback')).toBe(false);
   server.send(tick(9));
   await until(() => expect(text('turn')).toBe('TURN 9'));
   expect(text('mode')).toBe('LIVE');
   expect(desktop.shows).toEqual(['show?page=1', 'show?page=2']);
+});
+
+const offer = (number: number, name = 'battle.battle.gz') => ({number, name});
+
+it('WEB-015: Positive: the recording of the Swing client goes on from the same turn, and the page tells how far it comes', async () => {
+  const swing = new TestDesktop({url: server.url}, offer(1));
+  swing.file = gzipSync(recorded(...shortBattle(300)));
+  swing.position = {turn: 120, paused: true};
+  await open(undefined, '', swing);
+  await until(() => expect(swing.shows).toEqual(['show?page=1&recording=1']));
+  await until(() => expect(text('turn')).toBe('TURN 121'));
+  expect(text('mode')).toBe('REPLAY');
+  expect(isVisible('to-desktop')).toBe(false);
+  expect(server.openConnections).toBe(0);
+  await until(() => expect(swing.reached).toEqual(['recording=1&turn=120&paused=true']));
+
+  click('play');
+  await until(() => expect(swing.reached.at(-1)).toMatch(/turn=12[1-9]&paused=false/));
+  click('play');
+  const turnShown = Number(text('turn').slice(5));
+  dispatchEvent(new Event('pagehide'));
+  expect(swing.reached.at(-1)).toMatch(/paused=true/);
+  expect(Number(/turn=(\d+)/.exec(swing.reached.at(-1)!)![1])).toBeGreaterThanOrEqual(turnShown - 1);
+  expect(shown.heard).toEqual([]);
+});
+
+it('WEB-015: Positive: a page with a live battle follows when the Swing client plays a recording, another one, and none', async () => {
+  await open();
+  await until(() => expect(server.openConnections).toBe(1));
+  server.send(tick(1));
+  await until(() => expect(desktop.shows).toEqual(['show?page=1']));
+
+  desktop.file = recorded(...shortBattle(300));
+  desktop.tell({type: 'recording', recording: offer(1)});
+  await until(() => expect(desktop.shows.at(-1)).toBe('show?page=1&recording=1'));
+  await until(() => expect(server.openConnections).toBe(0));
+  desktop.file = recorded(...shortBattle(50));
+  desktop.position = {turn: 0, paused: true};
+  desktop.tell({type: 'recording', recording: offer(2)});
+  await until(() => expect(desktop.shows.at(-1)).toBe('show?page=1&recording=2'));
+  await until(() => expect((document.getElementById('timeline') as HTMLInputElement).max).toBe('50'));
+
+  desktop.tell({type: 'recording'});
+  await until(() => expect(server.openConnections).toBe(1));
+  expect(isVisible('playback')).toBe(false);
+  server.send(tick(4));
+  await until(() => expect(text('turn')).toBe('TURN 4'));
+  expect(text('mode')).toBe('LIVE');
+});
+
+it('WEB-015: Positive: the page gives the recording back when it has to rest, and gets it again when asked', async () => {
+  const swing = new TestDesktop({url: server.url}, offer(1));
+  swing.file = recorded(...shortBattle(300));
+  await open(undefined, '', swing);
+  await until(() => expect(text('mode')).toBe('REPLAY'));
+  swing.tell({type: 'rest'});
+  await until(() => expect(text('cover-title')).toBe('The battle is shown somewhere else'));
+  expect(isVisible('playback')).toBe(false);
+  swing.position = {turn: 200, paused: true};
+  click('cover-button');
+  await until(() => expect(swing.shows.at(-1)).toBe('show?page=2&recording=1'));
+  await until(() => expect(text('turn')).toBe('TURN 201'));
+});
+
+it('WEB-015: Negative: a recording the page cannot play stays in the Swing client, and the page says why', async () => {
+  const swing = new TestDesktop({url: server.url}, offer(1, 'broken.battle'));
+  swing.file = Buffer.from('broken');
+  await open(undefined, '', swing);
+  await until(() => expect(text('cover-title')).toBe('The battle is shown somewhere else'));
+  expect(isVisible('notice')).toBe(true);
+  expect(text('notice')).toMatch(/^broken\.battle cannot be played/);
+  expect([swing.shows, swing.sessions]).toEqual([[], [false]]);
+});
+
+it('WEB-015: Negative: a file opened on the page takes the place of the recording from the Swing client, which is told nothing about it', async () => {
+  const swing = new TestDesktop({url: server.url}, offer(1));
+  swing.file = recorded(...shortBattle(300));
+  swing.position = {turn: 7, paused: true};
+  await open(undefined, '', swing);
+  await until(() => expect(text('turn')).toBe('TURN 8'));
+  drop(fileOf(recorded(...shortBattle(20))));
+  await until(() => expect(isVisible('to-desktop')).toBe(true));
+  expect(swing.sessions).toEqual([false]);
+  const {length} = swing.reached;
+  await pause(400);
+  expect(swing.reached.length).toBe(length);
+  expect(swing.reached.at(-1)).toBe('recording=1&turn=7&paused=true');
 });

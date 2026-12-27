@@ -1,15 +1,31 @@
 import type {ServerAddress} from './connection.js';
 
+/** A recording that the Swing client plays. */
+export interface OfferedRecording {
+  /** Another number means another recording, or the same one played again. */
+  number: number;
+  name: string;
+}
+
+/** Where the Swing client is in the recording, counted in turns from its beginning. */
+export interface ReplayPosition {
+  turn: number;
+  paused: boolean;
+}
+
 /** What the Swing client tells the page. */
 type DesktopMessage =
-  | {type: 'hello'; page: number; server: ServerAddress}
+  | {type: 'hello'; page: number; server: ServerAddress; recording?: OfferedRecording}
   /** The Swing client uses another server from now on. */
   | {type: 'server'; server: ServerAddress}
+  /** The Swing client plays another recording, or none. */
+  | {type: 'recording'; recording?: OfferedRecording}
   /** Another place shows the battle, or wants to. It is the last message. */
   | {type: 'rest'};
 
 export interface DesktopListener {
-  onServer(server: ServerAddress): void;
+  /** What there is to show: the recording if there is one, or else the battles on the server. It is told again after every change. */
+  onChoice(server: ServerAddress, recording: OfferedRecording | undefined): void;
   onRest(): void;
   /** The Swing client has been closed. */
   onGone(): void;
@@ -25,6 +41,8 @@ const MAX_ATTEMPTS = 5;
  */
 export class Desktop {
   private page?: number;
+  private server?: ServerAddress;
+  private recording?: OfferedRecording;
   /** Changes when the page begins to rest or stops resting, so that what was under way before it ends. */
   private visit = 0;
   private session?: AbortController;
@@ -45,10 +63,30 @@ export class Desktop {
     return this.key !== null;
   }
 
-  /** Asks to show the battle on this page and nowhere else. */
+  /** Asks to show the live battle on this page and nowhere else. */
   async show() {
     if (this.page === undefined) return;
     await this.send(`show?page=${this.page}`, 'POST').catch(() => undefined); // `follow` finds out if it is gone
+  }
+
+  /** The content of a recording, or nothing if the Swing client no longer plays it. */
+  async read({number}: OfferedRecording): Promise<Blob | undefined> {
+    const response = await this.send(`recording?number=${number}`, 'GET').catch(() => undefined);
+    return response?.ok ? response.blob() : undefined;
+  }
+
+  /** Asks to play a recording on this page and nowhere else, and gets the place to go on from unless it is too late. */
+  async take({number}: OfferedRecording): Promise<ReplayPosition | undefined> {
+    if (this.page === undefined) return undefined;
+    const response = await this.send(`show?page=${this.page}&recording=${number}`, 'POST').catch(() => undefined);
+    return response?.status === 200 ? await response.json() as ReplayPosition : undefined;
+  }
+
+  /** Tells how far the page has come, so that the Swing client can go on from there. It also arrives when the page is being closed. */
+  tellReached({number}: OfferedRecording, {turn, paused}: ReplayPosition) {
+    if (this.page === undefined) return;
+    void fetch(`reached?page=${this.page}&recording=${number}&turn=${turn}&paused=${paused}`,
+      {method: 'POST', headers: this.headers(), keepalive: true}).catch(() => undefined);
   }
 
   /** Leaves the Swing client, which then shows the battle itself. */
@@ -71,7 +109,7 @@ export class Desktop {
         const response = await this.send('session', 'GET', this.session.signal);
         if (visit !== this.visit) return void response.body?.cancel().catch(() => undefined);
         if (!response.ok || !response.body) break;
-        await this.read(visit, response.body, () => {
+        await this.listen(visit, response.body, () => {
           attempt = 0;
         });
       } catch {
@@ -86,11 +124,15 @@ export class Desktop {
   }
 
   private send(path: string, method: string, signal?: AbortSignal) {
-    return fetch(path, {method, signal, headers: {Authorization: `Bearer ${this.key}`}, cache: 'no-store'});
+    return fetch(path, {method, signal, headers: this.headers(), cache: 'no-store'});
+  }
+
+  private headers() {
+    return {Authorization: `Bearer ${this.key}`};
   }
 
   /** One message on each line. Empty lines show that the Swing client is still there. */
-  private async read(visit: number, body: ReadableStream<Uint8Array>, onMessage: () => void) {
+  private async listen(visit: number, body: ReadableStream<Uint8Array>, onMessage: () => void) {
     const reader = body.pipeThrough(new TextDecoderStream() as ReadableWritablePair<string, Uint8Array>).getReader();
     let unread = '';
     for (;;) {
@@ -112,10 +154,17 @@ export class Desktop {
     switch (message.type) {
       case 'hello':
         this.page = message.page;
-        this.listener.onServer(message.server);
+        this.server = message.server;
+        this.recording = message.recording;
+        this.listener.onChoice(this.server, this.recording);
         break;
       case 'server':
-        this.listener.onServer(message.server);
+        this.server = message.server;
+        this.listener.onChoice(this.server, this.recording);
+        break;
+      case 'recording':
+        this.recording = message.recording;
+        if (this.server) this.listener.onChoice(this.server, this.recording);
         break;
       case 'rest':
         this.rest();

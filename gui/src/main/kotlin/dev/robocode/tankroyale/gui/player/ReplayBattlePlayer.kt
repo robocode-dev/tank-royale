@@ -8,12 +8,15 @@ import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.swing.Timer
 
+/** A place in a recording, with the turns counted from zero through all its rounds. */
+data class ReplayPosition(val turn: Int, val isPaused: Boolean)
+
 /**
  * Battle player implementation for replaying battles from recorded files.
  * Provides the same interface as LiveBattlePlayer but reads events from a file
  * and emits them at the configured TPS rate for TickEvents only.
  */
-class ReplayBattlePlayer(private val replayFile: File) : BattlePlayer {
+class ReplayBattlePlayer(val replayFile: File) : BattlePlayer {
 
     private var currentGameSetup: GameSetup? = null
     private var currentTick: TickEvent? = null
@@ -32,6 +35,10 @@ class ReplayBattlePlayer(private val replayFile: File) : BattlePlayer {
     private var currentTps = ConfigSettings.tps
 
     private var playbackTimer: Timer? = null
+
+    /** The recording is played somewhere else, so nothing happens here until [comeBack]. */
+    var isAway = false
+        private set
 
     // Events
     override val onConnected = Event<Unit>()
@@ -175,7 +182,43 @@ class ReplayBattlePlayer(private val replayFile: File) : BattlePlayer {
         onReplayEvent(currentMessageIndex)
     }
 
+    /** Where the playback is now. */
+    val position get() = ReplayPosition(maxOf(currentMessageIndex - 1, 0), isPaused.get() || !isRunning.get())
+
+    /** Lets the recording be played somewhere else. The controls have no effect in the meantime. */
+    fun leave() {
+        isAway = true
+        stopPlaybackTimer()
+    }
+
+    /** Goes on from where the recording was played to somewhere else, or from here if that is unknown. */
+    fun comeBack(reached: ReplayPosition?) {
+        isAway = false
+        if (!isRunning.get()) return
+        val (wanted, shouldPause) = reached ?: position
+        val index = wanted.coerceIn(turns.indices)
+        if (!shouldPause) {
+            seekToTurn(index)
+            resume()
+            return
+        }
+        pause()
+        if (index < turns.lastIndex) {
+            seekToTurn(index)
+        } else {
+            // The results belong to the last turn, but they are shown first when the player goes on.
+            rebuildStateUpToIndex(index)
+            turns[index].filterIsInstance<TickEvent>().forEach {
+                handleMessage(it)
+                onSeekToTurn(it)
+            }
+            onReplayEvent(index)
+            currentMessageIndex = index
+        }
+    }
+
     override fun pause() {
+        if (isAway) return
         if (isRunning.get() && !isPaused.get()) {
             isPaused.set(true)
             playbackTimer?.stop()
@@ -184,6 +227,7 @@ class ReplayBattlePlayer(private val replayFile: File) : BattlePlayer {
     }
 
     override fun resume() {
+        if (isAway) return
         if (isRunning.get() && isPaused.get()) {
             isPaused.set(false)
             continuePlayback()
@@ -192,6 +236,7 @@ class ReplayBattlePlayer(private val replayFile: File) : BattlePlayer {
     }
 
     override fun nextTurn() {
+        if (isAway) return
         if (isRunning.get() && isPaused.get()) {
             // When paused, advance to next tick event
             processCurrentMessage()
@@ -199,11 +244,13 @@ class ReplayBattlePlayer(private val replayFile: File) : BattlePlayer {
     }
 
     override fun restart() {
+        if (isAway) return
         stop()
         start()
     }
 
     fun seekToTurn(turnNumber: Int) {
+        if (isAway) return
         val wasRunning = isRunning.get()
         val wasPaused = isPaused.get()
 
@@ -400,6 +447,7 @@ class ReplayBattlePlayer(private val replayFile: File) : BattlePlayer {
         // Clear current state
         savedStdOutput.clear()
         savedStdError.clear()
+        val originalGameSetup = currentGameSetup
         currentGameSetup = null
         currentTick = null
         val originalParticipants = participants // Preserve participants extracted in init
@@ -448,6 +496,11 @@ class ReplayBattlePlayer(private val replayFile: File) : BattlePlayer {
                     }
                 }
             }
+        }
+
+        // The setup is unknown again when the target is the first turn, or the recording began during a battle
+        if (currentGameSetup == null) {
+            currentGameSetup = originalGameSetup
         }
 
         // If we still don't have participants (empty replay or targetIndex is 0), restore the original

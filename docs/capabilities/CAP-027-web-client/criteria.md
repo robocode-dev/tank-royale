@@ -52,14 +52,13 @@ Feature: web client — watch live and recorded battles in the browser
     Then the Swing client SHALL neither draw the battle nor play its sounds, and SHALL say where the battle is shown
     And the player's sound settings SHALL NOT change
     And the battle and its sounds SHALL be back in the Swing client within a few seconds after the page is closed
-    And a recorded battle played in the Swing client SHALL be shown there, also while a page is open
 
   @WEB-006
   Scenario: Keep other pages and computers out
     Test-type: Integration
     Given the Swing client serves the web client
     When a request comes from a page the Swing client did not open, or from another computer
-    Then it SHALL NOT be given the address or secret of the server
+    Then it SHALL NOT be given the address or secret of the server, or the recording that is played
     And it SHALL NOT be able to decide where the battle is shown
     And no files other than those of the web client SHALL be served
 
@@ -129,4 +128,14 @@ Feature: web client — watch live and recorded battles in the browser
     When the player drops a recording on it
     Then the recording SHALL be played in the Swing client as if it had been chosen in the Battle menu
     And another kind of file SHALL NOT be played, and the player SHALL be told why
+
+  @WEB-015
+  Scenario: Play the recording of the Swing client on the page
+    Test-type: Integration
+    Given the Swing client plays a recording
+    When the player opens the web client, or a page already shows the battles
+    Then the page SHALL play the same recording from the same turn, and SHALL be paused if it was paused
+    And the Swing client SHALL neither draw it nor play its sounds, SHALL say where it is shown, and SHALL NOT control it
+    And the Swing client SHALL go on from the turn the page had reached, paused if it was paused there, when it gets the recording back
+    And a recording the page cannot play SHALL stay in the Swing client, and the page SHALL say why
 ```

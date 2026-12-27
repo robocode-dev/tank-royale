@@ -14,14 +14,16 @@ The module `web-ui/client` is written in TypeScript and built to static files. T
 
 The page connects directly to the Tank Royale server as an observer. The Swing client only hands out the files and tells the page which server to use. That keeps the web client able to work without the Swing client later.
 
-The Swing client's `WebClientServer` listens on `127.0.0.1` on a free port. It has two requests besides the files:
+The Swing client's `WebClientServer` listens on `127.0.0.1` on a free port. It has these requests besides the files:
 
 | Request | Use |
 |---|---|
-| `GET /session` | Stays open for as long as the page is there. The first line gives the page a number and the server's address and secret. Later lines tell of another server or that the page must rest. An empty line each second makes a closed page show itself as a failed write. |
-| `POST /show?page=N` | The page has received a turn and is able to draw it, so it takes over the battle. |
+| `GET /session` | Stays open for as long as the page is there. The first line gives the page a number, the server's address and secret, and the number and name of the recording the Swing client plays, if any. Later lines tell of another server, of another recording or none, or that the page must rest. An empty line each second makes a closed page show itself as a failed write. |
+| `POST /show?page=N` | The page has received a turn and is able to draw it, so it takes over the battle. For a recording its number is added, and the answer is the turn to go on from. |
+| `GET /recording?number=N` | The file of the recording. |
+| `POST /reached?page=N&recording=N&turn=N&paused=B` | How far the page has played the recording. |
 
-Both need a random key that is made when the program starts. The key is after the `#` in the address the browser is opened with, a part browsers do not send to servers, and the page removes it from the address bar at once. It keeps the key for its own tab, so it can be loaded again. A request also has to name `127.0.0.1` and the port as its host. Otherwise a foreign web page could point its own name at this computer and be treated as the same site.
+All of them need a random key that is made when the program starts. The key is after the `#` in the address the browser is opened with, a part browsers do not send to servers, and the page removes it from the address bar at once. It keeps the key for its own tab, so it can be loaded again. A request also has to name `127.0.0.1` and the port as its host. Otherwise a foreign web page could point its own name at this computer and be treated as the same site.
 
 A program that runs as the same user on the same computer can read the key and the settings file with the server's secrets alike, so it is not kept out.
 
@@ -58,6 +60,16 @@ When the page opens a recording, it closes its connection to the Swing client, j
 A recording can come from somebody else. The numbers it needs are checked while it is read, colors that are not colors are ignored, and names are only ever shown as text.
 
 A recording that began during a battle does not hold the size of the arena. The page uses 800 x 600, the size the Swing client uses, or as many hundreds more as the bots have needed.
+
+## A recording that moves between the Swing client and the page
+
+The page shows what the Swing client shows: the recording it plays, or else the battles on its server. A recording that has been stopped or played to its end is no longer offered.
+
+The Swing client goes on playing until the page has read the file and asks for it. It then stops at its turn and answers with that turn, so nothing is skipped while a large file is read. Both count the turns through all rounds in the same way, so the count is enough.
+
+The page controls the recording while it shows it, and the Swing client shows a line of text where its controls are. The page tells how far it has come four times a second and when it is closed. The Swing client goes on from there when it gets the recording back. At very high speed it can be some turns behind when the player takes it back in the Swing client. If the page had come to the last turn, the results are shown in the Swing client first when the player goes on, because they have already been seen.
+
+The speed is not taken along, because the two have different steps.
 
 ## Dropping a recording on the Swing client
 

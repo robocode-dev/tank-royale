@@ -1,6 +1,6 @@
 import {Battle, DEFAULT_COLORS} from './battle.js';
 import {Connection, type ConnectionState, type ServerAddress} from './connection.js';
-import {Desktop} from './desktop.js';
+import {Desktop, type OfferedRecording} from './desktop.js';
 import {Playback} from './playback.js';
 import {Playhead} from './playhead.js';
 import type {ServerMessage} from './protocol.js';
@@ -69,25 +69,43 @@ const view = createView();
 const standing = new Standing(find('bots'), pick);
 
 const desktop = new Desktop({
-  onServer(address) {
+  onChoice(address, recording) {
     isDesktopGone = false;
     const isSame = connection && server?.url === address.url && server.secret === address.secret;
     server = address;
     hasTakenOver = false;
+    if (recording) {
+      disconnect();
+      if (playback && offered?.number === recording.number) void takeRecording(playback, recording);
+      else void openOffered(recording);
+      return;
+    }
+    if (offered) stopPlayback();
     if (!isSame) connect();
   },
-  onRest() {
-    isResting = true;
-    sound.silence();
-    connection?.close();
-    connection = undefined;
-    updateCover();
-  },
+  onRest: rest,
   onGone() {
     isDesktopGone = true;
     updateCover();
   },
 });
+
+/** Another place shows the battle, and the page uses no resources on it. */
+function rest() {
+  isResting = true;
+  sound.silence();
+  disconnect();
+  stopPlayback();
+  updateCover();
+}
+
+function disconnect() {
+  connection?.close();
+  connection = undefined;
+  waiting.length = 0;
+  battle.phase = 'none';
+  find('paused').hidden = true;
+}
 
 function connect() {
   connection?.close();
@@ -164,6 +182,7 @@ function coverNow(): Cover | undefined {
   const say = (title: TextKey, help: TextKey): Cover => ({title: texts[title], help: texts[help]});
   if (!view) return say('no3d', 'no3dHelp');
   if (playback) return resultsCover(playback.battle);
+  if (offered) return {title: format(texts.opening, offered.name)};
   if (isDesktopGone && connectionState !== 'connected' && !isResting) return say('gone', 'goneHelp');
   if (isResting) return {...say('elsewhere', 'elsewhereHelp'), button: {text: texts.showHere, action: showHere}};
   if (connectionState !== 'connected') {
@@ -245,7 +264,10 @@ const PAUSE_ICON = 'M2 1h4v14H2zM10 1h4v14h-4z';
 const timeline = find<HTMLInputElement>('timeline');
 const speed = find<HTMLSelectElement>('speed');
 const file = find<HTMLInputElement>('file');
-let filesChosen = 0;
+/** Counts the recordings that have been asked for. Only the latest is wanted. */
+let recordingsWanted = 0;
+/** The recording that is played here on behalf of the Swing client. */
+let offered: OfferedRecording | undefined;
 /** The turn the viewer has dragged the timeline to. It is shown with the next picture. */
 let wantedIndex: number | undefined;
 let isDragging = false;
@@ -253,50 +275,113 @@ let wasPlaying = false;
 
 speed.append(...SPEEDS.map(value => new Option(format(texts.turnsPerSecond, value), String(value), value === 30, value === 30)));
 
+/** Opens a file the viewer has chosen. What the Swing client shows goes on there. */
 async function openRecording(chosen: File) {
   if (!view) return;
-  const attempt = ++filesChosen;
-  notify(format(texts.opening, chosen.name));
-  let recording: Recording;
-  try {
-    recording = await Recording.read(chosen);
-  } catch (error) {
-    if (attempt !== filesChosen) return;
-    notify(format(texts[error instanceof UnreadableRecording ? error.reason : 'damaged'], chosen.name), 12000);
+  const attempt = ++recordingsWanted;
+  const recording = await readRecording(attempt, chosen.name, async () => chosen);
+  if (!recording) return;
+  tellReached(performance.now(), 0);
+  desktop.rest();
+  disconnect();
+  offered = undefined;
+  startPlayback(recording);
+  playback!.play();
+  updatePlayback();
+}
+
+/** Opens the recording the Swing client plays, which goes on there until it can be played here. */
+async function openOffered(recording: OfferedRecording) {
+  if (!view) return;
+  stopPlayback();
+  offered = recording;
+  updateCover();
+  const attempt = ++recordingsWanted;
+  const content = await readRecording(attempt, recording.name, () => desktop.read(recording));
+  if (attempt !== recordingsWanted) return;
+  if (!content) {
+    // The recording is left to the Swing client, and the page still says why.
+    const reason = find('notice').textContent;
+    desktop.rest();
+    rest();
+    notify(reason, 12000);
     return;
   }
-  if (attempt !== filesChosen) return; // another file has been chosen since
-  find('notice').hidden = true;
-  leaveLiveBattle();
+  startPlayback(content);
+  await takeRecording(playback!, recording);
+}
+
+/** Reads a recording, or says why it cannot be played. It gives nothing if another one is wanted before it is done. */
+async function readRecording(attempt: number, name: string, content: () => Promise<Blob | undefined>) {
+  notify(format(texts.opening, name));
+  try {
+    const recording = await Recording.read(await content() ?? new Blob());
+    if (attempt !== recordingsWanted) return undefined;
+    find('notice').hidden = true;
+    return recording;
+  } catch (error) {
+    if (attempt === recordingsWanted) {
+      notify(format(texts[error instanceof UnreadableRecording ? error.reason : 'damaged'], name), 12000);
+    }
+    return undefined;
+  }
+}
+
+/** Goes on from the turn the Swing client has come to. */
+async function takeRecording(taken: Playback, recording: OfferedRecording) {
+  hasTaken = false;
+  const position = await desktop.take(recording);
+  if (!position || playback !== taken) return;
+  hasTaken = true;
+  taken.pause();
+  goTo(position.turn);
+  if (!position.paused) taken.play();
+  told = undefined;
+  updatePlayback();
+}
+
+/** The Swing client has left the recording to this page. */
+let hasTaken = false;
+let told: {turn: number; paused: boolean; at: number} | undefined;
+
+/** Keeps the Swing client up to date about where to go on from. */
+function tellReached(now: number, millisBetween: number) {
+  if (!playback || !offered || !hasTaken) return;
+  const turn = Math.floor(playback.position);
+  const paused = !playback.isPlaying;
+  if (told && (now - told.at < millisBetween || (told.turn === turn && told.paused === paused))) return;
+  told = {turn, paused, at: now};
+  desktop.tellReached(offered, told);
+}
+addEventListener('pagehide', () => tellReached(performance.now(), 0));
+
+function startPlayback(recording: Recording) {
   forgetDragging();
   playback = new Playback(recording);
   playback.turnsPerSecond = Number(speed.value);
-  view.selected = undefined;
+  view!.selected = undefined;
   timeline.max = String(recording.length - 1);
   drawMarks(recording);
   hasJumped();
-  playback.play();
   updatePlayback();
 }
 
-/** A live battle goes on in the Swing client. */
-function leaveLiveBattle() {
-  desktop.rest();
-  connection?.close();
-  connection = undefined;
-  waiting.length = 0;
-  hasTakenOver = false;
-  find('paused').hidden = true;
-}
-
-function returnToLiveBattle() {
-  filesChosen++; // a file that is being opened is not wanted any more
+function stopPlayback() {
+  recordingsWanted++; // one that is being opened is not wanted any more
   find('notice').hidden = true;
   forgetDragging();
   playback = undefined;
+  offered = undefined;
+  hasTaken = false;
+  told = undefined;
   roundShown = -1;
   if (view) view.selected = undefined;
   updatePlayback();
+  updateCover();
+}
+
+function returnToDesktop() {
+  stopPlayback();
   showHere();
 }
 
@@ -352,7 +437,7 @@ function playOrPause() {
 
 function updatePlayback() {
   find('playback').hidden = !playback;
-  find('to-live').hidden = !playback || !desktop.isKnown;
+  find('to-desktop').hidden = !playback || offered !== undefined || !desktop.isKnown;
   const isPlaying = playback?.isPlaying || (isDragging && wasPlaying);
   find('play').setAttribute('aria-label', isPlaying ? texts.pause : texts.play);
   document.getElementById('play-icon')!.setAttribute('d', isPlaying ? PAUSE_ICON : PLAY_ICON);
@@ -397,7 +482,7 @@ file.addEventListener('change', () => {
   if (chosen) void openRecording(chosen);
   file.value = ''; // so that the same file can be chosen again
 });
-find('to-live').addEventListener('click', returnToLiveBattle);
+find('to-desktop').addEventListener('click', returnToDesktop);
 find('play').addEventListener('click', playOrPause);
 find('back').addEventListener('click', () => step(-1));
 find('forward').addEventListener('click', () => step(1));
@@ -611,6 +696,7 @@ function drawPicture(now: number) {
   }
   // Last, because it can remove the battle that has just been drawn.
   receiveWaiting();
+  tellReached(now, 250);
 }
 
 updateCover();

@@ -125,7 +125,7 @@ async function tryBrowser(name) {
     await page.waitForTimeout(100);
     check('an arrow key steps', await turn() === stopped + 1);
     await picture('recording');
-    await page.click('#to-live');
+    await page.click('#to-desktop');
     await page.waitForSelector('#cover', {state: 'hidden'});
     check('the page shows the live battle again', desktop.isPageShowing() && await page.textContent('#mode') === 'LIVE');
     await page.setViewportSize({width: 420, height: 800});

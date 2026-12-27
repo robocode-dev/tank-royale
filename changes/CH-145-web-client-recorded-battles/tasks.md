@@ -19,6 +19,6 @@ The maintainer approved the content of the proposal in conversation on 2026-12-2
 - [x] Play a recording that is dropped on the window of the Swing client (WEB-014).
 - [x] Correct the missing picture when a battle is replaced at the end of a round.
 - [x] Extend the check in real browsers with a recording, and run it on Windows and Ubuntu.
-- [ ] Hand a recording that is played in the Swing client over to the page and back (WEB-015).
+- [x] Hand a recording that is played in the Swing client over to the page and back (WEB-015).
 - [ ] Try it with the real jar, and let the maintainer watch it (WEB-013).
 - [x] Update the capability's design, the plan's status, the website and the changelog.

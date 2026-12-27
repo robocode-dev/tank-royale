@@ -57,8 +57,8 @@ Replay controls match the live battle controls for pause or resume, stepping, an
 
 ## Replaying in the browser
 
-The web page you open with **Battle → Open in Browser** can play recordings in 3D. Click **Open Recording** and choose
-the file, or drop the file on the page:
+Choose **Battle → Open in Browser** while the GUI plays a recording to see it in 3D in your web browser. The page goes on
+from the same turn:
 
 <ThemeImage
   dark-src="/images/gui/dark/browser-replay.png"
@@ -74,7 +74,10 @@ was destroyed. Click on a skull to go to that turn.
 | **Space**          | Plays and pauses          |
 | **←** and **→**    | One turn back and forward |
 
-If a battle is running while you play a recording on the page, the battle goes on in the GUI. Click
-**Show the Live Battle** to see it on the page again.
+The recording is controlled on the page while it is shown there. Click **Show the battle here** in the GUI, or close the
+page, and the GUI goes on from the turn you had reached.
+
+You can also open a file directly on the page. Click **Open Recording**, or drop the file on the page. What the GUI shows
+then goes on in the GUI. Click **Back to the Battle in Tank Royale** to see it on the page again.
 
 The page plays the file on your own computer and does not send it anywhere.
