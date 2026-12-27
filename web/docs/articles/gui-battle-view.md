@@ -69,8 +69,9 @@ every turn is hidden until you click on **Every turn**.
 The **Properties** tab shows the energy, position, speed and other values of the bot in the turn you see. When the bot has
 been destroyed, its last values stay there.
 
-The page only has what has happened since you opened it or came back to it from the GUI or a recording. Open the bot
-console in the GUI to see earlier text and events.
+The page only has what has happened since it last connected to the battle. It starts over when you come back to it from
+the GUI or a recording, or when the connection has been lost. Open the bot console in the GUI to see earlier text and
+events.
 
 The page can also [play recorded battles](gui-recording-and-replay.md#replaying-in-the-browser). It cannot show
 debug graphics yet. Use the GUI for those.
