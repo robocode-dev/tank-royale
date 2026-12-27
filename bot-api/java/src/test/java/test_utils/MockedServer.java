@@ -154,6 +154,13 @@ public final class MockedServer {
         gameStartedBotNames = List.copyOf(botNames);
     }
 
+    /** Sends a raw text message to all connected bots. */
+    public void sendRaw(String text) {
+        for (WebSocket conn : server.getConnections()) {
+            conn.send(text);
+        }
+    }
+
     public void closeConnections() {
         for (WebSocket conn : server.getConnections()) {
             conn.close();
@@ -462,6 +469,13 @@ public final class MockedServer {
         return true;
     }
 
+    private volatile Event nextTickEvent;
+
+    /** Sends the event with the next tick only. */
+    public void setNextTickEvent(Event event) {
+        nextTickEvent = event;
+    }
+
     /**
      * Sets how much of the requested gun and radar turn the next ticks tell was made. As from an old server, the ticks do
      * not tell it until this is called.
@@ -569,13 +583,6 @@ public final class MockedServer {
      * Construct and send a tick event for a connection using the current internal state.
      * This is used by both the WebSocket server message handling and manual triggers.
      */
-    private volatile Event nextTickEvent;
-
-    /** Sends the event with the next tick only. */
-    public void setNextTickEvent(Event event) {
-        nextTickEvent = event;
-    }
-
     private void sendTickEventForBotToConn(WebSocket conn, int turnNumber) {
         var tickEvent = buildTickEventForBot(turnNumber);
 

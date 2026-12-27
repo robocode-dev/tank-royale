@@ -151,7 +151,16 @@ sealed class BotInternals : IStopResumeListener
     /// <summary>Sets what the next intent asks for from what is left of the orders.</summary>
     private void ApplyOrders()
     {
-        var orders = _orders;
+        Orders orders;
+        do
+        {
+            orders = _orders;
+            Apply(orders);
+        } while (orders != _orders); // the bot stopped or resumed in the meantime
+    }
+
+    private void Apply(Orders orders)
+    {
         _baseBotInternals.TurnRate = orders.Turn.Rate;
         _baseBotInternals.GunTurnRate = orders.GunTurn.Rate;
         _baseBotInternals.RadarTurnRate = orders.RadarTurn.Rate;
@@ -176,11 +185,10 @@ sealed class BotInternals : IStopResumeListener
             EndMove();
     }
 
-    private void EndMove()
-    {
-        _orders.Move.Remaining = 0;
-        _sentOrders.Move.Remaining = 0; // differs from the current order if the bot is late
-    }
+    /// <summary>
+    /// A bot that is late may already have a new order. The collision did not come from that one, so it goes on.
+    /// </summary>
+    private void EndMove() => _sentOrders.Move.Remaining = 0;
 
     private void OnDeath(DeathEvent evt)
     {

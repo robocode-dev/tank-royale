@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Concurrent;
+using System.Linq;
 using System.Threading.Tasks;
 using NUnit.Framework;
+using Robocode.TankRoyale.BotApi.Events;
 using Robocode.TankRoyale.BotApi.Tests.Test_utils;
 
 namespace Robocode.TankRoyale.BotApi.Tests;
@@ -79,10 +81,13 @@ public class StopAndMoveTest : AbstractBotTest
     /// <summary>The server makes a turn with the orders that the bot sent last, because the bot is late.</summary>
     private void LateTurn(double speed, double gunTurn = 0)
     {
-        var turnNumber = _bot.TurnNumber;
+        var turnNumber = _bot.TurnNumber + 1;
         Server.SetTurnMade(gunTurn, 0);
         Server.SetBotStateAndAwaitTick(speed: speed);
-        Assert.That(AwaitCondition(() => _bot.TurnNumber > turnNumber, 5000), Is.True);
+        // The bot takes one message at a time, so it is done with the tick when it has the next message
+        Server.SendRaw($"{{\"type\":\"SkippedTurnEvent\",\"turnNumber\":{turnNumber}}}");
+        _bot.Step(() => Assert.That(AwaitCondition(() =>
+            _bot.TurnNumber == turnNumber && _bot.Events.OfType<SkippedTurnEvent>().Any(), 5000), Is.True));
     }
 
     private void AssertRemaining(double distance, double turn, double gunTurn, double radarTurn) =>
@@ -281,15 +286,48 @@ public class StopAndMoveTest : AbstractBotTest
     {
         MoveAndTurn();
         _bot.Step(() => _bot.SetStop());
-        Server.AddEvent(new Schema.BotHitWallEvent
+        AddHitWall();
+        LateTurn(0);
+        Turn(0);
+        _bot.Step(_bot.SetResume);
+        AssertRemaining(0, 35, 70, 155);
+    }
+
+    [Test]
+    public void ABotRammedBeforeTheServerKnewOfTheStopEndsTheMoveForGood()
+    {
+        MoveAndTurn();
+        _bot.Step(() => _bot.SetStop());
+        Server.AddEvent(new Schema.BotHitBotEvent
         {
-            Type = "BotHitWallEvent", TurnNumber = _bot.TurnNumber + 1, VictimId = MockedServer.MyId
+            Type = "BotHitBotEvent", TurnNumber = _bot.TurnNumber + 1, VictimId = 2, BotId = MockedServer.MyId,
+            Energy = 100, X = 100, Y = 100, Rammed = true
         });
         LateTurn(0);
         Turn(0);
         _bot.Step(_bot.SetResume);
         AssertRemaining(0, 35, 70, 155);
     }
+
+    [Test]
+    public void AWallHitBeforeTheServerKnewOfAnOrderDoesNotEndIt()
+    {
+        _bot.Step(() => _bot.SetForward(100));
+        Turn(8);
+        _bot.Step(() => _bot.SetStop());
+        Turn(6);
+        _bot.Step(() => _bot.SetForward(-100));
+        AddHitWall();
+        LateTurn(0);
+        Turn(-1);
+        AssertSent(-1, 0, 0, 0);
+        AssertRemaining(-99, 0, 0, 0);
+    }
+
+    private void AddHitWall() => Server.AddEvent(new Schema.BotHitWallEvent
+    {
+        Type = "BotHitWallEvent", TurnNumber = _bot.TurnNumber + 1, VictimId = MockedServer.MyId
+    });
 
     [Test]
     public void ATurnMadeBeforeTheServerKnewThatTheBotResumedDoesNotCount()

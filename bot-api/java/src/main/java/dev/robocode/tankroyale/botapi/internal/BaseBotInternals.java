@@ -802,7 +802,7 @@ public final class BaseBotInternals {
             savedGunTurnRate = botIntent.getGunTurnRate();
             savedRadarTurnRate = botIntent.getRadarTurnRate();
 
-            // First, so that a tick that arrives in the meantime does not set the old rates again
+            // First, so that a tick that arrives in the meantime ends with the new orders
             if (stopResumeListener != null) {
                 stopResumeListener.onStop();
             }

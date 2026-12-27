@@ -11,7 +11,8 @@ from typing import Callable
 import pytest
 
 from robocode_tank_royale.bot_api import Bot
-from robocode_tank_royale.schema import BotHitWallEvent, Message
+from robocode_tank_royale.bot_api.events import SkippedTurnEvent
+from robocode_tank_royale.schema import BotHitBotEvent, BotHitWallEvent, Message
 from tests.bot_api.abstract_bot_test import AbstractBotTest
 
 pytestmark = [pytest.mark.CMD, pytest.mark.TR_API_CMD_005]
@@ -74,10 +75,21 @@ class TestStopAndMove(AbstractBotTest):
 
     def _late_turn(self, speed: float, gun_turn: float = 0) -> None:
         """The server makes a turn with the orders that the bot sent last, because the bot is late."""
-        turn_number = self.bot.turn_number
+        turn_number = self.bot.turn_number + 1
         self.server.set_turn_made(gun_turn, 0)
         self.server.set_bot_state_and_await_tick(speed=speed)
-        self._await_turn(turn_number)
+        # The bot takes one message at a time, so it is done with the tick when it has the next message
+        self.server.send_raw(f'{{"type":"SkippedTurnEvent","turnNumber":{turn_number}}}')
+
+        def await_message() -> None:
+            deadline = time.monotonic() + 4
+            while time.monotonic() < deadline:
+                if self.bot.turn_number == turn_number and any(isinstance(e, SkippedTurnEvent) for e in self.bot.events):
+                    return
+                time.sleep(0.001)
+            raise AssertionError("The bot did not get the turn")
+
+        self.bot.step(await_message)
 
     def _assert_remaining(self, *expected: float) -> None:
         bot = self.bot
@@ -229,12 +241,38 @@ class TestStopAndMove(AbstractBotTest):
     def test_a_wall_hit_before_the_server_knew_of_the_stop_ends_the_move_for_good(self):
         self._move_and_turn()
         self.bot.step(self.bot.set_stop)
-        self.server.add_event(BotHitWallEvent(
-            victim_id=self.server.my_id, turn_number=self.bot.turn_number + 1, type=Message.Type.BOT_HIT_WALL_EVENT))
+        self._add_hit_wall()
         self._late_turn(0)
         self._turn(0)
         self.bot.step(self.bot.set_resume)
         self._assert_remaining(0, 35, 70, 155)
+
+    def test_a_bot_rammed_before_the_server_knew_of_the_stop_ends_the_move_for_good(self):
+        self._move_and_turn()
+        self.bot.step(self.bot.set_stop)
+        self.server.add_event(BotHitBotEvent(
+            victim_id=2, bot_id=self.server.my_id, energy=100.0, x=100.0, y=100.0, rammed=True,
+            turn_number=self.bot.turn_number + 1, type=Message.Type.BOT_HIT_BOT_EVENT))
+        self._late_turn(0)
+        self._turn(0)
+        self.bot.step(self.bot.set_resume)
+        self._assert_remaining(0, 35, 70, 155)
+
+    def test_a_wall_hit_before_the_server_knew_of_an_order_does_not_end_it(self):
+        self.bot.step(lambda: self.bot.set_forward(100))
+        self._turn(8)
+        self.bot.step(self.bot.set_stop)
+        self._turn(6)
+        self.bot.step(lambda: self.bot.set_forward(-100))
+        self._add_hit_wall()
+        self._late_turn(0)
+        self._turn(-1)
+        self._assert_sent(-1, 0, 0, 0)
+        self._assert_remaining(-99, 0, 0, 0)
+
+    def _add_hit_wall(self) -> None:
+        self.server.add_event(BotHitWallEvent(
+            victim_id=self.server.my_id, turn_number=self.bot.turn_number + 1, type=Message.Type.BOT_HIT_WALL_EVENT))
 
     def test_a_turn_made_before_the_server_knew_that_the_bot_resumed_does_not_count(self):
         self._move_and_turn()

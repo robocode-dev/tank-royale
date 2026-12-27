@@ -132,7 +132,14 @@ public final class BotInternals implements IStopResumeListener {
 
     /** Sets what the next intent asks for from what is left of the orders. */
     private void applyOrders() {
-        var current = orders;
+        Orders current;
+        do {
+            current = orders;
+            apply(current);
+        } while (current != orders); // the bot stopped or resumed in the meantime
+    }
+
+    private void apply(Orders current) {
         baseBotInternals.setTurnRate(current.turn.getRate());
         baseBotInternals.setGunTurnRate(current.gunTurn.getRate());
         baseBotInternals.setRadarTurnRate(current.radarTurn.getRate());
@@ -157,9 +164,9 @@ public final class BotInternals implements IStopResumeListener {
         }
     }
 
+    /** A bot that is late may already have a new order. The collision did not come from that one, so it goes on. */
     private void endMove() {
-        orders.move.remaining = 0;
-        sentOrders.move.remaining = 0; // differs from the current order if the bot is late
+        sentOrders.move.remaining = 0;
     }
 
     private void onDeath() {

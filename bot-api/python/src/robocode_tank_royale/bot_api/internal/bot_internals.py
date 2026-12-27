@@ -180,8 +180,15 @@ class BotInternals(StopResumeListenerABC):
 
     def _apply_orders(self) -> None:
         """Set what the next intent asks for from what is left of the orders."""
+        while True:
+            orders = self._orders
+            self._apply(orders)
+            if orders is self._orders:
+                return
+            # The bot stopped or resumed in the meantime
+
+    def _apply(self, orders: _Orders) -> None:
         base = self._base_bot_internals
-        orders = self._orders
         base.turn_rate = orders.turn.rate
         base.gun_turn_rate = orders.gun_turn.rate
         base.radar_turn_rate = orders.radar_turn.rate
@@ -202,8 +209,8 @@ class BotInternals(StopResumeListenerABC):
             self._end_move()
 
     def _end_move(self) -> None:
-        self._orders.move.remaining = 0.0
-        self._sent_orders.move.remaining = 0.0  # differs from the current order if the bot is late
+        # A bot that is late may already have a new order. The collision did not come from that one, so it goes on
+        self._sent_orders.move.remaining = 0.0
 
     @property
     def turn_rate(self) -> float:

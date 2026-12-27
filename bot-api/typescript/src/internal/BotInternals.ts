@@ -160,9 +160,9 @@ export class BotInternals implements IStopResumeListener {
     }
   }
 
+  /** A bot that is late may already have a new order. The collision did not come from that one, so it goes on. */
   private endMove(): void {
-    this.orders.move.remaining = 0;
-    this.takeSentOrders().move.remaining = 0; // differs from the current order if the bot is late
+    this.takeSentOrders().move.remaining = 0;
   }
 
   private countMove(move: Order): void {

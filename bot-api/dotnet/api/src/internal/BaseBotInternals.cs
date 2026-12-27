@@ -825,7 +825,7 @@ sealed class BaseBotInternals
             _savedGunTurnRate = BotIntent.GunTurnRate;
             _savedRadarTurnRate = BotIntent.RadarTurnRate;
 
-            // First, so that a tick that arrives in the meantime does not set the old rates again
+            // First, so that a tick that arrives in the meantime ends with the new orders
             _stopResumeListener?.OnStop();
 
             BotIntent.TargetSpeed = 0;

@@ -1,5 +1,7 @@
 package dev.robocode.tankroyale.botapi;
 
+import dev.robocode.tankroyale.botapi.events.SkippedTurnEvent;
+import dev.robocode.tankroyale.schema.BotHitBotEvent;
 import dev.robocode.tankroyale.schema.BotHitWallEvent;
 import dev.robocode.tankroyale.schema.Message;
 import org.junit.jupiter.api.BeforeEach;
@@ -82,11 +84,14 @@ class StopAndMoveTest extends AbstractBotTest {
     }
 
     /** The server makes a turn with the orders that the bot sent last, because the bot is late. */
-    private void lateTurn(double speed, double gunTurn) {
-        int turnNumber = bot.getTurnNumber();
+    private void lateTurn(double speed, double gunTurn) throws Exception {
+        int turnNumber = bot.getTurnNumber() + 1;
         server.setTurnMade(gunTurn, 0);
         server.setBotStateAndAwaitTick(null, null, speed, direction, null, null);
-        assertThat(awaitCondition(() -> bot.getTurnNumber() > turnNumber, 5000)).isTrue();
+        // The bot takes one message at a time, so it is done with the tick when it has the next message
+        server.sendRaw("{\"type\":\"SkippedTurnEvent\",\"turnNumber\":" + turnNumber + "}");
+        bot.step(() -> assertThat(awaitCondition(() -> bot.getTurnNumber() == turnNumber
+                && bot.getEvents().stream().anyMatch(SkippedTurnEvent.class::isInstance), 4000)).isTrue());
     }
 
     private void assertRemaining(double distance, double turn, double gunTurn, double radarTurn) {
@@ -267,15 +272,53 @@ class StopAndMoveTest extends AbstractBotTest {
     void a_wall_hit_before_the_server_knew_of_the_stop_ends_the_move_for_good() throws Exception {
         moveAndTurn();
         bot.step(bot::setStop);
-        var hitWall = new BotHitWallEvent();
-        hitWall.setType(Message.Type.BOT_HIT_WALL_EVENT);
-        hitWall.setTurnNumber(bot.getTurnNumber() + 1);
-        hitWall.setVictimId(MockedServer.MY_ID);
-        server.setNextTickEvent(hitWall);
+        server.setNextTickEvent(hitWall());
         lateTurn(0, 0);
         turn(0);
         bot.step(bot::setResume);
         assertRemaining(0, 35, 70, 155);
+    }
+
+    @Test
+    void a_bot_rammed_before_the_server_knew_of_the_stop_ends_the_move_for_good() throws Exception {
+        moveAndTurn();
+        bot.step(bot::setStop);
+        var hitBot = new BotHitBotEvent();
+        hitBot.setType(Message.Type.BOT_HIT_BOT_EVENT);
+        hitBot.setTurnNumber(bot.getTurnNumber() + 1);
+        hitBot.setVictimId(2);
+        hitBot.setBotId(MockedServer.MY_ID);
+        hitBot.setEnergy(100d);
+        hitBot.setX(100d);
+        hitBot.setY(100d);
+        hitBot.setRammed(true);
+        server.setNextTickEvent(hitBot);
+        lateTurn(0, 0);
+        turn(0);
+        bot.step(bot::setResume);
+        assertRemaining(0, 35, 70, 155);
+    }
+
+    @Test
+    void a_wall_hit_before_the_server_knew_of_an_order_does_not_end_it() throws Exception {
+        bot.step(() -> bot.setForward(100));
+        turn(8);
+        bot.step(bot::setStop);
+        turn(6);
+        bot.step(() -> bot.setForward(-100));
+        server.setNextTickEvent(hitWall());
+        lateTurn(0, 0);
+        turn(-1);
+        assertSent(-1, 0, 0, 0);
+        assertRemaining(-99, 0, 0, 0);
+    }
+
+    private BotHitWallEvent hitWall() {
+        var hitWall = new BotHitWallEvent();
+        hitWall.setType(Message.Type.BOT_HIT_WALL_EVENT);
+        hitWall.setTurnNumber(bot.getTurnNumber() + 1);
+        hitWall.setVictimId(MockedServer.MY_ID);
+        return hitWall;
     }
 
     @Test

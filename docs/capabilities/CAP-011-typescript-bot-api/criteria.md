@@ -949,12 +949,12 @@ Feature: typescript-bot-api — TBD - created by archiving change add-typescript
   @TBA-119
   Scenario: Movement reset on hit wall
     When the bot hits a wall
-    Then `getDistanceRemaining()` is set to 0
+    Then `getDistanceRemaining()` is set to 0, unless the bot has given a new order that the server did not know of yet
 
   @TBA-120
   Scenario: Movement reset on ram
     When the bot rams another bot (HitBotEvent with `isRammed() === true`)
-    Then `getDistanceRemaining()` is set to 0
+    Then `getDistanceRemaining()` is set to 0, unless the bot has given a new order that the server did not know of yet
     # ---
 
   # Requirement: Final Tick Event Delivery

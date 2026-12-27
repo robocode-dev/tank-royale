@@ -25,7 +25,7 @@ Feature: moving, stopping and resuming — a bot moves as far as it asked for an
     Given a bot has asked for a distance in the Java, .NET, Python or TypeScript Bot API
     When a turn has passed
     Then the remaining distance SHALL be reduced by the speed the bot had in that turn
-    And a turn that the server made before it knew of the order SHALL NOT count
+    And a turn that the server made before it knew of the order SHALL NOT count, nor SHALL a collision in it end the order
 
   @MOVE-003
   Scenario: Stand still when stopped

@@ -22,7 +22,7 @@ Whether a bot is driving past its goal is remembered for each order to move. Cla
 
 A blocking call such as `forward(100)` only skips a turn while the bot is stopped (TBA-104). In Classic Robocode it carries out the move.
 
-A classic robot that stopped and resumed in many ways was compared on Classic Robocode and, through the bridge, on this server and Java Bot API. The robot moved, braked and counted its distance in the same way. Apart from the two differences above, these remain:
+A classic robot that stopped and resumed in many ways was compared on Classic Robocode and, through the bridge, on this server and Java Bot API. The robot moved, braked and counted its distance in the same way. Apart from the differences above, these remain:
 
 - The server moves a bot before it turns it, so the speed after the move limits the turn. Classic Robocode turns the robot first.
 - In Classic Robocode the first stop in a round saves nothing, so the robot resumes with what was saved in the round before. This is an error in Classic Robocode.

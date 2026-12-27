@@ -911,7 +911,7 @@ class BaseBotInternals:
             self.saved_gun_turn_rate = self.bot_intent.gun_turn_rate
             self.saved_radar_turn_rate = self.bot_intent.radar_turn_rate
 
-            # First, so that a tick that arrives in the meantime does not set the old rates again
+            # First, so that a tick that arrives in the meantime ends with the new orders
             if self.stop_resume_listener is not None:
                 self.stop_resume_listener.on_stop()
 
