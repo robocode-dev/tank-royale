@@ -275,6 +275,7 @@ tasks {
     }
 
     test {
+        dependsOn(copyJars) // some tests start a server
         useJUnitPlatform()
         // The tests get a user data folder of their own, so they never read or change the settings of the person who runs them.
         val userData = layout.buildDirectory.dir("test-user-data").get().asFile

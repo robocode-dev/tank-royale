@@ -30,6 +30,8 @@ object ServerActions {
 
     private fun handleRebootLocal(dueToSetting: Boolean) {
         if (!ServerProcess.isRunning() || isRemoteEndpoint(ServerSettings.serverUrl())) return
+        // Not every setting concerns the server, and Cancel in the Server Options can bring back what it was started with.
+        if (dueToSetting && !ServerProcess.hasOtherSettings()) return
 
         val resourceKey =
             if (dueToSetting)

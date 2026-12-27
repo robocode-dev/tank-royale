@@ -34,7 +34,15 @@ import java.awt.event.ItemListener
 import javax.swing.*
 
 class ServerConfigDialog : RcDialog(MainFrame, "server_config_dialog") {
+    private companion object {
+        var latest: ServerConfigDialog? = null
+    }
+
     init {
+        // Two dialogs would show and restore the same settings, each in its own way.
+        latest?.dispose()
+        latest = this
+
         contentPane.add(ServerConfigPanel(this))
         pack()
         setLocationRelativeTo(owner) // center on owner window

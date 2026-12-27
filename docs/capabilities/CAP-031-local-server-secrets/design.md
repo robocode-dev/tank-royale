@@ -12,4 +12,6 @@ title: Design notes for CAP-031 (secrets of the local server)
 
 A server knows only the secrets it was started with, so `Server.renewLocalSecrets()` stops the bots and starts a running server again. Saving a server setting normally asks the player whether to start the server again. When the secrets are renewed that question is left out, because the player has just answered it, and a server with other secrets than the settings would refuse the Swing client itself.
 
+`ServerProcess` remembers the settings a server was started with, and the question is asked only when they differ from the present ones. Cancel in the Server Options brings back the settings from when it was opened, except renewed secrets and what is set in other dialogs.
+
 Turning the secrets on also makes the ones that are missing, in the same save. Otherwise they would be made when they are first read, which would be a second change of the settings and a second question.

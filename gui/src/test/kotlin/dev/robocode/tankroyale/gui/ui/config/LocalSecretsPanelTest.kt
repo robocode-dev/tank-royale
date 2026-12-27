@@ -1,9 +1,11 @@
 package dev.robocode.tankroyale.gui.ui.config
 
 import dev.robocode.tankroyale.gui.client.Client
+import dev.robocode.tankroyale.gui.client.ClientEvents
 import dev.robocode.tankroyale.gui.server.ServerProcess
 import dev.robocode.tankroyale.gui.settings.ServerSettings
 import dev.robocode.tankroyale.gui.ui.server.Server
+import dev.robocode.tankroyale.gui.ui.server.ServerActions
 import dev.robocode.tankroyale.gui.ui.server.ServerEventTriggers
 import io.kotest.assertions.nondeterministic.eventually
 import io.kotest.core.Tag
@@ -15,12 +17,14 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.awt.Container
 import java.awt.EventQueue
+import java.awt.GraphicsEnvironment
 import java.net.ServerSocket
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.WebSocket
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import javax.swing.JButton
 import javax.swing.JPasswordField
 import kotlin.time.Duration.Companion.seconds
@@ -36,6 +40,7 @@ class LocalSecretsPanelTest : FunSpec({
 
     val port = ServerSocket(0).use { it.localPort }
     val copied = mutableListOf<String>()
+    val hasDisplay = !GraphicsEnvironment.isHeadless() // the server's log has a window
 
     fun Container.button(name: String) = components.filterIsInstance<JButton>().single { it.name == name }
     fun Container.field(name: String) = components.filterIsInstance<JPasswordField>().single { it.name == name }
@@ -58,7 +63,7 @@ class LocalSecretsPanelTest : FunSpec({
                             """{"type":"$type","sessionId":"$session","name":"Test","version":"1","authors":["Test"],"secret":"$secret"}""", true
                         )
                         // The server closes the connection of one it does not let in.
-                        CompletableFuture.delayedExecutor(700, TimeUnit.MILLISECONDS).execute { answer.complete(true) }
+                        CompletableFuture.delayedExecutor(1500, TimeUnit.MILLISECONDS).execute { answer.complete(true) }
                     }
                 }
                 webSocket.request(1)
@@ -71,6 +76,11 @@ class LocalSecretsPanelTest : FunSpec({
             }
         }).get(5, TimeUnit.SECONDS)
         return answer.get(5, TimeUnit.SECONDS).also { socket.abort() }
+    }
+
+    beforeSpec {
+        // Otherwise the real question about restarting the server would open a window and wait for an answer.
+        ServerEventTriggers.onRebootLocalServer.off(ServerActions)
     }
 
     beforeTest {
@@ -133,7 +143,7 @@ class LocalSecretsPanelTest : FunSpec({
         }
 
     test("GSS-002: Positive: a running server starts again with new secrets, and refuses the old ones")
-        .config(tags = setOf(Tag("GSS-002"))) {
+        .config(tags = setOf(Tag("GSS-002")), enabled = hasDisplay) {
             onEventThread { Server.startLocal() }
             val old = ServerSettings.controllerSecret() to ServerSettings.botSecret()
             eventually(10.seconds) { isLetIn("ObserverHandshake", old.first) shouldBe true }
@@ -158,17 +168,22 @@ class LocalSecretsPanelTest : FunSpec({
             isLetIn("BotHandshake", ServerSettings.botSecret()) shouldBe true
             isLetIn("ObserverHandshake", old.first) shouldBe false
             isLetIn("BotHandshake", old.second) shouldBe false
+            // The server sends its list of bots only to those it lets in.
+            val lists = AtomicInteger()
+            ClientEvents.onBotListUpdate.on(lists) { lists.incrementAndGet() }
             Server.connectOrStart() shouldBe true
-            eventually(5.seconds) { Client.serverFeatures shouldNotBe null }
+            eventually(5.seconds) { lists.get() shouldBe 1 }
+            ClientEvents.onBotListUpdate.off(lists)
             Client.isLivePlayerConnected() shouldBe true
         }
 
     test("GSS-003: Negative: nothing changes when the player does not confirm")
-        .config(tags = setOf(Tag("GSS-003"))) {
+        .config(tags = setOf(Tag("GSS-003")), enabled = hasDisplay) {
             onEventThread { if (!ServerProcess.isRunning()) Server.startLocal() }
             val present = ServerSettings.controllerSecret() to ServerSettings.botSecret()
             eventually(10.seconds) { isLetIn("ObserverHandshake", present.first) shouldBe true }
             onEventThread { panel(answer = false).button("server.secrets.renew").doClick() }
+            ServerProcess.hasOtherSettings() shouldBe false
             (ServerSettings.controllerSecret() to ServerSettings.botSecret()) shouldBe present
             isLetIn("ObserverHandshake", present.first) shouldBe true
         }
@@ -178,7 +193,7 @@ class LocalSecretsPanelTest : FunSpec({
             var questions = 0
             val owner = Any()
             onEventThread {
-                Server.stopLocal() // or the real question would wait for an answer
+                Server.stopLocal()
                 ServerSettings.serverSecretsEnabled = false
                 ServerSettings.controllerSecrets = emptySet()
                 ServerSettings.botSecrets = emptySet()
@@ -208,6 +223,25 @@ class LocalSecretsPanelTest : FunSpec({
                 ServerSettings.serverSecretsEnabled shouldBe true
                 (ServerSettings.controllerSecret() to ServerSettings.botSecret()) shouldBe new
                 new.first shouldNotBe old
+            }
+        }
+
+    test("Only a change that concerns the running server asks for a restart, until it is undone")
+        .config(tags = setOf(Tag("Unit")), enabled = hasDisplay) {
+            onEventThread { if (!ServerProcess.isRunning()) Server.startLocal() }
+            onEventThread {
+                ServerSettings.backup()
+                ServerProcess.hasOtherSettings() shouldBe false
+                ServerSettings.addRemoteServer("ws://added", "c", "b")
+                ServerProcess.hasOtherSettings() shouldBe false
+                ServerSettings.localPort = port - 1
+                ServerProcess.hasOtherSettings() shouldBe true
+                ServerSettings.initialPositionsEnabled = true
+                ServerSettings.restore()
+                ServerSettings.localPort shouldBe port
+                ServerSettings.initialPositionsEnabled shouldBe true // not set in the dialog that restores
+                ServerSettings.initialPositionsEnabled = false
+                ServerProcess.hasOtherSettings() shouldBe false
             }
         }
 })

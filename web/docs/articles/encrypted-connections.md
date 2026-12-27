@@ -95,7 +95,7 @@ tankroyale.example.edu {
 ```
 
 - **A server that only the school's own network can reach.** Let's Encrypt can still give you a certificate if the name belongs to a public domain, but you have to prove that you own the domain with a [DNS record](https://letsencrypt.org/docs/challenge-types/#dns-01-challenge) instead of a visit to the server.
-- **A certificate from the school's own authority.** Computers managed by the school often trust it already, but Java and Node.js do not. See [Certificates from a private authority](#certificates-from-a-private-authority). A certificate from a public authority saves every student that work.
+- **A certificate from the school's own authority.** Computers managed by the school often trust it already, but Java and Node.js do not. See [Certificates from a private authority](#certificates-from-a-private-authority). A certificate from a public authority saves the students that work. Only Python on a Mac needs one step, which is described there.
 - **A small class in one room** can do without encryption on a network you trust. Start the server with secrets, and use `ws://` with the machine's name or address and port 7654.
 
 What to give the students:
@@ -145,7 +145,7 @@ Caddy keeps the certificate of its own authority as `pki/authorities/local/root.
 
 ## Certificates from a private authority
 
-This is for certificates that a school, a company or your own Caddy has signed. Certificates from a public authority, such as Let's Encrypt, need none of it. In the examples, `root.crt` is the certificate of the authority.
+This is for certificates that a school, a company or your own Caddy has signed. Certificates from a public authority, such as Let's Encrypt, need none of it, with one exception: Python from [python.org](https://www.python.org/) on a Mac trusts no certificates at all until you have run `Install Certificates.command` in its folder under Applications once. In the examples, `root.crt` is the certificate of the authority.
 
 | Program | What it trusts | How to add the authority |
 |---|---|---|
@@ -173,5 +173,6 @@ A program started this way trusts only the certificates in that file. The bots a
 | The GUI says that it cannot connect | The proxy does not run, the firewall blocks its port, the port in the address is wrong, or the proxy does not pass WebSocket on. With nginx, check the `Upgrade` and `Connection` lines. An address with `wss://` must lead to the proxy, not directly to port 7654. |
 | **Test** finds the server, but the connection is closed at once | The secret is wrong. |
 | The connection is lost after a quiet minute | The proxy closes quiet connections. Give it a longer time limit, such as `proxy_read_timeout` in nginx. |
+| A Python bot on a Mac says `CERTIFICATE_VERIFY_FAILED` | Python from python.org has no trusted certificates yet. Run `Install Certificates.command` in the folder of that Python under Applications. |
 
 There is no setting to ignore a certificate that is not trusted. It would let anyone on the way pretend to be your server.

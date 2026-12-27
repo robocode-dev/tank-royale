@@ -44,6 +44,7 @@
   - The address you type for a remote server can now be read in the dark theme. It was light text on a light green or red background.
   - The port of the local server can now be above 32767. Such a port was saved as a negative number, and the server could not start.
   - **Cancel** in the Server Options now undoes the changes you made there. They were kept.
+  - The GUI asks about restarting the local server only when you have changed something that concerns it. It also asked when you had changed the list of remote servers.
   - Messages from a remote server are no longer handled twice after the connection was closed and made again.
   - The bot directories in the New Battle window are shown from the left again when the paths fit in the list. They were always moved to the right.
   - Text in a bot's console that sets several styles at once, such as bold and a color, now gets all of them. Only the first one was used.

@@ -131,6 +131,7 @@ object ServerSettings : PropertiesStore("Robocode Server Settings", "server.prop
         get() = load(INITIAL_POSITION_ENABLED, "false").toBoolean()
         set(value) {
             save(INITIAL_POSITION_ENABLED, value.toString())
+            keepOnRestore(INITIAL_POSITION_ENABLED) // set in another dialog than the one that restores
         }
 
     var serverSecretsEnabled: Boolean
