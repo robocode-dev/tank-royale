@@ -371,6 +371,7 @@ describe('the events of a bot', () => {
     openEvent(49);
     await new Promise(resolve => setTimeout(resolve));
     openEvent(49);
+    await new Promise(resolve => setTimeout(resolve)); // the page is told that it was closed before the browser scrolls
     scrollEvents(list().scrollHeight - 10 * LINE); // where the browser moves it to
     await new Promise(resolve => setTimeout(resolve));
     show(100);
