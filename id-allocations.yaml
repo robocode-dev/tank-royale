@@ -5465,12 +5465,17 @@ claims:
       state: reserved
       prefix: WEB
       component: "14"
+    - id: WEB-015
+      kind: numeric
+      state: reserved
+      prefix: WEB
+      component: "15"
 high-water:
-    - id: ADR-067
+    - id: ADR-068
       kind: numeric
       state: reserved
       prefix: ADR
-      component: "67"
+      component: "68"
     - id: AN-030
       kind: numeric
       state: reserved
