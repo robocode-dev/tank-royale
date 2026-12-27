@@ -245,6 +245,7 @@ function resultsTable() {
 
 function showHere() {
   filesChosen++; // the battle is wanted instead of a file that is being read
+  isReadingFile = false;
   find('notice').hidden = true;
   isResting = false;
   sound.start();
@@ -268,6 +269,8 @@ const speed = find<HTMLSelectElement>('speed');
 const file = find<HTMLInputElement>('file');
 /** Counts the files the viewer has chosen. Only the latest is wanted. */
 let filesChosen = 0;
+/** The notice says so until the file can be played, whatever else happens in the meantime. */
+let isReadingFile = false;
 /** Counts the recordings from the Swing client in the same way. A file that turns out to be damaged does not stop them. */
 let offersOpened = 0;
 /** The recording that is played here on behalf of the Swing client. */
@@ -283,9 +286,11 @@ speed.append(...SPEEDS.map(value => new Option(format(texts.turnsPerSecond, valu
 async function openRecording(chosen: File) {
   if (!view) return;
   const attempt = ++filesChosen;
+  isReadingFile = true;
   notify(format(texts.opening, chosen.name));
   const recording = await readRecording(chosen.name, async () => chosen);
   if (attempt !== filesChosen) return;
+  isReadingFile = false;
   if (!(recording instanceof Recording)) return notify(recording.problem, 12000);
   tellReached(performance.now(), 0);
   desktop.rest();
@@ -367,7 +372,7 @@ function startPlayback(recording: Recording) {
 
 function stopPlayback() {
   offersOpened++; // one that is being opened is not wanted any more
-  find('notice').hidden = true;
+  if (!isReadingFile) find('notice').hidden = true;
   forgetDragging();
   playback = undefined;
   offered = undefined;
