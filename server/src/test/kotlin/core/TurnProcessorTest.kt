@@ -13,10 +13,12 @@ import dev.robocode.tankroyale.server.score.ScoreCalculator
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.Tag
 import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.doubles.plusOrMinus
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlin.math.tan
 
 class TurnProcessorTest : FunSpec({
     tags(Tag("Unit"))
@@ -107,6 +109,53 @@ class TurnProcessorTest : FunSpec({
         test("Positive: what the bot writes with its last shot is shown once") {
             fireWithAllEnergy(distance = 500.0, turns = 1).first.stdOut shouldBe "last shot"
             fireWithAllEnergy(distance = 500.0, turns = 2).first.stdOut shouldBe null
+        }
+    }
+
+    context("MOVE-005: a bot turns before it moves").config(tags = setOf(Tag("MOVE-005"))) {
+
+        // A bot makes one turn from the given speed. It heads for 180 degrees, so that no direction passes 0
+        fun turnAndMove(speed: Double, targetSpeed: Double, turnRate: Double, x: Double = 400.0): MutableBot {
+            val bot = MutableBot(botId1, position = Point(x, 300.0), direction = 180.0, gunDirection = 180.0, radarDirection = 180.0)
+            bot.speed = speed
+            val other = MutableBot(botId2, position = Point(100.0, 100.0), direction = 0.0, gunDirection = 0.0, radarDirection = 0.0)
+            val intents = mutableMapOf(botId1 to BotIntent(targetSpeed = targetSpeed, turnRate = turnRate), botId2 to BotIntent())
+            val round = MutableRound(1).apply { turns.add(MutableTurn(1)) }
+            turnProcessor.processTurn(
+                MutableTurn(2), mutableMapOf(botId1 to bot, botId2 to other), intents, mutableMapOf(), round, mutableSetOf(), 0,
+            )
+            return bot
+        }
+
+        test("Positive: the bot moves in the direction it turned to in the same turn") {
+            listOf(8.0 to 4.0, 8.0 to -4.0, -8.0 to 4.0, 2.0 to 8.5).forEach { (speed, turnRate) ->
+                val bot = turnAndMove(speed = speed, targetSpeed = speed, turnRate = turnRate)
+
+                val angle = Math.toRadians(turnRate)
+                bot.x shouldBe (400.0 - cos(angle) * speed plusOrMinus 1e-9)
+                bot.y shouldBe (300.0 - sin(angle) * speed plusOrMinus 1e-9)
+            }
+        }
+
+        test("Positive: the speed from before the turn limits how much the bot turns") {
+            // Speeding up from a standstill, speeding up, and braking
+            turnAndMove(speed = 0.0, targetSpeed = 8.0, turnRate = 45.0).turnRate shouldBe 10.0
+            turnAndMove(speed = 4.0, targetSpeed = 8.0, turnRate = 45.0).turnRate shouldBe 7.0
+            turnAndMove(speed = 8.0, targetSpeed = 0.0, turnRate = 45.0).turnRate shouldBe 4.0
+        }
+
+        test("Positive: the bot moves with its new speed") {
+            turnAndMove(speed = 0.0, targetSpeed = 8.0, turnRate = 0.0).x shouldBe 399.0
+            turnAndMove(speed = 8.0, targetSpeed = 0.0, turnRate = 0.0).x shouldBe 394.0
+        }
+
+        test("Negative: a bot that hits a wall has turned all the same") {
+            val bot = turnAndMove(speed = 8.0, targetSpeed = 8.0, turnRate = 4.0, x = 20.0)
+
+            bot.x shouldBe 18.0
+            bot.y shouldBe (300.0 - 2.0 * tan(Math.toRadians(4.0)) plusOrMinus 1e-9)
+            bot.direction shouldBe 184.0
+            bot.speed shouldBe 0.0
         }
     }
 

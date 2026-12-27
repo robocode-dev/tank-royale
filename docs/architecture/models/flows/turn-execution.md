@@ -45,9 +45,9 @@ sequenceDiagram
 
     Note over Server: 7-15. Physics & Events
     Server->>Server: 7. Collect late/missing intents
-    Server->>Server: 8. Apply intents to physics
-    Server->>Server: 9. Update positions
-    Server->>Server: 10. Update rotations/speeds
+    Server->>Server: 8. Turn bodies, guns and radars
+    Server->>Server: 9. Update speeds and positions
+    Server->>Server: 10. Check that angles are normalized
     Server->>Server: 11. Fire bullets
     Server->>Server: 12. Check collisions
     Server->>Server: 13. Update energy/damage
@@ -371,13 +371,15 @@ for (Bot bot : bots) {
 - Max backward: -8 units/turn
 - Acceleration: Limited by physics
 
-### Step 10: Update Rotations/Speeds
+### Step 10: Check Angles
 
 Already handled in steps 8-9. Verify angles are normalized.
 
 ### Step 11: Fire Bullets
 
 **Bullet Generation**
+
+The server fires the guns before it turns and moves the bots, so a bullet starts where the bot was when the turn began.
 
 ```java
 for (Bot bot : bots) {

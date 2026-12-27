@@ -48,4 +48,13 @@ Feature: moving, stopping and resuming — a bot moves as far as it asked for an
     And hitting a wall or ramming another bot in a turn that the server made with those orders SHALL end a move over a distance, but not a target speed
     And if the bot stopped again without asking to overwrite, the orders from the first stop SHALL be the ones it goes on with
     And if it stopped again and asked to overwrite, the orders it had at that stop SHALL be the ones it goes on with
+
+  @MOVE-005
+  Scenario: Turn before moving
+    Test-type: Unit
+    Given a bot that is not disabled asks for a turn of its body and a target speed
+    When the server carries out the turn
+    Then the body SHALL turn first, by at most what the speed the bot had when the turn began allows
+    And the bot SHALL then change its speed and move in the direction it turned to
+    And a bot that hits a wall in that move SHALL keep the direction it turned to
 ```
