@@ -944,6 +944,18 @@ class MockedServer:
                     await conn.send(text)
             asyncio.run_coroutine_threadsafe(do_send(), loop)
 
+    def send_game_started(self) -> None:
+        """Start a new game for all connected bots. Its first round starts when a bot is ready."""
+        self._bot_ready_event.clear()
+        loop = self._loop
+        if loop and loop.is_running():
+            async def do_send():
+                with self._lock:
+                    connections = list(self._connections)
+                for conn in connections:
+                    await self._send_game_started(conn)
+            asyncio.run_coroutine_threadsafe(do_send(), loop)
+
     def close_connections(self, abort: bool = False) -> None:
         """Close the connections to all connected bots, or cut them off without a closing handshake."""
         loop = self._loop

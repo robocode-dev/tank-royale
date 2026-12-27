@@ -56,7 +56,14 @@ class TestBaseBotMaximums(AbstractBotTest):
     def _start_next_round(self) -> None:
         turn_number = self.bot.turn_number
         self.server.send_raw('{"type":"RoundStartedEvent","roundNumber":2}')
-        self.server.set_bot_state_and_await_tick(energy=100)
+        self.server.set_bot_state_and_await_tick(energy=100, gun_heat=0)
+        self.assertTrue(self.await_condition(lambda: self.bot.turn_number > turn_number, 5000))
+
+    def _start_next_game(self) -> None:
+        turn_number = self.bot.turn_number
+        self.server.send_game_started()  # the first round starts when the bot is ready
+        self.assertTrue(self.server.await_bot_ready_message(5000))
+        self.server.set_bot_state_and_await_tick()
         self.assertTrue(self.await_condition(lambda: self.bot.turn_number > turn_number, 5000))
 
     def test_a_new_maximum_counts_for_what_the_bot_asked_for_in_an_earlier_turn(self):
@@ -103,3 +110,14 @@ class TestBaseBotMaximums(AbstractBotTest):
         self._assert_next_intent(8, 4, 20, None)
         self._start_next_round()
         self._assert_next_intent(8, None, None, None)
+        self._start_next_game()
+        self._assert_next_intent(8, None, 20, None)
+
+    def test_a_new_round_starts_without_a_shot_the_bot_asked_for_in_the_round_before(self):
+        self._start(BaseBot(self.bot_info, self.server.server_url))
+        self._start_next_round()  # with a cold gun
+        self._assert_next_intent(None, None, None, None)
+        self.assertTrue(self.bot.set_fire(1))
+        self._start_next_round()
+        self._assert_next_intent(None, None, None, None)
+        self.assertIsNone(self.server.get_bot_intent().firepower)

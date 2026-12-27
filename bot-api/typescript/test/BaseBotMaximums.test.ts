@@ -30,6 +30,10 @@ describe("TR-API-CMD-005: The maximums of a base bot", () => {
     worker.workerParentPort = { postMessage: (message: any) => sent.push(structuredClone(message.intent)) };
     worker.waitForNextTurnWorker = tick;
     worker.roundStarter = () => {};
+    startGame();
+  }
+
+  function startGame(): void {
     worker.processWorkerMessage({ type: "gameStarted", data: { myId: 1, gameSetup: {} } });
   }
 
@@ -39,7 +43,7 @@ describe("TR-API-CMD-005: The maximums of a base bot", () => {
       data: {
         tick: {
           type: "TickEventForBot", turnNumber: ++turnNumber, roundNumber: 1, bulletStates: [], events: [],
-          botState: { energy: 100, x: 100, y: 100, speed: 0, direction: 0, gunDirection: 0, radarDirection: 0 },
+          botState: { energy: 100, x: 100, y: 100, speed: 0, direction: 0, gunDirection: 0, radarDirection: 0, gunHeat: 0 },
         },
       },
     });
@@ -111,5 +115,16 @@ describe("TR-API-CMD-005: The maximums of a base bot", () => {
     expectNextIntent(8, 4, 20, undefined);
     startRound(2);
     expectNextIntent(8, undefined, undefined, undefined);
+    startGame();
+    startRound(1);
+    expectNextIntent(8, undefined, 20, undefined);
+  });
+
+  it("Negative: a new round starts without a shot the bot asked for in the round before", () => {
+    expectNextIntent(undefined, undefined, undefined, undefined);
+    expect(bot.setFire(1)).toBe(true);
+    startRound(2);
+    bot.go();
+    expect(sent.at(-1).firepower).toBeUndefined();
   });
 });

@@ -47,6 +47,12 @@ class BaseBotMaximumsTest extends AbstractBotTest {
         assertThat(awaitCondition(() -> bot.getTurnNumber() > turnNumber, 4000)).isTrue();
     }
 
+    private void startNextGame() {
+        int turnNumber = bot.getTurnNumber();
+        server.sendGameStarted(); // the first round starts when the bot is ready
+        assertThat(awaitCondition(() -> bot.getTurnNumber() > turnNumber, 4000)).isTrue();
+    }
+
     @Test
     void a_new_maximum_counts_for_what_the_bot_asked_for_in_an_earlier_turn() {
         bot = startAndAwaitTick();
@@ -115,5 +121,18 @@ class BaseBotMaximumsTest extends AbstractBotTest {
         assertNextIntent(8.0, 4.0, 20.0, null);
         startNextRound();
         assertNextIntent(8.0, null, null, null);
+        startNextGame();
+        assertNextIntent(8.0, null, 20.0, null);
+    }
+
+    @Test
+    void a_new_round_starts_without_a_shot_the_bot_asked_for_in_the_round_before() {
+        bot = startAndAwaitTick();
+        startNextRound(); // with a cold gun
+        assertNextIntent(null, null, null, null);
+        assertThat(bot.setFire(1)).isTrue();
+        startNextRound();
+        assertNextIntent(null, null, null, null);
+        assertThat(server.getBotIntent().getFirepower()).isNull();
     }
 }

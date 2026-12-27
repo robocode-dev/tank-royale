@@ -77,8 +77,9 @@ Feature: moving, stopping and resuming — a bot moves as far as it asked for an
   @MOVE-008
   Scenario: Start a round without old orders
     Test-type: Unit
-    Given a bot asked for a target speed and turn rates in a round in the Java, .NET, Python or TypeScript Bot API
-    When the next round starts
+    Given a bot asked for a target speed, turn rates or a shot in a round in the Java, .NET, Python or TypeScript Bot API
+    And it sent at least one intent in that round
+    When the next round or game starts
     Then the first intent of that round SHALL NOT ask for them
-    And what the bot asks for before its first turn SHALL count in the first turn, limited by the maximums
+    And if the bot extends BaseBot directly, the target speed and turn rates it asks for before its first turn SHALL count in the first turn, limited by the maximums
 ```

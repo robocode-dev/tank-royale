@@ -24,7 +24,7 @@ A stopped bot asks for a target speed of 0, so it brakes and stays where it come
 
 The maximum speed and turn rates belong to the bot and not to an order. `BaseBotInternals` keeps what the bot asked for beside the intent, which has the limited values, and works the intent out again when a maximum changes. The speed for a move over a distance depends on the maximum speed in more ways, so `BotInternals` works that out itself. The server goes on with the last rates it got when an intent has none, so what a `BaseBot` asked for is kept until the next round starts.
 
-When a round or game starts, the Bot API drops what the bot asked for in the round before. What the bot asked for before the first intent of the game or round was sent is kept, so a bot can ask for a speed in its constructor, `onGameStarted` or `onRoundStarted`.
+When a round or game starts, the Bot API drops the rates and the shot the bot asked for in the round before. What was asked for before the first intent of a round was sent is kept, so a bot that extends `BaseBot` directly can ask for a speed in its constructor, `onGameStarted` or `onRoundStarted`. A `Bot` starts each round without orders, because `BotInternals` clears them at the first tick.
 
 In Java, .NET and Python a tick can also arrive while a late bot sets a maximum. One intent can then have a rate from before the tick or the maximum. The next tick puts the rate right, but not how far the bot moved or turned with it.
 

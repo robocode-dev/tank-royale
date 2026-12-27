@@ -59,7 +59,14 @@ public class BaseBotMaximumsTest : AbstractBotTest
     {
         var turnNumber = _bot.TurnNumber;
         Server.SendRaw("{\"type\":\"RoundStartedEvent\",\"roundNumber\":2}");
-        Server.SetBotStateAndAwaitTick(energy: 100);
+        Server.SetBotStateAndAwaitTick(energy: 100, gunHeat: 0);
+        Assert.That(AwaitCondition(() => _bot.TurnNumber > turnNumber, CiWaitMs), Is.True);
+    }
+
+    private void StartNextGame()
+    {
+        var turnNumber = _bot.TurnNumber;
+        Server.SendGameStarted(); // the first round starts when the bot is ready
         Assert.That(AwaitCondition(() => _bot.TurnNumber > turnNumber, CiWaitMs), Is.True);
     }
 
@@ -121,5 +128,19 @@ public class BaseBotMaximumsTest : AbstractBotTest
         AssertNextIntent(8, 4, 20, null);
         StartNextRound();
         AssertNextIntent(8, null, null, null);
+        StartNextGame();
+        AssertNextIntent(8, null, 20, null);
+    }
+
+    [Test]
+    public void ANewRoundStartsWithoutAShotTheBotAskedForInTheRoundBefore()
+    {
+        _bot = StartAndAwaitTick();
+        StartNextRound(); // with a cold gun
+        AssertNextIntent(null, null, null, null);
+        Assert.That(_bot.SetFire(1), Is.True);
+        StartNextRound();
+        AssertNextIntent(null, null, null, null);
+        Assert.That(Server.BotIntent.Firepower, Is.Null);
     }
 }
