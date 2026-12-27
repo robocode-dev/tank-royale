@@ -81,6 +81,10 @@ sealed class BaseBotInternals
     private volatile bool _sentAdjustRadarForBodyTurn;
     private volatile bool _sentAdjustRadarForGunTurn;
 
+    // How much of the turn asked of the gun and radar the server tells was made, or null from a server up to 1.7.0
+    private double? _gunTurnMade;
+    private double? _radarTurnMade;
+
     private readonly HashSet<Events.Condition> _conditions = new();
 
     private int _eventHandlingDisabledTurn;
@@ -467,13 +471,17 @@ sealed class BaseBotInternals
         }
     }
 
-    /// <summary>How much of the turn asked of the gun was made, with the settings the server used in that turn.</summary>
+    /// <summary>
+    /// How much of the turn asked of the gun was made. Worked out from how far the parts turned if the server does not tell.
+    /// </summary>
     internal double GetRequestedGunTurn(double bodyTurn, double gunTurn) =>
-        IntentValidator.GetRequestedGunTurn(bodyTurn, gunTurn, _sentAdjustGunForBodyTurn);
+        _gunTurnMade ?? IntentValidator.GetRequestedGunTurn(bodyTurn, gunTurn, _sentAdjustGunForBodyTurn);
 
-    /// <summary>How much of the turn asked of the radar was made, with the settings the server used in that turn.</summary>
+    /// <summary>
+    /// How much of the turn asked of the radar was made. Worked out from how far the parts turned if the server does not tell.
+    /// </summary>
     internal double GetRequestedRadarTurn(double bodyTurn, double gunTurn, double radarTurn) =>
-        IntentValidator.GetRequestedRadarTurn(bodyTurn, gunTurn, radarTurn,
+        _radarTurnMade ?? IntentValidator.GetRequestedRadarTurn(bodyTurn, gunTurn, radarTurn,
             _sentAdjustGunForBodyTurn, _sentAdjustRadarForBodyTurn, _sentAdjustRadarForGunTurn);
 
     private void SendIntent()
@@ -1021,10 +1029,12 @@ sealed class BaseBotInternals
 
         _ticksStart = Stopwatch.GetTimestamp();
 
-        var mappedTickEvent = EventMapper.Map(json, _baseBot);
+        var mappedTickEvent = EventMapper.Map(json, _baseBot, out var tickEventForBot);
         AddEventsFromTick(mappedTickEvent);
 
         _tickEvent = mappedTickEvent;
+        _gunTurnMade = tickEventForBot.GunTurnMade;
+        _radarTurnMade = tickEventForBot.RadarTurnMade;
 
         foreach (var botEvent in _tickEvent.Events)
         {

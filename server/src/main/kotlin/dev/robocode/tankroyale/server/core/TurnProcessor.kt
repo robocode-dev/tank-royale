@@ -150,6 +150,8 @@ class TurnProcessor(
         bot.turnRate = 0.0
         bot.gunTurnRate = 0.0
         bot.radarTurnRate = 0.0
+        bot.gunTurnMade = 0.0
+        bot.radarTurnMade = 0.0
         bot.radarSpreadAngle = 0.0
     }
 
@@ -464,6 +466,9 @@ class TurnProcessor(
         bot.turnRate = bodyMotor
         bot.gunTurnRate = gunMotor
         bot.radarTurnRate = radarMotor
+
+        bot.gunTurnMade = gunMotor - gunCompensation
+        bot.radarTurnMade = radarMotor - radarCompensation
 
         bot.direction = normalizeAbsoluteDegrees(bot.direction + bodyMotor)
         bot.gunDirection = normalizeAbsoluteDegrees(bot.gunDirection + gunTurn)

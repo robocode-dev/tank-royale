@@ -25,6 +25,7 @@
 - Server:
   - Making the gun or radar independent of the parts below now uses some of what it can turn, as the Bot API documentation says and as in Classic Robocode. When the body turns 10° one way, an independent gun at full speed turns 30° the same way, but only 10° the other way. It was 20° both ways. Bots built with an older Bot API can turn slower against the body, but not faster with it. See [Physics](https://robocode.dev/articles/physics.html) for how the body, gun and radar carry each other.
   - The radar no longer turns against the body when the gun and radar are both independent of the body and the radar follows the gun. This was copied from Classic Robocode, where the radar makes up for the body twice.
+  - The server now tells a bot how much of the turn it asked its gun and radar for was made, and the Bot APIs use it for the remaining turn. Older Bot APIs and servers still work together with newer ones.
   - The gun and radar turn rates in a bot's state are now what the gun and radar turned themselves, including what they turned to stay independent.
   - A bot with exactly the energy a shot costs can now fire, as in Classic Robocode and as `setFire` answered. It then has 0 energy and is disabled at once, until its bullet hits and gives it energy again.
   - A bot that is disabled while it moves is now reported with a speed and turn rates of 0. It stood still, but other bots still scanned it with its last speed, and its last console output was repeated every turn.

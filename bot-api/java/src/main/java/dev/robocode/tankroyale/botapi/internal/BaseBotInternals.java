@@ -102,6 +102,10 @@ public final class BaseBotInternals {
     private volatile boolean sentAdjustRadarForBodyTurn;
     private volatile boolean sentAdjustRadarForGunTurn;
 
+    // How much of the turn asked of the gun and radar the server tells was made, or null from a server up to 1.7.0
+    private volatile Double gunTurnMade;
+    private volatile Double radarTurnMade;
+
     private int eventHandlingDisabledTurn;
 
     private RecordingPrintStream recordedStdOut;
@@ -444,13 +448,17 @@ public final class BaseBotInternals {
         }
     }
 
-    /** How much of the turn asked of the gun was made, with the settings the server used in that turn. */
+    /** How much of the turn asked of the gun was made. Worked out from how far the parts turned if the server does not tell. */
     double getRequestedGunTurn(double bodyTurn, double gunTurn) {
+        Double made = gunTurnMade;
+        if (made != null) return made;
         return IntentValidator.getRequestedGunTurn(bodyTurn, gunTurn, sentAdjustGunForBodyTurn);
     }
 
-    /** How much of the turn asked of the radar was made, with the settings the server used in that turn. */
+    /** How much of the turn asked of the radar was made. Worked out from how far the parts turned if the server does not tell. */
     double getRequestedRadarTurn(double bodyTurn, double gunTurn, double radarTurn) {
+        Double made = radarTurnMade;
+        if (made != null) return made;
         return IntentValidator.getRequestedRadarTurn(bodyTurn, gunTurn, radarTurn,
                 sentAdjustGunForBodyTurn, sentAdjustRadarForBodyTurn, sentAdjustRadarForGunTurn);
     }
@@ -615,6 +623,11 @@ public final class BaseBotInternals {
 
     void setTickEvent(TickEvent tickEvent) {
         this.tickEvent = tickEvent;
+    }
+
+    void setTurnMade(Double gunTurnMade, Double radarTurnMade) {
+        this.gunTurnMade = gunTurnMade;
+        this.radarTurnMade = radarTurnMade;
     }
 
     private long getTicksStart() {

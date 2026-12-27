@@ -111,6 +111,10 @@ class BaseBotInternals:
         self._sent_adjust_gun_for_body_turn: bool = False
         self._sent_adjust_radar_for_body_turn: bool = False
         self._sent_adjust_radar_for_gun_turn: bool = False
+
+        # How much of the turn asked of the gun and radar the server tells was made, or None from a server up to 1.7.0
+        self._gun_turn_made: float | None = None
+        self._radar_turn_made: float | None = None
         # Flag set when the current event handler was interrupted by a new event
         self.was_current_event_interrupted: bool = False
         # Recording writers for capturing stdout/stderr
@@ -651,12 +655,26 @@ class BaseBotInternals:
         if new_tick is not None:
             self.dispatch_events(new_tick.turn_number)
 
+    def set_turn_made(self, gun_turn_made: float | None, radar_turn_made: float | None) -> None:
+        self._gun_turn_made = gun_turn_made
+        self._radar_turn_made = radar_turn_made
+
     def get_requested_gun_turn(self, body_turn: float, gun_turn: float) -> float:
-        """How much of the turn asked of the gun was made, with the settings the server used in that turn."""
+        """How much of the turn asked of the gun was made.
+
+        Worked out from how far the parts turned if the server does not tell.
+        """
+        if self._gun_turn_made is not None:
+            return self._gun_turn_made
         return IntentValidator.get_requested_gun_turn(body_turn, gun_turn, self._sent_adjust_gun_for_body_turn)
 
     def get_requested_radar_turn(self, body_turn: float, gun_turn: float, radar_turn: float) -> float:
-        """How much of the turn asked of the radar was made, with the settings the server used in that turn."""
+        """How much of the turn asked of the radar was made.
+
+        Worked out from how far the parts turned if the server does not tell.
+        """
+        if self._radar_turn_made is not None:
+            return self._radar_turn_made
         return IntentValidator.get_requested_radar_turn(
             body_turn, gun_turn, radar_turn, self._sent_adjust_gun_for_body_turn,
             self._sent_adjust_radar_for_body_turn, self._sent_adjust_radar_for_gun_turn,

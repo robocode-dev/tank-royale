@@ -44,6 +44,14 @@ Feature: turning the body, gun and radar — parts that carry each other and tur
     Test-type: Unit
     Given a bot has asked the gun or radar to turn a number of degrees in the Java, .NET, Python or TypeScript Bot API
     When a turn has passed
-    Then the remaining turn SHALL be reduced by how far the part turned beyond what it was carried without compensating
-    And the settings for independence SHALL be those the bot sent for that turn
+    Then the remaining turn SHALL be reduced by how much of the requested turn the server tells it made
+    And if the server does not tell it, the remaining turn SHALL be reduced by how far the part turned beyond what it was carried without compensating, with the settings for independence that the bot sent last before the tick arrived
+
+  @TURN-005
+  Scenario: Tell the bot how much of its turn was made
+    Test-type: Unit
+    Given a bot asks for a turn of its gun and radar
+    When the server has turned them
+    Then the bot's tick SHALL tell how much of the requested turn of the gun and of the radar was made, which is what the motor turned less what it turned to compensate
+    And it SHALL tell 0 for a bot that is disabled
 ```

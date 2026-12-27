@@ -16,6 +16,8 @@ import dev.robocode.tankroyale.server.rules.INITIAL_GUN_HEAT
  * @param turnRate Bot turn rate.
  * @param gunTurnRate Gun turn rate.
  * @param radarTurnRate Radar turn rate.
+ * @param gunTurnMade How much of the turn asked of the gun was made in the turn.
+ * @param radarTurnMade How much of the turn asked of the radar was made in the turn.
  * @param gunHeat Gun heat.
  * @param bodyColor Body color.
  * @param turretColor Gun turret color.
@@ -41,6 +43,8 @@ data class Bot(
     override val turnRate: Double = 0.0,
     override val gunTurnRate: Double = 0.0,
     override val radarTurnRate: Double = 0.0,
+    override val gunTurnMade: Double = 0.0,
+    override val radarTurnMade: Double = 0.0,
     override val gunHeat: Double = INITIAL_GUN_HEAT,
     override val bodyColor: Color? = null,
     override val turretColor: Color? = null,

@@ -2270,6 +2270,7 @@ events:
     - {id: CH-149-tasks, kind: opaque, state: live}
     - {id: CH-149-open-questions, kind: opaque, state: live}
     - {id: CH-149, kind: numeric, state: live, prefix: CH, component: "149"}
+    - {id: TURN-005, kind: numeric, state: live, prefix: TURN, component: "5"}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}

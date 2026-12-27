@@ -176,6 +176,7 @@ final class WebSocketHandler implements WebSocket.Listener {
         baseBotInternals.addEventsFromTick(mappedTickEvent);
 
         baseBotInternals.setTickEvent(mappedTickEvent);
+        baseBotInternals.setTurnMade(tickEventForBot.getGunTurnMade(), tickEventForBot.getRadarTurnMade());
 
         mappedTickEvent.getEvents().forEach(internalEventHandlers::fireEvent);
 

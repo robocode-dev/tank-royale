@@ -197,6 +197,9 @@ class WebSocketHandler:
         )
 
         self.base_bot_internals.tick_event = mapped_tick_event
+        self.base_bot_internals.set_turn_made(
+            tick_event_for_bot.gun_turn_made, tick_event_for_bot.radar_turn_made
+        )
 
         # Stage events from this tick into the event queue (Java parity)
         self.event_queue.add_events_from_tick(mapped_tick_event)

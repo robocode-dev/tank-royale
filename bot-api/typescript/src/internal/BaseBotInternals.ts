@@ -114,6 +114,10 @@ export class BaseBotInternals {
   // thread keeps them and passes them on with each tick, because the worker can send an intent before it takes a tick.
   private sentSettings: SentSettings = { gunForBody: false, radarForBody: false, radarForGun: false };
 
+  // How much of the turn asked of the gun and radar the server tells was made, or null from a server up to 1.7.0
+  private gunTurnMade: number | null = null;
+  private radarTurnMade: number | null = null;
+
   // Thread/worker state
   private running = false;
   private dispatchingFinalTurnEvents = false;
@@ -651,6 +655,8 @@ export class BaseBotInternals {
     this.tickStartTime = Date.now();
     const tick = EventMapper.map(msg, this.myId);
     this.tickEvent = tick;
+    this.gunTurnMade = msg.gunTurnMade ?? null;
+    this.radarTurnMade = msg.radarTurnMade ?? null;
     this.addEventsFromTick(tick);
     this.enableEventHandling(true);
     // Internal handlers (processTurn, Atomics.notify) fire synchronously.
@@ -761,14 +767,14 @@ export class BaseBotInternals {
     };
   }
 
-  /** How much of the turn asked of the gun was made, with the settings the server used in that turn. */
+  /** How much of the turn asked of the gun was made. Worked out from how far the parts turned if the server does not tell. */
   getRequestedGunTurn(bodyTurn: number, gunTurn: number): number {
-    return IntentValidator.getRequestedGunTurn(bodyTurn, gunTurn, this.sentSettings.gunForBody);
+    return this.gunTurnMade ?? IntentValidator.getRequestedGunTurn(bodyTurn, gunTurn, this.sentSettings.gunForBody);
   }
 
-  /** How much of the turn asked of the radar was made, with the settings the server used in that turn. */
+  /** How much of the turn asked of the radar was made. Worked out from how far the parts turned if the server does not tell. */
   getRequestedRadarTurn(bodyTurn: number, gunTurn: number, radarTurn: number): number {
-    return IntentValidator.getRequestedRadarTurn(
+    return this.radarTurnMade ?? IntentValidator.getRequestedRadarTurn(
       bodyTurn, gunTurn, radarTurn,
       this.sentSettings.gunForBody, this.sentSettings.radarForBody, this.sentSettings.radarForGun,
     );
