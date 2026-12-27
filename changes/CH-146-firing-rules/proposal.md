@@ -6,7 +6,7 @@ links: [ADR-003, ADR-008, ADR-038, ADR-042, G-001]
 title: Limit the firepower everywhere, and cool the gun in the turn it fires
 ---
 
-A bot that calls `setFire(98)` pays 98 energy for a bullet of power 3. A bot that asks for less than 0.1 is told that it fires, and nothing happens. And a gun needs one turn more to cool than in Classic Robocode. The maintainer asked for all three to be repaired on 2026-12-27, everywhere in Tank Royale, with tests that fail before the repair.
+A bot that calls `setFire(98)` pays 98 energy for a bullet of power 3. A bot that asks for less than 0.1 is told that it fires, and nothing happens. And a gun needs one turn more to cool than in Classic Robocode. The maintainer asked for all three to be repaired on 2026-12-27, everywhere in Tank Royale, with tests that fail before the repair. The change is plan-less.
 
 ## What is wrong
 

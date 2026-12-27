@@ -92,7 +92,7 @@ class TurnProcessorTest : FunSpec({
             
             bullets shouldHaveSize 1
             bot1.energy shouldBe 99.0 // fired with power 1.0
-            bot1.gunHeat shouldBe 1.2 // 1 + firepower/5 = 1 + 0.2
+            bot1.gunHeat shouldBe 1.2 - 0.1 // 1 + firepower/5, less the cooling of the turn
         }
 
         test("Negative: Disabled bot does not move") {

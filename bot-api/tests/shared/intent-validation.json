@@ -39,6 +39,105 @@
       "expected": { "firepower": 0.0, "returns": false }
     },
     {
+      "id": "TR-API-CMD-002-fire-above-max",
+      "description": "setFire above 3 counts as 3 (GUN-003)",
+      "type": "positive",
+      "method": "setFire",
+      "setup": { "energy": 100.0, "gunHeat": 0.0 },
+      "args": [98.0],
+      "expected": { "firepower": 3.0, "returns": true }
+    },
+    {
+      "id": "TR-API-CMD-002-fire-just-above-max",
+      "description": "setFire just above 3 counts as 3 (GUN-003)",
+      "type": "positive",
+      "method": "setFire",
+      "setup": { "energy": 100.0, "gunHeat": 0.0 },
+      "args": [3.01],
+      "expected": { "firepower": 3.0, "returns": true }
+    },
+    {
+      "id": "TR-API-CMD-002-fire-above-max-with-less-energy",
+      "description": "setFire above the bot's energy fires with 3 when the bot has the energy for that (GUN-003)",
+      "type": "positive",
+      "method": "setFire",
+      "setup": { "energy": 50.0, "gunHeat": 0.0 },
+      "args": [98.0],
+      "expected": { "firepower": 3.0, "returns": true }
+    },
+    {
+      "id": "TR-API-CMD-002-fire-infinite",
+      "description": "setFire with an infinite value counts as 3 (GUN-003)",
+      "type": "positive",
+      "method": "setFire",
+      "setup": { "energy": 100.0, "gunHeat": 0.0 },
+      "args": ["Infinity"],
+      "expected": { "firepower": 3.0, "returns": true }
+    },
+    {
+      "id": "TR-API-CMD-002-fire-max",
+      "description": "setFire with 3 is not changed (GUN-003)",
+      "type": "positive",
+      "method": "setFire",
+      "setup": { "energy": 100.0, "gunHeat": 0.0 },
+      "args": [3.0],
+      "expected": { "firepower": 3.0, "returns": true }
+    },
+    {
+      "id": "TR-API-CMD-002-fire-below-min",
+      "description": "setFire between 0 and 0.1 counts as 0.1 (GUN-003)",
+      "type": "positive",
+      "method": "setFire",
+      "setup": { "energy": 100.0, "gunHeat": 0.0 },
+      "args": [0.05],
+      "expected": { "firepower": 0.1, "returns": true }
+    },
+    {
+      "id": "TR-API-CMD-002-fire-min",
+      "description": "setFire with 0.1 is not changed (GUN-003)",
+      "type": "positive",
+      "method": "setFire",
+      "setup": { "energy": 100.0, "gunHeat": 0.0 },
+      "args": [0.1],
+      "expected": { "firepower": 0.1, "returns": true }
+    },
+    {
+      "id": "TR-API-CMD-002-fire-zero",
+      "description": "setFire with 0 asks for no shot (GUN-003)",
+      "type": "negative",
+      "method": "setFire",
+      "setup": { "energy": 100.0, "gunHeat": 0.0 },
+      "args": [0.0],
+      "expected": { "firepower": 0.0, "returns": true }
+    },
+    {
+      "id": "TR-API-CMD-002-fire-negative",
+      "description": "setFire below 0 asks for no shot (GUN-003)",
+      "type": "negative",
+      "method": "setFire",
+      "setup": { "energy": 100.0, "gunHeat": 0.0 },
+      "args": [-1.0],
+      "expected": { "firepower": 0.0, "returns": true }
+    },
+    {
+      "id": "TR-API-CMD-002-fire-above-max-insufficient-energy",
+      "description": "setFire above 3 returns false when the bot lacks the energy for 3 (GUN-003)",
+      "type": "negative",
+      "method": "setFire",
+      "setup": { "energy": 2.9, "gunHeat": 0.0 },
+      "args": [98.0],
+      "expected": { "firepower": 0.0, "returns": false }
+    },
+    {
+      "id": "TR-API-CMD-002-fire-below-min-insufficient-energy",
+      "description": "setFire between 0 and 0.1 returns false when the bot lacks the energy for 0.1 (GUN-003)",
+      "type": "negative",
+      "method": "setFire",
+      "setup": { "energy": 0.06, "gunHeat": 0.0 },
+      "args": [0.05],
+      "expected": { "firepower": 0.0, "returns": false }
+    },
+    {
       "id": "TR-API-CMD-001-turnrate-clamping-high",
       "description": "setTurnRate above max is clamped to max",
       "type": "negative",
