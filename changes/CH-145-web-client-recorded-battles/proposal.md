@@ -29,13 +29,24 @@ The page reads the file itself. Neither a server nor the Swing client takes part
 
 When the page opens a recording, it lets go of the live battle. If one is running, it goes on in the Swing client with its sounds, just as when the page is closed. The page takes it over again when the player goes back to it.
 
-**Replay from File** in the Swing client works as before and plays there. Letting it open the recording in the browser would need the Swing client to hand over the file and two places to agree on the playback. It can come later if players miss it.
+## A recording played in the Swing client
+
+The maintainer tried the first version, missed this part and approved it on 2026-12-27.
+
+- **Open in Browser** while the Swing client plays a recording opens the page with the same recording at the same turn. It is paused there if it was paused in the Swing client.
+- If a page already shows the battles, a recording that is opened in the Swing client is played on that page.
+- The Swing client then neither draws the recording nor plays its sounds, and says that it is shown in the browser, as for a live battle.
+- When the player takes the battle back or closes the page, the Swing client goes on from the turn the page had reached.
+
+While the page shows the recording, the page controls it, and the controls for playback in the Swing client are off. A live battle is still controlled from the Swing client. Two timelines that have to follow each other would easily stutter or disagree.
+
+The Swing client gives the file to the page over the same connection as the server's address, with the same key, so other pages and computers cannot read it.
 
 ## How it is built
 
 The recording holds the same messages as the server sends to an observer, so the page can use the same code for the state of the battle and for drawing it. Two things are new: a reader for the file, and a playback that decides which turn is shown instead of following the newest one. Going to a turn builds the state again from the turns just before it, so that wrecks, explosions and bullet tails look the same as when the battle is played to that point. Nothing is heard while the player drags the timeline.
 
-The server, the protocol, the recorder and the Bot APIs do not change. In the Swing client only the drop is new. The page gets no new library, because browsers can unpack the files themselves.
+The server, the protocol, the recorder and the Bot APIs do not change. In the Swing client the drop and the handing over of a recording are new. The page gets no new library, because browsers can unpack the files themselves.
 
 ## What could go wrong
 
@@ -46,7 +57,7 @@ The server, the protocol, the recorder and the Bot APIs do not change. In the Sw
 
 ## What changes in the accepted requirements
 
-New criteria for the web client (CAP-027). The existing ones do not change.
+New criteria for the web client (CAP-027). WEB-005 says today that a recorded battle played in the Swing client is always shown there. That part is replaced by WEB-015. WEB-006, which keeps other pages and computers out, now covers the recording too.
 
 - **WEB-009, Integration:** a recording chosen or dropped on the page is played with the right names, arena, rounds and results, compressed or not, also when it began in the middle of a battle or ends without a result, and without a server or the Swing client.
 - **WEB-010, Integration:** the player can play, pause, step both ways, change the speed and go to any turn on the timeline, which shows the rounds and where bots were destroyed. A turn looks the same whether it is played to or gone to.
@@ -55,6 +66,7 @@ New criteria for the web client (CAP-027). The existing ones do not change.
 - **WEB-013, Human:** a recording plays smoothly, and the timeline follows the hand without noticeable delay.
 
 - **WEB-014, Integration:** a recording dropped on the window of the Swing client is played there, and other files are not. No capability covers replay in the Swing client, so the criterion is kept here with the same action on the page.
+- **WEB-015, Integration:** a recording played in the Swing client is shown on the page from the same turn, the Swing client is quiet and its playback controls are off meanwhile, and it goes on from the page's turn afterwards.
 
 The milestone's status in the plan is updated. The next milestone adds each bot's console, events and debug graphics to the timeline, and playback of a live battle. Its text does not change.
 
@@ -66,3 +78,7 @@ The milestone's status in the plan is updated. The next milestone adds each bot'
 ## Not part of this change
 
 Consoles, events and debug graphics from the recording, control of a live battle from the page, links to a turn, recording from the page, and a release.
+
+## Human evidence
+
+**WEB-013, a recording that moves well.** On 2026-12-27 Flemming N. Larsen tried recordings in the jar built from `dc4770deb` on the Windows desktop and reported that it runs smoothly, that the sound fits and that the battle follows the timeline. The report does not say which browser or which recordings were used, or whether a file was dragged from the file manager.
