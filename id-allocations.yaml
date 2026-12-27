@@ -2405,6 +2405,11 @@ claims:
       state: reserved
       prefix: MOVE
       component: "5"
+    - id: MOVE-006
+      kind: numeric
+      state: reserved
+      prefix: MOVE
+      component: "6"
     - id: OQ-001
       kind: numeric
       state: reserved
@@ -5781,6 +5786,11 @@ high-water:
       state: reserved
       prefix: PRO
       component: "19"
+    - id: RAM-001
+      kind: numeric
+      state: reserved
+      prefix: RAM
+      component: "1"
     - id: RBC-056
       kind: numeric
       state: reserved
