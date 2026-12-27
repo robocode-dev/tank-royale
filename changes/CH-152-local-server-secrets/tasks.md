@@ -16,4 +16,4 @@ The maintainer approved the content of the proposal in conversation on 2026-12-2
 - [x] Correct Cancel in the Server Options
 - [x] Try the dialog on the screen in the languages with the longest texts, and let the maintainer try it
 - [x] Update the website's page about the Server Options with new pictures, and the changelog
-- [ ] Add the capability with its criteria and design, digest, verify and hand over
+- [x] Add the capability with its criteria and design, digest, verify and hand over
