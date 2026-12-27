@@ -71,6 +71,26 @@ The page controls the recording while it shows it, and the Swing client shows a 
 
 The speed is not taken along, because the two have different steps.
 
+## What a bot writes
+
+The server sends what each bot has written with the turn, and a recording holds it too. `BotTexts` keeps it for all bots as notes, each with the moment it belongs to. In a live battle the moment is made of the round and the turn, and the notes of each bot are limited to its newest 100,000 characters, as many as the Swing client keeps by default. In a recording the moment is the number of the turn from the beginning, and `Recording` keeps all notes, so the text until any turn is found with a binary search.
+
+The Console tab shows the notes until the moment that is shown on the page. Each note begins on a new line without the style of the one before it. `terminalLines` reads the colors and styles by the same rules as `AnsiLineParser` in the Swing client, and both are tested with the examples in [`terminal-text.json`](../../../lib/look/src/test/resources/terminal-text.json). The 16 colors come from [`bot-console.json`](../../../lib/look/src/main/resources/bot-console.json), which both clients read.
+
+`Listing` is the list on this tab and on the Events tab. Only the newest 150 lines are on the page while the player follows them. With all of them there, the battle stuttered in the first trial. With the newest only it kept 60 pictures a second in Edge on a processor slowed down to a quarter, with 20 bots that wrote ten lines each turn and three consoles open. The earlier lines, up to 5,000 in all, are put on the page when the player scrolls up. Nothing is added while the player reads or has marked text, so nothing can move. The text goes on when the player is back at the end.
+
+The page does not have what was written before it was opened, and the Swing client does not hand it over, because the web client is meant to work without the Swing client later. The page also starts over, for text and events alike, when it comes back to the server after it has been away or has lost the connection. Nothing in the messages tells whether the battle is still the same one. A bot that is destroyed is not among the bots of that turn, so what it writes in its last turn is in neither client.
+
+## A bot's events and properties
+
+Which events concern a bot, what they are called, which values they show and which properties there are, come from [`bot-console.json`](../../../lib/look/src/main/resources/bot-console.json), as in the Swing client. `bot-events.ts` reads the rules as `BotConsoleRules` does there, and both are tested with the examples in [`bot-events.json`](../../../lib/look/src/test/resources/bot-events.json).
+
+`BattleLog` does not keep the events as objects. It remembers which kinds of events each bot had in which turn, and reads the turns it is asked about: the turns of the 150 lines on the page, or the one turn whose properties are shown. In a recording the turns are already there as text. In a live battle `LiveLog` keeps them as text too, without the debug graphics, up to 50 million characters. That is about 2,000 turns with 20 bots that write ten lines each turn, and many more with two. In trials in Edge, Chrome and Firefox on Windows with ten bots, three lists of events with every turn shown and the timeline dragged quickly through a recording, the page kept 59 or 60 pictures a second. The rows out of sight are not laid out, which matters on a processor slowed down to a quarter: with 20 bots, three such lists then cost no more than three lists of text.
+
+A list holds still from the moment an event is opened, because the event would otherwise move away while it is read. It follows the newest event again when the player scrolls to the end or presses End. An opened event is closed when it is no longer among the newest 150 lines, or when the player hides or shows a kind of events. The event that comes every turn is hidden at first, because it would push the others away.
+
+A destroyed bot is not among the bots of a turn, so its properties are those of the last turn it was in. In a live battle they are kept when the turn itself is removed.
+
 ## Dropping a recording on the Swing client
 
 `ReplayDropHandler` belongs to the main window and does the same as **Replay from File**. It always asks for a copy, because the program a file is dragged from may otherwise remove the file after a move. The small field for the speed takes text itself, so a file dropped there is not played.
@@ -81,4 +101,4 @@ The texts are in one JSON file for each language in `web-ui/client/texts`, in th
 
 ## Not the same as in the Swing client
 
-The setting for which colors to use on bots, the sound settings and debug graphics apply to the Swing client only.
+The setting for which colors to use on bots, the sound settings, debug graphics and the switches for debug graphics and breakpoints among a bot's properties are in the Swing client only.

@@ -13,6 +13,7 @@ export function chooseLanguage(search: string, browserLanguages: readonly string
   return wanted.map(tag => tag.slice(0, 2).toLowerCase()).find(tag => tag in LANGUAGES) ?? 'en';
 }
 
-export function format(text: string, value: string | number) {
-  return text.replace('{0}', () => String(value));
+/** Puts the values in the places `{0}`, `{1}` and so on. */
+export function format(text: string, ...values: (string | number)[]) {
+  return text.replace(/\{(\d)\}/g, (_, index: string) => String(values[Number(index)]));
 }

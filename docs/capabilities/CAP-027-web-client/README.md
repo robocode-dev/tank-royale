@@ -15,4 +15,6 @@ The battle is shown in one place at a time. While the browser shows it, the Swin
 
 A recording that is played in the Swing client moves to the page in the same way and goes on from the same turn. The player can also open a recording on the page and play it, with a timeline over all its rounds. The page then reads the file itself, so neither a server nor the Swing client is needed.
 
-The web client cannot yet show a bot's console or debug graphics, and it cannot control a live battle. The [plan](../../plans/P-009-web-first-battles.md) says what comes next.
+The player can open the consoles of up to three bots beside the battle. Each one shows what the bot writes, the events that concern it and its properties, in a live battle from when the page was opened and in a recording up to the turn that is shown.
+
+The web client cannot yet show a bot's debug graphics, and it cannot control a live battle. The [plan](../../plans/P-009-web-first-battles.md) says what comes next.

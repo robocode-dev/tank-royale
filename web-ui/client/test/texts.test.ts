@@ -6,7 +6,7 @@ import {chooseLanguage, format, LANGUAGES} from '../src/texts.js';
 describe('Unit: the texts', () => {
   it('Unit: every language has the same texts, with a place for the same values', () => {
     const describeTexts = (texts: Record<string, string>) =>
-      Object.entries(texts).map(([key, text]) => `${key}${text.includes('{0}') ? '{0}' : ''}`).sort();
+      Object.entries(texts).map(([key, text]) => `${key}${(text.match(/\{\d\}/g) ?? []).sort().join('')}`).sort();
     for (const texts of Object.values(LANGUAGES)) {
       expect(describeTexts(texts)).toEqual(describeTexts(LANGUAGES.en!));
       expect(Object.values(texts).every(text => text.trim())).toBe(true);
@@ -21,6 +21,7 @@ describe('Unit: the texts', () => {
 
   it('Unit: a value is put in as it is', () => {
     expect(format('{0} wins', '$& <b>')).toBe('$& <b> wins');
+    expect(format('{1} before {0}', '{1}', 2)).toBe('2 before {1}');
   });
 
   it('Unit: a color from the server cannot add anything to the page', () => {

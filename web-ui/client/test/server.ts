@@ -17,7 +17,12 @@ export const tick = (turnNumber: number, more: Partial<TickEvent> = {}): TickEve
   type: 'TickEventForObserver', roundNumber: 1, turnNumber, botStates: [bot(1), bot(2)], bulletStates: [], events: [], ...more,
 });
 
-export const killed = (victimId: number): BattleEvent => ({type: 'BotDeathEvent', victimId});
+/** The events of the server also have the turn they happened in. */
+const event = (turnNumber: number, content: BattleEvent): BattleEvent => Object.assign(content, {turnNumber});
+export const killed = (victimId: number, turn = 0) => event(turn, {type: 'BotDeathEvent', victimId});
+export const wall = (turn: number, victimId: number) => event(turn, {type: 'BotHitWallEvent', victimId});
+export const scan = (turn: number, scannedByBotId: number, scannedBotId: number) =>
+  event(turn, Object.assign({type: 'ScannedBotEvent' as const, scannedByBotId, scannedBotId}, {energy: 87.65, x: 10, y: 20.25, direction: 30, speed: 4}));
 
 export const started = (setup = SETUP) => ({
   type: 'GameStartedEventForObserver', gameSetup: setup,

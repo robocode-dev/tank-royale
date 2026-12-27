@@ -5,7 +5,7 @@ import {gzipSync} from 'node:zlib';
 import {afterEach, beforeEach, expect, it, vi} from 'vitest';
 import {WebSocket} from 'ws';
 import type {Happening} from '../src/battle.js';
-import {bot, ended, killed, recorded, SETUP, started, TestServer, tick} from './server.js';
+import {bot, ended, killed, recorded, SETUP, scan, started, TestServer, tick, wall} from './server.js';
 
 const shown = vi.hoisted(() => ({pictures: 0, positions: [] as number[], heard: [] as string[], silenced: 0, has3d: true, hasSound: true}));
 
@@ -565,4 +565,139 @@ it('WEB-009: Positive: a page that rests plays a dropped recording with sound, a
   await until(() => expect(text('mode')).toBe('REPLAY'));
   expect(isVisible('notice')).toBe(false);
   await until(() => expect(shown.heard).toEqual(['death']));
+});
+
+const goTo = (index: number) => {
+  const timeline = document.getElementById('timeline') as HTMLInputElement;
+  timeline.value = String(index);
+  timeline.dispatchEvent(new Event('input'));
+  timeline.dispatchEvent(new Event('change'));
+};
+const consoleRows = () => [...document.querySelectorAll('.console .listing:not([hidden]) .lines > div')].map(({textContent}) => textContent);
+const openConsole = (name: string) => document.querySelector<HTMLElement>(`.open-console[aria-label="Console of ${name}"]`)!.click();
+const writes = (stdOut: string) => ({botStates: [bot(1, {stdOut}), bot(2)]});
+
+it('WEB-016: Positive: the console of a bot in a live battle has all it has written since the page was opened', async () => {
+  await open();
+  await until(() => expect(server.openConnections).toBe(1));
+  server.send(tick(7, writes('first')));
+  await until(() => expect(text('turn')).toBe('TURN 7'));
+  server.send(tick(8, writes('second')));
+  await until(() => expect(text('turn')).toBe('TURN 8'));
+  openConsole('Bot 1');
+  await until(() => expect(consoleRows()).toEqual([
+    'The text begins at round 1, turn 7. The page does not have what was written before.', '7first', '8second']));
+  const button = document.querySelector('.open-console')!;
+  expect(button.getAttribute('aria-pressed')).toBe('true');
+  server.send(tick(1, {roundNumber: 2, ...writes('again')}));
+  await until(() => expect(consoleRows().slice(-2)).toEqual(['Round 2', '1again']));
+
+  server.send(started(), tick(1, writes('another battle')));
+  await until(() => expect(consoleRows()).toEqual(['Round 1', '1another battle']));
+  document.querySelector<HTMLElement>('.open-console')!.click();
+  expect(isVisible('consoles')).toBe(false);
+  expect(button.getAttribute('aria-pressed')).toBe('false');
+});
+
+it('WEB-018: Positive: the console of a bot in a recording follows the turn that is shown', async () => {
+  await open();
+  drop(fileOf(recorded(started(), ...Array.from({length: 300}, (_, index) =>
+    tick(index + 1, writes((index + 1) % 100 ? '' : `line ${index + 1}`))), ended)));
+  await until(() => expect(isVisible('playback')).toBe(true));
+  press(' ');
+  await until(() => expect(document.querySelector('.open-console[aria-label="Console of Corners"]')).not.toBeNull());
+  openConsole('Corners');
+  goTo(250);
+  await until(() => expect(consoleRows()).toEqual(['Round 1', '100line 100', '200line 200']));
+  goTo(198);
+  await until(() => expect(consoleRows()).toEqual(['Round 1', '100line 100']));
+  press('ArrowRight');
+  await until(() => expect(consoleRows()).toEqual(['Round 1', '100line 100', '200line 200']));
+});
+
+const chooseTab = (name: string) =>
+  [...document.querySelectorAll<HTMLElement>('.tabs button')].find(({textContent}) => textContent === name)!.click();
+const eventRows = () => [...document.querySelectorAll('details.event summary')].map(({textContent}) => textContent);
+const propertyOf = (name: string) =>
+  [...document.querySelectorAll('.properties tr')].find(row => row.firstElementChild!.textContent === name)?.lastElementChild!.textContent;
+
+it('WEB-021: Positive: the events of a bot in a live battle are those since the page was opened', async () => {
+  await open();
+  await until(() => expect(server.openConnections).toBe(1));
+  server.send(tick(7, {events: [wall(7, 1)]}));
+  await until(() => expect(text('turn')).toBe('TURN 7'));
+  server.send(tick(8, {events: [scan(8, 1, 2)]}));
+  await until(() => expect(text('turn')).toBe('TURN 8'));
+  openConsole('Bot 1');
+  chooseTab('Events');
+  await until(() => expect(eventRows()).toEqual(['7BotHitWallEvent', '8ScannedBotEvent2 (Bot 2 1.0) · energy 87.7 · x 10 · y 20.3']));
+  server.send(started(), tick(1, {events: [wall(1, 1)]}));
+  await until(() => expect(document.querySelector('.open-console[aria-label="Console of Corners"]')).not.toBeNull());
+  await until(() => expect(eventRows()).toEqual(['1BotHitWallEvent']));
+});
+
+it.each(['Walls', 'Bot 1'])('WEB-020: Negative: nothing from the battle before is shown when the page comes back to another one (%s)', async name => {
+  await open();
+  await until(() => expect(server.openConnections).toBe(1));
+  server.send(tick(1, {...writes('before'), events: [wall(1, 1)]}));
+  await until(() => expect(text('turn')).toBe('TURN 1'));
+  openConsole('Bot 1');
+  chooseTab('Events');
+  await until(() => expect(eventRows()).toEqual(['1BotHitWallEvent']));
+  desktop.tell({type: 'rest'});
+  await until(() => expect(server.openConnections).toBe(0));
+  document.getElementById('cover-button')!.click();
+  await until(() => expect(server.openConnections).toBe(1));
+  await until(() => expect(text('cover-title')).toBe('No battle is running'));
+  server.send(tick(50, {botStates: [bot(1, {name}), bot(2)], events: [wall(50, 1)]}));
+  await until(() => expect(text('turn')).toBe('TURN 50'));
+  await until(() => expect(document.querySelector(`.open-console[aria-label="Console of ${name}"]`)).not.toBeNull());
+  if (!isVisible('consoles')) openConsole(name);
+  chooseTab('Events');
+  await until(() => expect(eventRows()).toEqual(['50BotHitWallEvent']));
+  chooseTab('Console');
+  await until(() => expect(consoleRows()).toEqual(['The text begins at round 1, turn 50. The page does not have what was written before.']));
+});
+
+it('WEB-022: Positive: the properties of a bot in a live battle are those of the turn that is shown', async () => {
+  await open();
+  await until(() => expect(server.openConnections).toBe(1));
+  server.send(tick(7));
+  await until(() => expect(text('turn')).toBe('TURN 7'));
+  openConsole('Bot 1');
+  chooseTab('Properties');
+  await until(() => expect(propertyOf('turn')).toBe('7'));
+  server.send(tick(8, {botStates: [bot(1, {energy: 55.5}), bot(2)]}));
+  await until(() => expect([propertyOf('turn'), propertyOf('energy')]).toEqual(['8', '55.5']));
+});
+
+/** Plays a recording, stops it and opens the console of a bot that loses energy and hits the wall every 100 turns. */
+async function openRecordedConsole(tab: string) {
+  await open();
+  drop(fileOf(recorded(started(), ...Array.from({length: 300}, (_, index) => tick(index + 1, {
+    botStates: [bot(1, {energy: 400 - index}), bot(2)], events: (index + 1) % 100 ? [] : [wall(index + 1, 1)],
+  })), ended)));
+  await until(() => expect(isVisible('playback')).toBe(true));
+  press(' ');
+  await until(() => expect(document.querySelector('.open-console[aria-label="Console of Corners"]')).not.toBeNull());
+  openConsole('Corners');
+  chooseTab(tab);
+}
+
+it('WEB-021: Positive: the events of a bot in a recording follow the turn that is shown', async () => {
+  await openRecordedConsole('Events');
+  goTo(250);
+  await until(() => expect(eventRows()).toEqual(['100BotHitWallEvent', '200BotHitWallEvent']));
+  goTo(198);
+  await until(() => expect(eventRows()).toEqual(['100BotHitWallEvent']));
+  press('ArrowRight');
+  await until(() => expect(eventRows()).toEqual(['100BotHitWallEvent', '200BotHitWallEvent']));
+});
+
+it('WEB-022: Positive: the properties of a bot in a recording follow the turn that is shown', async () => {
+  await openRecordedConsole('Properties');
+  goTo(198);
+  await until(() => expect([propertyOf('turn'), propertyOf('energy')]).toEqual(['199', '202']));
+  press('ArrowRight');
+  await until(() => expect([propertyOf('turn'), propertyOf('energy')]).toEqual(['200', '201']));
 });
