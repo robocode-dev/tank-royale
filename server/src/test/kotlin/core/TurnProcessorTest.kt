@@ -38,6 +38,73 @@ class TurnProcessorTest : FunSpec({
         setup, gunEngine, collisionDetector, scoreTracker, scoreCalculator, participantIds
     )
 
+    context("GUN-001: A shot that costs all the energy").config(tags = setOf(Tag("GUN-001"))) {
+
+        // Fires with all its energy at a bot that stands [distance] in front of it, while it asks to move
+        fun fireWithAllEnergy(distance: Double, turns: Int, prepare: MutableBot.() -> Unit = {}): Pair<MutableBot, MutableSet<Bullet>> {
+            val shooter = MutableBot(botId1, position = Point(100.0, 100.0), direction = 90.0, gunDirection = 0.0, radarDirection = 0.0)
+            shooter.gunHeat = 0.0
+            shooter.energy = 3.0
+            shooter.prepare()
+            val target = MutableBot(botId2, position = Point(100.0 + distance, 100.0), direction = 0.0, gunDirection = 0.0, radarDirection = 0.0)
+            val botsMap = mutableMapOf(botId1 to shooter, botId2 to target)
+            val round = MutableRound(1)
+            val bullets = mutableSetOf<Bullet>()
+            repeat(turns) {
+                val intents = mutableMapOf(botId1 to BotIntent(firepower = 3.0, targetSpeed = 8.0, stdOut = if (it == 0) "last shot" else null), botId2 to BotIntent())
+                turnProcessor.processTurn(MutableTurn(it + 1), botsMap, intents, mutableMapOf(), round, bullets, 0)
+            }
+            return shooter to bullets
+        }
+
+        test("Positive: the bot is disabled in the turn it fires and does not move") {
+            val (shooter, bullets) = fireWithAllEnergy(distance = 500.0, turns = 1)
+
+            bullets shouldHaveSize 1
+            shooter.energy shouldBe 0.0
+            shooter.isDisabled shouldBe true
+            shooter.y shouldBe 100.0
+        }
+
+        test("Positive: a bot that was moving and turning stands still, and its state says so") {
+            listOf(1, 3).forEach { turns ->
+                val (shooter, _) = fireWithAllEnergy(distance = 500.0, turns = turns) {
+                    speed = 8.0
+                    turnRate = 4.0
+                    gunTurnRate = 20.0
+                    radarTurnRate = 45.0
+                    radarSpreadAngle = 45.0
+                }
+
+                shooter.y shouldBe 100.0
+                shooter.speed shouldBe 0.0
+                shooter.turnRate shouldBe 0.0
+                shooter.gunTurnRate shouldBe 0.0
+                shooter.radarTurnRate shouldBe 0.0
+                shooter.radarSpreadAngle shouldBe 0.0
+            }
+        }
+
+        test("Positive: the bot can act again when its bullet hits, and starts from a standstill") {
+            var turns = 1
+            while (fireWithAllEnergy(distance = 100.0, turns = turns).first.isDisabled) turns++
+
+            val (atHit, _) = fireWithAllEnergy(distance = 100.0, turns = turns) { speed = 8.0 }
+            atHit.isEnabled shouldBe true
+            atHit.energy shouldBe 9.0
+            atHit.y shouldBe 100.0
+
+            val (afterHit, _) = fireWithAllEnergy(distance = 100.0, turns = turns + 1) { speed = 8.0 }
+            afterHit.speed shouldBe 1.0
+            afterHit.y shouldBe 101.0
+        }
+
+        test("Positive: what the bot writes with its last shot is shown once") {
+            fireWithAllEnergy(distance = 500.0, turns = 1).first.stdOut shouldBe "last shot"
+            fireWithAllEnergy(distance = 500.0, turns = 2).first.stdOut shouldBe null
+        }
+    }
+
     context("TR-SRV-PLN-001: Turn-step pipeline").config(tags = setOf(Tag("TR-SRV-PLN-001"))) {
 
         test("Positive: Normal turn — bots moving and scanning") {
@@ -92,7 +159,7 @@ class TurnProcessorTest : FunSpec({
             
             bullets shouldHaveSize 1
             bot1.energy shouldBe 99.0 // fired with power 1.0
-            bot1.gunHeat shouldBe 1.2 // 1 + firepower/5 = 1 + 0.2
+            bot1.gunHeat shouldBe 1.2 - 0.1 // 1 + firepower/5, less the cooling of the turn
         }
 
         test("Negative: Disabled bot does not move") {

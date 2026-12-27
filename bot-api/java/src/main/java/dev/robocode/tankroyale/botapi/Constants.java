@@ -72,8 +72,7 @@ public final class Constants {
     public static final int MAX_SPEED = 8;
 
     /**
-     * The minimum firepower, which is 0.1. The gun will not fire with a power that is less than the
-     * minimum firepower, which is 0.1.
+     * The minimum firepower, which is 0.1. A firepower between 0 and the minimum counts as the minimum.
      */
     public static final double MIN_FIREPOWER = 0.1;
 

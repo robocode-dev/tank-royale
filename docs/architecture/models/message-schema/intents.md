@@ -157,9 +157,11 @@ The server accepts at most 64 packets and 128 logical payloads across the comple
 
 **Firing Rules:**
 - Gun must be cool (`gunHeat == 0`)
-- Bot must have energy ≥ firepower
-- Firepower < 0.1 = no shot fired
-- Firepower > 3.0 = clamped to 3.0
+- Firepower > 3.0 = counts as 3.0
+- Firepower above 0 and below 0.1 = counts as 0.1
+- Firepower ≤ 0 = no shot fired
+- Bot must have energy ≥ the limited firepower. A bot that spends all its energy is disabled in the same turn
+- The limited firepower is used for the bullet, the energy cost and the gun heat
 - Omitting field = don't fire
 
 **Damage Formula:**
@@ -178,6 +180,8 @@ energy_cost = firepower
 ```
 gun_heat = 1.0 + (firepower / 5.0)
 ```
+
+The gun cools in every turn, also the turn it fires in.
 
 #### Adjustment Flags
 

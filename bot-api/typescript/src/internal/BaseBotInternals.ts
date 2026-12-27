@@ -1129,12 +1129,11 @@ export class BaseBotInternals {
   // ---------------------------------------------------------------------------
 
   setFire(firepower: number): boolean {
-    IntentValidator.validateFirepower(firepower);
-    if (!IntentValidator.isValidFirepower(firepower) ||
-        (this.tickEvent?.botState.gunHeat ?? 0) > 0 ||
-        (this.tickEvent?.botState.energy ?? 0) < firepower) return false;
+    firepower = IntentValidator.validateFirepower(firepower);
+    if ((this.tickEvent?.botState.energy ?? 0) < firepower ||
+        (this.tickEvent?.botState.gunHeat ?? 0) > 0) return false; // cannot fire yet
     this.intent.firepower = firepower;
-    return true;
+    return firepower > 0; // 0 replaces an earlier firepower, but asks for no shot
   }
   getFirepower(): number { return this.intent.firepower ?? 0; }
 

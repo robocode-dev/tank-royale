@@ -39,7 +39,7 @@ Maximum absolute speed in units per turn.
 MIN_FIREPOWER = 0.1
 """
 Minimum firepower for the bot's gun.
-The gun cannot fire with power less than this.
+A firepower between 0 and the minimum counts as the minimum.
 """
 
 MAX_FIREPOWER = 3

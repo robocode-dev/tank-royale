@@ -35,9 +35,9 @@ properties:
     description: |
       Attempt to fire the gun with the specified firepower.
       Server rules apply when executing intents:
-      - Firing only occurs when the gun is cool (gunHeat == 0) and the bot has more energy than the requested firepower.
-      - Firepower below the server minimum will not fire; when firing, the effective firepower is clamped to the server range [MIN_FIREPOWER, MAX_FIREPOWER] (currently [0.1, 3.0]).
-      - Values above the maximum are clamped to the maximum.
+      - Firing only occurs when the gun is cool (gunHeat == 0) and the bot has at least the energy of the effective firepower. A bot that spends all its energy is disabled.
+      - A firepower of 0 or below does not fire.
+      - Any other firepower is clamped to the server range [MIN_FIREPOWER, MAX_FIREPOWER] (currently [0.1, 3.0]). The clamped value is the effective firepower for the bullet, the energy it costs and the gun heat.
       - Omitting this field means "no change"; typical clients omit it when not firing.
     type: number
     minimum: 0.0

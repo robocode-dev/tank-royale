@@ -8,10 +8,13 @@ namespace Robocode.TankRoyale.BotApi.Internal;
 
 public static class IntentValidator
 {
+    /// <summary>
+    /// Limits the firepower to the allowed range. 0 or below means that the bot asks for no shot.
+    /// </summary>
     public static double ValidateFirepower(double firepower)
     {
         if (double.IsNaN(firepower)) throw new ArgumentException("'firepower' cannot be NaN");
-        return firepower;
+        return firepower <= 0 ? 0 : Math.Clamp(firepower, Constants.MinFirepower, Constants.MaxFirepower);
     }
 
     public static double ValidateTurnRate(double turnRate, double maxTurnRate)

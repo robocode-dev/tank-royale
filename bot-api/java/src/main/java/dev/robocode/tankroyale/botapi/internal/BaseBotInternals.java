@@ -634,12 +634,12 @@ public final class BaseBotInternals {
     }
 
     public boolean setFire(double firepower) {
-        IntentValidator.validateFirepower(firepower);
+        firepower = IntentValidator.validateFirepower(firepower);
         if (baseBot.getEnergy() < firepower || baseBot.getGunHeat() > 0) {
             return false; // cannot fire yet
         }
         botIntent.setFirepower(firepower);
-        return true;
+        return firepower > 0; // 0 replaces an earlier firepower, but asks for no shot
     }
 
     public double getGunHeat() {

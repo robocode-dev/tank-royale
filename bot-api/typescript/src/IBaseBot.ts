@@ -120,7 +120,7 @@ export interface IBaseBot {
   /** The speed of the bot measured in units per turn. */
   getSpeed(): number;
 
-  /** The gun heat of the bot. The gun cannot fire when the gun heat is > 0. */
+  /** The gun heat of the bot. The gun cannot fire when the gun heat is > 0. It cools in every turn, also the turn it is fired in. */
   getGunHeat(): number;
 
   /** The current bullet states. */
@@ -181,12 +181,21 @@ export interface IBaseBot {
   setMaxSpeed(maxSpeed: number): void;
 
   /**
-   * Sets the gun to fire with the given firepower. Returns true if the gun will fire, false if not.
-   * The gun will not fire if the gun is still hot, or the firepower is out of range.
+   * Sets the gun to fire with the given firepower. Returns true only if the bot can spend energy on the
+   * shot, i.e. if the firepower is above 0, there is no gun heat, and the bot has the energy for the firepower.
+   *
+   * A firepower above MAX_FIREPOWER counts as MAX_FIREPOWER, and one between 0 and MIN_FIREPOWER counts as
+   * MIN_FIREPOWER. This holds for the bullet, the energy it costs and the gun heat. The gun does not fire
+   * with a firepower of 0 or less.
+   *
+   * A bot that spends all its energy is disabled until a bullet hit gives it energy again.
+   *
+   * If the firepower is set several times, the last value set before go() counts. A firepower that is refused
+   * because the bot lacks the energy leaves an earlier one unchanged.
    */
   setFire(firepower: number): boolean;
 
-  /** The firepower of the last setFire() call. */
+  /** The firepower of the last setFire() call, limited as described for setFire(). */
   getFirepower(): number;
 
   /** Sets the bot to rescan with the radar. */
@@ -326,7 +335,7 @@ export interface IBaseBot {
   /** Calculates the bullet speed for a given firepower. */
   calcBulletSpeed(firepower: number): number;
 
-  /** Calculates the gun heat for a given firepower. */
+  /** Calculates the gun heat produced by firing the gun, before the gun cools in the same turn. */
   calcGunHeat(firepower: number): number;
 
   /** Gets the event priority for a given event type name. */

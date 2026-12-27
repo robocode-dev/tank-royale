@@ -246,7 +246,7 @@ public void onTick() {
 | `gunTurnRate` | ±180 | Gun rotation rate (degrees/turn) |
 | `radarTurnRate` | ±180 | Radar rotation rate (degrees/turn) |
 | `targetSpeed` | -8 to 8 | Desired movement speed |
-| `firepower` | 0.1-3.0 | Bullet firepower (0 = no fire) |
+| `firepower` | 0.1-3.0 | Bullet firepower (0 = no fire). Values above 0 are limited to this range |
 | `adjustGunForBodyTurn` | bool | Compensate gun for body turn |
 | `adjustRadarForGunTurn` | bool | Compensate radar for gun turn |
 | `rescan` | bool | Force radar rescan |
@@ -377,9 +377,10 @@ Already handled in steps 8-9. Verify angles are normalized.
 ```java
 for (Bot bot : bots) {
     Intent intent = intents.get(bot);
-    float firepower = intent.firepower;
+    // The limited firepower counts for the bullet, its cost and the gun heat
+    double firepower = clamp(intent.firepower, 0.1, 3.0);
 
-    if (firepower > 0 && bot.energy >= firepower) {
+    if (bot.gunHeat == 0 && intent.firepower > 0 && bot.energy >= firepower) {
         // Create bullet
         Bullet bullet = new Bullet();
         bullet.ownerBotId = bot.id;
@@ -395,11 +396,15 @@ for (Bot bot : bots) {
 
         // Cost energy
         bot.energy -= firepower;
+        bot.gunHeat = 1 + (firepower / 5);
         bot.bulletsFired++;
 
         // Fire event
         fireEvent(new BulletFiredEvent(bullet));
     }
+
+    // Every gun cools once per turn, also in the turn it is fired
+    bot.gunHeat = max(0, bot.gunHeat - gunCoolingRate);
 }
 ```
 
@@ -471,15 +476,11 @@ for (int i = 0; i < bots.size(); i++) {
 for (Bot bot : bots) {
     float movementCost = abs(bot.speed) * MOVEMENT_COST_FACTOR;
     bot.energy -= movementCost;
-
-    if (bot.energy < 0) {
-        bot.energy = 0;
-    }
 }
 
-// Check for deaths
+// Check for deaths. A bot with exactly 0 energy is alive, but disabled
 for (Bot bot : bots) {
-    if (bot.energy <= 0 && bot.status == RUNNING) {
+    if (bot.energy < 0 && bot.status == RUNNING) {
         bot.status = DEAD;
         fireEvent(new BotDeathEvent(bot));
     }

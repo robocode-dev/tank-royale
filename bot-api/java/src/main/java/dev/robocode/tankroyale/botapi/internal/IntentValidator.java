@@ -13,11 +13,12 @@ public final class IntentValidator {
 
     private IntentValidator() {}
 
+    /** Limits the firepower to the allowed range. 0 or below means that the bot asks for no shot. */
     public static double validateFirepower(double firepower) {
         if (Double.isNaN(firepower)) {
             throw new IllegalArgumentException("'firepower' cannot be NaN");
         }
-        return firepower;
+        return firepower <= 0 ? 0 : clamp(firepower, MIN_FIREPOWER, MAX_FIREPOWER);
     }
 
     public static double validateTurnRate(double turnRate, double maxTurnRate) {

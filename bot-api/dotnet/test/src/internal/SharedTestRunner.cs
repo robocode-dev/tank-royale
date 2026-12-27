@@ -105,6 +105,7 @@ public class SharedTestRunner
                 false, mockBot.Energy, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, mockBot.GunHeat, 0, null, null, null, null, null, null, null, false),
             new List<Robocode.TankRoyale.BotApi.BulletState>(), new List<Robocode.TankRoyale.BotApi.Events.BotEvent>());
         typeof(BaseBotInternals).GetField("_tickEvent", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(internals, tickEvent);
+        if (testCase.Setup != null && testCase.Setup.TryGetValue("firepower", out var firepower)) internals.SetFire(Convert.ToDouble(firepower));
 
         object lastActionValue = null;
 

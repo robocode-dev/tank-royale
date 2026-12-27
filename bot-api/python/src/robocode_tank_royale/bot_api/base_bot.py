@@ -360,7 +360,7 @@ class BaseBot(BaseBotABC):
         been cooled down. The gun is cooled down when the gun heat is zero.
 
         When the gun has fired the gun heat is set to 1 + (firepower / 5) and will be cooled down by
-        the gun cooling rate.
+        the gun cooling rate in every turn, also the turn it is fired in.
 
         Returns:
             The current gun heat.
