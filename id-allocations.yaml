@@ -2410,6 +2410,11 @@ claims:
       state: reserved
       prefix: MOVE
       component: "6"
+    - id: MOVE-007
+      kind: numeric
+      state: reserved
+      prefix: MOVE
+      component: "7"
     - id: OQ-001
       kind: numeric
       state: reserved
@@ -5756,11 +5761,11 @@ high-water:
       state: reserved
       prefix: M
       component: "59"
-    - id: MOVE-005
+    - id: MOVE-006
       kind: numeric
       state: reserved
       prefix: MOVE
-      component: "5"
+      component: "6"
     - id: OQ-009
       kind: numeric
       state: reserved
