@@ -5305,6 +5305,21 @@ claims:
       state: reserved
       prefix: TBA
       component: "136"
+    - id: TBA-137
+      kind: numeric
+      state: reserved
+      prefix: TBA
+      component: "137"
+    - id: TBA-138
+      kind: numeric
+      state: reserved
+      prefix: TBA
+      component: "138"
+    - id: TBA-139
+      kind: numeric
+      state: reserved
+      prefix: TBA
+      component: "139"
     - id: TCS-001
       kind: numeric
       state: reserved
@@ -5701,11 +5716,11 @@ high-water:
       state: reserved
       prefix: CAP
       component: "31"
-    - id: CH-154
+    - id: CH-155
       kind: numeric
       state: reserved
       prefix: CH
-      component: "154"
+      component: "155"
     - id: CRB-006
       kind: numeric
       state: reserved
