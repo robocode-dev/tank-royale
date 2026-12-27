@@ -8,7 +8,7 @@ ac-prefix: WEB
 ---
 
 ```gherkin
-Feature: web client — watch a live battle in the browser
+Feature: web client — watch live and recorded battles in the browser
 
   @WEB-001
   Scenario: Open the web client from the Swing client
@@ -52,14 +52,13 @@ Feature: web client — watch a live battle in the browser
     Then the Swing client SHALL neither draw the battle nor play its sounds, and SHALL say where the battle is shown
     And the player's sound settings SHALL NOT change
     And the battle and its sounds SHALL be back in the Swing client within a few seconds after the page is closed
-    And a recorded battle played in the Swing client SHALL be shown there, also while a page is open
 
   @WEB-006
   Scenario: Keep other pages and computers out
     Test-type: Integration
     Given the Swing client serves the web client
     When a request comes from a page the Swing client did not open, or from another computer
-    Then it SHALL NOT be given the address or secret of the server
+    Then it SHALL NOT be given the address or secret of the server, or the recording that is played
     And it SHALL NOT be able to decide where the battle is shown
     And no files other than those of the web client SHALL be served
 
@@ -78,4 +77,65 @@ Feature: web client — watch a live battle in the browser
     When the player watches it from above, from the side and from behind a bot
     Then the picture SHALL move smoothly and the sounds SHALL come with what is seen
     And the battle SHALL look and sound as decided for the web client
+
+  @WEB-009
+  Scenario: Play a recorded battle
+    Test-type: Integration
+    Given a recording made by Tank Royale, compressed or not
+    When the player chooses it on the page or drops it there
+    Then the page SHALL play it with the names of the bots, the rounds and the turn numbers, and show the results at the end
+    And a recording that ends without results SHALL be played as far as it goes
+    And a recording that does not say how large the arena is, because it began during the battle, SHALL be shown in an arena of the usual size, or a larger one if the bots have been outside it
+    And neither a server nor the Swing client SHALL be needed once the page is open
+
+  @WEB-010
+  Scenario: Decide which turn of a recording is shown
+    Test-type: Integration
+    Given the page plays a recording
+    When the player pauses, steps one turn forward or back, changes the speed or goes to a turn on the timeline
+    Then the page SHALL do so, and the battle SHALL look the same at a turn whether it is played to or gone to
+    And the timeline SHALL show where each round begins and where bots were destroyed
+    And turns that are jumped over SHALL NOT be heard
+
+  @WEB-011
+  Scenario: Say why a file is not played
+    Test-type: Integration
+    Given the page shows a battle or a message
+    When the player opens a file that is not a recording, is damaged or is too large
+    Then the page SHALL say so
+    And it SHALL go on showing what it showed before
+
+  @WEB-012
+  Scenario: Leave the live battle while a recording plays
+    Test-type: Integration
+    Given the page shows a live battle
+    When the player opens a recording on the page
+    Then the live battle SHALL be back in the Swing client within a few seconds
+    And the page SHALL show live battles again when the player chooses it
+
+  @WEB-013
+  Scenario: Watch a recording that moves well
+    Test-type: Human
+    Given a recording on a computer that can show 3D
+    When the player plays it and drags the timeline
+    Then the picture and the sounds SHALL be as in a live battle
+    And the battle SHALL follow the timeline without noticeable delay
+
+  @WEB-014
+  Scenario: Drop a recording on the Swing client
+    Test-type: Integration
+    Given the window of the Swing client is open
+    When the player drops a recording on it
+    Then the recording SHALL be played in the Swing client as if it had been chosen in the Battle menu
+    And another kind of file SHALL NOT be played, and the player SHALL be told why
+
+  @WEB-015
+  Scenario: Play the recording of the Swing client on the page
+    Test-type: Integration
+    Given the Swing client plays a recording
+    When the player opens the web client, or a page already shows the battles
+    Then the page SHALL play the same recording from the same turn, and SHALL be paused if it was paused
+    And the Swing client SHALL neither draw it nor play its sounds, SHALL say where it is shown, and SHALL NOT control it
+    And the Swing client SHALL go on from the turn the page had reached, paused if it was paused there, when it gets the recording back
+    And a recording the page cannot play SHALL stay in the Swing client, and the page SHALL say why
 ```

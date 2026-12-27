@@ -14,6 +14,7 @@ import dev.robocode.tankroyale.gui.ui.components.RcFrame
 import dev.robocode.tankroyale.gui.ui.control.ControlEventHandlers
 import dev.robocode.tankroyale.gui.ui.control.ControlPanel
 import dev.robocode.tankroyale.gui.ui.extensions.WindowExt.onClosing
+import dev.robocode.tankroyale.gui.ui.replay.ReplayDropHandler
 import dev.robocode.tankroyale.gui.ui.rumble.RumbleContribute
 import dev.robocode.tankroyale.gui.ui.server.ServerEvents
 import java.awt.BorderLayout
@@ -30,6 +31,7 @@ object MainFrame : RcFrame("main_frame") {
         contentPane.add(MainPanel)
 
         jMenuBar = Menu
+        transferHandler = ReplayDropHandler()
 
         @Suppress("UNUSED_EXPRESSION")
         BattlePanel // make sure the battle panel is initialized before being used the first time

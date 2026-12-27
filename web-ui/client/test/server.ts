@@ -19,6 +19,17 @@ export const tick = (turnNumber: number, more: Partial<TickEvent> = {}): TickEve
 
 export const killed = (victimId: number): BattleEvent => ({type: 'BotDeathEvent', victimId});
 
+export const started = (setup = SETUP) => ({
+  type: 'GameStartedEventForObserver', gameSetup: setup,
+  participants: [{id: 1, name: 'Corners', version: '1.0'}, {id: 2, name: 'Walls', version: '2.0'}],
+});
+
+export const ended = {type: 'GameEndedEventForObserver', numberOfRounds: 1, results: [
+  {id: 2, name: 'Walls', version: '2.0', rank: 1, totalScore: 120}, {id: 1, name: 'Corners', version: '1.0', rank: 2, totalScore: 30}]};
+
+/** The content of a recording, with one message on each line as the recorder writes it. */
+export const recorded = (...messages: object[]) => Buffer.from(messages.map(message => `${JSON.stringify(message)}\n`).join(''));
+
 /** Greets like the real server, also in the order of the messages. */
 export class TestServer {
   handshakes: Record<string, unknown>[] = [];

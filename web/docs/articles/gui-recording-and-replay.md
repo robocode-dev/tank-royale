@@ -48,7 +48,36 @@ Click **Open** to start playback:
   alt="Replaying"
 />
 
+You can also drop a recording on the window to play it.
+
 The timeline shows battle progress and bot deaths, marked by skulls. Click anywhere on the timeline to jump directly to
 that turn.
 
 Replay controls match the live battle controls for pause or resume, stepping, and stopping.
+
+## Replaying in the browser
+
+Choose **Battle → Open in Browser** while the GUI plays a recording to see it in 3D in your web browser. The page goes on
+from the same turn:
+
+<ThemeImage
+  dark-src="/images/gui/dark/browser-replay.png"
+  light-src="/images/gui/light/browser-replay.png"
+  alt="A recorded battle in the browser"
+/>
+
+Drag the timeline to go to any turn. Each line across it shows where a new round begins, and each skull is a turn where a bot
+was destroyed. Click on a skull to go to that turn.
+
+| Key                | What it does              |
+|--------------------|---------------------------|
+| **Space**          | Plays and pauses          |
+| **←** and **→**    | One turn back and forward |
+
+The recording is controlled on the page while it is shown there. Click **Show the battle here** in the GUI, or close the
+page, and the GUI goes on from the turn you had reached.
+
+You can also open a file directly on the page. Click **Open Recording**, or drop the file on the page. What the GUI shows
+then goes on in the GUI. Click **Back to the Battle in Tank Royale** to see it on the page again.
+
+The page plays the file on your own computer and does not send it anywhere.

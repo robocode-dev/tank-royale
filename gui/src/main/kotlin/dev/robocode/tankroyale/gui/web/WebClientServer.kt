@@ -2,10 +2,13 @@ package dev.robocode.tankroyale.gui.web
 
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
+import dev.robocode.tankroyale.gui.player.ReplayPosition
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
+import java.io.File
 import java.io.IOException
 import java.net.InetAddress
 import java.net.InetSocketAddress
@@ -26,13 +29,15 @@ data class ServerAddress(val url: String, val secret: String)
  * shows the battle. The others rest and hold nothing open, because a browser allows few open requests to one server.
  *
  * Any web page the player visits can send requests to a server on the same computer. The address and secret of the
- * Tank Royale server are therefore given only to a page that knows the random key in the address it was opened with.
+ * Tank Royale server, and the recording that is played, are therefore given only to a page that knows the random key in the address it was opened with.
  *
  * @param address the server the Swing client uses now.
+ * @param handOver leaves the recording to a page that is ready to play it, and tells which turn to go on from.
  * @param onShowingChanged is told, on any thread, that [isPageShowing] has changed.
  */
 class WebClientServer(
     private var address: ServerAddress,
+    private val handOver: () -> ReplayPosition? = { null },
     private val onShowingChanged: () -> Unit,
 ) : AutoCloseable {
 
@@ -51,6 +56,17 @@ class WebClientServer(
     private val pages = mutableMapOf<Int, Page>()
     private var nextPageId = 1
     private var showing: Page? = null
+
+    /** The number tells recordings apart, also when the same file is played again. */
+    private class Recording(val number: Int, val file: File)
+
+    private var recording: Recording? = null
+    private var recordings = 0
+
+    /** Where the page that shows the recording has told that it is, until the Swing client has [taken][takeReached] it. */
+    @Volatile
+    var reached: ReplayPosition? = null
+        private set
 
     init {
         http.executor = threads
@@ -78,9 +94,22 @@ class WebClientServer(
         synchronized(lock) {
             if (newAddress == address) return
             address = newAddress
-            pages.values.forEach { it.messages += message("server", newAddress) }
+            pages.values.forEach { it.messages += message("server") { putServer(newAddress) } }
         }
     }
+
+    /** Tells the pages which recording the Swing client plays, or that it plays none. */
+    fun useRecording(file: File?) {
+        synchronized(lock) {
+            if (file == null && recording == null) return
+            recording = file?.let { Recording(++recordings, it) }
+            reached = null
+            pages.values.forEach { it.messages += message("recording") { putRecording(recording) } }
+        }
+    }
+
+    /** Where the page had come to in the recording. It is told once. */
+    fun takeReached(): ReplayPosition? = reached.also { reached = null }
 
     override fun close() {
         http.stop(0)
@@ -100,6 +129,8 @@ class WebClientServer(
         when (exchange.requestURI.path) {
             "/session" -> ifAllowed(exchange, "GET") { follow(exchange) }
             "/show" -> ifAllowed(exchange, "POST") { show(exchange) }
+            "/recording" -> ifAllowed(exchange, "GET") { sendRecording(exchange) }
+            "/reached" -> ifAllowed(exchange, "POST") { noteReached(exchange) }
             else -> if (exchange.requestMethod == "GET") sendFile(exchange) else exchange.answer(405)
         }
     }
@@ -114,17 +145,60 @@ class WebClientServer(
     }
 
     private fun show(exchange: HttpExchange) {
-        val id = exchange.requestURI.query.orEmpty().removePrefix("page=").toIntOrNull()
-        val isKnown = change { pages[id]?.also { showing = it } != null }
-        exchange.answer(if (isKnown) 204 else 404)
+        val query = exchange.query()
+        val number = query["recording"]?.toIntOrNull()
+        // A page that has a live battle or an earlier recording is told of the new one, and asks again when it has it.
+        val isKnown = change {
+            pages[query["page"]?.toIntOrNull()]?.takeIf { recording?.number == number }?.also { showing = it } != null
+        }
+        val position = if (isKnown && number != null) handOver() else null
+        if (position == null) return exchange.answer(if (isKnown) 204 else 404)
+        val answer = """{"turn":${position.turn},"paused":${position.isPaused}}""".toByteArray()
+        exchange.responseHeaders["Content-Type"] = "application/json"
+        exchange.sendResponseHeaders(200, answer.size.toLong())
+        exchange.responseBody.write(answer)
     }
+
+    private fun sendRecording(exchange: HttpExchange) {
+        val number = exchange.query()["number"]?.toIntOrNull()
+        val file = synchronized(lock) { recording?.takeIf { it.number == number }?.file }
+        val content = try {
+            file?.inputStream()
+        } catch (_: IOException) {
+            null // it has been removed since
+        } ?: return exchange.answer(404)
+        content.use {
+            exchange.responseHeaders["Content-Type"] = "application/octet-stream"
+            exchange.sendResponseHeaders(200, 0)
+            it.copyTo(exchange.responseBody)
+        }
+    }
+
+    private fun noteReached(exchange: HttpExchange) {
+        val query = exchange.query()
+        val turn = query["turn"]?.toIntOrNull()
+        val isNoted = synchronized(lock) {
+            (turn != null && showing != null && showing?.id == query["page"]?.toIntOrNull()
+                    && recording != null && recording?.number == query["recording"]?.toIntOrNull()).also {
+                if (it) reached = ReplayPosition(turn!!, query["paused"] == "true")
+            }
+        }
+        exchange.answer(if (isNoted) 204 else 404)
+    }
+
+    private fun HttpExchange.query() = requestURI.query.orEmpty().split('&')
+        .associate { it.substringBefore('=') to it.substringAfter('=', "") }
 
     /** Sends messages to a page, one on each line, until it is closed or has to rest. */
     private fun follow(exchange: HttpExchange) {
         val page = synchronized(lock) {
             pages.values.filter { it != showing }.forEach(::rest)
             Page(nextPageId++).also {
-                it.messages += message("hello", address, it.id)
+                it.messages += message("hello") {
+                    put("page", it.id)
+                    putServer(address)
+                    putRecording(recording)
+                }
                 pages[it.id] = it
             }
         }
@@ -187,12 +261,20 @@ class WebClientServer(
             "woff2" to "font/woff2", "mp3" to "audio/mpeg", "txt" to "text/plain; charset=utf-8",
         )
 
-        fun message(type: String, address: ServerAddress, page: Int? = null) = buildJsonObject {
+        fun message(type: String, content: JsonObjectBuilder.() -> Unit) = buildJsonObject {
             put("type", type)
-            page?.let { put("page", it) }
-            putJsonObject("server") {
-                put("url", address.url)
-                if (address.secret.isNotEmpty()) put("secret", address.secret)
+            content()
+        }
+
+        fun JsonObjectBuilder.putServer(address: ServerAddress) = putJsonObject("server") {
+            put("url", address.url)
+            if (address.secret.isNotEmpty()) put("secret", address.secret)
+        }
+
+        fun JsonObjectBuilder.putRecording(recording: Recording?) {
+            if (recording != null) putJsonObject("recording") {
+                put("number", recording.number)
+                put("name", recording.file.name)
             }
         }
     }

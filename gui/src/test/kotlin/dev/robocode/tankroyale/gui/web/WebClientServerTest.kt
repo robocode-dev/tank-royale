@@ -1,5 +1,6 @@
 package dev.robocode.tankroyale.gui.web
 
+import dev.robocode.tankroyale.gui.player.ReplayPosition
 import io.kotest.assertions.nondeterministic.eventually
 import io.kotest.core.Tag
 import io.kotest.core.spec.style.FunSpec
@@ -11,6 +12,7 @@ import java.net.InetAddress
 import java.net.NetworkInterface
 import java.net.Socket
 import java.net.URI
+import java.nio.file.Files
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.time.Duration.Companion.seconds
 
@@ -22,7 +24,7 @@ class WebClientServerTest : FunSpec({
 
     beforeTest {
         changes.clear()
-        server = WebClientServer(address) { changes += server.isPageShowing }
+        server = WebClientServer(address, { ReplayPosition(12, true) }) { changes += server.isPageShowing }
     }
     afterTest { server.close() }
 
@@ -69,6 +71,8 @@ class WebClientServerTest : FunSpec({
             for (key in listOf(null, "", "wrong")) {
                 TestPage.open("${origin()}/session", key = key).responseCode shouldBe 403
                 TestPage.open("${origin()}/show?page=1", "POST", key).responseCode shouldBe 403
+                TestPage.open("${origin()}/recording?number=1", key = key).responseCode shouldBe 403
+                TestPage.open("${origin()}/reached?page=1&recording=1&turn=1", "POST", key).responseCode shouldBe 403
             }
             changes.shouldContainExactly()
         }
@@ -133,6 +137,60 @@ class WebClientServerTest : FunSpec({
                 it.show() shouldBe 404
                 changes.shouldContainExactly(true, false)
             }
+        }
+    }
+
+    context("WEB-015").config(tags = setOf(Tag("WEB-015"))) {
+        val file = Files.createTempFile("recording", ".battle").toFile().apply { writeText("the content"); deleteOnExit() }
+
+        test("WEB-015: Positive: a page gets the recording, the place to go on from, and gives its own place back") {
+            server.useRecording(file)
+            TestPage(server.pageUrl("en")).use {
+                val number = it.numberIn(it.hello)
+                it.contentOf(number) shouldBe "the content"
+                it.take(number) shouldBe """{"turn":12,"paused":true}"""
+                changes.shouldContainExactly(true)
+                it.tellReached(number, 34, false) shouldBe 204
+            }
+            eventually(5.seconds) { changes.shouldContainExactly(true, false) }
+            server.takeReached() shouldBe ReplayPosition(34, false)
+            server.takeReached() shouldBe null
+        }
+        test("WEB-015: Positive: a page is told when another recording is played, and when none is") {
+            TestPage(server.pageUrl("en")).use {
+                it.numberIn(it.hello) shouldBe null
+                server.useRecording(file)
+                val first = it.numberIn(it.next())
+                server.useRecording(file)
+                (it.numberIn(it.next()) != first) shouldBe true
+                it.contentOf(first) shouldBe null
+                server.useRecording(null)
+                it.next().toString() shouldBe """{"type":"recording"}"""
+            }
+        }
+        test("WEB-015: Negative: a page with something else than what the Swing client shows does not take over") {
+            TestPage(server.pageUrl("en")).use {
+                server.useRecording(file)
+                val number = it.numberIn(it.next())!!
+                it.show() shouldBe 404
+                it.take(number + 1) shouldBe null
+                changes.shouldContainExactly()
+            }
+        }
+        test("WEB-015: Negative: only the page that plays the recording can say how far it has come") {
+            server.useRecording(file)
+            TestPage(server.pageUrl("en")).use { showing ->
+                val number = showing.numberIn(showing.hello)
+                showing.tellReached(number, 5, false) shouldBe 404
+                showing.take(number)
+                TestPage(server.pageUrl("en")).use { it.tellReached(number, 6, false) shouldBe 404 }
+                showing.tellReached(number!! + 1, 7, false) shouldBe 404
+                server.reached shouldBe null
+            }
+        }
+        test("WEB-015: Negative: a recording that has been removed is not served") {
+            server.useRecording(file.resolveSibling("missing.battle"))
+            TestPage(server.pageUrl("en")).use { it.contentOf(it.numberIn(it.hello)) shouldBe null }
         }
     }
 })

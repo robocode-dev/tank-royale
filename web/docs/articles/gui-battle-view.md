@@ -40,7 +40,8 @@ sounds. Everything else in the GUI works as usual, so you still start, pause and
 Browsers play no sound until you have clicked somewhere on the page.
 :::
 
-The page cannot show recorded battles, bot consoles or debug graphics yet. Use the GUI for those.
+The page can also [play recorded battles](gui-recording-and-replay.md#replaying-in-the-browser). It cannot show bot
+consoles or debug graphics yet. Use the GUI for those.
 
 ## Battle results
 

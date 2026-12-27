@@ -10,11 +10,16 @@
 <body>
   <header>
     <div class="brand"><svg viewBox="-19 -19 45 38" aria-hidden="true"></svg>Tank Royale</div>
-    <select id="theme" data-label="theme">
-      <option value="system" data-text="themeSystem"></option>
-      <option value="dark" data-text="themeDark"></option>
-      <option value="light" data-text="themeLight"></option>
-    </select>
+    <div class="choices">
+      <button id="open" data-text="openRecording"></button>
+      <input type="file" id="file" accept=".gz,.battle" hidden>
+      <button id="to-desktop" data-text="toDesktop" hidden></button>
+      <select id="theme" data-label="theme">
+        <option value="system" data-text="themeSystem"></option>
+        <option value="dark" data-text="themeDark"></option>
+        <option value="light" data-text="themeLight"></option>
+      </select>
+    </div>
   </header>
   <main>
     <aside class="standing" id="standing">
@@ -25,7 +30,7 @@
       <canvas id="canvas" tabindex="0" role="img" data-label="battle"></canvas>
       <div id="labels" aria-hidden="true"></div>
       <div class="indicator" id="indicator" hidden>
-        <span class="mode" data-text="live"></span><span class="round" id="round"></span><span class="turn" id="turn"></span>
+        <span class="mode" id="mode"></span><span class="round" id="round"></span><span class="turn" id="turn"></span>
       </div>
       <div class="cameras" role="group" data-label="view">
         <button data-camera="top" data-text="top" aria-pressed="true"></button>
@@ -49,6 +54,16 @@
       </div>
     </div>
     <footer>
+      <div class="playback" id="playback" hidden>
+        <button id="back" data-label="back"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14 1L6 8l8 7zM2 1h3v14H2z"/></svg></button>
+        <button class="primary" id="play"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="play-icon"/></svg></button>
+        <button id="forward" data-label="forward"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 1l8 7-8 7zM11 1h3v14h-3z"/></svg></button>
+        <div class="timeline">
+          <input type="range" id="timeline" min="0" step="1" data-label="timeline">
+          <div class="marks" id="marks" aria-hidden="true"></div>
+        </div>
+        <select id="speed" data-label="speed"></select>
+      </div>
       <button id="toggle-standing" data-text="standing" aria-pressed="true"></button>
       <span class="muted" id="paused" data-text="paused" hidden></span>
       <span class="muted" id="sound-help" data-text="soundHelp" hidden></span>
@@ -56,6 +71,7 @@
       <input type="range" id="volume" min="0" max="100" value="70" data-label="volume">
     </footer>
   </main>
+  <div class="drop" id="drop" data-text="dropHere" hidden></div>
   <script type="module" src="app.js"></script>
 </body>
 </html>

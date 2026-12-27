@@ -42,5 +42,19 @@
   "score": "Point",
   "close": "Luk",
   "soundHelp": "Klik et sted på siden for at høre kampen.",
-  "shadowsOff": "Skyggerne er slået fra, fordi computeren ikke kunne følge med. Du kan slå dem til igen under Vis."
+  "shadowsOff": "Skyggerne er slået fra, fordi computeren ikke kunne følge med. Du kan slå dem til igen under Vis.",
+  "replay": "GENAFSPILNING",
+  "openRecording": "Åbn optagelse",
+  "toDesktop": "Tilbage til kampen i Tank Royale",
+  "back": "En tur tilbage",
+  "play": "Afspil",
+  "pause": "Pause",
+  "forward": "En tur frem",
+  "timeline": "Tur i optagelsen",
+  "speed": "Hastighed",
+  "turnsPerSecond": "{0} ture/s",
+  "dropHere": "Slip optagelsen her",
+  "opening": "Åbner {0}",
+  "damaged": "{0} kan ikke afspilles. Den er ikke en optagelse af en kamp, eller den er beskadiget.",
+  "tooLarge": "{0} er for stor til, at browseren kan afspille den."
 }

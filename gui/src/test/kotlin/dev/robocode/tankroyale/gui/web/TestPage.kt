@@ -2,6 +2,7 @@ package dev.robocode.tankroyale.gui.web
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.net.HttpURLConnection
@@ -39,6 +40,19 @@ class TestPage(address: String) : AutoCloseable {
     fun nextType() = next()?.get("type")?.jsonPrimitive?.content
 
     fun show(): Int = request("show?page=${hello["page"]}", "POST").responseCode
+
+    /** The number of the recording in a message, or null if the Swing client plays none. */
+    fun numberIn(message: JsonObject?) = message?.get("recording")?.jsonObject?.get("number")?.jsonPrimitive?.int
+
+    /** The answer when the page is ready to play a recording, such as `{"turn":12,"paused":false}`. */
+    fun take(recording: Int?): String? = request("show?page=${hello["page"]}&recording=$recording", "POST")
+        .run { if (responseCode == 200) inputStream.bufferedReader().readText() else null }
+
+    fun contentOf(recording: Int?): String? = request("recording?number=$recording")
+        .run { if (responseCode == 200) inputStream.bufferedReader().readText() else null }
+
+    fun tellReached(recording: Int?, turn: Int, isPaused: Boolean): Int =
+        request("reached?page=${hello["page"]}&recording=$recording&turn=$turn&paused=$isPaused", "POST").responseCode
 
     override fun close() = session.disconnect()
 

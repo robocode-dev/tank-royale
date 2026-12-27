@@ -42,5 +42,19 @@
   "score": "Punts",
   "close": "Tanca",
   "soundHelp": "Fes clic a qualsevol lloc per sentir la batalla.",
-  "shadowsOff": "Les ombres estan desactivades perquè aquest ordinador no podia seguir el ritme. Les pots tornar a activar a Mostra."
+  "shadowsOff": "Les ombres estan desactivades perquè aquest ordinador no podia seguir el ritme. Les pots tornar a activar a Mostra.",
+  "replay": "REPETICIÓ",
+  "openRecording": "Obre una gravació",
+  "toDesktop": "Torna a la batalla de Tank Royale",
+  "back": "Un torn enrere",
+  "play": "Reprodueix",
+  "pause": "Pausa",
+  "forward": "Un torn endavant",
+  "timeline": "Torn de la gravació",
+  "speed": "Velocitat",
+  "turnsPerSecond": "{0} torns/s",
+  "dropHere": "Deixa anar la gravació aquí",
+  "opening": "S'està obrint {0}",
+  "damaged": "No es pot reproduir {0}. No és la gravació d'una batalla o està malmesa.",
+  "tooLarge": "{0} és massa gran per reproduir-se al navegador."
 }
