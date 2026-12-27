@@ -1995,6 +1995,21 @@ claims:
       state: reserved
       prefix: GBP
       component: "10"
+    - id: GSS-001
+      kind: numeric
+      state: reserved
+      prefix: GSS
+      component: "1"
+    - id: GSS-002
+      kind: numeric
+      state: reserved
+      prefix: GSS
+      component: "2"
+    - id: GSS-003
+      kind: numeric
+      state: reserved
+      prefix: GSS
+      component: "3"
     - id: GTD-001
       kind: numeric
       state: reserved
@@ -5646,11 +5661,11 @@ high-water:
       state: reserved
       prefix: C
       component: "4"
-    - id: CAP-030
+    - id: CAP-031
       kind: numeric
       state: reserved
       prefix: CAP
-      component: "30"
+      component: "31"
     - id: CH-152
       kind: numeric
       state: reserved
