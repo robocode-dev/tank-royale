@@ -61,7 +61,7 @@ Feature: moving, stopping and resuming — a bot moves as far as it asked for an
   @MOVE-006
   Scenario: Use the last maximum
     Test-type: Unit
-    Given a bot has asked for a move, a target speed or turns in the Java, .NET, Python or TypeScript Bot API
+    Given a bot has asked for a move, a target speed or turns in this turn or an earlier turn of the round in the Java, .NET, Python or TypeScript Bot API
     When it sets the maximum speed or a maximum turn rate before the intent is sent
     Then the intent SHALL be limited by the last maximum that the bot set, and not by an earlier one
     And a bot that is stopped SHALL stay stopped

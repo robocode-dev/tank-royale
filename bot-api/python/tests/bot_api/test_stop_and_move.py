@@ -1,5 +1,6 @@
 """
-What is left of a move, and what a bot does while it is stopped and when it resumes (MOVE-002, MOVE-003, MOVE-004). The Java
+What is left of a move, which maximum counts, and what a bot does while it is stopped and when it resumes
+(MOVE-002, MOVE-003, MOVE-004, MOVE-006). The Java
 and .NET twins are StopAndMoveTest.java and StopAndMoveTest.cs, and the TypeScript twin is StopAndMove.test.ts.
 """
 import math
@@ -161,6 +162,9 @@ class TestStopAndMove(AbstractBotTest):
         self.bot.step(lambda: move(2, math.inf, 5))
         self._turn(3)
         self._assert_sent(5, 0, 0, 0)
+        self.bot.step(lambda: setattr(self.bot, "max_speed", 2))
+        self._turn(2)
+        self._assert_sent(2, 0, 0, 0)
 
     def test_the_last_maximums_count_for_a_target_speed_and_turns(self):
         def left() -> None:

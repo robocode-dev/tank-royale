@@ -5,7 +5,8 @@ import type { IBaseBot } from "../src/IBaseBot.js";
 import { BaseBotInternals } from "../src/internal/BaseBotInternals.js";
 
 /**
- * What is left of a move, and what a bot does while it is stopped and when it resumes (MOVE-002, MOVE-003, MOVE-004). The
+ * What is left of a move, which maximum counts, and what a bot does while it is stopped and when it resumes
+ * (MOVE-002, MOVE-003, MOVE-004, MOVE-006). The
  * Java, .NET and Python twins are StopAndMoveTest.java, StopAndMoveTest.cs and test_stop_and_move.py.
  */
 describe("TR-API-CMD-005: Moving, stopping and resuming", () => {
@@ -132,6 +133,9 @@ describe("TR-API-CMD-005: Moving, stopping and resuming", () => {
     bot.setMaxSpeed(5);
     turn(3);
     expectSent(5, 0, 0, 0);
+    bot.setMaxSpeed(2);
+    turn(2);
+    expectSent(2, 0, 0, 0);
   });
 
   it("Positive: the last maximums count for a target speed and turns", () => {

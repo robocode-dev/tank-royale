@@ -315,8 +315,11 @@ public final class BaseBotInternals {
     }
 
     private void resetMovement() {
-        requested = new Rates();
-        applyRequested();
+        // The server goes on with the rates it got, so what the bot asked for is still what a new maximum limits
+        botIntent.setTurnRate(null);
+        botIntent.setGunTurnRate(null);
+        botIntent.setRadarTurnRate(null);
+        botIntent.setTargetSpeed(null);
         botIntent.setFirepower(null);
     }
 
@@ -366,6 +369,7 @@ public final class BaseBotInternals {
         tickEvent = null;
         eventQueue.clear();
         isStopped = false;
+        requested = new Rates();
         eventHandlingDisabledTurn = 0;
         lastExecuteTurnNumber = -1;
         movementResetPending = true; // defer movement reset until after first intent

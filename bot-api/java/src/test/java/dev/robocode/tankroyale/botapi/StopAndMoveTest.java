@@ -16,7 +16,8 @@ import java.util.concurrent.TimeUnit;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * What is left of a move, and what a bot does while it is stopped and when it resumes (MOVE-002, MOVE-003, MOVE-004). The
+ * What is left of a move, which maximum counts, and what a bot does while it is stopped and when it resumes
+ * (MOVE-002, MOVE-003, MOVE-004, MOVE-006). The
  * .NET and Python twins are StopAndMoveTest.cs and test_stop_and_move.py, and the TypeScript twin is StopAndMove.test.ts.
  */
 @Tag("Unit")
@@ -178,6 +179,9 @@ class StopAndMoveTest extends AbstractBotTest {
         });
         turn(3);
         assertSent(5, 0, 0, 0);
+        bot.step(() -> bot.setMaxSpeed(2));
+        turn(2);
+        assertSent(2, 0, 0, 0);
     }
 
     @Test

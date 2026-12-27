@@ -241,6 +241,7 @@ export class BaseBotInternals {
     this.tickEvent = null;
     this.eventQueue.clear();
     this.isStopped = false;
+    this.requested = new Rates();
     this.eventHandlingDisabledTurn = 0;
     this.lastExecuteTurnNumber = -1;
     this.movementResetPending = true;
@@ -884,8 +885,11 @@ export class BaseBotInternals {
   }
 
   private resetMovement(): void {
-    this.requested = new Rates();
-    this.applyRequested();
+    // The server goes on with the rates it got, so what the bot asked for is still what a new maximum limits
+    this.intent.turnRate = null;
+    this.intent.gunTurnRate = null;
+    this.intent.radarTurnRate = null;
+    this.intent.targetSpeed = null;
     this.intent.firepower = null;
   }
 

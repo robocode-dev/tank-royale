@@ -9,7 +9,8 @@ using Robocode.TankRoyale.BotApi.Tests.Test_utils;
 namespace Robocode.TankRoyale.BotApi.Tests;
 
 /// <summary>
-/// What is left of a move, and what a bot does while it is stopped and when it resumes (MOVE-002, MOVE-003, MOVE-004). The
+/// What is left of a move, which maximum counts, and what a bot does while it is stopped and when it resumes
+/// (MOVE-002, MOVE-003, MOVE-004, MOVE-006). The
 /// Java and Python twins are StopAndMoveTest.java and test_stop_and_move.py, and the TypeScript twin is
 /// StopAndMove.test.ts.
 /// </summary>
@@ -183,6 +184,9 @@ public class StopAndMoveTest : AbstractBotTest
         });
         Turn(3);
         AssertSent(5, 0, 0, 0);
+        _bot.Step(() => _bot.MaxSpeed = 2);
+        Turn(2);
+        AssertSent(2, 0, 0, 0);
     }
 
     [Test]

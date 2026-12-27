@@ -359,8 +359,11 @@ sealed class BaseBotInternals
 
     private void ResetMovement()
     {
-        _requested = new Rates();
-        ApplyRequested();
+        // The server goes on with the rates it got, so what the bot asked for is still what a new maximum limits
+        BotIntent.TurnRate = null;
+        BotIntent.GunTurnRate = null;
+        BotIntent.RadarTurnRate = null;
+        BotIntent.TargetSpeed = null;
         BotIntent.Firepower = null;
     }
 
@@ -383,6 +386,7 @@ sealed class BaseBotInternals
         _tickEvent = null;
         _eventQueue.Clear();
         IsStopped = false;
+        _requested = new Rates();
         _eventHandlingDisabledTurn = 0;
         _lastExecuteTurnNumber = -1;
         _movementResetPending = true; // defer movement reset until after first intent
@@ -1124,6 +1128,7 @@ sealed class BaseBotInternals
         _tickEvent = null;
         _eventQueue.Clear();
         IsStopped = false;
+        _requested = new Rates();
         _eventHandlingDisabledTurn = 0;
         _lastExecuteTurnNumber = -1;
         _movementResetPending = true;

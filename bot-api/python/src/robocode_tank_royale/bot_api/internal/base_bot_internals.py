@@ -221,6 +221,7 @@ class BaseBotInternals:
         self._movement_reset_pending = True
         self.event_queue.clear()  # Clears conditions in self.conditions
         self.is_stopped = False
+        self._requested = _Rates()
         self.event_handling_disabled_turn = 0
         self.last_execute_turn_number = -1
 
@@ -238,8 +239,11 @@ class BaseBotInternals:
 
     def _reset_movement(self) -> None:
         if self.bot_intent:
-            self._requested = _Rates()
-            self._apply_requested()
+            # The server goes on with the rates it got, so what the bot asked for is still what a new maximum limits
+            self.bot_intent.turn_rate = None
+            self.bot_intent.gun_turn_rate = None
+            self.bot_intent.radar_turn_rate = None
+            self.bot_intent.target_speed = None
             self.bot_intent.firepower = None
 
     @property
