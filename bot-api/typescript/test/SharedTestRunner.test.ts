@@ -145,6 +145,8 @@ describe('Unit: Shared Cross-Platform Tests', () => {
               case 'setMaxTurnRate': internals.setMaxTurnRate(args[0]); break;
               case 'getNewTargetSpeed': lastActionValue = IntentValidator.getNewTargetSpeed(args[0], args[1], args[2]); break;
               case 'getDistanceTraveledUntilStop': lastActionValue = IntentValidator.getDistanceTraveledUntilStop(args[0], args[1]); break;
+              case 'getRequestedGunTurn': lastActionValue = IntentValidator.getRequestedGunTurn(args[0], args[1], args[2]); break;
+              case 'getRequestedRadarTurn': lastActionValue = IntentValidator.getRequestedRadarTurn(args[0], args[1], args[2], args[3], args[4], args[5]); break;
               case 'BotInfo':
                 lastActionValue = new BotInfo(
                   args[0], args[1], args[2], args[3], args[4], args[5], args[6], args[7], args[8]
@@ -213,6 +215,8 @@ describe('Unit: Shared Cross-Platform Tests', () => {
               else if (key === 'turnRate') actual = intent.turnRate;
               else if (key === 'gunTurnRate') actual = intent.gunTurnRate;
               else if (key === 'radarTurnRate') actual = intent.radarTurnRate;
+              else if (key === 'getGunTurnRate') actual = internals.getGunTurnRate();
+              else if (key === 'getRadarTurnRate') actual = internals.getRadarTurnRate();
               else if (key === 'targetSpeed') actual = intent.targetSpeed;
               else if (key === 'maxSpeed') actual = (internals as any).maxSpeed;
               else if (key === 'maxTurnRate') actual = (internals as any).maxTurnRate;

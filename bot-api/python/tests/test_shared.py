@@ -154,6 +154,10 @@ def test_shared(suite_name, test_case):
             last_action_value[0] = IntentValidator.get_new_target_speed(args[0], args[1], args[2])
         elif method == "getDistanceTraveledUntilStop":
             last_action_value[0] = IntentValidator.get_distance_traveled_until_stop(args[0], args[1])
+        elif method == "getRequestedGunTurn":
+            last_action_value[0] = IntentValidator.get_requested_gun_turn(*args)
+        elif method == "getRequestedRadarTurn":
+            last_action_value[0] = IntentValidator.get_requested_radar_turn(*args)
         elif method == "BotInfo":
             last_action_value[0] = BotInfo(
                 args[0], args[1], args[2],
@@ -234,6 +238,8 @@ def test_shared(suite_name, test_case):
             elif key == "turnRate": actual = intent.turn_rate
             elif key == "gunTurnRate": actual = intent.gun_turn_rate
             elif key == "radarTurnRate": actual = intent.radar_turn_rate
+            elif key == "getGunTurnRate": actual = internals.gun_turn_rate
+            elif key == "getRadarTurnRate": actual = internals.radar_turn_rate
             elif key == "targetSpeed": actual = intent.target_speed
             elif key == "maxSpeed": actual = internals.max_speed
             elif key == "maxTurnRate": actual = internals.max_turn_rate

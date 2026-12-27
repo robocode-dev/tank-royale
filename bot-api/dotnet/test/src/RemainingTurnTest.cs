@@ -1,0 +1,58 @@
+using System;
+using System.Threading.Tasks;
+using NUnit.Framework;
+
+namespace Robocode.TankRoyale.BotApi.Tests;
+
+/// <summary>
+/// What is left of a turn of the gun and radar when the parts below carry them (TURN-004). The Java and Python twins are
+/// RemainingTurnTest.java and test_remaining_turn.py, and the TypeScript twin is RemainingTurn.test.ts.
+/// </summary>
+[TestFixture]
+[Category("Unit")]
+[Category("CMD")]
+[Category("TR-API-CMD-004")]
+public class RemainingTurnTest : AbstractBotTest
+{
+    /// <summary>Turns the gun 45 degrees and the radar 100, and tells what is left after one turn.</summary>
+    private class TurningBot : Bot
+    {
+        private readonly bool _independent;
+        public readonly TaskCompletionSource<(double Gun, double Radar)> Remaining = new();
+
+        public TurningBot(Uri serverUrl, bool independent) : base(BotInfo, serverUrl) => _independent = independent;
+
+        public override void Run()
+        {
+            AdjustGunForBodyTurn = _independent;
+            AdjustRadarForBodyTurn = _independent;
+            AdjustRadarForGunTurn = _independent;
+            SetTurnGunLeft(45);
+            SetTurnRadarLeft(100);
+            Go();
+            Remaining.TrySetResult((GunTurnRemaining, RadarTurnRemaining));
+        }
+    }
+
+    [TestCase(false, 25, 55, Description = "What the body and gun carry does not count as turning")]
+    [TestCase(true, 15, 25, Description = "The whole turn of independent parts counts")]
+    public void RemainingAfterOneTurn(bool independent, double gun, double radar)
+    {
+        // The body turned 10 degrees, and all motors turned at full speed
+        Server.SetTurnIncrement(10);
+        Server.SetGunTurnIncrement(30);
+        Server.SetRadarTurnIncrement(75);
+
+        var bot = new TurningBot(Server.ServerUrl, independent);
+        Server.ResetBotIntentEvent();
+        StartAsync(bot);
+        Server.ContinueBotIntent();
+        AwaitBotIntent();
+
+        Assert.That(Server.BotIntent.GunTurnRate, Is.EqualTo(30));
+        Assert.That(Server.BotIntent.RadarTurnRate, Is.EqualTo(75));
+        Assert.That(bot.Remaining.Task.Wait(5000), Is.True);
+        Assert.That(bot.Remaining.Task.Result.Gun, Is.EqualTo(gun).Within(1e-6));
+        Assert.That(bot.Remaining.Task.Result.Radar, Is.EqualTo(radar).Within(1e-6));
+    }
+}

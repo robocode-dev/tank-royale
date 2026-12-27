@@ -57,6 +57,102 @@
       "method": "getDistanceTraveledUntilStop",
       "args": [-8.0, 8.0],
       "expected": { "returns": 12.0 }
+    },
+    {
+      "id": "TR-API-CMD-004-gun-locked",
+      "description": "a gun that is carried 10 degrees by the body has turned 20 of the 30 itself",
+      "type": "positive",
+      "method": "getRequestedGunTurn",
+      "args": [10.0, 30.0, false],
+      "expected": { "returns": 20.0 }
+    },
+    {
+      "id": "TR-API-CMD-004-gun-independent",
+      "description": "the whole turn of an independent gun is its own",
+      "type": "positive",
+      "method": "getRequestedGunTurn",
+      "args": [10.0, 30.0, true],
+      "expected": { "returns": 30.0 }
+    },
+    {
+      "id": "TR-API-CMD-004-gun-carried-only",
+      "description": "a gun that is only carried has turned nothing itself",
+      "type": "positive",
+      "method": "getRequestedGunTurn",
+      "args": [10.0, 10.0, false],
+      "expected": { "returns": 0.0 }
+    },
+    {
+      "id": "TR-API-CMD-004-gun-carried-against",
+      "description": "a gun that is carried against its own turn has turned more than its direction shows",
+      "type": "positive",
+      "method": "getRequestedGunTurn",
+      "args": [-10.0, 10.0, false],
+      "expected": { "returns": 20.0 }
+    },
+    {
+      "id": "TR-API-CMD-004-radar-000",
+      "description": "the radar has turned 3 degrees itself when gunForBody=false, radarForBody=false, radarForGun=false",
+      "type": "positive",
+      "method": "getRequestedRadarTurn",
+      "args": [8.0, 18.0, 21.0, false, false, false],
+      "expected": { "returns": 3.0 }
+    },
+    {
+      "id": "TR-API-CMD-004-radar-001",
+      "description": "the radar has turned 3 degrees itself when gunForBody=false, radarForBody=false, radarForGun=true",
+      "type": "positive",
+      "method": "getRequestedRadarTurn",
+      "args": [8.0, 18.0, 11.0, false, false, true],
+      "expected": { "returns": 3.0 }
+    },
+    {
+      "id": "TR-API-CMD-004-radar-010",
+      "description": "the radar has turned 3 degrees itself when gunForBody=false, radarForBody=true, radarForGun=false",
+      "type": "positive",
+      "method": "getRequestedRadarTurn",
+      "args": [8.0, 18.0, 13.0, false, true, false],
+      "expected": { "returns": 3.0 }
+    },
+    {
+      "id": "TR-API-CMD-004-radar-011",
+      "description": "the radar has turned 3 degrees itself when gunForBody=false, radarForBody=true, radarForGun=true",
+      "type": "positive",
+      "method": "getRequestedRadarTurn",
+      "args": [8.0, 18.0, 3.0, false, true, true],
+      "expected": { "returns": 3.0 }
+    },
+    {
+      "id": "TR-API-CMD-004-radar-100",
+      "description": "the radar has turned 3 degrees itself when gunForBody=true, radarForBody=false, radarForGun=false",
+      "type": "positive",
+      "method": "getRequestedRadarTurn",
+      "args": [8.0, 10.0, 13.0, true, false, false],
+      "expected": { "returns": 3.0 }
+    },
+    {
+      "id": "TR-API-CMD-004-radar-101",
+      "description": "the radar has turned 3 degrees itself when gunForBody=true, radarForBody=false, radarForGun=true",
+      "type": "positive",
+      "method": "getRequestedRadarTurn",
+      "args": [8.0, 10.0, 11.0, true, false, true],
+      "expected": { "returns": 3.0 }
+    },
+    {
+      "id": "TR-API-CMD-004-radar-110",
+      "description": "the radar has turned 3 degrees itself when gunForBody=true, radarForBody=true, radarForGun=false",
+      "type": "positive",
+      "method": "getRequestedRadarTurn",
+      "args": [8.0, 10.0, 13.0, true, true, false],
+      "expected": { "returns": 3.0 }
+    },
+    {
+      "id": "TR-API-CMD-004-radar-111",
+      "description": "the radar has turned 3 degrees itself when gunForBody=true, radarForBody=true, radarForGun=true",
+      "type": "positive",
+      "method": "getRequestedRadarTurn",
+      "args": [8.0, 10.0, 3.0, true, true, true],
+      "expected": { "returns": 3.0 }
     }
   ]
 }
