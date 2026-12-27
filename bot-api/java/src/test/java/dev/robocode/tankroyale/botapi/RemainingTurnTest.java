@@ -93,15 +93,13 @@ class RemainingTurnTest extends AbstractBotTest {
 
     @Test
     void a_late_bot_counts_with_the_settings_it_sent_for_the_turn() throws Exception {
-        server.setTurnIncrement(10);
-        server.setGunTurnIncrement(30);
-        server.setRadarTurnIncrement(75);
-
         var bot = new LateBot();
         startAsync(bot);
         server.continueBotIntent();
         bot.late.get(5, TimeUnit.SECONDS);
-        server.setBotStateAndAwaitTick((Double) null, null, null, null, null, null);
+        // The body turned 10 degrees, and all motors turned at full speed
+        server.setBotStateAndAwaitTick(null, null, null,
+                MockedServer.BOT_DIRECTION + 10, MockedServer.BOT_GUN_DIRECTION + 30, MockedServer.BOT_RADAR_DIRECTION + 75);
 
         assertThat(bot.remaining.get(5, TimeUnit.SECONDS)).containsExactly(new double[]{25, 55}, within(1e-6));
     }

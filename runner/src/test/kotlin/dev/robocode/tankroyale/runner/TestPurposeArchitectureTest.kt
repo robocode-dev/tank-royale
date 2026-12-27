@@ -35,6 +35,25 @@ class TestPurposeArchitectureTest {
             .isEmpty()
     }
 
+    @Test
+    @Tag("Arch")
+    fun aKotestSpecWithoutItsOwnPurposeNeedsOneForEachTest() {
+        fun violations(body: String) = mutableListOf<String>().also {
+            checkKotestSource(Path.of("root"), Path.of("root", "ExampleTest.kt"), "class ExampleTest : FunSpec({\n$body\n})", it)
+        }
+        fun tagged(id: String) = ".config(tags = setOf(Tag(\"$id\"))) {"
+
+        assertThat(violations("    tags(Tag(\"Unit\"))\n    test(\"a\") {\n    }")).isEmpty()
+        assertThat(violations("    test(\"a\")${tagged("ABC-001")}\n    }\n    test(\"b\")\n        ${tagged("Unit")}\n    }")).isEmpty()
+        assertThat(violations("    context(\"a\")${tagged("ABC-001")}\n        test(\"b\") {\n        }\n    }")).isEmpty()
+
+        assertThat(violations("    test(\"a\")${tagged("ABC-001")}\n    }\n    test(\"b\") {\n    }")).hasSize(1)
+        assertThat(violations("    context(\"a\")${tagged("ABC-001")}\n    }\n    test(\"b\") {\n    }")).hasSize(1)
+        assertThat(violations("    test(\"a\").config(tags = setOf(Tag(\"ABC-001\"), Tag(\"ABC-002\"))) {\n    }")).hasSize(1)
+        assertThat(violations("    test(name)${tagged("ABC-001")}\n    }")).hasSize(1)
+        assertThat(violations("")).hasSize(1)
+    }
+
     private fun checkJUnitSource(root: Path, path: Path, source: String, failures: MutableList<String>) {
         val lines = source.lines()
         val testAnnotation = Regex("""^\s*@(Test|ParameterizedTest|RepeatedTest|TestFactory|TestTemplate)\b""")
@@ -112,6 +131,10 @@ class TestPurposeArchitectureTest {
             .map { it.groupValues[1] }
             .filter(::isPurpose)
             .toList()
+        if (purposes.isEmpty()) {
+            checkKotestElements(root, path, source, failures)
+            return
+        }
         if (purposes.distinct().size != purposes.size) {
             failures += "${root.relativize(path)} repeated purpose declaration in $purposes"
         }
@@ -119,6 +142,36 @@ class TestPurposeArchitectureTest {
         val effective = if (acceptanceIds.isNotEmpty()) acceptanceIds else purposes.filter(::isGenericPurpose)
         if (effective.size != 1) {
             failures += "${root.relativize(path)} expected one spec purpose, found $purposes"
+        }
+    }
+
+    /**
+     * Checks a FunSpec that has no purpose of its own. Each test must then have one, or be in a context that has one. What
+     * a test is in follows from the indentation.
+     */
+    private fun checkKotestElements(root: Path, path: Path, source: String, failures: MutableList<String>) {
+        val elements = Regex(
+            """^( *)(test|context)\("((?:[^"\\]|\\.)*)"\)(?:\s*\.config\((.*?)\)\s*\{)?""",
+            setOf(RegexOption.MULTILINE, RegexOption.DOT_MATCHES_ALL),
+        ).findAll(source).toList()
+        val tests = elements.count { it.groupValues[2] == "test" }
+        if (tests == 0 || tests != Regex("""^ *test\(""", RegexOption.MULTILINE).findAll(source).count()) {
+            failures += "${root.relativize(path)} expected one spec purpose, or tests whose purposes can be read"
+            return
+        }
+
+        val around = ArrayDeque<Pair<Int, List<String>>>() // the indentation and purposes of what the element is in
+        for (element in elements) {
+            val (indentation, kind, name, config) = element.destructured
+            while (around.isNotEmpty() && around.last().first >= indentation.length) around.removeLast()
+
+            val own = Regex("""Tag\("([^"]+)"\)""").findAll(config).map { it.groupValues[1] }.filter(::isPurpose).toList()
+            val declared = own.ifEmpty { around.lastOrNull()?.second.orEmpty() }
+            val effective = declared.filter(::isAcceptanceId).ifEmpty { declared }
+            if (kind == "test" && effective.size != 1) {
+                failures += "${root.relativize(path)} expected one purpose for \"$name\", found $declared"
+            }
+            around.addLast(indentation.length to declared)
         }
     }
 
