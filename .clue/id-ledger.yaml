@@ -2366,6 +2366,15 @@ events:
     - {id: CH-154, kind: numeric, state: retired, prefix: CH, component: "154"}
     - {id: CH-154-tasks, kind: opaque, state: retired}
     - {id: CH-154-open-questions, kind: opaque, state: retired}
+    - {id: CH-155, kind: numeric, state: reserved, prefix: CH, component: "155"}
+    - {id: CH-156, kind: numeric, state: reserved, prefix: CH, component: "156"}
+    - {id: RCV-003, kind: numeric, state: reserved, prefix: RCV, component: "3"}
+    - {id: TBA-137, kind: numeric, state: reserved, prefix: TBA, component: "137"}
+    - {id: TBA-138, kind: numeric, state: reserved, prefix: TBA, component: "138"}
+    - {id: TBA-139, kind: numeric, state: reserved, prefix: TBA, component: "139"}
+    - {id: MOVE-008, kind: numeric, state: reserved, prefix: MOVE, component: "8"}
+    - {id: CH-156, kind: numeric, state: live, prefix: CH, component: "156"}
+    - {id: MOVE-008, kind: numeric, state: live, prefix: MOVE, component: "8"}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}
@@ -2423,3 +2432,6 @@ high-water:
     - {id: CAP-031, kind: numeric, state: reserved, prefix: CAP, component: "31"}
     - {id: CH-152, kind: numeric, state: reserved, prefix: CH, component: "152"}
     - {id: GSS-003, kind: numeric, state: reserved, prefix: GSS, component: "3"}
+    - {id: CH-155, kind: numeric, state: reserved, prefix: CH, component: "155"}
+    - {id: RCV-003, kind: numeric, state: reserved, prefix: RCV, component: "3"}
+    - {id: TBA-139, kind: numeric, state: reserved, prefix: TBA, component: "139"}
