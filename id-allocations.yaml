@@ -335,6 +335,11 @@ claims:
       state: reserved
       prefix: ADR
       component: "67"
+    - id: ADR-068
+      kind: numeric
+      state: reserved
+      prefix: ADR
+      component: "68"
     - id: AN-001
       kind: numeric
       state: reserved
@@ -5536,11 +5541,11 @@ high-water:
       state: reserved
       prefix: GTD
       component: "3"
-    - id: GUN-002
+    - id: GUN-003
       kind: numeric
       state: reserved
       prefix: GUN
-      component: "2"
+      component: "3"
     - id: HIST-001
       kind: numeric
       state: reserved
