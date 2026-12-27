@@ -47,6 +47,17 @@ import { HitWallEvent } from "../events/HitWallEvent.js";
 import type { IBaseBot } from "../IBaseBot.js";
 import type { IBot } from "../IBot.js";
 
+/** Gives the reason of a connection error as text. */
+function describeConnectionError(error: unknown): string {
+  // Node.js gives one error for each address it tried, and no message for all of them together.
+  const errors = (error as { errors?: unknown } | null)?.errors;
+  if (Array.isArray(errors) && errors.length > 0) return errors.map(describeConnectionError).join(", ");
+  if (error instanceof Error) return error.message || error.name;
+  // A web browser gives an event without the reason.
+  if (typeof Event !== "undefined" && error instanceof Event) return "The connection failed. A web browser does not tell why";
+  return String(error);
+}
+
 /** Callback interface for stop/resume lifecycle events */
 export interface IStopResumeListener {
   onStop(): void;
@@ -253,16 +264,17 @@ export class BaseBotInternals {
   start(): void {
     this._startAsync().catch((err) => {
       console.error("[BOT-API] Failed to start bot:", err);
+      detectRuntime().setExitCode?.(1);
     });
   }
 
   private async _startAsync(): Promise<void> {
-    await initNodeRuntime();
     const wt = await this._importWorkerThreads();
     if (wt != null && wt.workerData?.isWorker === true) {
       // We are inside the spawned Worker
       this.startAsWorker(wt);
     } else {
+      await initNodeRuntime(); // before the Worker is started, which would wait forever if this fails
       // We are on the main thread — spawn a Worker
       this.startAsMain(wt);
     }
@@ -355,7 +367,12 @@ export class BaseBotInternals {
         onSkippedTurn: (turnNumber) => this.handleSkippedTurn(turnNumber),
       },
     );
-    this.wsHandler.connect();
+    try {
+      this.wsHandler.connect();
+    } catch (err) {
+      this.handleConnectionError(err);
+      this.handleDisconnected(false);
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -394,6 +411,7 @@ export class BaseBotInternals {
   }
 
   private handleDisconnected(remote: boolean, code?: number, reason?: string): void {
+    if (!this.wsHandler?.isHandshakeSent()) detectRuntime().setExitCode?.(1); // the bot never got as far as joining
     if (this.mainPort != null) {
       this.forwardToWorker("disconnected", { serverUrl: this.serverUrl, remote, code, reason });
     } else {
@@ -410,13 +428,12 @@ export class BaseBotInternals {
   }
 
   private handleConnectionError(err: unknown): void {
+    const message = describeConnectionError(err);
     if (this.mainPort != null) {
-      this.forwardToWorker("connectionError", {
-        serverUrl: this.serverUrl,
-        message: err instanceof Error ? err.message : String(err),
-      });
+      this.forwardToWorker("connectionError", { serverUrl: this.serverUrl, message });
     } else {
-      const e = new ConnectionErrorEvent(this.serverUrl, err instanceof Error ? err : new Error(String(err)));
+      const error = err instanceof Error && err.message === message ? err : new Error(message);
+      const e = new ConnectionErrorEvent(this.serverUrl, error);
       this.publishOutsideTurn(this.botEventHandlers.onConnectionError, e);
     }
   }

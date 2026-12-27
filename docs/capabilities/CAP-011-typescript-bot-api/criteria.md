@@ -1090,4 +1090,28 @@ Feature: typescript-bot-api — TBD - created by archiving change add-typescript
     When the bot's game ends, is aborted, or the connection is disconnected
     Then the original `console.log`/`info`/`warn`/`error` methods are restored
     And a non-worker/browser bot no longer reroutes `console` calls into a stopped bot's buffers
+
+  @TBA-137
+  Scenario: A bot started from the command line joins with its own details
+    Test-type: Integration
+    Given the package as it is published, and a bot whose folder has a `<ClassName>.json`
+    When the bot is started from the command line in that folder, loading the package with `import` or with `require`
+    Then it joins the server with the name, version and authors in the file
+    When there is no such file
+    Then it joins with the details in the environment variables
+
+  @TBA-138
+  Scenario: A bot tells about its connection
+    Test-type: Integration
+    Given a bot that does not override the handlers for its connection
+    When it is connected, and when it is disconnected
+    Then it writes a line about it with the address of the server, and the reason if the server gave one when it closed the connection
+    When a required detail, such as its name, is missing
+    Then it writes a connection error that names the detail, and closes its connection
+
+  @TBA-139
+  Scenario: The process of a bot that cannot connect ends by itself
+    Test-type: Integration
+    When a bot is started and cannot connect, or has no details to join with
+    Then its process ends by itself with an error code
 ```

@@ -55,7 +55,7 @@ Key pure components to test directly:
 # Python
 cd bot-api/python && python -m pytest tests/ -k "test_fire" --timeout=30
 # TypeScript
-cd bot-api/typescript && npx vitest run --reporter=verbose
+cd bot-api/typescript && npm test -- --reporter=verbose
 ```
 
 ---

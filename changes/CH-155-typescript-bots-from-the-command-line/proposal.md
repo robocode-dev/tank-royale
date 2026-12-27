@@ -57,6 +57,12 @@ This change is plan-less: no milestone asks for it. Four new criteria, and no ac
 - A setting to ignore a certificate that is not trusted. There is to be none.
 - Trying a .NET bot over an encrypted connection on Windows, which would need a change of the computer's certificates. It is tried on Linux.
 
+## Found while building
+
+- `onDisconnected` never got the status code and the reason in Node.js, although an accepted criterion (TBA-022) promises both. A wrong secret could therefore not be told from a server that was stopped. It is corrected here, and the line about a disconnection has the reason.
+- Node.js can give its own modules at once from version 22.3 for bots that use `import`. The documentation of the package now says 22.3 instead of 22. With an older one, such a bot must have its details in the environment or in its constructor, as before.
+- Python did not have the reason in the message itself, only in the error behind it. It now has both, as Java and .NET.
+
 ## Human evidence
 
 None needed. All four criteria are tested automatically.

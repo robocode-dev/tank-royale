@@ -218,12 +218,27 @@ export abstract class BaseBot implements IBaseBot {
   getGraphics(): IGraphics { return this._internals.getGraphics(); }
 
   // ---------------------------------------------------------------------------
-  // Overridable event handler methods (no-op by default)
+  // Overridable event handler methods (no-op by default, except those about the connection)
   // ---------------------------------------------------------------------------
 
-  onConnected(_event: ConnectedEvent): void { /* override to handle */ }
-  onDisconnected(_event: DisconnectedEvent): void { /* override to handle */ }
-  onConnectionError(_event: ConnectionErrorEvent): void { /* override to handle */ }
+  /** Writes that the bot is connected, unless it is overridden. */
+  onConnected(event: ConnectedEvent): void {
+    console.log(`Connected to: ${event.serverUri}`);
+  }
+
+  /** Writes that the bot is disconnected, unless it is overridden. */
+  onDisconnected(event: DisconnectedEvent): void {
+    let text = `Disconnected from: ${event.serverUri}`;
+    if (event.statusCode != null) text += `, status code: ${event.statusCode}`;
+    if (event.reason) text += `, reason: ${event.reason}`;
+    console.log(text);
+  }
+
+  /** Writes the connection error and its reason, unless it is overridden. */
+  onConnectionError(event: ConnectionErrorEvent): void {
+    console.error(`Connection error with ${event.serverUri}: ${event.error.message}`);
+  }
+
   onGameStarted(_event: GameStartedEvent): void { /* override to handle */ }
   onGameEnded(_event: GameEndedEvent): void { /* override to handle */ }
   onRoundStarted(_event: RoundStartedEvent): void { /* override to handle */ }

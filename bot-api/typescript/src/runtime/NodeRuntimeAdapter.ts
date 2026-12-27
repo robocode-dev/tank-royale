@@ -2,29 +2,35 @@ import { RuntimeAdapter } from "./RuntimeAdapter.js";
 import { WebSocketLike } from "./WebSocketLike.js";
 import type WsWebSocket from "ws";
 
-// Cached require function that works in both CJS and ESM contexts.
-let _nodeRequire: ((id: string) => any) | null = null;
+type WebSocketConstructor = new (url: string) => WsWebSocket;
+
+// Not written in the import itself, as tools that build for the browser would then look for a library they do not need.
+const WEB_SOCKET_LIBRARY: string = "ws";
+
+let webSocketConstructor: WebSocketConstructor | null = null;
 
 /**
- * Initialize the Node.js require function for ESM compatibility.
- * In CJS, `require` is already available. In ESM, `createRequire` from
- * `node:module` is used. Must be awaited before `createWebSocket()`.
+ * Loads the `ws` library. It is not one of Node's own modules, so it is loaded with `import`, which finds it from this
+ * package in both forms of the package. Must be awaited before `createWebSocket()`.
  */
 export async function initNodeRuntime(): Promise<void> {
-  if (_nodeRequire) return;
-  if (typeof require === "function") {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    _nodeRequire = require;
-    return;
-  }
-  if (typeof process === "undefined" || process.env === undefined) return;
+  if (webSocketConstructor || typeof process === "undefined" || process.env === undefined) return;
+  let ws: unknown;
   try {
-    const mod = await import("node:module");
-    // @ts-ignore TS1343 – import.meta.url is ESM-only; in CJS builds, the require branch above is taken
-    _nodeRequire = mod.createRequire(import.meta.url);
-  } catch {
-    // Not in a Node.js environment
+    ws = await import(/* @vite-ignore */ /* webpackIgnore: true */ WEB_SOCKET_LIBRARY);
+  } catch (err) {
+    throw new Error(`The "ws" library could not be loaded. Install it with: npm install ws. ${String(err)}`);
   }
+  webSocketConstructor = (ws as { default: WebSocketConstructor }).default;
+}
+
+/**
+ * Gives one of Node's own modules at once. The constructor of a bot needs that, as it cannot wait for an `import`.
+ * `import.meta` must not be used to get it, because it is a syntax error in the CommonJS form of the package.
+ */
+function nodeModule(id: "node:fs"): typeof import("node:fs") {
+  if (typeof process.getBuiltinModule === "function") return process.getBuiltinModule(id);
+  return require(id); // before Node.js 22.3, where only CommonJS can do it
 }
 
 /**
@@ -34,11 +40,10 @@ export async function initNodeRuntime(): Promise<void> {
  */
 export class NodeRuntimeAdapter implements RuntimeAdapter {
   createWebSocket(url: string): WebSocketLike {
-    if (!_nodeRequire) {
+    if (!webSocketConstructor) {
       throw new Error("[BOT-API] Node runtime not initialized. Ensure start() was called.");
     }
-    const WS = _nodeRequire("ws") as new (url: string) => WsWebSocket;
-    const ws = new WS(url);
+    const ws = new webSocketConstructor(url);
     // The `ws` library emits events via EventEmitter; wrap it to match WebSocketLike.
     const wrapper: WebSocketLike = {
       onopen: null,
@@ -56,7 +61,7 @@ export class NodeRuntimeAdapter implements RuntimeAdapter {
       },
     };
     ws.on("open", (event: unknown) => wrapper.onopen?.(event));
-    ws.on("close", (event: unknown) => wrapper.onclose?.(event));
+    ws.on("close", (code: number, reason: Buffer) => wrapper.onclose?.({ code, reason: reason.toString() }));
     ws.on("error", (event: unknown) => wrapper.onerror?.(event));
     ws.on("message", (data: Buffer | string) => {
       try {
@@ -76,11 +81,13 @@ export class NodeRuntimeAdapter implements RuntimeAdapter {
     process.exit(code);
   }
 
+  setExitCode(code: number): void {
+    process.exitCode = code;
+  }
+
   readFile(path: string): string | undefined {
     try {
-      const req = _nodeRequire ?? (typeof require === "function" ? require : null);
-      if (!req) return undefined;
-      return req("fs").readFileSync(path, "utf8") as string;
+      return nodeModule("node:fs").readFileSync(path, "utf8");
     } catch {
       return undefined;
     }

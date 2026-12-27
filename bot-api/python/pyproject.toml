@@ -49,6 +49,7 @@ markers = [
       "PRO_011: BotInfo teamMemberName handshake behavior",
       "PRO_011a: BotInfo omits unset teamMemberName",
       "PRO_012: Team name lookup behavior",
+      "RCV_003: A failed connection tells the address and the reason",
       "PRO_012a: Team name lookup returns no value for absent ids",
       "PRO_019: Bot APIs report the first-turn timeout",
     "EVT: Event queue and event handler tests",

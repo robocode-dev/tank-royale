@@ -27,4 +27,12 @@ Feature: runtime-config-validation — TBD - created by change support-bot-disco
     When a bot attempts to connect to the server
     And all required properties (`name`, `version`, `authors`) are provided via code, environment variables, or a `.json` file
     Then the Bot API SHALL proceed with the connection process
+
+  @RCV-003
+  Scenario: A failed connection tells the address and the reason
+    Test-type: Integration
+    Given a bot in Java, .NET, Python or TypeScript that has a server secret
+    When the server does not answer, or its certificate is not trusted
+    Then the message about the failed connection has the address of the server and the reason, which differs between the two
+    And it does not have the secret
 ```
