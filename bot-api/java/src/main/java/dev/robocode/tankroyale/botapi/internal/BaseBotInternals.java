@@ -352,7 +352,7 @@ public final class BaseBotInternals {
         return conditions;
     }
 
-    private boolean movementResetPending = false;
+    private boolean movementResetPending = true; // until the first intent of a round is sent
     private boolean dispatchingFinalTurnEvents;
 
     /** Leaves the state of the previous game behind, because the new game has had no turn yet. */
@@ -369,10 +369,17 @@ public final class BaseBotInternals {
         tickEvent = null;
         eventQueue.clear();
         isStopped = false;
-        requested = new Rates();
+        dropFormerOrders();
         eventHandlingDisabledTurn = 0;
         lastExecuteTurnNumber = -1;
-        movementResetPending = true; // defer movement reset until after first intent
+    }
+
+    /** Drops what the bot asked for in the round before, but not what it asked for since then, before its first turn. */
+    private void dropFormerOrders() {
+        if (movementResetPending) return;
+        requested = new Rates();
+        resetMovement();
+        movementResetPending = true;
     }
 
     private void onNextTurn(TickEvent e) {

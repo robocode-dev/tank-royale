@@ -73,4 +73,12 @@ Feature: moving, stopping and resuming — a bot moves as far as it asked for an
     When the server handles the collision
     Then both bots SHALL lose 0.6 energy for each of them that drives towards the other
     And no bot SHALL lose energy if neither drives towards the other
+
+  @MOVE-008
+  Scenario: Start a round without old orders
+    Test-type: Unit
+    Given a bot asked for a target speed and turn rates in a round in the Java, .NET, Python or TypeScript Bot API
+    When the next round starts
+    Then the first intent of that round SHALL NOT ask for them
+    And what the bot asks for before its first turn SHALL count in the first turn, limited by the maximums
 ```

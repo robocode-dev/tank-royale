@@ -1,11 +1,13 @@
+using System;
 using System.Threading;
 using NUnit.Framework;
+using Robocode.TankRoyale.BotApi.Events;
 
 namespace Robocode.TankRoyale.BotApi.Tests;
 
 /// <summary>
-/// The maximums count for what a <see cref="BaseBot"/> asked for in an earlier turn (MOVE-006). A base bot sends its rates
-/// once, and the server goes on with them. The Java and Python twins are BaseBotMaximumsTest.java and
+/// The maximums count for what a <see cref="BaseBot"/> asked for in an earlier turn (MOVE-006), and a new round starts
+/// without what it asked for in the round before (MOVE-008). The Java and Python twins are BaseBotMaximumsTest.java and
 /// test_base_bot_maximums.py, and the TypeScript twin is BaseBotMaximums.test.ts.
 /// </summary>
 [TestFixture]
@@ -14,6 +16,15 @@ namespace Robocode.TankRoyale.BotApi.Tests;
 [Category("TR-API-CMD-005")]
 public class BaseBotMaximumsTest : AbstractBotTest
 {
+    private class EarlyBot : BaseBot
+    {
+        public EarlyBot(Uri serverUrl) : base(BotInfo, serverUrl) => TurnRate = 10;
+
+        public override void OnGameStarted(GameStartedEvent gameStartedEvent) => GunTurnRate = 20;
+
+        public override void OnRoundStarted(RoundStartedEvent roundStartedEvent) => TargetSpeed = 8;
+    }
+
     private BaseBot _bot;
 
     private void SetMaximums(double speed, double turnRate, double gunTurnRate, double radarTurnRate)
@@ -41,6 +52,14 @@ public class BaseBotMaximumsTest : AbstractBotTest
         var intent = Server.BotIntent;
         Assert.That(new[] { intent.TargetSpeed, intent.TurnRate, intent.GunTurnRate, intent.RadarTurnRate },
             Is.EqualTo(new[] { speed, turnRate, gunTurnRate, radarTurnRate }));
+        Assert.That(AwaitCondition(() => _bot.TurnNumber > turnNumber, CiWaitMs), Is.True);
+    }
+
+    private void StartNextRound()
+    {
+        var turnNumber = _bot.TurnNumber;
+        Server.SendRaw("{\"type\":\"RoundStartedEvent\",\"roundNumber\":2}");
+        Server.SetBotStateAndAwaitTick(energy: 100);
         Assert.That(AwaitCondition(() => _bot.TurnNumber > turnNumber, CiWaitMs), Is.True);
     }
 
@@ -72,11 +91,35 @@ public class BaseBotMaximumsTest : AbstractBotTest
         _bot.GunTurnRate = 20;
         _bot.RadarTurnRate = 45;
         AssertNextIntent(8, 10, 20, 45);
-        var turnNumber = _bot.TurnNumber;
-        Server.SendRaw("{\"type\":\"RoundStartedEvent\",\"roundNumber\":2}");
-        Server.SetBotStateAndAwaitTick(energy: 100);
-        Assert.That(AwaitCondition(() => _bot.TurnNumber > turnNumber, CiWaitMs), Is.True);
+        StartNextRound();
         SetMaximums(1, 2, 3, 4);
         AssertNextIntent(null, null, null, null);
+    }
+
+    [Test]
+    public void ANewRoundStartsWithoutWhatTheBotAskedForInTheRoundBefore()
+    {
+        _bot = StartAndAwaitTick();
+        AssertNextIntent(null, null, null, null);
+        _bot.TargetSpeed = 8;
+        _bot.TurnRate = 10;
+        _bot.GunTurnRate = 20;
+        _bot.RadarTurnRate = 45;
+        AssertNextIntent(8, 10, 20, 45);
+        StartNextRound();
+        AssertNextIntent(null, null, null, null);
+    }
+
+    [Test]
+    public void WhatTheBotAsksForBeforeTheFirstTurnCountsInTheFirstTurn()
+    {
+        _bot = new EarlyBot(Server.ServerUrl);
+        StartAsync(_bot);
+        AwaitGameStarted(_bot);
+        AwaitTick(_bot);
+        _bot.MaxTurnRate = 4;
+        AssertNextIntent(8, 4, 20, null);
+        StartNextRound();
+        AssertNextIntent(8, null, null, null);
     }
 }

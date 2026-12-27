@@ -22,9 +22,11 @@ In Java, .NET and Python a tick can arrive while the bot stops. The rates are th
 
 A stopped bot asks for a target speed of 0, so it brakes and stays where it comes to a stand. This differs from `setForward(0)`, which asks for a place. A bot that drives past that place turns around and drives back to it, unless it reaches a speed of exactly 0 first. Classic Robocode treats a stop as `setAhead(0)`, so a robot that stops at an odd speed drives back to where it stopped.
 
-The maximum speed and turn rates belong to the bot and not to an order. `BaseBotInternals` keeps what the bot asked for beside the intent, which has the limited values, and works the intent out again when a maximum changes. The speed for a move over a distance depends on the maximum speed in more ways, so `BotInternals` works that out itself. A `BaseBot` sends its rates once and the server goes on with them, so what it asked for is kept until the round is over.
+The maximum speed and turn rates belong to the bot and not to an order. `BaseBotInternals` keeps what the bot asked for beside the intent, which has the limited values, and works the intent out again when a maximum changes. The speed for a move over a distance depends on the maximum speed in more ways, so `BotInternals` works that out itself. The server goes on with the last rates it got when an intent has none, so what a `BaseBot` asked for is kept until the next round starts.
 
-In Java, .NET and Python a tick can also arrive while a late bot sets a maximum. One intent can then have a rate from before the tick or the maximum. The next tick puts it right.
+When a round or game starts, the Bot API drops what the bot asked for in the round before. What the bot asked for before the first intent of the game or round was sent is kept, so a bot can ask for a speed in its constructor, `onGameStarted` or `onRoundStarted`.
+
+In Java, .NET and Python a tick can also arrive while a late bot sets a maximum. One intent can then have a rate from before the tick or the maximum. The next tick puts the rate right, but not how far the bot moved or turned with it.
 
 Two bots that drive into each other are one collision with two rammings. Each ramming costs both bots energy, and gives points for the damage to the other bot only. A collision without ramming only moves the bots back to where they were.
 
@@ -38,4 +40,4 @@ A classic robot that stopped and resumed in many ways was compared on Classic Ro
 - In Classic Robocode the first stop in a round saves nothing, so the robot resumes with what was saved in the round before. This is an error in Classic Robocode.
 - In Classic Robocode a robot that is stopped and stops again drops the orders it got while it was stopped. In Tank Royale the second stop has no effect, as the Bot API documentation says.
 
-`BotSpeedTest` proves MOVE-001, `TurnProcessorTest` proves MOVE-005 and `CollisionDetectorTest` proves MOVE-007. The shared Bot API case [TR-API-CMD-005](../../../bot-api/tests/TEST-REGISTRY.md) proves MOVE-002, MOVE-003, MOVE-004 and MOVE-006 with a test in each language, such as `StopAndMoveTest`. `BaseBotMaximumsTest` proves MOVE-006 for a `BaseBot`.
+`BotSpeedTest` proves MOVE-001, `TurnProcessorTest` proves MOVE-005 and `CollisionDetectorTest` proves MOVE-007. The shared Bot API case [TR-API-CMD-005](../../../bot-api/tests/TEST-REGISTRY.md) proves MOVE-002, MOVE-003, MOVE-004 and MOVE-006 with a test in each language, such as `StopAndMoveTest`. `BaseBotMaximumsTest` proves MOVE-006 for a `BaseBot`, and MOVE-008.

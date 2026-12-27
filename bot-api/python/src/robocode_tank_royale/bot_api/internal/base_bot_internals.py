@@ -162,7 +162,7 @@ class BaseBotInternals:
         self.last_execute_turn_number: int = -1
 
         # Movement reset deferral flag (mirrors Java/.NET movementResetPending)
-        self._movement_reset_pending: bool = False
+        self._movement_reset_pending: bool = True  # until the first intent of a round is sent
 
         # Recording text writers for capturing stdout/stderr
         self._recording_stdout: Optional[RecordingTextWriter] = None
@@ -215,15 +215,19 @@ class BaseBotInternals:
 
     def _reset_turn_state(self) -> None:
         self.tick_event = None
-        # Defer movement reset until after first intent has been sent, mirroring Java/.NET behavior
-        if not hasattr(self, "_movement_reset_pending"):
-            self._movement_reset_pending = False
-        self._movement_reset_pending = True
         self.event_queue.clear()  # Clears conditions in self.conditions
         self.is_stopped = False
-        self._requested = _Rates()
+        self._drop_former_orders()
         self.event_handling_disabled_turn = 0
         self.last_execute_turn_number = -1
+
+    def _drop_former_orders(self) -> None:
+        """Drops what the bot asked for in the round before, but not what it asked for since then, before its first turn."""
+        if self._movement_reset_pending:
+            return
+        self._requested = _Rates()
+        self._reset_movement()
+        self._movement_reset_pending = True
 
     def _on_next_turn(self, event: TickEvent) -> None:
         """Handle next turn event - unblock waiting threads (matches Java's onNextTurn)"""

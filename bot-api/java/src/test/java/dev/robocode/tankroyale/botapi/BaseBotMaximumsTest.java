@@ -1,14 +1,17 @@
 package dev.robocode.tankroyale.botapi;
 
+import dev.robocode.tankroyale.botapi.events.GameStartedEvent;
+import dev.robocode.tankroyale.botapi.events.RoundStartedEvent;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import test_utils.MockedServer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
 /**
- * The maximums count for what a {@link BaseBot} asked for in an earlier turn (MOVE-006). A base bot sends its rates once,
- * and the server goes on with them. The .NET and Python twins are BaseBotMaximumsTest.cs and test_base_bot_maximums.py, and
+ * The maximums count for what a {@link BaseBot} asked for in an earlier turn (MOVE-006), and a new round starts without what
+ * it asked for in the round before (MOVE-008). The .NET and Python twins are BaseBotMaximumsTest.cs and test_base_bot_maximums.py, and
  * the TypeScript twin is BaseBotMaximums.test.ts.
  */
 @Tag("Unit")
@@ -34,6 +37,13 @@ class BaseBotMaximumsTest extends AbstractBotTest {
         var intent = server.getBotIntent();
         assertThat(new Double[]{intent.getTargetSpeed(), intent.getTurnRate(), intent.getGunTurnRate(),
                 intent.getRadarTurnRate()}).containsExactly(speed, turnRate, gunTurnRate, radarTurnRate);
+        assertThat(awaitCondition(() -> bot.getTurnNumber() > turnNumber, 4000)).isTrue();
+    }
+
+    private void startNextRound() {
+        int turnNumber = bot.getTurnNumber();
+        server.sendRaw("{\"type\":\"RoundStartedEvent\",\"roundNumber\":2}");
+        server.setBotStateAndAwaitTick(100.0, 0.0, null, null, null, null);
         assertThat(awaitCondition(() -> bot.getTurnNumber() > turnNumber, 4000)).isTrue();
     }
 
@@ -63,11 +73,47 @@ class BaseBotMaximumsTest extends AbstractBotTest {
         bot.setGunTurnRate(20);
         bot.setRadarTurnRate(45);
         assertNextIntent(8.0, 10.0, 20.0, 45.0);
-        int turnNumber = bot.getTurnNumber();
-        server.sendRaw("{\"type\":\"RoundStartedEvent\",\"roundNumber\":2}");
-        server.setBotStateAndAwaitTick(100.0, 0.0, null, null, null, null);
-        assertThat(awaitCondition(() -> bot.getTurnNumber() > turnNumber, 4000)).isTrue();
+        startNextRound();
         setMaximums(1, 2, 3, 4);
         assertNextIntent(null, null, null, null);
+    }
+
+    @Test
+    void a_new_round_starts_without_what_the_bot_asked_for_in_the_round_before() {
+        bot = startAndAwaitTick();
+        assertNextIntent(null, null, null, null);
+        bot.setTargetSpeed(8);
+        bot.setTurnRate(10);
+        bot.setGunTurnRate(20);
+        bot.setRadarTurnRate(45);
+        assertNextIntent(8.0, 10.0, 20.0, 45.0);
+        startNextRound();
+        assertNextIntent(null, null, null, null);
+    }
+
+    @Test
+    void what_the_bot_asks_for_before_the_first_turn_counts_in_the_first_turn() {
+        bot = new BaseBot(botInfo, MockedServer.getServerUrl()) {
+            {
+                setTurnRate(10);
+            }
+
+            @Override
+            public void onGameStarted(GameStartedEvent event) {
+                setGunTurnRate(20);
+            }
+
+            @Override
+            public void onRoundStarted(RoundStartedEvent event) {
+                setTargetSpeed(8);
+            }
+        };
+        startAsync(bot);
+        awaitGameStarted(bot);
+        awaitTick(bot);
+        bot.setMaxTurnRate(4);
+        assertNextIntent(8.0, 4.0, 20.0, null);
+        startNextRound();
+        assertNextIntent(8.0, null, null, null);
     }
 }
