@@ -5535,6 +5535,21 @@ claims:
       state: reserved
       prefix: WEB
       component: "19"
+    - id: WEB-020
+      kind: numeric
+      state: reserved
+      prefix: WEB
+      component: "20"
+    - id: WEB-021
+      kind: numeric
+      state: reserved
+      prefix: WEB
+      component: "21"
+    - id: WEB-022
+      kind: numeric
+      state: reserved
+      prefix: WEB
+      component: "22"
 high-water:
     - id: ADR-068
       kind: numeric
@@ -5736,11 +5751,11 @@ high-water:
       state: reserved
       prefix: TNP
       component: "6"
-    - id: TURN-004
+    - id: TURN-005
       kind: numeric
       state: reserved
       prefix: TURN
-      component: "4"
+      component: "5"
     - id: UC-006
       kind: numeric
       state: reserved
