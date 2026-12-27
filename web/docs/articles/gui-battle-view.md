@@ -28,6 +28,8 @@ Choose **Battle > Open in Browser** to watch the live battle in 3D in your web b
   alt="Battle shown in the browser"
 />
 
+If the GUI cannot open a browser on your system, it shows the address instead. Copy it and open it in your browser.
+
 You can see the battle from above, from the side or from behind a bot. Drag to turn the view, scroll to come closer, and
 click on a bot to choose it. **Show** turns names, radar and shadows on and off. The page turns shadows off by itself if
 your computer cannot keep up.

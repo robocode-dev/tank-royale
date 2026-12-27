@@ -27,6 +27,7 @@
   - The gun now also cools down in the turn it is fired, as in Classic Robocode, so a bot can fire again one turn earlier. If your bot counts the turns between shots itself, read the gun heat instead.
 
 - GUI:
+  - Links and **Open in Browser** now also work on Linux systems where Java cannot open a browser itself. If no browser can be opened on your system, the GUI shows the address, so you can copy it.
   - The bot directories in the New Battle window are shown from the left again when the paths fit in the list. They were always moved to the right.
   - Text in a bot's console that sets several styles at once, such as bold and a color, now gets all of them. Only the first one was used.
   - A color or style that a bot does not reset no longer continues in what the console shows for the next turns.
