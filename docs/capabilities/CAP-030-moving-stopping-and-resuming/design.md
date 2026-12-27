@@ -16,11 +16,13 @@ What was made counts for the orders that were sent, and these need not be the on
 
 An intent that is sent after the server ended the turn, but before its tick arrives, is taken for the one the server used. What was made in that turn then counts for the wrong orders.
 
-A stopped bot is a bot that was asked to move 0 units. It brakes, and what it moves past the point where it stopped counts as a negative distance until it stands still. A bot that brakes from an odd speed can therefore move back a little, as it does after `setForward(0)`. Classic Robocode does the same.
+A stopped bot asks for a target speed of 0, so it brakes and stays where it comes to a stand. This differs from `setForward(0)`, which asks for a place. A bot that drives past that place turns around and drives back to it, unless it reaches a speed of exactly 0 first. Classic Robocode treats a stop as `setAhead(0)`, so a robot that stops at an odd speed drives back to where it stopped.
+
+Whether a bot is driving past its goal is remembered for each order to move. Classic Robocode remembers it for the robot, and drops a new order the other way if the robot still brakes for the old one.
 
 A blocking call such as `forward(100)` only skips a turn while the bot is stopped (TBA-104). In Classic Robocode it carries out the move.
 
-A classic robot that stopped and resumed in many ways was compared on Classic Robocode and, through the bridge, on this server and Java Bot API. The robot moved, braked, stopped and counted its distance in the same way. Three differences remain, and none of them is about these rules:
+A classic robot that stopped and resumed in many ways was compared on Classic Robocode and, through the bridge, on this server and Java Bot API. The robot moved, braked and counted its distance in the same way. Apart from the two differences above, these remain:
 
 - The server moves a bot before it turns it, so the speed after the move limits the turn. Classic Robocode turns the robot first.
 - In Classic Robocode the first stop in a round saves nothing, so the robot resumes with what was saved in the round before. This is an error in Classic Robocode.

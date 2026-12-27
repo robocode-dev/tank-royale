@@ -150,6 +150,53 @@ public class StopAndMoveTest : AbstractBotTest
     }
 
     [Test]
+    public void AStoppedBotBrakesAndStaysWhereItStands()
+    {
+        _bot.Step(() => _bot.SetForward(100));
+        Turn(3);
+        _bot.Step(() => _bot.SetStop());
+        foreach (var speed in new[] { 1, 0, 0 })
+        {
+            Turn(speed);
+            AssertSent(0, 0, 0, 0);
+            AssertRemaining(0, 0, 0, 0);
+        }
+    }
+
+    [Test]
+    public void AnOrderGivenWhileAStoppedBotBrakesIsCarriedOut()
+    {
+        _bot.Step(() => _bot.SetForward(100));
+        Turn(8);
+        _bot.Step(() => _bot.SetStop());
+        Turn(6);
+        ReverseWhileBraking();
+    }
+
+    [Test]
+    public void AnOrderGivenWhileTheBotBrakesPastItsGoalIsCarriedOut()
+    {
+        _bot.Step(() => _bot.SetForward(100));
+        Turn(8);
+        _bot.Step(() => _bot.SetForward(1));
+        Turn(6);
+        AssertRemaining(-5, 0, 0, 0);
+        ReverseWhileBraking();
+    }
+
+    private void ReverseWhileBraking()
+    {
+        _bot.Step(() => _bot.SetForward(-100));
+        Turn(4);
+        Turn(2);
+        Turn(0);
+        AssertRemaining(-106, 0, 0, 0);
+        Turn(-1);
+        AssertSent(-1, 0, 0, 0);
+        AssertRemaining(-105, 0, 0, 0);
+    }
+
+    [Test]
     public void AStoppedBotKeepsItsRatesFromBeingSent()
     {
         _bot.Step(() =>
@@ -227,6 +274,21 @@ public class StopAndMoveTest : AbstractBotTest
         AssertRemaining(0, 0, 0, 0);
         _bot.Step(_bot.SetResume);
         AssertRemaining(97, 35, 50, 155);
+    }
+
+    [Test]
+    public void AWallHitBeforeTheServerKnewOfTheStopEndsTheMoveForGood()
+    {
+        MoveAndTurn();
+        _bot.Step(() => _bot.SetStop());
+        Server.AddEvent(new Schema.BotHitWallEvent
+        {
+            Type = "BotHitWallEvent", TurnNumber = _bot.TurnNumber + 1, VictimId = MockedServer.MyId
+        });
+        LateTurn(0);
+        Turn(0);
+        _bot.Step(_bot.SetResume);
+        AssertRemaining(0, 35, 70, 155);
     }
 
     [Test]

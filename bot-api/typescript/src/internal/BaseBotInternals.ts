@@ -42,6 +42,8 @@ import { TeamMessageBatch } from "../TeamMessageBatch.js";
 import { Constants } from "../Constants.js";
 import type { BotIntent as SchemaBotIntent } from "../protocol/schema.js";
 import { MessageType } from "../protocol/MessageType.js";
+import { HitBotEvent } from "../events/HitBotEvent.js";
+import { HitWallEvent } from "../events/HitWallEvent.js";
 import type { IBaseBot } from "../IBaseBot.js";
 import type { IBot } from "../IBot.js";
 
@@ -218,10 +220,8 @@ export class BaseBotInternals {
     beh.onDeath.subscribe((e) => ih.onDeath.publish(e), 90);
     beh.onDeath.subscribe((e) => bot.onDeath?.(e));
 
-    beh.onHitWall.subscribe((e) => ih.onHitWall.publish(e), 90);
     beh.onHitWall.subscribe((e) => bot.onHitWall?.(e));
 
-    beh.onHitBot.subscribe((e) => ih.onHitBot.publish(e), 90);
     beh.onHitBot.subscribe((e) => bot.onHitBot?.(e));
 
     beh.onBulletFired.subscribe((e) => ih.onBulletFired.publish(e), 90);
@@ -664,6 +664,10 @@ export class BaseBotInternals {
     this.addTurnMade(msg.gunTurnMade, msg.radarTurnMade);
     this.addEventsFromTick(tick);
     this.enableEventHandling(true);
+    // A collision ends the bot's move before the turn is counted, also when the bot handles the event later.
+    for (const event of tick.events) {
+      if (event instanceof HitWallEvent || event instanceof HitBotEvent) this.internalEventHandlers.fireEvent(event);
+    }
     // Internal handlers (processTurn, Atomics.notify) fire synchronously.
     this.internalEventHandlers.fireEvent(tick);
     // In the legacy (browser/no-worker) path the worker loop never runs, so we must dispatch

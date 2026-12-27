@@ -32,9 +32,9 @@ Feature: moving, stopping and resuming — a bot moves as far as it asked for an
     Test-type: Unit
     Given a bot that moves and turns has called setStop() or stop()
     When turns pass
-    Then every intent of the bot SHALL ask for the same as if it had asked to move 0 units and turn its body, gun and radar 0 degrees
-    And the remaining distance and turns SHALL be 0 when the bot stops
-    And an order that the bot gives while it is stopped SHALL be carried out
+    Then every intent of the bot SHALL ask for a target speed of 0 and no turns of its body, gun and radar
+    And the remaining distance and turns SHALL be 0
+    And an order that the bot gives while it is stopped SHALL be carried out, also when the bot still brakes
 
   @MOVE-004
   Scenario: Take up what was left
@@ -44,6 +44,7 @@ Feature: moving, stopping and resuming — a bot moves as far as it asked for an
     Then it SHALL go on with the orders it had when it stopped, with what was left of them
     And a turn that the server made with those orders before it knew of the stop SHALL count
     And a turn that the server made with other orders SHALL NOT count
+    And a collision in a turn that the server made with those orders SHALL end their move
     And if the bot stopped again without asking to overwrite, the orders from the first stop SHALL be the ones it goes on with
     And if it stopped again and asked to overwrite, the orders it had at that stop SHALL be the ones it goes on with
 ```

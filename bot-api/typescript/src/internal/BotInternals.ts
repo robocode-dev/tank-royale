@@ -29,8 +29,6 @@ export class BotInternals implements IStopResumeListener {
   // What a stopped bot resumes with
   private savedOrders = this.orders;
 
-  private isOverDriving = false;
-
   constructor(bot: IBot, base: BaseBotInternals) {
     this.bot = bot;
     this.base = base;
@@ -57,9 +55,9 @@ export class BotInternals implements IStopResumeListener {
     ih.onGameEnded.subscribe(() => base.stopThread(), 90);
     ih.onDisconnected.subscribe(() => base.stopThread(), 90);
     ih.onDeath.subscribe(() => base.stopThread(), 90);
-    ih.onHitWall.subscribe(() => { this.orders.move.remaining = 0; }, 90);
+    ih.onHitWall.subscribe(() => this.endMove(), 90);
     ih.onHitBot.subscribe((e) => {
-      if ((e as unknown as HitBotEvent).isRammed) this.orders.move.remaining = 0;
+      if ((e as unknown as HitBotEvent).isRammed) this.endMove();
     }, 90);
   }
 
@@ -162,6 +160,11 @@ export class BotInternals implements IStopResumeListener {
     }
   }
 
+  private endMove(): void {
+    this.orders.move.remaining = 0;
+    this.takeSentOrders().move.remaining = 0; // differs from the current order if the bot is late
+  }
+
   private countMove(move: Order): void {
     if (move.isContinuous || !isFinite(move.remaining)) return;
 
@@ -172,14 +175,14 @@ export class BotInternals implements IStopResumeListener {
     // https://robowiki.net/wiki/User:Positive/Optimal_Velocity#Nat.27s_updateMovement
 
     // If we are over-driving our distance, and we are now at speed=0, then we stopped
-    if (isNearZero(speed) && this.isOverDriving) {
+    if (isNearZero(speed) && move.isOverDriving) {
       distance = 0;
-      this.isOverDriving = false;
+      move.isOverDriving = false;
     }
 
     // the overdrive flag
     if (Math.sign(distance * speed) !== -1) {
-      this.isOverDriving = this.base.getDistanceTraveledUntilStop(speed) > Math.abs(distance);
+      move.isOverDriving = this.base.getDistanceTraveledUntilStop(speed) > Math.abs(distance);
     }
 
     move.remaining = distance - speed;
@@ -327,6 +330,8 @@ export class BotInternals implements IStopResumeListener {
 }
 /** A move or turn that the bot has asked for, either until an amount is made or at a rate until it asks for another. */
 class Order {
+  isOverDriving = false; // only used for a move
+
   private constructor(private readonly continuousRate: number | null, public remaining: number) {}
 
   static of(amount: number): Order {
@@ -356,9 +361,9 @@ class Order {
   }
 }
 
-/** What the bot has asked its body, gun and radar to do. */
+/** What the bot has asked its body, gun and radar to do. It stands still until it asks for something. */
 class Orders {
-  move = Order.of(0);
+  move = Order.continuous(0);
   turn = Order.of(0);
   gunTurn = Order.of(0);
   radarTurn = Order.of(0);

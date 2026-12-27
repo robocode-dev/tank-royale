@@ -1,5 +1,7 @@
 package dev.robocode.tankroyale.botapi;
 
+import dev.robocode.tankroyale.schema.BotHitWallEvent;
+import dev.robocode.tankroyale.schema.Message;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -146,6 +148,48 @@ class StopAndMoveTest extends AbstractBotTest {
     }
 
     @Test
+    void a_stopped_bot_brakes_and_stays_where_it_stands() throws Exception {
+        bot.step(() -> bot.setForward(100));
+        turn(3);
+        bot.step(bot::setStop);
+        for (double speed : new double[]{1, 0, 0}) {
+            turn(speed);
+            assertSent(0, 0, 0, 0);
+            assertRemaining(0, 0, 0, 0);
+        }
+    }
+
+    @Test
+    void an_order_given_while_a_stopped_bot_brakes_is_carried_out() throws Exception {
+        bot.step(() -> bot.setForward(100));
+        turn(8);
+        bot.step(bot::setStop);
+        turn(6);
+        reverseWhileBraking();
+    }
+
+    @Test
+    void an_order_given_while_the_bot_brakes_past_its_goal_is_carried_out() throws Exception {
+        bot.step(() -> bot.setForward(100));
+        turn(8);
+        bot.step(() -> bot.setForward(1));
+        turn(6);
+        assertRemaining(-5, 0, 0, 0);
+        reverseWhileBraking();
+    }
+
+    private void reverseWhileBraking() throws Exception {
+        bot.step(() -> bot.setForward(-100));
+        turn(4);
+        turn(2);
+        turn(0);
+        assertRemaining(-106, 0, 0, 0);
+        turn(-1);
+        assertSent(-1, 0, 0, 0);
+        assertRemaining(-105, 0, 0, 0);
+    }
+
+    @Test
     void a_stopped_bot_keeps_its_rates_from_being_sent() throws Exception {
         bot.step(() -> {
             bot.setTargetSpeed(5);
@@ -217,6 +261,21 @@ class StopAndMoveTest extends AbstractBotTest {
         assertRemaining(0, 0, 0, 0);
         bot.step(bot::setResume);
         assertRemaining(97, 35, 50, 155);
+    }
+
+    @Test
+    void a_wall_hit_before_the_server_knew_of_the_stop_ends_the_move_for_good() throws Exception {
+        moveAndTurn();
+        bot.step(bot::setStop);
+        var hitWall = new BotHitWallEvent();
+        hitWall.setType(Message.Type.BOT_HIT_WALL_EVENT);
+        hitWall.setTurnNumber(bot.getTurnNumber() + 1);
+        hitWall.setVictimId(MockedServer.MY_ID);
+        server.setNextTickEvent(hitWall);
+        lateTurn(0, 0);
+        turn(0);
+        bot.step(bot::setResume);
+        assertRemaining(0, 35, 70, 155);
     }
 
     @Test

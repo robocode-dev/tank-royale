@@ -39,10 +39,10 @@ describe("TR-API-CMD-005: Moving, stopping and resuming", () => {
     takeTicks();
   });
 
-  function tick(speed: number, bodyTurn = 0, gunTurnMade = 0, radarTurnMade = 0): void {
+  function tick(speed: number, bodyTurn = 0, gunTurnMade = 0, radarTurnMade = 0, events: any[] = []): void {
     direction += bodyTurn;
     main.handleTick({
-      type: "TickEventForBot", turnNumber: ++turnNumber, roundNumber: 1, bulletStates: [], events: [],
+      type: "TickEventForBot", turnNumber: ++turnNumber, roundNumber: 1, bulletStates: [], events,
       gunTurnMade, radarTurnMade,
       botState: { energy: 100, x: 100, y: 100, speed, direction, gunDirection: 0, radarDirection: 0 },
     });
@@ -111,6 +111,54 @@ describe("TR-API-CMD-005: Moving, stopping and resuming", () => {
       expectRemaining(0, 0, 0, 0);
       expect(bot.isStopped()).toBe(true);
     }
+  });
+
+  it("Positive: a stopped bot brakes and stays where it stands", () => {
+    bot.setForward(100);
+    turn(3);
+    bot.setStop();
+    for (const speed of [1, 0, 0]) {
+      turn(speed);
+      expectSent(0, 0, 0, 0);
+      expectRemaining(0, 0, 0, 0);
+    }
+  });
+
+  it("Positive: an order given while a stopped bot brakes is carried out", () => {
+    bot.setForward(100);
+    turn(8);
+    bot.setStop();
+    turn(6);
+    reverseWhileBraking();
+  });
+
+  it("Positive: an order given while the bot brakes past its goal is carried out", () => {
+    bot.setForward(100);
+    turn(8);
+    bot.setForward(1);
+    turn(6);
+    expectRemaining(-5, 0, 0, 0);
+    reverseWhileBraking();
+  });
+
+  function reverseWhileBraking(): void {
+    bot.setForward(-100);
+    turn(4);
+    turn(2);
+    turn(0);
+    expectRemaining(-106, 0, 0, 0);
+    turn(-1);
+    expectSent(-1, 0, 0, 0);
+    expectRemaining(-105, 0, 0, 0);
+  }
+
+  it("Negative: a wall that the bot hits before the server knew of the stop ends the move for good", () => {
+    moveAndTurn();
+    bot.setStop();
+    tick(0, 0, 0, 0, [{ type: "BotHitWallEvent", turnNumber: 3, victimId: 1 }]);
+    takeTicks();
+    bot.setResume();
+    expectRemaining(0, 35, 70, 155);
   });
 
   it("Positive: a stopped bot keeps its rates from being sent", () => {

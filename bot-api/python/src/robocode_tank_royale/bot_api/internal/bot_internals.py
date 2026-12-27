@@ -18,6 +18,7 @@ class _Order:
     def __init__(self, remaining: float = 0.0, continuous_rate: float | None = None):
         self.remaining = remaining
         self.continuous_rate = continuous_rate
+        self.is_over_driving = False  # only used for a move
 
     @classmethod
     def continuous(cls, rate: float) -> "_Order":
@@ -38,10 +39,10 @@ class _Order:
 
 
 class _Orders:
-    """What the bot has asked its body, gun and radar to do."""
+    """What the bot has asked its body, gun and radar to do. It stands still until it asks for something."""
 
     def __init__(self) -> None:
-        self.move = _Order()
+        self.move = _Order.continuous(0.0)
         self.turn = _Order()
         self.gun_turn = _Order()
         self.radar_turn = _Order()
@@ -86,9 +87,6 @@ class BotInternals(StopResumeListenerABC):
         handlers.on_death.subscribe(_stop_thread, 90)
         handlers.on_hit_wall.subscribe(lambda _: self.on_hit_wall(), 90)
         handlers.on_hit_bot.subscribe(self.on_hit_bot, 90)
-
-        # Did we go over desired distance to travel
-        self._is_over_driving = False
 
         # What a stopped bot resumes with
         self._saved_orders = self._orders
@@ -197,11 +195,15 @@ class BotInternals(StopResumeListenerABC):
             self._set_new_target_speed(move.remaining)
 
     def on_hit_wall(self):
-        self._orders.move.remaining = 0.0
+        self._end_move()
 
     def on_hit_bot(self, e: HitBotEvent) -> None:
         if e.rammed:
-            self._orders.move.remaining = 0.0
+            self._end_move()
+
+    def _end_move(self) -> None:
+        self._orders.move.remaining = 0.0
+        self._sent_orders.move.remaining = 0.0  # differs from the current order if the bot is late
 
     @property
     def turn_rate(self) -> float:
@@ -333,13 +335,13 @@ class BotInternals(StopResumeListenerABC):
         # https://robowiki.net/wiki/User:Positive/Optimal_Velocity#Nat.27s_updateMovement
 
         # If we are over-driving our distance, and we are now at speed=0, then we stopped
-        if _is_near_zero(speed) and self._is_over_driving:
+        if _is_near_zero(speed) and move.is_over_driving:
             distance = 0.0
-            self._is_over_driving = False
+            move.is_over_driving = False
 
         # the overdrive flag
         if distance * speed >= 0:
-            self._is_over_driving = (
+            move.is_over_driving = (
                 self._base_bot_internals.get_distance_traveled_until_stop(speed) > abs(distance)
             )
 

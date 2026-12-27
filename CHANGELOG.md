@@ -22,7 +22,7 @@
   - A firepower above 0 and below 0.1 now counts as 0.1, as in Classic Robocode. The gun did not fire, although `setFire` returned `true` in Java, .NET and Python. A firepower of 0 still means that the bot does not fire.
   - `setFire` now returns `true` only if the bot can spend energy on the shot. In Java, .NET and Python it also returned `true` for a firepower of 0 or less. In TypeScript, `setFire(0)` now cancels an earlier `setFire` of the same turn, as in the other Bot APIs.
   - The remaining turn of the gun and radar no longer counts down when the body carries them. If the body turned while `setTurnGunLeft(45)` was running, the gun stopped too early. The same applies to the radar, which both the body and the gun carry.
-  - A stopped bot now stands still until it resumes. After `setStop()` or `stop()` it stood still for one turn only and then went on with its old move and turns. While it is stopped, the remaining distance and turns are 0, and a new order such as `setForward(50)` is carried out. When it resumes, it goes on with what was left when it stopped.
+  - A stopped bot now brakes and then stands still until it resumes. After `setStop()` or `stop()` it stood still for one turn only and then went on with its old move and turns. While it is stopped, the remaining distance and turns are 0, and a new order such as `setForward(50)` is carried out. When it resumes, it goes on with what was left when it stopped.
   - `forward(100)` now moves the bot 100 units, as in Classic Robocode. It moved 101, and `getDistanceRemaining()` was one turn ahead of the bot all the way.
 
 - Server:

@@ -19,8 +19,6 @@ sealed class BotInternals : IStopResumeListener
     private volatile Orders _sentOrders = new(); // the server made the turn in the next tick with these
     private volatile Orders _savedOrders; // what a stopped bot resumes with
 
-    private bool _isOverDriving;
-
     public BotInternals(IBot bot, BaseBotInternals baseBotInternals)
     {
         _bot = bot;
@@ -169,13 +167,19 @@ sealed class BotInternals : IStopResumeListener
 
     private void OnHitWall(HitWallEvent evt)
     {
-        _orders.Move.Remaining = 0;
+        EndMove();
     }
 
     private void OnHitBot(HitBotEvent evt)
     {
         if (evt.IsRammed)
-            _orders.Move.Remaining = 0;
+            EndMove();
+    }
+
+    private void EndMove()
+    {
+        _orders.Move.Remaining = 0;
+        _sentOrders.Move.Remaining = 0; // differs from the current order if the bot is late
     }
 
     private void OnDeath(DeathEvent evt)
@@ -349,15 +353,15 @@ sealed class BotInternals : IStopResumeListener
         // https://robowiki.net/wiki/User:Positive/Optimal_Velocity#Nat.27s_updateMovement
 
         // If we are over-driving our distance, and we are now at speed=0, then we stopped
-        if (Order.IsNearZero(speed) && _isOverDriving)
+        if (Order.IsNearZero(speed) && move.IsOverDriving)
         {
             distance = 0;
-            _isOverDriving = false;
+            move.IsOverDriving = false;
         }
 
         // the overdrive flag
         if (Math.Sign(distance * speed) != -1)
-            _isOverDriving = _baseBotInternals.GetDistanceTraveledUntilStop(speed) > Math.Abs(distance);
+            move.IsOverDriving = _baseBotInternals.GetDistanceTraveledUntilStop(speed) > Math.Abs(distance);
 
         move.Remaining = distance - speed;
     }
@@ -365,10 +369,12 @@ sealed class BotInternals : IStopResumeListener
     private void SetNewTargetSpeed(double distance) =>
         _baseBotInternals.TargetSpeed = _baseBotInternals.GetNewTargetSpeed(_bot.Speed, distance);
 
-    /// <summary>What the bot has asked its body, gun and radar to do.</summary>
+    /// <summary>
+    /// What the bot has asked its body, gun and radar to do. It stands still until it asks for something.
+    /// </summary>
     private sealed class Orders
     {
-        internal volatile Order Move = Order.Of(0);
+        internal volatile Order Move = Order.Continuous(0);
         internal volatile Order Turn = Order.Of(0);
         internal volatile Order GunTurn = Order.Of(0);
         internal volatile Order RadarTurn = Order.Of(0);
@@ -396,6 +402,9 @@ sealed class BotInternals : IStopResumeListener
             new(rate, rate > 0 ? PositiveInfinity : rate < 0 ? NegativeInfinity : 0);
 
         internal double Remaining { get; set; }
+
+        /// <summary>Only used for a move.</summary>
+        internal bool IsOverDriving { get; set; }
 
         internal bool IsContinuous => _continuousRate != null;
 

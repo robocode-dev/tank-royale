@@ -11,6 +11,7 @@ from typing import Callable
 import pytest
 
 from robocode_tank_royale.bot_api import Bot
+from robocode_tank_royale.schema import BotHitWallEvent, Message
 from tests.bot_api.abstract_bot_test import AbstractBotTest
 
 pytestmark = [pytest.mark.CMD, pytest.mark.TR_API_CMD_005]
@@ -127,6 +128,40 @@ class TestStopAndMove(AbstractBotTest):
             self._assert_remaining(0, 0, 0, 0)
             assert self.bot.stopped
 
+    def test_a_stopped_bot_brakes_and_stays_where_it_stands(self):
+        self.bot.step(lambda: self.bot.set_forward(100))
+        self._turn(3)
+        self.bot.step(self.bot.set_stop)
+        for speed in (1, 0, 0):
+            self._turn(speed)
+            self._assert_sent(0, 0, 0, 0)
+            self._assert_remaining(0, 0, 0, 0)
+
+    def test_an_order_given_while_a_stopped_bot_brakes_is_carried_out(self):
+        self.bot.step(lambda: self.bot.set_forward(100))
+        self._turn(8)
+        self.bot.step(self.bot.set_stop)
+        self._turn(6)
+        self._reverse_while_braking()
+
+    def test_an_order_given_while_the_bot_brakes_past_its_goal_is_carried_out(self):
+        self.bot.step(lambda: self.bot.set_forward(100))
+        self._turn(8)
+        self.bot.step(lambda: self.bot.set_forward(1))
+        self._turn(6)
+        self._assert_remaining(-5, 0, 0, 0)
+        self._reverse_while_braking()
+
+    def _reverse_while_braking(self) -> None:
+        self.bot.step(lambda: self.bot.set_forward(-100))
+        self._turn(4)
+        self._turn(2)
+        self._turn(0)
+        self._assert_remaining(-106, 0, 0, 0)
+        self._turn(-1)
+        self._assert_sent(-1, 0, 0, 0)
+        self._assert_remaining(-105, 0, 0, 0)
+
     def test_a_stopped_bot_keeps_its_rates_from_being_sent(self):
         def rates() -> None:
             self.bot.target_speed = 5
@@ -190,6 +225,16 @@ class TestStopAndMove(AbstractBotTest):
         self._assert_remaining(0, 0, 0, 0)
         self.bot.step(self.bot.set_resume)
         self._assert_remaining(97, 35, 50, 155)
+
+    def test_a_wall_hit_before_the_server_knew_of_the_stop_ends_the_move_for_good(self):
+        self._move_and_turn()
+        self.bot.step(self.bot.set_stop)
+        self.server.add_event(BotHitWallEvent(
+            victim_id=self.server.my_id, turn_number=self.bot.turn_number + 1, type=Message.Type.BOT_HIT_WALL_EVENT))
+        self._late_turn(0)
+        self._turn(0)
+        self.bot.step(self.bot.set_resume)
+        self._assert_remaining(0, 35, 70, 155)
 
     def test_a_turn_made_before_the_server_knew_that_the_bot_resumed_does_not_count(self):
         self._move_and_turn()

@@ -569,6 +569,13 @@ public final class MockedServer {
      * Construct and send a tick event for a connection using the current internal state.
      * This is used by both the WebSocket server message handling and manual triggers.
      */
+    private volatile Event nextTickEvent;
+
+    /** Sends the event with the next tick only. */
+    public void setNextTickEvent(Event event) {
+        nextTickEvent = event;
+    }
+
     private void sendTickEventForBotToConn(WebSocket conn, int turnNumber) {
         var tickEvent = buildTickEventForBot(turnNumber);
 
@@ -610,8 +617,10 @@ public final class MockedServer {
         var bulletState2 = createBulletState(2);
         tickEvent.setBulletStates(List.of(bulletState1, bulletState2));
 
-        // No events added to tick to avoid runtime type adapter conflicts in tests
-        tickEvent.setEvents(List.of());
+        // No other events than those a test asks for, to avoid runtime type adapter conflicts in tests
+        var event = nextTickEvent;
+        nextTickEvent = null;
+        tickEvent.setEvents(event == null ? List.of() : List.of(event));
 
         return tickEvent;
     }

@@ -911,14 +911,15 @@ class BaseBotInternals:
             self.saved_gun_turn_rate = self.bot_intent.gun_turn_rate
             self.saved_radar_turn_rate = self.bot_intent.radar_turn_rate
 
+            # First, so that a tick that arrives in the meantime does not set the old rates again
+            if self.stop_resume_listener is not None:
+                self.stop_resume_listener.on_stop()
+
             # Stop all movement/turning immediately
             self.bot_intent.target_speed = 0.0
             self.bot_intent.turn_rate = 0.0
             self.bot_intent.gun_turn_rate = 0.0
             self.bot_intent.radar_turn_rate = 0.0
-
-            if self.stop_resume_listener is not None:
-                self.stop_resume_listener.on_stop()
 
     def set_resume(self) -> None:
         if self.is_stopped:

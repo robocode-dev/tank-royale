@@ -24,8 +24,6 @@ public final class BotInternals implements IStopResumeListener {
     private volatile Orders sentOrders = new Orders(); // the server made the turn in the next tick with these
     private volatile Orders savedOrders = orders; // what a stopped bot resumes with
 
-    private boolean isOverDriving;
-
     public BotInternals(Bot bot, BaseBotInternals baseBotInternals) {
         this.bot = bot;
         this.baseBotInternals = baseBotInternals;
@@ -150,13 +148,18 @@ public final class BotInternals implements IStopResumeListener {
     }
 
     private void onHitWall() {
-        orders.move.remaining = 0;
+        endMove();
     }
 
     private void onHitBot(HitBotEvent e) {
         if (e.isRammed()) {
-            orders.move.remaining = 0;
+            endMove();
         }
+    }
+
+    private void endMove() {
+        orders.move.remaining = 0;
+        sentOrders.move.remaining = 0; // differs from the current order if the bot is late
     }
 
     private void onDeath() {
@@ -321,14 +324,14 @@ public final class BotInternals implements IStopResumeListener {
         // https://robowiki.net/wiki/User:Positive/Optimal_Velocity#Nat.27s_updateMovement
 
         // If we are over-driving our distance, and we are now at speed=0, then we stopped
-        if (Order.isNearZero(speed) && isOverDriving) {
+        if (Order.isNearZero(speed) && move.isOverDriving) {
             distance = 0;
-            isOverDriving = false;
+            move.isOverDriving = false;
         }
 
         // the overdrive flag
         if (Math.signum(distance * speed) != -1) {
-            isOverDriving = baseBotInternals.getDistanceTraveledUntilStop(speed) > abs(distance);
+            move.isOverDriving = baseBotInternals.getDistanceTraveledUntilStop(speed) > abs(distance);
         }
 
         move.remaining = distance - speed;
@@ -338,9 +341,9 @@ public final class BotInternals implements IStopResumeListener {
         baseBotInternals.setTargetSpeed(baseBotInternals.getNewTargetSpeed(bot.getSpeed(), distance));
     }
 
-    /** What the bot has asked its body, gun and radar to do. */
+    /** What the bot has asked its body, gun and radar to do. It stands still until it asks for something. */
     private static final class Orders {
-        volatile Order move = Order.of(0);
+        volatile Order move = Order.continuous(0);
         volatile Order turn = Order.of(0);
         volatile Order gunTurn = Order.of(0);
         volatile Order radarTurn = Order.of(0);
@@ -360,6 +363,7 @@ public final class BotInternals implements IStopResumeListener {
     private static final class Order {
         private final Double continuousRate;
         volatile double remaining;
+        boolean isOverDriving; // only used for a move
 
         private Order(Double continuousRate, double remaining) {
             this.continuousRate = continuousRate;
