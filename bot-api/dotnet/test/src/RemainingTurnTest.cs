@@ -59,8 +59,9 @@ public class RemainingTurnTest : AbstractBotTest
         }
     }
 
-    [Test]
-    public void LateBotCountsWithTheSettingsItSentForTheTurn()
+    [TestCase(null, null, 25, 55, Description = "A late bot counts with the settings it sent for the turn")]
+    [TestCase(5, 7, 40, 93, Description = "What the server tells was made counts")]
+    public void RemainingOfLateBot(double? gunMade, double? radarMade, double gun, double radar)
     {
         Server.SetTurnIncrement(10);
         Server.SetGunTurnIncrement(30);
@@ -70,11 +71,12 @@ public class RemainingTurnTest : AbstractBotTest
         StartAsync(bot);
         Server.ContinueBotIntent();
         Assert.That(bot.Late.Task.Wait(5000), Is.True);
+        if (gunMade != null) Server.SetTurnMade(gunMade.Value, radarMade!.Value);
         Server.SetBotStateAndAwaitTick();
 
         Assert.That(bot.Remaining.Task.Wait(5000), Is.True);
-        Assert.That(bot.Remaining.Task.Result.Gun, Is.EqualTo(25).Within(1e-6));
-        Assert.That(bot.Remaining.Task.Result.Radar, Is.EqualTo(55).Within(1e-6));
+        Assert.That(bot.Remaining.Task.Result.Gun, Is.EqualTo(gun).Within(1e-6));
+        Assert.That(bot.Remaining.Task.Result.Radar, Is.EqualTo(radar).Within(1e-6));
     }
 
     [TestCase(false, 25, 55, Description = "What the body and gun carry does not count as turning")]

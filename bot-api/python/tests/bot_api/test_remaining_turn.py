@@ -80,13 +80,15 @@ class TestRemainingTurn(AbstractBotTest):
     def test_what_the_body_and_gun_carry_does_not_count_as_turning(self):
         assert self._remaining_after_one_turn(False) == pytest.approx([25, 55])
 
-    def test_a_late_bot_counts_with_the_settings_it_sent_for_the_turn(self):
+    def _remaining_of_late_bot(self, made: tuple[float, float] | None) -> list[float]:
         bot = LateBot(self.bot_info, self.server.server_url)
         self._bots.append(bot)
         self.start_async(bot)
         self.assertTrue(self.server.await_bot_ready(5000))
         self.server.continue_bot_intent()
         self.assertTrue(bot.late.wait(5))
+        if made is not None:
+            self.server.set_turn_made(*made)
         self.server.set_bot_state_and_await_tick(
             direction=self.server.get_direction() + 10,
             gun_direction=self.server.get_gun_direction() + 30,
@@ -94,7 +96,14 @@ class TestRemainingTurn(AbstractBotTest):
         )
 
         self.assertTrue(bot.measured.wait(5))
-        assert bot.remaining == pytest.approx([25, 55])
+        return bot.remaining
+
+    def test_a_late_bot_counts_with_the_settings_it_sent_for_the_turn(self):
+        assert self._remaining_of_late_bot(None) == pytest.approx([25, 55])
+
+    def test_what_the_server_tells_was_made_counts(self):
+        # Neither the settings that were sent nor the current ones fit what the server tells
+        assert self._remaining_of_late_bot((5, 7)) == pytest.approx([40, 93])
 
     def test_the_whole_turn_of_independent_parts_counts(self):
         assert self._remaining_after_one_turn(True) == pytest.approx([15, 25])

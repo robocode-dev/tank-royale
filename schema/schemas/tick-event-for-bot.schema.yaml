@@ -10,6 +10,16 @@ properties:
   botState:
     description: Current state of this bot
     $ref: bot-state.schema.yaml
+  gunTurnMade:
+    description: |
+      How much of the turn asked of the gun was made in this turn, in degrees (can be positive and negative).
+      This is what the gun's own motor turned without what it turned to compensate for the body.
+    type: number
+  radarTurnMade:
+    description: |
+      How much of the turn asked of the radar was made in this turn, in degrees (can be positive and negative).
+      This is what the radar's own motor turned without what it turned to compensate for the body and gun.
+    type: number
   bulletStates:
     description: Current state of the bullets fired by this bot
     type: array

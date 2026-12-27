@@ -92,6 +92,8 @@ class MockedServer:
         self._turn_increment: float = 0.0
         self._gun_turn_increment: float = 0.0
         self._radar_turn_increment: float = 0.0
+        self._gun_turn_made: float | None = None
+        self._radar_turn_made: float | None = None
 
         self._speed_min_limit: Optional[float] = None
         self._speed_max_limit: Optional[float] = None
@@ -504,6 +506,14 @@ class MockedServer:
         with self._lock:
             self._radar_turn_increment = inc
 
+    def set_turn_made(self, gun_turn_made: float, radar_turn_made: float) -> None:
+        """Sets how much of the requested gun and radar turn the next ticks tell was made.
+
+        As from an old server, the ticks do not tell it until this is called.
+        """
+        self._gun_turn_made = gun_turn_made
+        self._radar_turn_made = radar_turn_made
+
     def set_speed_min_limit(self, v: Optional[float]) -> None:
         with self._lock:
             self._speed_min_limit = v
@@ -895,6 +905,8 @@ class MockedServer:
         tick = TickEventForBot(
             round_number=1,
             bot_state=state,
+            gun_turn_made=self._gun_turn_made,
+            radar_turn_made=self._radar_turn_made,
             bullet_states=bullet_states,
             events=events,
             turn_number=turn_number,

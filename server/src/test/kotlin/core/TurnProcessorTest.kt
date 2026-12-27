@@ -2,6 +2,8 @@
 
 package core
 
+import dev.robocode.tankroyale.schema.TickEventForBot
+import dev.robocode.tankroyale.server.mapper.TurnToTickEventForBotMapper
 import dev.robocode.tankroyale.server.core.*
 import dev.robocode.tankroyale.server.event.BotDeathEvent
 import dev.robocode.tankroyale.server.event.ScannedBotEvent
@@ -111,32 +113,39 @@ class TurnProcessorTest : FunSpec({
     context("Turning the body, gun and radar") {
 
         // How far the parts of a bot turned in one turn, how far its radar scanned, and what its motors did
-        data class Turned(val body: Double, val gun: Double, val radar: Double, val scanned: Double, val gunMotor: Double, val radarMotor: Double)
+        data class Turned(
+            val body: Double, val gun: Double, val radar: Double, val scanned: Double,
+            val gunMotor: Double, val radarMotor: Double, val tick: TickEventForBot,
+        )
 
         fun turn(
             body: Double, gun: Double, radar: Double,
             gunForBody: Boolean = false, radarForBody: Boolean = false, radarForGun: Boolean = false,
-            speed: Double = 0.0,
+            speed: Double = 0.0, energy: Double = 100.0,
         ): Turned {
             // All parts start at 180 degrees, so that no direction passes 0
             val bot = MutableBot(botId1, position = Point(400.0, 300.0), direction = 180.0, gunDirection = 180.0, radarDirection = 180.0)
             bot.speed = speed
+            bot.energy = energy
             val other = MutableBot(botId2, position = Point(700.0, 500.0), direction = 0.0, gunDirection = 0.0, radarDirection = 0.0)
             val intent = BotIntent(
                 targetSpeed = speed, turnRate = body, gunTurnRate = gun, radarTurnRate = radar,
                 adjustGunForBodyTurn = gunForBody, adjustRadarForBodyTurn = radarForBody, adjustRadarForGunTurn = radarForGun,
             )
+            val turn = MutableTurn(1)
             turnProcessor.processTurn(
-                MutableTurn(1), mutableMapOf(botId1 to bot, botId2 to other), mutableMapOf(botId1 to intent, botId2 to BotIntent()),
+                turn, mutableMapOf(botId1 to bot, botId2 to other), mutableMapOf(botId1 to intent, botId2 to BotIntent()),
                 mutableMapOf(), MutableRound(1), mutableSetOf(), 0,
             )
             return Turned(
                 bot.direction - 180, bot.gunDirection - 180, bot.radarDirection - 180,
                 bot.radarSpreadAngle, bot.gunTurnRate, bot.radarTurnRate,
+                TurnToTickEventForBotMapper.map(1, turn.toTurn(), botId1, 1)!!,
             )
         }
 
         fun Turned.directions() = listOf(body, gun, radar)
+        fun Turned.made() = listOf(tick.gunTurnMade, tick.radarTurnMade)
 
         context("TURN-001: carried by the part below, and turned by its own motor").config(tags = setOf(Tag("TURN-001"))) {
 
@@ -224,6 +233,37 @@ class TurnProcessorTest : FunSpec({
                     mutableMapOf(), MutableRound(1), mutableSetOf(), 0,
                 )
                 turn.getEvents(botId1).filterIsInstance<ScannedBotEvent>() shouldHaveSize 1
+            }
+        }
+
+        context("TURN-005: the server tells how much of the requested turn it made").config(tags = setOf(Tag("TURN-005"))) {
+
+            listOf(false, true).forEach { gunForBody -> listOf(false, true).forEach { radarForBody -> listOf(false, true).forEach { radarForGun ->
+                test("Positive: all of a small turn is made with gunForBody=$gunForBody, radarForBody=$radarForBody, radarForGun=$radarForGun") {
+                    turn(8.0, 10.0, 3.0, gunForBody, radarForBody, radarForGun).made() shouldBe listOf(10.0, 3.0)
+                    turn(-8.0, -10.0, -3.0, gunForBody, radarForBody, radarForGun).made() shouldBe listOf(-10.0, -3.0)
+                }
+            } } }
+
+            test("Positive: locked parts make what their motors can, whatever carries them") {
+                turn(10.0, 45.0, 100.0).made() shouldBe listOf(20.0, 45.0)
+                turn(-10.0, 45.0, 100.0).made() shouldBe listOf(20.0, 45.0)
+            }
+
+            test("Positive: independent parts make more with the parts below them than against them") {
+                fun made(body: Double, gun: Double, radar: Double) =
+                    turn(body, gun, radar, gunForBody = true, radarForBody = true, radarForGun = true).made()
+                made(10.0, 45.0, 100.0) shouldBe listOf(30.0, 75.0)
+                made(-10.0, 45.0, 100.0) shouldBe listOf(10.0, 55.0)
+            }
+
+            test("Negative: a part that is only carried, or only compensates, has made nothing") {
+                turn(10.0, 0.0, 0.0).made() shouldBe listOf(0.0, 0.0)
+                turn(10.0, 0.0, 0.0, gunForBody = true, radarForBody = true, radarForGun = true).made() shouldBe listOf(0.0, 0.0)
+            }
+
+            test("Negative: a disabled bot makes no turn") {
+                turn(10.0, 45.0, 100.0, energy = 0.0).made() shouldBe listOf(0.0, 0.0)
             }
         }
     }
