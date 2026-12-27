@@ -8,7 +8,7 @@ title: Design notes for CAP-030 (moving, stopping and resuming)
 
 # CAP-030 design
 
-`calcNewBotSpeed` on the server is the only place that changes the speed of a bot that can move. A bot that passes a speed of 0 uses a part of the turn to brake and the rest to speed up. From a speed of 1 it brakes for half a turn, so it can reach a speed of 0.5 the other way.
+`calcNewBotSpeed` on the server changes the speed of a bot that can move. Apart from that, only hitting a wall or ramming another bot changes it, to 0. A bot that passes a speed of 0 uses a part of the turn to brake and the rest to speed up. From a speed of 1 it brakes for half a turn, so it can reach a speed of 0.5 the other way.
 
 The Bot APIs keep each order for a move or turn as one object with what is left of it. The object also tells if the bot asked for a rate, which goes on until the next order. When a turn has passed, `BotInternals` first counts what was made, and then works out the next intent from what is left.
 

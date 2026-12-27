@@ -130,6 +130,21 @@ class StopAndMoveTest extends AbstractBotTest {
     }
 
     @Test
+    void nothing_is_left_when_the_bot_drove_past_its_goal_and_stands_still() throws Exception {
+        bot.step(() -> bot.setForward(100));
+        turn(8);
+        bot.step(() -> bot.setForward(1));
+        turn(6);
+        turn(4);
+        turn(2);
+        assertRemaining(-11, 0, 0, 0);
+        turn(0);
+        assertRemaining(0, 0, 0, 0);
+        turn(0);
+        assertSent(0, 0, 0, 0);
+    }
+
+    @Test
     void a_turn_made_before_the_server_knew_of_a_move_does_not_count() throws Exception {
         bot.step(() -> bot.setForward(100));
         turn(1);

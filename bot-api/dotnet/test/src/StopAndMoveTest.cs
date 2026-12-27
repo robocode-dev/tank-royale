@@ -129,6 +129,22 @@ public class StopAndMoveTest : AbstractBotTest
     }
 
     [Test]
+    public void NothingIsLeftWhenTheBotDrovePastItsGoalAndStandsStill()
+    {
+        _bot.Step(() => _bot.SetForward(100));
+        Turn(8);
+        _bot.Step(() => _bot.SetForward(1));
+        Turn(6);
+        Turn(4);
+        Turn(2);
+        AssertRemaining(-11, 0, 0, 0);
+        Turn(0);
+        AssertRemaining(0, 0, 0, 0);
+        Turn(0);
+        AssertSent(0, 0, 0, 0);
+    }
+
+    [Test]
     public void ATurnMadeBeforeTheServerKnewOfAMoveDoesNotCount()
     {
         _bot.Step(() => _bot.SetForward(100));

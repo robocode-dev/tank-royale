@@ -122,6 +122,19 @@ class TestStopAndMove(AbstractBotTest):
         self._turn(0)
         self._assert_remaining(0, 0, 0, 0)
 
+    def test_nothing_is_left_when_the_bot_drove_past_its_goal_and_stands_still(self):
+        self.bot.step(lambda: self.bot.set_forward(100))
+        self._turn(8)
+        self.bot.step(lambda: self.bot.set_forward(1))
+        self._turn(6)
+        self._turn(4)
+        self._turn(2)
+        self._assert_remaining(-11, 0, 0, 0)
+        self._turn(0)
+        self._assert_remaining(0, 0, 0, 0)
+        self._turn(0)
+        self._assert_sent(0, 0, 0, 0)
+
     def test_a_turn_made_before_the_server_knew_of_a_move_does_not_count(self):
         self.bot.step(lambda: self.bot.set_forward(100))
         self._turn(1)

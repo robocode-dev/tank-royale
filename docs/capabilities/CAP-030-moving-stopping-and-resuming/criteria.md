@@ -25,6 +25,7 @@ Feature: moving, stopping and resuming — a bot moves as far as it asked for an
     Given a bot has asked for a distance in the Java, .NET, Python or TypeScript Bot API
     When a turn has passed
     Then the remaining distance SHALL be reduced by the speed the bot had in that turn
+    And if the bot drove past its goal and has come to a speed of 0, nothing SHALL be left
     And a turn that the server made before it knew of the order SHALL NOT count, nor SHALL hitting a wall or ramming another bot in it end the order
 
   @MOVE-003
@@ -32,8 +33,8 @@ Feature: moving, stopping and resuming — a bot moves as far as it asked for an
     Test-type: Unit
     Given a bot that moves and turns has called setStop() or stop()
     When turns pass
-    Then every intent of the bot SHALL ask for a target speed of 0 and no turns of its body, gun and radar
-    And the remaining distance and turns SHALL be 0
+    Then every intent of the bot SHALL ask for a target speed of 0 and no turns of its body, gun and radar, until the bot gives a new order
+    And the remaining distance and turns SHALL be 0 until then
     And an order that the bot gives while it is stopped SHALL be carried out, also when the bot still brakes
 
   @MOVE-004

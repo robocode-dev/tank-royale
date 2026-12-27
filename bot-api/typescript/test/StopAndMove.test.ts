@@ -91,6 +91,20 @@ describe("TR-API-CMD-005: Moving, stopping and resuming", () => {
     expectRemaining(0, 0, 0, 0);
   });
 
+  it("Positive: nothing is left when the bot drove past its goal and stands still", () => {
+    bot.setForward(100);
+    turn(8);
+    bot.setForward(1);
+    turn(6);
+    turn(4);
+    turn(2);
+    expectRemaining(-11, 0, 0, 0);
+    turn(0);
+    expectRemaining(0, 0, 0, 0);
+    turn(0);
+    expectSent(0, 0, 0, 0);
+  });
+
   it("Negative: a turn made before the server knew of a move does not count", () => {
     bot.setForward(100);
     turn(1);
