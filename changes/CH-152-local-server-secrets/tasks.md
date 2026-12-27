@@ -8,7 +8,7 @@ title: Tasks for the secrets of the local server
 
 # Tasks
 
-The maintainer approved the content of the proposal in conversation on 2026-12-28 before implementation.
+The maintainer approved the content of the proposal in conversation on 2026-12-27 before implementation.
 
 - [x] Renew the secrets and restart a running local server, with a test that the old ones are refused
 - [x] Show, hide and copy each secret in the Server Options
