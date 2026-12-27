@@ -59,6 +59,10 @@ This means that the faster you're moving, the slower you turn.
 
 If moving with a max. speed of 8 units/turn, the maximum rate of rotation is only 4° per turn.
 
+In each turn, a bot turns first and then moves in its new direction. The speed that limits the turn is the one the bot
+had before it moved. It is the speed your bot reads when it decides what to do, so you can calculate exactly where the
+bot will be. A bot that stands still can turn 10° in the same turn as it starts to drive.
+
 ### Gun rotation
 
 The maximum rate of rotation is 20° per turn. This is added to the current rate of rotation of the body, which carries

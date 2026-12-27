@@ -169,10 +169,12 @@ class TurnProcessor(
      */
     private fun executeBotIntent(bot: MutableBot, botIntentsMap: Map<BotId, BotIntent>, turn: MutableTurn) {
         botIntentsMap[bot.id]?.apply {
+            // The bot turns before it moves, so the speed it had limits the turn, and it moves in its new direction
+            updateBotTurnRatesAndDirections(bot, this)
+
             bot.speed = calcNewBotSpeed(bot.speed, targetSpeed ?: 0.0)
             bot.moveToNewPosition()
 
-            updateBotTurnRatesAndDirections(bot, this)
             updateBotColors(bot, this)
             updateDebugGraphics(bot, this)
 
