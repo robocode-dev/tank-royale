@@ -55,7 +55,7 @@ localhost:8443 {
 
 Caddy's authority is then in `caddy/pki/authorities/local/root.crt` below that folder. To trust it in one program only:
 
-- **Java:** import it to a `trust.p12` with `keytool`, and set `JAVA_TOOL_OPTIONS="-Djavax.net.ssl.trustStore=... -Djavax.net.ssl.trustStorePassword=..."`. Programs started by the GUI inherit the variable, but not options from its command line.
+- **Java:** import it to a `trust.p12` with `keytool`, and set `JAVA_TOOL_OPTIONS="-Djavax.net.ssl.trustStore=... -Djavax.net.ssl.trustStorePassword=..."`. Programs started by the GUI inherit the variable, but not options from its command line. Use an absolute path: bots start in their own folders, and Java silently uses its normal list when the file is missing.
 - **Node:** set `NODE_EXTRA_CA_CERTS` to the file.
 - **Browser in a script:** use Playwright's `ignoreHTTPSErrors` for the trusted case, and leave it out for the untrusted one.
 

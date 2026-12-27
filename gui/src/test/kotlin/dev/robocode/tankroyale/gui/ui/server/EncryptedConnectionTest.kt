@@ -40,7 +40,7 @@ class EncryptedConnectionTest : FunSpec({
                     use(url, "the-secret")
                     certificate.trusted { Server.connectOrStart() } shouldBe true
                     Client.isLivePlayerConnected() shouldBe true
-                    server.paths.toSet() shouldBe setOf("/tankroyale")
+                    eventually(5.seconds) { server.paths.toSet() shouldBe setOf("/tankroyale") }
                     eventually(5.seconds) { server.messages.single().contains("\"secret\":\"the-secret\"") shouldBe true }
 
                     server.broadcast(
@@ -79,7 +79,7 @@ class EncryptedConnectionTest : FunSpec({
                 EncryptingProxy(certificate, server.port).use { proxy ->
                     RemoteServer.status("wss://localhost:${proxy.port}") shouldBe RemoteServer.Status.CERTIFICATE_NOT_TRUSTED
                     certificate.trusted { RemoteServer.status("wss://localhost:${proxy.port}") } shouldBe RemoteServer.Status.RUNNING
-                    server.paths.size shouldBe 1
+                    eventually(5.seconds) { server.paths.size shouldBe 1 } // only the one that trusts it
                 }
             }
         }

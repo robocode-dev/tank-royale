@@ -118,10 +118,10 @@ The address is then `wss://localhost:8443`. Nobody trusts such a certificate unt
 
 ```bash
 keytool -importcert -alias caddy -file root.crt -keystore trust.p12 -storepass changeit
-java -Djavax.net.ssl.trustStore=trust.p12 -Djavax.net.ssl.trustStorePassword=changeit -jar robocode-tankroyale-gui-x.y.z.jar
+java -Djavax.net.ssl.trustStore=/path/to/trust.p12 -Djavax.net.ssl.trustStorePassword=changeit -jar robocode-tankroyale-gui-x.y.z.jar
 ```
 
-A program started this way trusts only the certificates in that file. The bots and the recorder that the GUI starts are programs of their own and do not get the setting. To give it to them too, put both options in the environment variable `JAVA_TOOL_OPTIONS` before you start the GUI. Java then prints a line about the variable each time a program starts, so the GUI may open the Booter Error Log with these lines. They are harmless.
+A program started this way trusts only the certificates in that file. The bots and the recorder that the GUI starts are programs of their own and do not get the setting. To give it to them too, put both options in the environment variable `JAVA_TOOL_OPTIONS` before you start the GUI. Write the full path to `trust.p12`, because each bot starts in its own folder. Java does not say so if the file is missing, but uses its normal list instead. Java then prints a line about the variable each time a program starts, so the GUI may open the Booter Error Log with these lines. They are harmless.
 
 The same applies to a certificate from the private authority of a company or school.
 
@@ -131,8 +131,8 @@ The same applies to a certificate from the private authority of a company or sch
 |---|---|
 | The GUI says that the certificate is not trusted | The certificate has expired, belongs to another name than the one in the address, or comes from an authority Java does not know. If the browser accepts it and the GUI does not, it is most likely the last one, or the proxy does not send the whole certificate chain. With nginx, use `fullchain.pem`. |
 | The page in the browser has no connection to the server | A browser does not tell a page why an encrypted connection failed. Open the address with `https://` instead of `wss://` in the browser to see what it says about the certificate. |
-| The GUI says that it cannot connect | The proxy does not run, the firewall blocks its port, or the port in the address is wrong. An address with `wss://` must lead to the proxy, not directly to port 7654. |
-| The proxy answers, but the connection is closed at once | The secret is wrong, or the proxy does not pass WebSocket on. Check the `Upgrade` and `Connection` lines in nginx. |
+| The GUI says that it cannot connect | The proxy does not run, the firewall blocks its port, the port in the address is wrong, or the proxy does not pass WebSocket on. With nginx, check the `Upgrade` and `Connection` lines. An address with `wss://` must lead to the proxy, not directly to port 7654. |
+| **Test** finds the server, but the connection is closed at once | The secret is wrong. |
 | The connection is lost after a quiet minute | The proxy closes quiet connections. Give it a longer time limit, such as `proxy_read_timeout` in nginx. |
 
 There is no setting to ignore a certificate that is not trusted. It would let anyone on the way pretend to be your server.
