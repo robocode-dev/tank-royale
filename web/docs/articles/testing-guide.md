@@ -237,7 +237,8 @@ After code changes:
 **Possible causes:**
 - Gun heat > 0 (gun still cooling)
 - No target scanned
-- Invalid firepower (< 0.1 or > 3)
+- Firepower is 0 or less
+- Not enough energy for the firepower
 
 **Debugging:**
 - Print gun heat each turn

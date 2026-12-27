@@ -2208,6 +2208,14 @@ events:
     - {id: GUN-003, kind: numeric, state: reserved, prefix: GUN, component: "3"}
     - {id: ADR-068, kind: numeric, state: reserved, prefix: ADR, component: "68"}
     - {id: CH-146, kind: numeric, state: live, prefix: CH, component: "146"}
+    - {id: CAP-028, kind: numeric, state: live, prefix: CAP, component: "28"}
+    - {id: GUN-001, kind: numeric, state: live, prefix: GUN, component: "1"}
+    - {id: GUN-002, kind: numeric, state: live, prefix: GUN, component: "2"}
+    - {id: GUN-003, kind: numeric, state: live, prefix: GUN, component: "3"}
+    - {id: CH-146-tasks, kind: opaque, state: live}
+    - {id: CH-146-open-questions, kind: opaque, state: live}
+    - {id: CAP-028-criteria, kind: opaque, state: live}
+    - {id: CAP-028-design, kind: opaque, state: live}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}

@@ -16,7 +16,9 @@ data class FireOutcome(
 
 // ── Gun Engine ──────────────────────────────────────────────────────────────────
 
-/** Engine for handling gun cooling and firing. */
+/**
+ * Engine for handling gun cooling and firing. A gun also cools in the turn it fires, as in Classic Robocode.
+ */
 class GunEngine(private val setup: GameSetup) {
 
     // Only accessed while holding GameServer.tickLock — enforced by ModelUpdater's threading contract.
@@ -38,9 +40,8 @@ class GunEngine(private val setup: GameSetup) {
                     applyFireOutcome(outcome, bot, bullets, turn)
                     outcomes.add(outcome)
                 }
-            } else {
-                coolDownGun(bot)
             }
+            coolDownGun(bot)
         }
         return outcomes
     }
@@ -52,10 +53,12 @@ class GunEngine(private val setup: GameSetup) {
         lastRound: MutableRound?,
     ): FireOutcome? {
         val intent = botIntentsMap[bot.id] ?: return null
-        val firepower = intent.firepower ?: 0.0
-        if (firepower < MIN_FIREPOWER || bot.energy <= firepower) return null
+        val requestedFirepower = intent.firepower ?: 0.0
+        if (!(requestedFirepower > 0.0)) return null // also when it is not a number
 
-        val power = firepower.coerceAtMost(MAX_FIREPOWER)
+        val firepower = requestedFirepower.coerceIn(MIN_FIREPOWER, MAX_FIREPOWER)
+        if (bot.energy <= firepower) return null
+
         val previousBotState = botsCopies[bot.id]!!
         var fireDirection = bot.gunDirection
 
@@ -76,7 +79,7 @@ class GunEngine(private val setup: GameSetup) {
             botId = bot.id,
             startPosition = bot.position,
             direction = fireDirection,
-            power = power,
+            power = firepower,
             color = bot.bulletColor,
         )
 
@@ -84,7 +87,7 @@ class GunEngine(private val setup: GameSetup) {
             botId = bot.id,
             bullet = bullet,
             firepower = firepower,
-            gunHeat = calcGunHeat(power),
+            gunHeat = calcGunHeat(firepower),
         )
     }
 

@@ -202,7 +202,7 @@ The Bot API follows a **symmetric multi-language design** with **symmetric namin
   - Intent Builder consolidates to single message
   - Only latest values are sent (last call wins)
 - **Constraints Enforced:**
-  - Firepower between 0 and max energy
+  - Firepower limited to 0.1 to 3 (0 = not firing), and no more than the bot's energy
   - Speed within [-10, 10] units/turn
   - Turn rate within [-90, 90] degrees/turn
   - Gun cooldown enforcement

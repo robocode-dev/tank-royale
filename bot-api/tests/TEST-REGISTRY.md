@@ -47,7 +47,7 @@ This applies to all tiers and all categories (VAL, CMD, TCK, BOT, UTL, GFX).
 | ID | Description | Tier | Java | C# | Python | TypeScript |
 |----|-------------|------|------|----|--------|------------|
 | TR-API-CMD-001 | Movement commands clamped correctly | 1 | ✅ | ✅ | ✅ | ✅ |
-| TR-API-CMD-002 | Fire commands validated (energy, gunHeat, NaN, boundaries) | 1 | ✅ | ✅ | ✅ | ✅ |
+| TR-API-CMD-002 | Fire commands validated (energy, gunHeat, NaN) and the firepower limited to 0.1 to 3 (GUN-003) | 1 | ✅ | ✅ | ✅ | ✅ |
 | TR-API-CMD-003 | Radar commands (rescan, adjust) | 2 | ✅ | ✅ | ✅ | ✅ |
 
 ## TCK — Protocol Conformance

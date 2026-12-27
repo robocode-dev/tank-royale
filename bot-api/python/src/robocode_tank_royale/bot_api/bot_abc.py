@@ -561,8 +561,9 @@ class BotABC(BaseBotABC):
               the bot is rewarded with an energy boost of 3 times the firepower.
 
         Rules:
-            - The gun will only fire if the firepower is at or above the minimum (Constants.MIN_FIREPOWER).
-            - If the firepower exceeds the maximum (Constants.MAX_FIREPOWER), it is truncated to the maximum allowed value.
+            - A firepower above MAX_FIREPOWER counts as MAX_FIREPOWER, and one between 0 and MIN_FIREPOWER counts as
+              MIN_FIREPOWER. This holds for the bullet, the energy it costs and the gun heat.
+            - The gun does not fire with a firepower of 0 or less.
 
         Gun Heat:
             - The gun heats up whenever it is fired and must cool down to zero heat before it can fire again.
@@ -584,7 +585,6 @@ class BotABC(BaseBotABC):
 
         Args:
             firepower (float): The amount of energy spent on firing the gun.
-                - Must be greater than Constants.MIN_FIREPOWER.
                 - Cannot exceed the energy available to the bot.
 
         See Also:

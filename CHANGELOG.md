@@ -14,6 +14,13 @@
 
 ### 🐞 Bug Fixes
 
+- Server and Bot API (Java, .NET, Python, TypeScript):
+  - A firepower above 3 now counts as 3 for everything. A bot that called `setFire(98)` paid 98 energy for a bullet of power 3, and did not fire at all when it had less than 98 energy. The TypeScript Bot API refused such a value.
+  - A firepower above 0 and below 0.1 now counts as 0.1, as in Classic Robocode. The gun did not fire, although `setFire` returned `true` in Java, .NET and Python. A firepower of 0 still means that the bot does not fire.
+
+- Server:
+  - The gun now also cools down in the turn it is fired, as in Classic Robocode, so a bot can fire again one turn earlier. If your bot counts the turns between shots itself, read the gun heat instead.
+
 - GUI:
   - The bot directories in the New Battle window are shown from the left again when the paths fit in the list. They were always moved to the right.
   - Text in a bot's console that sets several styles at once, such as bold and a color, now gets all of them. Only the first one was used.
@@ -42,6 +49,11 @@
   - The bot's process now ends when the connection is lost.
   - `onRoundStarted` is now called before the bot's `run()` in the round. It was called when `run()` had ended.
   - `clearEvents()` no longer removes the bot's custom events.
+
+### 🔧 Changes
+
+- Rumble:
+  - The bug fixes for firing can change battle outcomes, so they start a new behavior version. The Rumble keeps ranking on the previous behavior version until it moves to the new one, which will be announced before it happens. The rankings then start over.
 
 ## [1.7.0] - 2026-12-21 - A longer first turn for slow-starting bots
 

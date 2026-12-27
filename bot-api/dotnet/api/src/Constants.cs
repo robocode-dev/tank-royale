@@ -84,7 +84,7 @@ public static class Constants
     public const double MaxBackwardSpeed = -8;
 
     /// <summary>
-    /// The gun will not fire with a power that is less than the minimum firepower, which is 0.1.
+    /// A firepower between 0 and the minimum counts as the minimum.
     /// </summary>
     /// <value>The minimum firepower, which is 0.1.</value>
     public const double MinFirepower = 0.1;

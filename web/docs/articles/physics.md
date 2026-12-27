@@ -74,6 +74,9 @@ The maximum rate of rotation is 45° per turn. This is added to the current rate
 The maximum firepower is 3 and the minimum firepower is 0.1. The amount of energy used on the firepower is subtracted
 from the bot's energy.
 
+A firepower above 3 counts as 3, and a firepower between 0 and 0.1 counts as 0.1. This holds for the bullet, the energy
+it costs, and the gun heat. A bot does not fire with a firepower of 0 or less.
+
 ### Bullet damage
 
 Bullet damage depends on firepower. When a bullet hits a bot the damage is:
@@ -99,7 +102,7 @@ The gun gets heated when fired. The amount of gun heat produced is:
 
 $1 + \frac{firepower}{5}$
 
-Bots cannot fire if the gun heats > 0. All guns start hot at the start of each round and start at 3.
+Bots cannot fire if the gun heats > 0. The gun cools down a bit in every turn, also in the turn it is fired. All guns start hot at the start of each round and start at 3.
 
 ### Energy gain
 

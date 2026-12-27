@@ -4,6 +4,8 @@ from ..bot_exception import BotException
 from ..graphics import Color
 from ..util.math_util import MathUtil
 from ..constants import (
+    MIN_FIREPOWER,
+    MAX_FIREPOWER,
     MAX_SPEED,
     MAX_TURN_RATE,
     MAX_GUN_TURN_RATE,
@@ -20,9 +22,10 @@ from ..constants import (
 class IntentValidator:
     @staticmethod
     def validate_firepower(firepower: float) -> float:
+        """Limit the firepower to the allowed range. 0 or below means that the bot asks for no shot."""
         if math.isnan(firepower):
             raise ValueError("'firepower' cannot be NaN")
-        return firepower
+        return 0.0 if firepower <= 0 else MathUtil.clamp(firepower, MIN_FIREPOWER, MAX_FIREPOWER)
 
     @staticmethod
     def validate_turn_rate(turn_rate: float, max_turn_rate: float) -> float:

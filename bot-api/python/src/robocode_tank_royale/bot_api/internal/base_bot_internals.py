@@ -732,7 +732,7 @@ class BaseBotInternals:
 
     def set_fire(self, firepower: float) -> bool:
         """Set fire with given firepower. Matches Java's setFire() semantics exactly."""
-        IntentValidator.validate_firepower(firepower)
+        firepower = IntentValidator.validate_firepower(firepower)
 
         # Match Java: use base_bot.energy and base_bot.gun_heat (which return 0 when no tick received)
         if self.base_bot.energy < firepower or self.base_bot.gun_heat > 0:

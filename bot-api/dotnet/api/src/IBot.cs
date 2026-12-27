@@ -582,9 +582,10 @@ public interface IBot : IBaseBot
     /// If the bullet hits an opponent bot, you will gain energy from the bullet hit. When hitting
     /// another bot, your bot will be rewarded and retrieve an energy boost of 3x firepower.
     ///
-    /// The gun will only fire when the firepower is at <see cref="Constants.MinFirepower"/> or higher. If
-    /// the firepower is more than <see cref="Constants.MaxFirepower"/>, the power will be truncated to the
-    /// <see cref="Constants.MaxFirepower"/>.
+    /// A firepower above <see cref="Constants.MaxFirepower"/> counts as <see cref="Constants.MaxFirepower"/>,
+    /// and one between 0 and <see cref="Constants.MinFirepower"/> counts as <see cref="Constants.MinFirepower"/>.
+    /// This holds for the bullet, the energy it costs and the gun heat. The gun does not fire with a firepower
+    /// of 0 or less.
     ///
     /// Whenever the gun is fired, the gun is heated and needs to cool down before it can fire
     /// again. The gun heat must be zero before the gun can fire (see <see cref="IBaseBot.GunHeat"/>.
@@ -596,9 +597,6 @@ public interface IBot : IBaseBot
     /// amount of damage dealt by a bullet hitting another bot is 4x firepower, and if the firepower is
     /// greater than 1 it will do an additional 2 x (firepower - 1) damage.
     ///
-    /// The firepower is truncated to <see cref="Constants.MinFirepower"/> and
-    /// <see cref="Constants.MaxFirepower"/> if the firepower exceeds these values.
-    ///
     /// This call is executed immediately by calling <see cref="IBaseBot.Go"/> in the code behind. This
     /// method will block until it has been completed, which can take one to several turns. New
     /// commands will first take place after this method is completed. If you need to execute
@@ -608,7 +606,7 @@ public interface IBot : IBaseBot
     /// This method will cancel the effect of prior calls to setting <see cref="IBaseBot.SetFire"/>.
     /// </summary>
     /// <param name="firepower">Is the amount of energy spent on firing the gun. You cannot spend
-    /// more energy than available from the bot. The bullet power must be > MinFirepower.</param>
+    /// more energy than available from the bot.</param>
     /// <seealso cref="IBaseBot.OnBulletFired"/>
     /// <seealso cref="IBaseBot.SetFire"/>
     /// <seealso cref="IBaseBot.GunHeat"/>

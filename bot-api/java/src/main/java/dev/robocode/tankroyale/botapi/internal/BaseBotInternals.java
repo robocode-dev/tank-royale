@@ -634,7 +634,7 @@ public final class BaseBotInternals {
     }
 
     public boolean setFire(double firepower) {
-        IntentValidator.validateFirepower(firepower);
+        firepower = IntentValidator.validateFirepower(firepower);
         if (baseBot.getEnergy() < firepower || baseBot.getGunHeat() > 0) {
             return false; // cannot fire yet
         }

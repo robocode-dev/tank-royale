@@ -1,0 +1,43 @@
+---
+id: CAP-028-criteria
+type: criteria
+status: draft
+links: [CAP-028]
+title: Acceptance criteria for CAP-028 (firing the gun)
+ac-prefix: GUN
+---
+
+```gherkin
+Feature: firing the gun — the limits of the firepower and the time to the next shot
+
+  @GUN-001
+  Scenario: Limit the firepower on the server
+    Test-type: Unit
+    Given a bot has a cool gun
+    When it asks for a shot
+    Then a firepower above 3 SHALL count as 3
+    And a firepower above 0 and below 0.1 SHALL count as 0.1
+    And the limited firepower SHALL decide the bullet's power, the energy the shot costs and the gun heat
+    And the bot SHALL fire when it has more energy than the limited firepower, also when it asked for more than it has
+    And the bot SHALL NOT fire without more energy than the limited firepower
+    And the bot SHALL NOT fire with a firepower of 0 or below, or without one
+
+  @GUN-002
+  Scenario: Cool the gun in the turn it fires
+    Test-type: Unit
+    Given a bot asks for a shot in every turn and has the energy for it
+    When its gun fires
+    Then the gun SHALL cool once in the same turn
+    And the next shot SHALL come as many turns later as in Classic Robocode with the same firepower and gun cooling rate
+    And a gun that cools to zero in a turn SHALL NOT fire before the next turn
+
+  @GUN-003
+  Scenario: Limit the firepower in the Bot APIs
+    Test-type: Unit
+    Given a bot has a cool gun
+    When it calls setFire in the Java, .NET, Python or TypeScript Bot API
+    Then a firepower above 3 SHALL be sent as 3, and one above 0 and below 0.1 as 0.1
+    And a firepower of 0 or below SHALL be sent as 0, which asks for no shot
+    And setFire SHALL return true when the bot has the energy for the limited firepower
+    And setFire SHALL return false and ask for no shot when the bot has less energy than the limited firepower
+```

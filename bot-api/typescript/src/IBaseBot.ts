@@ -181,12 +181,16 @@ export interface IBaseBot {
   setMaxSpeed(maxSpeed: number): void;
 
   /**
-   * Sets the gun to fire with the given firepower. Returns true if the gun will fire, false if not.
-   * The gun will not fire if the gun is still hot, or the firepower is out of range.
+   * Sets the gun to fire with the given firepower. Returns true if the gun can fire, i.e. if there is no
+   * gun heat and the bot has the energy for the firepower, and false otherwise.
+   *
+   * A firepower above MAX_FIREPOWER counts as MAX_FIREPOWER, and one between 0 and MIN_FIREPOWER counts as
+   * MIN_FIREPOWER. This holds for the bullet, the energy it costs and the gun heat. The gun does not fire
+   * with a firepower of 0 or less.
    */
   setFire(firepower: number): boolean;
 
-  /** The firepower of the last setFire() call. */
+  /** The firepower of the last setFire() call, limited as described for setFire(). */
   getFirepower(): number;
 
   /** Sets the bot to rescan with the radar. */

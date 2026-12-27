@@ -572,9 +572,9 @@ public interface IBot extends IBaseBot {
      * <p>If the bullet hits an opponent bot, you will gain energy from the bullet hit. When hitting
      * another bot, your bot will be rewarded and retrieve an energy boost of 3x firepower.
      *
-     * <p>The gun will only fire when the firepower is at {@link Constants#MIN_FIREPOWER} or higher. If the
-     * firepower is more than {@link Constants#MAX_FIREPOWER}, the power will be truncated to the max
-     * firepower.
+     * <p>A firepower above {@link Constants#MAX_FIREPOWER} counts as {@link Constants#MAX_FIREPOWER}, and one
+     * between 0 and {@link Constants#MIN_FIREPOWER} counts as {@link Constants#MIN_FIREPOWER}. This holds for the
+     * bullet, the energy it costs and the gun heat. The gun does not fire with a firepower of 0 or less.
      *
      * <p>Whenever the gun is fired, the gun is heated and needs to cool down before it can fire
      * again. The gun heat must be zero before the gun can fire (see {@link #getGunHeat}. The gun
@@ -586,9 +586,6 @@ public interface IBot extends IBaseBot {
      * amount of damage dealt by a bullet hitting another bot is 4x firepower, and if the firepower is
      * greater than 1 it will do an additional 2 x (firepower - 1) damage.
      *
-     * <p>The firepower is truncated to {@link Constants#MIN_FIREPOWER} and {@link Constants#MAX_FIREPOWER} if the
-     * firepower exceeds these values.
-     *
      * <p>This call is executed immediately by calling {@link #go} in the code behind. This method
      * will block until it has been completed, which can take one to several turns. New commands will
      * first take place after this method is completed. If you need to execute multiple commands in
@@ -597,7 +594,7 @@ public interface IBot extends IBaseBot {
      * <p>This method will cancel the effect of prior calls to {@link #setFire}.
      *
      * @param firepower is the amount of energy spent on firing the gun. You cannot spend more energy
-     *                  than available from the bot. The bullet power must be greater than {@link Constants#MIN_FIREPOWER}.
+     *                  than available from the bot.
      * @see #onBulletFired
      * @see #setFire
      * @see #getGunHeat

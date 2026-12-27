@@ -5,13 +5,10 @@ import { Constants } from "../Constants.js";
 import { BotException } from "../BotException.js";
 
 export class IntentValidator {
+  /** Limits the firepower to the allowed range. 0 or below means that the bot asks for no shot. */
   static validateFirepower(firepower: number): number {
     if (isNaN(firepower)) throw new Error("'firepower' cannot be NaN");
-    return firepower;
-  }
-
-  static isValidFirepower(firepower: number): boolean {
-    return !isNaN(firepower) && firepower >= Constants.MIN_FIREPOWER && firepower <= Constants.MAX_FIREPOWER;
+    return firepower <= 0 ? 0 : MathUtil.clamp(firepower, Constants.MIN_FIREPOWER, Constants.MAX_FIREPOWER);
   }
 
   static validateTurnRate(turnRate: number, maxTurnRate: number): number {

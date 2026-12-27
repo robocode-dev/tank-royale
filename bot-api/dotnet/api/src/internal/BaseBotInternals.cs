@@ -624,7 +624,7 @@ sealed class BaseBotInternals
 
     internal bool SetFire(double firepower)
     {
-        IntentValidator.ValidateFirepower(firepower);
+        firepower = IntentValidator.ValidateFirepower(firepower);
 
         if (_baseBot.Energy < firepower || CurrentTickOrThrow.BotState.GunHeat > 0)
             return false; // cannot fire yet

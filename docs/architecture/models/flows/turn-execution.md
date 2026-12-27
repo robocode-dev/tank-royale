@@ -246,7 +246,7 @@ public void onTick() {
 | `gunTurnRate` | ±180 | Gun rotation rate (degrees/turn) |
 | `radarTurnRate` | ±180 | Radar rotation rate (degrees/turn) |
 | `targetSpeed` | -8 to 8 | Desired movement speed |
-| `firepower` | 0.1-3.0 | Bullet firepower (0 = no fire) |
+| `firepower` | 0.1-3.0 | Bullet firepower (0 = no fire). Values above 0 are limited to this range |
 | `adjustGunForBodyTurn` | bool | Compensate gun for body turn |
 | `adjustRadarForGunTurn` | bool | Compensate radar for gun turn |
 | `rescan` | bool | Force radar rescan |
@@ -377,9 +377,11 @@ Already handled in steps 8-9. Verify angles are normalized.
 ```java
 for (Bot bot : bots) {
     Intent intent = intents.get(bot);
-    float firepower = intent.firepower;
+    if (bot.gunHeat == 0 && intent.firepower > 0) {
+        // The limited firepower counts for the bullet, its cost and the gun heat
+        double firepower = clamp(intent.firepower, 0.1, 3.0);
+        if (bot.energy <= firepower) continue;
 
-    if (firepower > 0 && bot.energy >= firepower) {
         // Create bullet
         Bullet bullet = new Bullet();
         bullet.ownerBotId = bot.id;
