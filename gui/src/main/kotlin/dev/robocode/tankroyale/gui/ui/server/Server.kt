@@ -19,15 +19,15 @@ object Server {
             if (ServerSettings.useRemoteServer) {
                 // use remote server
 
-                if (RemoteServer.isRunning()) {
+                val status = RemoteServer.status()
+                if (status == RemoteServer.Status.RUNNING) {
                     connectToServer()
                     return true // connected
                 } else {
-                    val message = String.format(
-                        Messages.get("cannot_connect_to_remote_server"),
-                        ServerSettings.useRemoteServerUrl
-                    )
-                    MessageDialog.showError(message)
+                    val messageKey =
+                        if (status == RemoteServer.Status.CERTIFICATE_NOT_TRUSTED) "server_certificate_not_trusted"
+                        else "cannot_connect_to_remote_server"
+                    MessageDialog.showError(String.format(Messages.get(messageKey), ServerSettings.useRemoteServerUrl))
 
                     ServerConfigDialog().isVisible = true
 

@@ -145,7 +145,7 @@ private class ServerConfigPanel(val owner: RcDialog) : JPanel() {
 
     private fun createRemoteServerComboBox() = JComboBox(getRemoteServerUrls()).apply {
         preferredSize = Dimension(200, preferredSize.height)
-        selectedItem = ServerSettings.useRemoteServerUrl
+        selectedItem = ServerSettings.selectedRemoteServer()
         addItemListener(createRemoteServerComboBoxItemListener())
         addActionListener(createRemoteServerComboBoxActionListener())
 
@@ -301,7 +301,11 @@ private class ServerConfigPanel(val owner: RcDialog) : JPanel() {
 
     private fun testServerConnection() {
         val serverUrl = selectedServerUrl()
-        val messageKey = if (serverUrl != null && RemoteServer.isRunning(serverUrl)) "server_is_running" else "server_not_found"
+        val messageKey = when (serverUrl?.let { RemoteServer.status(it) }) {
+            RemoteServer.Status.RUNNING -> "server_is_running"
+            RemoteServer.Status.CERTIFICATE_NOT_TRUSTED -> "server_certificate_not_trusted"
+            else -> "server_not_found"
+        }
         val message = String.format(Messages.get(messageKey), serverUrl)
         showMessage(message)
     }

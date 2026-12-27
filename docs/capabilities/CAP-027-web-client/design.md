@@ -27,6 +27,14 @@ All of them need a random key that is made when the program starts. The key is a
 
 A program that runs as the same user on the same computer can read the key and the settings file with the server's secrets alike, so it is not kept out.
 
+### An encrypted connection
+
+The server speaks only `ws`, and a proxy in front of it provides `wss`. `WsUrl` in the Swing client completes every address, with port 443 for `wss` and 7654 for `ws`, and keeps a path. The page and the programs the Swing client starts get the complete address. The settings keep the address as the player wrote it, so the secrets are looked up first by that text and then by the complete address.
+
+`RemoteServer` tries the connection before it is used and tells an untrusted certificate from other failures by the cause of the exception. It waits 3 seconds for an encrypted connection and half a second for others. The page cannot know why an encrypted connection failed, because browsers do not tell. Java and the browser have separate lists of trusted authorities, so they can disagree about a certificate.
+
+A proxy can close a connection that is quiet, although the server sends a ping each minute. The page connects again by itself. The Swing client connects again the next time a battle is started, and stops listening to the earlier connection first.
+
 ## One place at a time
 
 The Swing client keeps showing the battle until the page asks for it. A page asks when it has received the first turn. A page that cannot show 3D, cannot reach the server or is opened while the battle is paused therefore never leaves the player without a battle. A page that has to rest closes both its connections and draws nothing. It connects again when the player asks for the battle there. A browser allows six open requests to one address, so at most two pages hold one: the page that shows the battle and the newest one.

@@ -91,6 +91,26 @@ class WebClientTest : FunSpec({
             }
         }
 
+    test("WEB-023: Positive: the page gets the complete address and the secret of a server with an encrypted connection")
+        .config(tags = setOf(Tag("WEB-023"))) {
+            TestPage(WebClient.pageUrl()).use { page ->
+                try {
+                    EventQueue.invokeAndWait {
+                        ServerSettings.addRemoteServer("wss://example.org/tankroyale", "its-secret", "")
+                        ServerSettings.useRemoteServerUrl = "wss://example.org/tankroyale"
+                        ServerSettings.useRemoteServer = true
+                    }
+                    page.next().toString() shouldBe
+                        """{"type":"server","server":{"url":"wss://example.org:443/tankroyale","secret":"its-secret"}}"""
+                } finally {
+                    EventQueue.invokeAndWait {
+                        ServerSettings.useRemoteServer = false
+                        ServerSettings.removeRemoteServer("wss://example.org/tankroyale")
+                    }
+                }
+            }
+        }
+
     test("WEB-005: Positive: the battle view and its sounds are off until the page is closed")
         .config(tags = setOf(Tag("WEB-005"))) {
             battleIsShownIn(browser = false)

@@ -25,18 +25,21 @@ A trial with a real server and battle behind a small encrypting proxy on Windows
 - **A message that helps.** The Swing client says when the server's certificate is not trusted, both when the player tests the server and when a battle cannot start. A browser does not tell a page why an encrypted connection failed, so the page says that the server may be down or that its certificate may not be trusted.
 - **More time to connect** to an encrypted server. Today the Swing client gives up after half a second, which may be too short for a distant server.
 
+- **A guide for those who run a server.** The website describes how to put a proxy with a free certificate in front of a server, with settings for two common proxies that have been tried, how to try it on one's own computer, and what to do when it does not work. The maintainer asked for this when approving the proposal, together with instructions for the agents that work in this repository.
+
 Certificates are always checked, and there is no switch to ignore them. A server with a certificate from a public authority, such as Let's Encrypt, needs no setup by the player.
 
 ## How it is built
 
 The change is in the Swing client's handling of server addresses, its dialogs and messages, and in one message on the page. The messages come in all the languages the Swing client has. The server, the protocol, the recorder and the Bot APIs do not change. The server itself still does not encrypt: a proxy in front of it does, as already decided for the web client.
 
-The tests run a server behind an encrypting proxy with a certificate that is made for the test. No private key is stored in the repository. The documentation of remote servers on the website and the changelog are updated.
+The tests run a server behind an encrypting proxy with a certificate that is made for the test. No private key is stored in the repository. The settings in the guide are tried with the real proxies. The documentation of remote servers on the website and the changelog are updated.
 
 ## What could go wrong
 
 - **Assumption most likely to fail:** that a certificate the browser trusts is also trusted by the Swing client. Java has its own list of trusted authorities and does not use the one of the operating system. A certificate from a company's or a player's own authority can therefore work in the browser and be refused by the Swing client. The message and the documentation say so.
 - **Alternative:** let the Swing client also use the operating system's list. It differs between Windows, macOS and Linux and would need its own tests on each, so it waits until a player needs it.
+- **More found while building:** a server whose address was edited moved to the end of the list, so another one became the selected one, and the Swing client handled every message twice after a connection was closed and made again. Both are corrected, because an edited `wss` address and a proxy that closes quiet connections make them more common.
 - **It could meet every criterion and still fail the player** if real proxies behave in other ways than the small one in the tests, for example by closing a connection that has been quiet for a while. The trial with a real remote server later in the plan is made to find that.
 - **Addresses that are already saved must keep working.** Saved `ws` addresses are not rewritten, and tests cover them with and without a port.
 

@@ -1,7 +1,5 @@
 package dev.robocode.tankroyale.gui.ui.menu
 
-import dev.robocode.tankroyale.gui.settings.ServerSettings
-import dev.robocode.tankroyale.gui.ui.Messages
 import dev.robocode.tankroyale.gui.ui.about.AboutBox
 import dev.robocode.tankroyale.gui.ui.bridge.ClassicRobotsDialog
 import dev.robocode.tankroyale.gui.ui.config.BotRootDirectoriesConfigDialog
@@ -20,7 +18,6 @@ import dev.robocode.tankroyale.gui.ui.rumble.RumbleMyBotsDialog
 import dev.robocode.tankroyale.gui.ui.rumble.RumblePages
 import dev.robocode.tankroyale.gui.ui.rumble.RumbleResultsDialog
 import dev.robocode.tankroyale.gui.ui.rumble.RumbleSubmitDialog
-import dev.robocode.tankroyale.gui.ui.server.RemoteServer
 import dev.robocode.tankroyale.gui.ui.server.Server
 import dev.robocode.tankroyale.gui.ui.server.ServerEventTriggers
 import dev.robocode.tankroyale.gui.ui.server.ServerLogFrame
@@ -28,8 +25,6 @@ import dev.robocode.tankroyale.gui.util.Browser
 import dev.robocode.tankroyale.rumble.GetStarted
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
-import dev.robocode.tankroyale.gui.util.MessageDialog
-import dev.robocode.tankroyale.gui.util.isRemoteEndpoint
 import dev.robocode.tankroyale.gui.web.WebClient
 
 object MenuEventHandlers {
@@ -152,13 +147,7 @@ object MenuEventHandlers {
     }
 
     private fun startBattle() {
-        val serverUrl = ServerSettings.serverUrl()
-        if (isRemoteEndpoint(serverUrl) && !RemoteServer.isRunning(serverUrl)) {
-            MessageDialog.showError(String.format(Messages.get("cannot_connect_to_remote_server"), serverUrl))
-
-            ServerConfigDialog().isVisible = true
-
-        } else if (Server.connectOrStart()) {
+        if (Server.connectOrStart()) {
             NewBattleDialog.isVisible = true
         }
     }

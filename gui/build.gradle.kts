@@ -45,6 +45,7 @@ dependencies {
     testImplementation(platform(testLibs.junit.bom))
     testImplementation(testLibs.kotest.junit6)
     testImplementation(testLibs.bundles.junit)
+    testImplementation(libs.java.websocket) // the server in the tests of encrypted connections
 }
 
 // The desktop program calls the shared Rumble libraries in its own process and never depends on the Rumble command
