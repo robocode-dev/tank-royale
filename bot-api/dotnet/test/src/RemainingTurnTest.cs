@@ -43,9 +43,9 @@ public class RemainingTurnTest : AbstractBotTest
         public readonly TaskCompletionSource Late = new();
         public readonly TaskCompletionSource<(double Gun, double Radar)> Remaining = new();
 
-        private readonly bool _stops;
-
-        public LateBot(Uri serverUrl, bool stops = false) : base(BotInfo, serverUrl) => _stops = stops;
+        public LateBot(Uri serverUrl) : base(BotInfo, serverUrl)
+        {
+        }
 
         public override void Run()
         {
@@ -55,14 +55,8 @@ public class RemainingTurnTest : AbstractBotTest
             AdjustGunForBodyTurn = true;
             AdjustRadarForBodyTurn = true;
             AdjustRadarForGunTurn = true;
-            if (_stops) SetStop();
             Late.TrySetResult();
             while (IsRunning && (GunTurnRemaining == 45 || RadarTurnRemaining == 100)) System.Threading.Thread.Sleep(1);
-            if (_stops)
-            {
-                SetResume();
-                Go();
-            }
             Remaining.TrySetResult((GunTurnRemaining, RadarTurnRemaining));
         }
     }
@@ -85,27 +79,6 @@ public class RemainingTurnTest : AbstractBotTest
         Assert.That(bot.Remaining.Task.Wait(5000), Is.True);
         Assert.That(bot.Remaining.Task.Result.Gun, Is.EqualTo(gun).Within(1e-6));
         Assert.That(bot.Remaining.Task.Result.Radar, Is.EqualTo(radar).Within(1e-6));
-    }
-
-    [Test]
-    [Description("What was made while the bot was stopped counts when it resumes")]
-    public void RemainingAfterStopAndResume()
-    {
-        var bot = new LateBot(Server.ServerUrl, stops: true);
-        StartAsync(bot);
-        Server.ContinueBotIntent();
-        Assert.That(bot.Late.Task.Wait(5000), Is.True);
-        // The turn that ends after the bot has stopped, and then the first turn after it has resumed
-        Server.SetTurnMade(5, 7);
-        Server.SetBotStateAndAwaitTick();
-        Assert.That(AwaitCondition(() =>
-        {
-            Server.ContinueBotIntent();
-            return bot.Remaining.Task.IsCompleted;
-        }, 5000), Is.True);
-
-        Assert.That(bot.Remaining.Task.Result.Gun, Is.EqualTo(35).Within(1e-6));
-        Assert.That(bot.Remaining.Task.Result.Radar, Is.EqualTo(86).Within(1e-6));
     }
 
     [TestCase(false, 25, 55, Description = "What the body and gun carry does not count as turning")]

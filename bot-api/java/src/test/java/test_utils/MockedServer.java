@@ -154,6 +154,13 @@ public final class MockedServer {
         gameStartedBotNames = List.copyOf(botNames);
     }
 
+    /** Sends a raw text message to all connected bots. */
+    public void sendRaw(String text) {
+        for (WebSocket conn : server.getConnections()) {
+            conn.send(text);
+        }
+    }
+
     public void closeConnections() {
         for (WebSocket conn : server.getConnections()) {
             conn.close();
@@ -462,6 +469,13 @@ public final class MockedServer {
         return true;
     }
 
+    private volatile Event nextTickEvent;
+
+    /** Sends the event with the next tick only. */
+    public void setNextTickEvent(Event event) {
+        nextTickEvent = event;
+    }
+
     /**
      * Sets how much of the requested gun and radar turn the next ticks tell was made. As from an old server, the ticks do
      * not tell it until this is called.
@@ -610,8 +624,10 @@ public final class MockedServer {
         var bulletState2 = createBulletState(2);
         tickEvent.setBulletStates(List.of(bulletState1, bulletState2));
 
-        // No events added to tick to avoid runtime type adapter conflicts in tests
-        tickEvent.setEvents(List.of());
+        // No other events than those a test asks for, to avoid runtime type adapter conflicts in tests
+        var event = nextTickEvent;
+        nextTickEvent = null;
+        tickEvent.setEvents(event == null ? List.of() : List.of(event));
 
         return tickEvent;
     }

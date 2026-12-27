@@ -23,8 +23,11 @@
   - A firepower above 0 and below 0.1 now counts as 0.1, as in Classic Robocode. The gun did not fire, although `setFire` returned `true` in Java, .NET and Python. A firepower of 0 still means that the bot does not fire.
   - `setFire` now returns `true` only if the bot can spend energy on the shot. In Java, .NET and Python it also returned `true` for a firepower of 0 or less. In TypeScript, `setFire(0)` now cancels an earlier `setFire` of the same turn, as in the other Bot APIs.
   - The remaining turn of the gun and radar no longer counts down when the body carries them. If the body turned while `setTurnGunLeft(45)` was running, the gun stopped too early. The same applies to the radar, which both the body and the gun carry.
+  - A stopped bot now brakes and then stands still until it resumes. After `setStop()` or `stop()` it stood still for one turn only and then went on with its old move and turns. While it is stopped, the remaining distance and turns are 0, and a new order such as `setForward(50)` is carried out. When it resumes, it goes on with what was left when it stopped.
+  - `forward(100)` now moves the bot 100 units, as in Classic Robocode. It moved 101, and `getDistanceRemaining()` was one turn ahead of the bot all the way.
 
 - Server:
+  - A bot now brakes by at most 2 units per turn, as documented and as in Classic Robocode. With a target speed of 0 it went from full speed to standing still in one turn, and with a target speed in the other direction from 8 to 3. From full speed a bot now moves another 12 units before it stands still.
   - Making the gun or radar independent of the parts below now uses some of what it can turn, as the Bot API documentation says and as in Classic Robocode. When the body turns 10° one way, an independent gun at full speed turns 30° the same way, but only 10° the other way. It was 20° both ways. Bots built with an older Bot API can turn slower against the body, but not faster with it. See [Physics](https://robocode.dev/articles/physics.html) for how the body, gun and radar carry each other.
   - The radar no longer turns against the body when the gun and radar are both independent of the body and the radar follows the gun. This was copied from Classic Robocode, where the radar makes up for the body twice.
   - The server now tells a bot how much of the turn it asked its gun and radar for was made, and the Bot APIs use it for the remaining turn. Older Bot APIs and servers still work together with newer ones.
@@ -70,7 +73,7 @@
 ### 🔧 Changes
 
 - Rumble:
-  - The bug fixes for firing can change battle outcomes, so they start a new behavior version. The Rumble keeps ranking on the previous behavior version until it moves to the new one, which will be announced before it happens. The rankings then start over.
+  - The bug fixes for firing, turning and moving can change battle outcomes, so they start a new behavior version. The Rumble keeps ranking on the previous behavior version until it moves to the new one, which will be announced before it happens. The rankings then start over.
 
 ## [1.7.0] - 2026-12-21 - A longer first turn for slow-starting bots
 

@@ -1,7 +1,6 @@
 package dev.robocode.tankroyale.server.rules
 
 import kotlin.math.abs
-import kotlin.math.sign
 
 /**
  * Returns value clamped to the inclusive range of min and max.
@@ -16,45 +15,24 @@ fun clamp(value: Double, min: Double, max: Double): Double {
 }
 
 /**
- * Calculates new bot speed.
+ * Calculates new bot speed. A bot speeds up by [ACCELERATION] and brakes by [DECELERATION] per turn. If it passes the speed
+ * of 0 within a turn, it speeds up the other way in what is left of the turn.
  * @param currentSpeed is the current speed.
  * @param targetSpeed is the target speed.
  * @return is the calculated new speed of the bot.
  */
 fun calcNewBotSpeed(currentSpeed: Double, targetSpeed: Double): Double {
     if (currentSpeed < 0.0)
-        return -calcNewBotSpeed(-currentSpeed, -targetSpeed) // to avoid redundancy
+        return 0.0 - calcNewBotSpeed(-currentSpeed, -targetSpeed) // to avoid redundancy
 
-    return when {
-        currentSpeed > 0 -> {
-            if (currentSpeed.sign == targetSpeed.sign) {
-                val diff = targetSpeed - currentSpeed
-                if (diff >= 0) {
-                    val acceleration = diff.coerceAtMost(ACCELERATION)
-                    (currentSpeed + acceleration).coerceAtMost(MAX_FORWARD_SPEED)
-                } else {
-                    val acceleration = diff.coerceAtLeast(DECELERATION)
-                    (currentSpeed + acceleration).coerceAtLeast(MAX_BACKWARD_SPEED)
-                }
-            } else { // crossing the speed of 0
-                if (targetSpeed == 0.0) {
-                    0.0
-                } else {
-                    val decelerationTime = currentSpeed / -DECELERATION
-                    (1 - decelerationTime) * -ACCELERATION
-                }
-            }
-        }
-        else -> { // currentSpeed == 0
-            val diff = targetSpeed - currentSpeed
-            val acceleration = abs(diff).coerceAtMost(ACCELERATION)
-            if (diff >= 0) {
-                (currentSpeed + acceleration).coerceAtMost(MAX_FORWARD_SPEED)
-            } else {
-                (currentSpeed - acceleration).coerceAtLeast(MAX_BACKWARD_SPEED)
-            }
-        }
+    val highest = currentSpeed + ACCELERATION
+    val lowest = if (currentSpeed >= -DECELERATION) {
+        currentSpeed + DECELERATION
+    } else {
+        val turnLeftAfterBraking = 1 - currentSpeed / -DECELERATION
+        -turnLeftAfterBraking * ACCELERATION
     }
+    return clampSpeed(clamp(targetSpeed, lowest, highest))
 }
 
 /**

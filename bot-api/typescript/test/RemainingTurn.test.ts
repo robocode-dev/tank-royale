@@ -105,22 +105,4 @@ describe("TR-API-CMD-004: Remaining turn of the gun and radar", () => {
     takeTicks();
     expect(remaining()).toEqual([40, 93]);
   });
-
-  it("Positive: what was made while the bot was stopped counts when it resumes", () => {
-    const { bot, send, tick, takeTicks, remaining } = turningBot();
-    tick(1, 0, 0, 0, { gunTurnMade: 0, radarTurnMade: 0 });
-    takeTicks();
-    bot.setTurnGunLeft(45);
-    bot.setTurnRadarLeft(100);
-    send();
-    bot.setStop();
-    // The turn that ends after the bot has stopped, and then the first turn after it has resumed
-    tick(2, 10, 30, 75, { gunTurnMade: 5, radarTurnMade: 7 });
-    takeTicks();
-    bot.setResume();
-    send();
-    tick(3, 10, 30, 75, { gunTurnMade: 5, radarTurnMade: 7 });
-    takeTicks();
-    expect(remaining()).toEqual([35, 86]);
-  });
 });
