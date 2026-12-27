@@ -28,6 +28,44 @@ class CollisionDetectorTest : FunSpec({
     
     val detector = CollisionDetector(setup, participantIds)
 
+    context("MOVE-007: Ramming").config(tags = setOf(Tag("MOVE-007"))) {
+
+        // Two bots that touch each other, side by side, with the speeds they had when they met. A negative speed is backwards
+        fun ram(direction1: Double, speed1: Double, direction2: Double, speed2: Double): Pair<List<MutableBot>, List<Pair<Int, Int>>> {
+            val bots = listOf(
+                MutableBot(botId1, position = Point(500.0, 500.0), direction = direction1, speed = speed1, gunDirection = 0.0, radarDirection = 0.0),
+                MutableBot(botId2, position = Point(530.0, 500.0), direction = direction2, speed = speed2, gunDirection = 0.0, radarDirection = 0.0),
+            )
+            val before = MutableTurn(1)
+            before.copyBots(bots)
+            val result = detector.checkAndHandleBotCollisions(
+                bots.associateBy { it.id }, MutableRound(1, mutableListOf(before)), MutableTurn(2),
+            )
+            return bots to result.scoringRecords.map { it.rammerParticipantId.botId.value to it.victimParticipantId.botId.value }
+        }
+
+        test("Positive: a bot that rams another costs both of them 0.6 energy") {
+            listOf(ram(0.0, 8.0, 0.0, 0.0), ram(180.0, -8.0, 90.0, 0.0), ram(0.0, 8.0, 0.0, 2.0)).forEach { (bots, rams) ->
+                bots.map { it.energy } shouldBe listOf(99.4, 99.4)
+                rams shouldBe listOf(1 to 2)
+            }
+        }
+
+        test("Positive: two bots that ram each other lose 0.6 energy for each ramming") {
+            val (bots, rams) = ram(0.0, 1.0, 180.0, 1.0)
+
+            bots.map { it.energy } shouldBe listOf(98.8, 98.8)
+            rams shouldBe listOf(1 to 2, 2 to 1)
+        }
+
+        test("Negative: bots that touch each other without ramming lose nothing") {
+            val (bots, rams) = ram(180.0, 8.0, 0.0, 8.0)
+
+            bots.map { it.energy } shouldBe listOf(100.0, 100.0)
+            rams.shouldBeEmpty()
+        }
+    }
+
     context("TR-SRV-PHY-001: Bullet-bot collisions").config(tags = setOf(Tag("TR-SRV-PHY-001"))) {
 
         test("Positive: Direct hit on bot center") {

@@ -155,6 +155,76 @@ class StopAndMoveTest extends AbstractBotTest {
     }
 
     @Test
+    void the_last_maximum_speed_counts_for_a_move() throws Exception {
+        turn(0);
+        bot.step(() -> {
+            bot.setMaxSpeed(0);
+            bot.setForward(100);
+            bot.setMaxSpeed(8);
+        });
+        turn(1);
+        assertSent(1, 0, 0, 0);
+        turn(2);
+        turn(3);
+        bot.step(() -> {
+            bot.setForward(100);
+            bot.setMaxSpeed(2);
+        });
+        turn(2);
+        assertSent(2, 0, 0, 0);
+        bot.step(() -> {
+            bot.setForward(Double.POSITIVE_INFINITY);
+            bot.setMaxSpeed(5);
+        });
+        turn(3);
+        assertSent(5, 0, 0, 0);
+    }
+
+    @Test
+    void the_last_maximums_count_for_a_target_speed_and_turns() throws Exception {
+        bot.step(() -> {
+            bot.setTargetSpeed(8);
+            bot.setTurnLeft(90);
+            bot.setTurnGunLeft(90);
+            bot.setTurnRadarLeft(90);
+            bot.setMaxSpeed(1);
+            bot.setMaxTurnRate(2);
+            bot.setMaxGunTurnRate(3);
+            bot.setMaxRadarTurnRate(4);
+        });
+        turn(0);
+        assertSent(1, 2, 3, 4);
+        bot.step(() -> {
+            bot.setTargetSpeed(-8);
+            bot.setTurnRate(-10);
+            bot.setGunTurnRate(-20);
+            bot.setRadarTurnRate(-45);
+            bot.setMaxSpeed(5);
+            bot.setMaxTurnRate(6);
+            bot.setMaxGunTurnRate(7);
+            bot.setMaxRadarTurnRate(8);
+        });
+        turn(0);
+        assertSent(-5, -6, -7, -8);
+    }
+
+    @Test
+    void a_new_maximum_does_not_start_a_stopped_bot() throws Exception {
+        bot.step(() -> {
+            bot.setTargetSpeed(8);
+            bot.setTurnRate(10);
+            bot.setStop();
+            bot.setMaxSpeed(5);
+            bot.setMaxTurnRate(6);
+        });
+        turn(0);
+        assertSent(0, 0, 0, 0);
+        bot.step(bot::setResume);
+        turn(1);
+        assertSent(5, 6, 0, 0);
+    }
+
+    @Test
     void a_stopped_bot_stays_stopped() throws Exception {
         moveAndTurn();
         bot.step(bot::setStop);

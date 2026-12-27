@@ -22,6 +22,10 @@ In Java, .NET and Python a tick can arrive while the bot stops. The rates are th
 
 A stopped bot asks for a target speed of 0, so it brakes and stays where it comes to a stand. This differs from `setForward(0)`, which asks for a place. A bot that drives past that place turns around and drives back to it, unless it reaches a speed of exactly 0 first. Classic Robocode treats a stop as `setAhead(0)`, so a robot that stops at an odd speed drives back to where it stopped.
 
+The maximum speed and turn rates belong to the bot and not to an order. `BaseBotInternals` keeps what the bot asked for beside the intent, which has the limited values, and works the intent out again when a maximum changes. The speed for a move over a distance depends on the maximum speed in more ways, so `BotInternals` works that out itself.
+
+Two bots that drive into each other are one collision with two rammings. Each ramming costs both bots energy, and gives points for the damage to the other bot only. A collision without ramming only moves the bots back to where they were.
+
 Whether a bot is driving past its goal is remembered for each order to move. Classic Robocode remembers it for the robot, and drops a new order the other way if the robot still brakes for the old one.
 
 A blocking call such as `forward(100)` only skips a turn while the bot is stopped (TBA-104). In Classic Robocode it carries out the move.
@@ -32,4 +36,4 @@ A classic robot that stopped and resumed in many ways was compared on Classic Ro
 - In Classic Robocode the first stop in a round saves nothing, so the robot resumes with what was saved in the round before. This is an error in Classic Robocode.
 - In Classic Robocode a robot that is stopped and stops again drops the orders it got while it was stopped. In Tank Royale the second stop has no effect, as the Bot API documentation says.
 
-`BotSpeedTest` proves MOVE-001, and `TurnProcessorTest` proves MOVE-005. The shared Bot API case [TR-API-CMD-005](../../../bot-api/tests/TEST-REGISTRY.md) proves MOVE-002, MOVE-003 and MOVE-004 with a test in each language, such as `StopAndMoveTest`.
+`BotSpeedTest` proves MOVE-001, `TurnProcessorTest` proves MOVE-005 and `CollisionDetectorTest` proves MOVE-007. The shared Bot API case [TR-API-CMD-005](../../../bot-api/tests/TEST-REGISTRY.md) proves MOVE-002, MOVE-003, MOVE-004 and MOVE-006 with a test in each language, such as `StopAndMoveTest`.

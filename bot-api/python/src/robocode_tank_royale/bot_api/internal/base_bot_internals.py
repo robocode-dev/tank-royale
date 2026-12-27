@@ -6,6 +6,7 @@ import math
 import os
 import sys
 import threading
+from dataclasses import dataclass
 from typing import Any, Callable, Dict, Optional, Set, Sequence, Type
 
 from ..base_bot_abc import BaseBotABC
@@ -56,6 +57,15 @@ TICK_NOT_AVAILABLE_MSG = "Game is not running or tick has not occurred yet. Make
 NOT_CONNECTED_TO_SERVER_MSG = "Not connected to a game server. Make sure onConnected() event handler has been called first"
 
 
+@dataclass
+class _Rates:
+    """What the bot has asked for before its maximums limit it. A None means that it has not asked for anything."""
+    target_speed: float | None = None
+    turn_rate: float | None = None
+    gun_turn_rate: float | None = None
+    radar_turn_rate: float | None = None
+
+
 class BaseBotInternals:
     def __init__(
         self,
@@ -103,10 +113,8 @@ class BaseBotInternals:
         self.graphics_state: GraphicsABC = SvgGraphics()
         # Fields for set_stop / set_resume
         self.is_stopped: bool = False
-        self.saved_target_speed: Optional[float] = None
-        self.saved_turn_rate: Optional[float] = None
-        self.saved_gun_turn_rate: Optional[float] = None
-        self.saved_radar_turn_rate: Optional[float] = None
+        self._requested = _Rates()
+        self._saved = _Rates()
         # The settings in the last intent sent before the tick arrives, which the turn in that tick was made with
         self._sent_adjust_gun_for_body_turn: bool = False
         self._sent_adjust_radar_for_body_turn: bool = False
@@ -230,10 +238,8 @@ class BaseBotInternals:
 
     def _reset_movement(self) -> None:
         if self.bot_intent:
-            self.bot_intent.turn_rate = None
-            self.bot_intent.gun_turn_rate = None
-            self.bot_intent.radar_turn_rate = None
-            self.bot_intent.target_speed = None
+            self._requested = _Rates()
+            self._apply_requested()
             self.bot_intent.firepower = None
 
     @property
@@ -807,6 +813,7 @@ class BaseBotInternals:
         self.bot_intent.turn_rate = IntentValidator.validate_turn_rate(
             turn_rate, self.max_turn_rate
         )
+        self._requested.turn_rate = turn_rate
 
     @property
     def gun_turn_rate(self) -> float:
@@ -820,6 +827,7 @@ class BaseBotInternals:
         self.bot_intent.gun_turn_rate = IntentValidator.validate_gun_turn_rate(
             gun_turn_rate, self.max_gun_turn_rate
         )
+        self._requested.gun_turn_rate = gun_turn_rate
 
     @property
     def radar_turn_rate(self) -> float:
@@ -833,6 +841,7 @@ class BaseBotInternals:
         self.bot_intent.radar_turn_rate = IntentValidator.validate_radar_turn_rate(
             radar_turn_rate, self.max_radar_turn_rate
         )
+        self._requested.radar_turn_rate = radar_turn_rate
 
     @property
     def target_speed(self) -> float | None:
@@ -843,6 +852,20 @@ class BaseBotInternals:
         self.bot_intent.target_speed = IntentValidator.validate_target_speed(
             target_speed, self.max_speed
         )
+        self._requested.target_speed = target_speed
+
+    def _apply_requested(self) -> None:
+        """Set the intent to what the bot has asked for within the maximums it has now."""
+        rates = self._requested
+        intent = self.bot_intent
+        intent.target_speed = None if rates.target_speed is None else \
+            IntentValidator.validate_target_speed(rates.target_speed, self.max_speed)
+        intent.turn_rate = None if rates.turn_rate is None else \
+            IntentValidator.validate_turn_rate(rates.turn_rate, self.max_turn_rate)
+        intent.gun_turn_rate = None if rates.gun_turn_rate is None else \
+            IntentValidator.validate_gun_turn_rate(rates.gun_turn_rate, self.max_gun_turn_rate)
+        intent.radar_turn_rate = None if rates.radar_turn_rate is None else \
+            IntentValidator.validate_radar_turn_rate(rates.radar_turn_rate, self.max_radar_turn_rate)
 
     def get_max_speed(self) -> float:
         # Max speed is part of bot's own limits, not server state
@@ -851,6 +874,10 @@ class BaseBotInternals:
     def set_max_speed(self, max_speed: float) -> None:
         # Max speed is part of bot's own limits
         self.max_speed = IntentValidator.validate_max_speed(max_speed)
+        if self._requested.target_speed is not None:
+            self.target_speed = self._requested.target_speed
+        if self.stop_resume_listener is not None:
+            self.stop_resume_listener.on_max_speed_changed()
 
     def get_max_turn_rate(self) -> float:
         # Max turn rate is part of bot's own limits
@@ -859,6 +886,8 @@ class BaseBotInternals:
     def set_max_turn_rate(self, max_turn_rate: float) -> None:
         # Max turn rate is part of bot's own limits
         self.max_turn_rate = IntentValidator.validate_max_turn_rate(max_turn_rate)
+        if self._requested.turn_rate is not None:
+            self.turn_rate = self._requested.turn_rate
 
     def get_max_gun_turn_rate(self) -> float:
         # Max gun turn rate is part of bot's own limits
@@ -867,6 +896,8 @@ class BaseBotInternals:
     def set_max_gun_turn_rate(self, max_gun_turn_rate: float) -> None:
         # Max gun turn rate is part of bot's own limits
         self.max_gun_turn_rate = IntentValidator.validate_max_gun_turn_rate(max_gun_turn_rate)
+        if self._requested.gun_turn_rate is not None:
+            self.gun_turn_rate = self._requested.gun_turn_rate
 
     def get_max_radar_turn_rate(self) -> float:
         # Max radar turn rate is part of bot's own limits
@@ -875,6 +906,8 @@ class BaseBotInternals:
     def set_max_radar_turn_rate(self, max_radar_turn_rate: float) -> None:
         # Max radar turn rate is part of bot's own limits
         self.max_radar_turn_rate = IntentValidator.validate_max_radar_turn_rate(max_radar_turn_rate)
+        if self._requested.radar_turn_rate is not None:
+            self.radar_turn_rate = self._requested.radar_turn_rate
 
     def get_new_target_speed(self, speed: float, distance: float) -> float:
         return IntentValidator.get_new_target_speed(speed, distance, self.max_speed)
@@ -905,29 +938,20 @@ class BaseBotInternals:
         if not self.is_stopped or overwrite:
             self.is_stopped = True
 
-            # Save current intent values
-            self.saved_target_speed = self.bot_intent.target_speed
-            self.saved_turn_rate = self.bot_intent.turn_rate
-            self.saved_gun_turn_rate = self.bot_intent.gun_turn_rate
-            self.saved_radar_turn_rate = self.bot_intent.radar_turn_rate
+            self._saved = self._requested
 
             # First, so that a tick that arrives in the meantime ends with the new orders
             if self.stop_resume_listener is not None:
                 self.stop_resume_listener.on_stop()
 
             # Stop all movement/turning immediately
-            self.bot_intent.target_speed = 0.0
-            self.bot_intent.turn_rate = 0.0
-            self.bot_intent.gun_turn_rate = 0.0
-            self.bot_intent.radar_turn_rate = 0.0
+            self._requested = _Rates(0.0, 0.0, 0.0, 0.0)
+            self._apply_requested()
 
     def set_resume(self) -> None:
         if self.is_stopped:
-            # Restore saved intent values
-            self.bot_intent.target_speed = self.saved_target_speed
-            self.bot_intent.turn_rate = self.saved_turn_rate
-            self.bot_intent.gun_turn_rate = self.saved_gun_turn_rate
-            self.bot_intent.radar_turn_rate = self.saved_radar_turn_rate
+            self._requested = self._saved
+            self._apply_requested()
 
             if self.stop_resume_listener is not None:
                 self.stop_resume_listener.on_resume()

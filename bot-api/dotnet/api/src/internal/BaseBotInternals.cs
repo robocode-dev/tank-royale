@@ -72,10 +72,8 @@ sealed class BaseBotInternals
     private double _maxGunTurnRate;
     private double _maxRadarTurnRate;
 
-    private double? _savedTargetSpeed;
-    private double? _savedTurnRate;
-    private double? _savedGunTurnRate;
-    private double? _savedRadarTurnRate;
+    private Rates _requested = new();
+    private Rates _saved = new();
 
     // The settings in the last intent sent before the tick arrives, which the turn in that tick was made with
     private volatile bool _sentAdjustGunForBodyTurn;
@@ -361,10 +359,8 @@ sealed class BaseBotInternals
 
     private void ResetMovement()
     {
-        BotIntent.TurnRate = null;
-        BotIntent.GunTurnRate = null;
-        BotIntent.RadarTurnRate = null;
-        BotIntent.TargetSpeed = null;
+        _requested = new Rates();
+        ApplyRequested();
         BotIntent.Firepower = null;
     }
 
@@ -697,6 +693,7 @@ sealed class BaseBotInternals
         set
         {
             BotIntent.TurnRate = IntentValidator.ValidateTurnRate(value, _maxTurnRate);
+            _requested.TurnRate = value;
         }
     }
 
@@ -715,6 +712,7 @@ sealed class BaseBotInternals
         set
         {
             BotIntent.GunTurnRate = IntentValidator.ValidateGunTurnRate(value, _maxGunTurnRate);
+            _requested.GunTurnRate = value;
         }
     }
 
@@ -733,6 +731,7 @@ sealed class BaseBotInternals
         set
         {
             BotIntent.RadarTurnRate = IntentValidator.ValidateRadarTurnRate(value, _maxRadarTurnRate);
+            _requested.RadarTurnRate = value;
         }
     }
 
@@ -742,7 +741,22 @@ sealed class BaseBotInternals
         set
         {
             BotIntent.TargetSpeed = IntentValidator.ValidateTargetSpeed(value, _maxSpeed);
+            _requested.TargetSpeed = value;
         }
+    }
+
+    /// <summary>Sets the intent to what the bot has asked for within the maximums it has now.</summary>
+    private void ApplyRequested()
+    {
+        var rates = _requested;
+        BotIntent.TargetSpeed = rates.TargetSpeed is { } targetSpeed
+            ? IntentValidator.ValidateTargetSpeed(targetSpeed, _maxSpeed) : null;
+        BotIntent.TurnRate = rates.TurnRate is { } turnRate
+            ? IntentValidator.ValidateTurnRate(turnRate, _maxTurnRate) : null;
+        BotIntent.GunTurnRate = rates.GunTurnRate is { } gunTurnRate
+            ? IntentValidator.ValidateGunTurnRate(gunTurnRate, _maxGunTurnRate) : null;
+        BotIntent.RadarTurnRate = rates.RadarTurnRate is { } radarTurnRate
+            ? IntentValidator.ValidateRadarTurnRate(radarTurnRate, _maxRadarTurnRate) : null;
     }
 
     internal double MaxTurnRate
@@ -751,6 +765,8 @@ sealed class BaseBotInternals
         set
         {
             _maxTurnRate = IntentValidator.ValidateMaxTurnRate(value);
+            if (_requested.TurnRate is { } requested)
+                TurnRate = requested;
         }
     }
 
@@ -760,6 +776,8 @@ sealed class BaseBotInternals
         set
         {
             _maxGunTurnRate = IntentValidator.ValidateMaxGunTurnRate(value);
+            if (_requested.GunTurnRate is { } requested)
+                GunTurnRate = requested;
         }
     }
 
@@ -769,6 +787,8 @@ sealed class BaseBotInternals
         set
         {
             _maxRadarTurnRate = IntentValidator.ValidateMaxRadarTurnRate(value);
+            if (_requested.RadarTurnRate is { } requested)
+                RadarTurnRate = requested;
         }
     }
 
@@ -778,6 +798,9 @@ sealed class BaseBotInternals
         set
         {
             _maxSpeed = IntentValidator.ValidateMaxSpeed(value);
+            if (_requested.TargetSpeed is { } requested)
+                TargetSpeed = requested;
+            _stopResumeListener?.OnMaxSpeedChanged();
         }
     }
 
@@ -820,18 +843,13 @@ sealed class BaseBotInternals
         {
             IsStopped = true;
 
-            _savedTargetSpeed = BotIntent.TargetSpeed;
-            _savedTurnRate = BotIntent.TurnRate;
-            _savedGunTurnRate = BotIntent.GunTurnRate;
-            _savedRadarTurnRate = BotIntent.RadarTurnRate;
+            _saved = _requested;
 
             // First, so that a tick that arrives in the meantime ends with the new orders
             _stopResumeListener?.OnStop();
 
-            BotIntent.TargetSpeed = 0;
-            BotIntent.TurnRate = 0;
-            BotIntent.GunTurnRate = 0;
-            BotIntent.RadarTurnRate = 0;
+            _requested = new Rates { TargetSpeed = 0, TurnRate = 0, GunTurnRate = 0, RadarTurnRate = 0 };
+            ApplyRequested();
         }
     }
 
@@ -839,10 +857,8 @@ sealed class BaseBotInternals
     {
         if (IsStopped)
         {
-            BotIntent.TargetSpeed = _savedTargetSpeed;
-            BotIntent.TurnRate = _savedTurnRate;
-            BotIntent.GunTurnRate = _savedGunTurnRate;
-            BotIntent.RadarTurnRate = _savedRadarTurnRate;
+            _requested = _saved;
+            ApplyRequested();
 
             _stopResumeListener?.OnResume();
             IsStopped = false; // must be last step
@@ -1249,5 +1265,16 @@ sealed class BaseBotInternals
     {
         if (iEvent == null)
             throw new BotException(nameof(eventType) + " is missing in JSON message from server");
+    }
+
+    /// <summary>
+    /// What the bot has asked for before its maximums limit it. A null means that it has not asked for anything.
+    /// </summary>
+    private sealed class Rates
+    {
+        internal double? TargetSpeed;
+        internal double? TurnRate;
+        internal double? GunTurnRate;
+        internal double? RadarTurnRate;
     }
 }

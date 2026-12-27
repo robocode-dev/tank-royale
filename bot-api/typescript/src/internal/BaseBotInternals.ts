@@ -51,6 +51,17 @@ import type { IBot } from "../IBot.js";
 export interface IStopResumeListener {
   onStop(): void;
   onResume(): void;
+  onMaxSpeedChanged(): void;
+}
+
+/** What the bot has asked for before its maximums limit it. A null means that it has not asked for anything. */
+class Rates {
+  constructor(
+    public targetSpeed: number | null = null,
+    public turnRate: number | null = null,
+    public gunTurnRate: number | null = null,
+    public radarTurnRate: number | null = null,
+  ) {}
 }
 
 const DEFAULT_SERVER_URL = "ws://localhost:7654";
@@ -107,10 +118,8 @@ export class BaseBotInternals {
   // Stop/resume saved state
   private isStopped = false;
   private stopResumeListener: IStopResumeListener | null = null;
-  private savedTargetSpeed: number | null = null;
-  private savedTurnRate: number | null = null;
-  private savedGunTurnRate: number | null = null;
-  private savedRadarTurnRate: number | null = null;
+  private requested = new Rates();
+  private saved = new Rates();
 
   // The settings in the last intent sent before the tick arrived, which the turn in that tick was made with. The main
   // thread keeps them and passes them on with each tick, because the worker can send an intent before it takes a tick.
@@ -875,10 +884,8 @@ export class BaseBotInternals {
   }
 
   private resetMovement(): void {
-    this.intent.turnRate = null;
-    this.intent.gunTurnRate = null;
-    this.intent.radarTurnRate = null;
-    this.intent.targetSpeed = null;
+    this.requested = new Rates();
+    this.applyRequested();
     this.intent.firepower = null;
   }
 
@@ -1178,34 +1185,64 @@ export class BaseBotInternals {
   getTurnRate(): number { return this.intent.turnRate ?? 0; }
   setTurnRate(turnRate: number): void {
     this.intent.turnRate = IntentValidator.validateTurnRate(turnRate, this.maxTurnRate);
+    this.requested.turnRate = turnRate;
   }
   getMaxTurnRate(): number { return this.maxTurnRate; }
-  setMaxTurnRate(maxTurnRate: number): void { this.maxTurnRate = IntentValidator.validateMaxTurnRate(maxTurnRate); }
+  setMaxTurnRate(maxTurnRate: number): void {
+    this.maxTurnRate = IntentValidator.validateMaxTurnRate(maxTurnRate);
+    if (this.requested.turnRate != null) this.setTurnRate(this.requested.turnRate);
+  }
 
   getGunTurnRate(): number {
     return MathUtil.clamp(this.intent.gunTurnRate ?? 0, -Constants.MAX_GUN_TURN_RATE, Constants.MAX_GUN_TURN_RATE);
   }
   setGunTurnRate(gunTurnRate: number): void {
     this.intent.gunTurnRate = IntentValidator.validateGunTurnRate(gunTurnRate, this.maxGunTurnRate);
+    this.requested.gunTurnRate = gunTurnRate;
   }
   getMaxGunTurnRate(): number { return this.maxGunTurnRate; }
-  setMaxGunTurnRate(maxGunTurnRate: number): void { this.maxGunTurnRate = IntentValidator.validateMaxGunTurnRate(maxGunTurnRate); }
+  setMaxGunTurnRate(maxGunTurnRate: number): void {
+    this.maxGunTurnRate = IntentValidator.validateMaxGunTurnRate(maxGunTurnRate);
+    if (this.requested.gunTurnRate != null) this.setGunTurnRate(this.requested.gunTurnRate);
+  }
 
   getRadarTurnRate(): number {
     return MathUtil.clamp(this.intent.radarTurnRate ?? 0, -Constants.MAX_RADAR_TURN_RATE, Constants.MAX_RADAR_TURN_RATE);
   }
   setRadarTurnRate(radarTurnRate: number): void {
     this.intent.radarTurnRate = IntentValidator.validateRadarTurnRate(radarTurnRate, this.maxRadarTurnRate);
+    this.requested.radarTurnRate = radarTurnRate;
   }
   getMaxRadarTurnRate(): number { return this.maxRadarTurnRate; }
-  setMaxRadarTurnRate(maxRadarTurnRate: number): void { this.maxRadarTurnRate = IntentValidator.validateMaxRadarTurnRate(maxRadarTurnRate); }
+  setMaxRadarTurnRate(maxRadarTurnRate: number): void {
+    this.maxRadarTurnRate = IntentValidator.validateMaxRadarTurnRate(maxRadarTurnRate);
+    if (this.requested.radarTurnRate != null) this.setRadarTurnRate(this.requested.radarTurnRate);
+  }
 
   getTargetSpeed(): number { return this.intent.targetSpeed ?? 0; }
   setTargetSpeed(targetSpeed: number): void {
     this.intent.targetSpeed = IntentValidator.validateTargetSpeed(targetSpeed, this.maxSpeed);
+    this.requested.targetSpeed = targetSpeed;
   }
+
+  /** Sets the intent to what the bot has asked for within the maximums it has now. */
+  private applyRequested(): void {
+    const { targetSpeed, turnRate, gunTurnRate, radarTurnRate } = this.requested;
+    this.intent.targetSpeed =
+      targetSpeed == null ? null : IntentValidator.validateTargetSpeed(targetSpeed, this.maxSpeed);
+    this.intent.turnRate = turnRate == null ? null : IntentValidator.validateTurnRate(turnRate, this.maxTurnRate);
+    this.intent.gunTurnRate =
+      gunTurnRate == null ? null : IntentValidator.validateGunTurnRate(gunTurnRate, this.maxGunTurnRate);
+    this.intent.radarTurnRate =
+      radarTurnRate == null ? null : IntentValidator.validateRadarTurnRate(radarTurnRate, this.maxRadarTurnRate);
+  }
+
   getMaxSpeed(): number { return this.maxSpeed; }
-  setMaxSpeed(maxSpeed: number): void { this.maxSpeed = IntentValidator.validateMaxSpeed(maxSpeed); }
+  setMaxSpeed(maxSpeed: number): void {
+    this.maxSpeed = IntentValidator.validateMaxSpeed(maxSpeed);
+    if (this.requested.targetSpeed != null) this.setTargetSpeed(this.requested.targetSpeed);
+    this.stopResumeListener?.onMaxSpeedChanged();
+  }
 
   getNewTargetSpeed(speed: number, distance: number): number {
     return IntentValidator.getNewTargetSpeed(speed, distance, this.maxSpeed);
@@ -1246,14 +1283,9 @@ export class BaseBotInternals {
   setStop(overwrite?: boolean): void {
     if (!this.isStopped || overwrite) {
       this.isStopped = true;
-      this.savedTargetSpeed = this.intent.targetSpeed ?? null;
-      this.savedTurnRate = this.intent.turnRate ?? null;
-      this.savedGunTurnRate = this.intent.gunTurnRate ?? null;
-      this.savedRadarTurnRate = this.intent.radarTurnRate ?? null;
-      this.intent.targetSpeed = 0;
-      this.intent.turnRate = 0;
-      this.intent.gunTurnRate = 0;
-      this.intent.radarTurnRate = 0;
+      this.saved = this.requested;
+      this.requested = new Rates(0, 0, 0, 0);
+      this.applyRequested();
       this.stopResumeListener?.onStop();
     }
   }
@@ -1261,10 +1293,8 @@ export class BaseBotInternals {
   setResume(): void {
     if (this.isStopped) {
       this.isStopped = false;
-      this.intent.targetSpeed = this.savedTargetSpeed;
-      this.intent.turnRate = this.savedTurnRate;
-      this.intent.gunTurnRate = this.savedGunTurnRate;
-      this.intent.radarTurnRate = this.savedRadarTurnRate;
+      this.requested = this.saved;
+      this.applyRequested();
       this.stopResumeListener?.onResume();
     }
   }

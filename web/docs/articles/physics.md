@@ -170,7 +170,8 @@ is moving away from. In this case, the bot is not stopped.
 
 ### Bot collisions
 
-Each bot takes 0.6 damage when colliding with each other.
+Both bots take 0.6 damage for each bot that rams the other. If two bots drive into each other, both are ramming, and each
+of them takes 1.2 damage in that turn.
 
 ### Ramming
 
