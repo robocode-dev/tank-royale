@@ -2258,6 +2258,11 @@ events:
     - {id: WEB-017, kind: numeric, state: live, prefix: WEB, component: "17"}
     - {id: WEB-018, kind: numeric, state: live, prefix: WEB, component: "18"}
     - {id: WEB-019, kind: numeric, state: live, prefix: WEB, component: "19"}
+    - {id: CH-149, kind: numeric, state: reserved, prefix: CH, component: "149"}
+    - {id: TURN-005, kind: numeric, state: reserved, prefix: TURN, component: "5"}
+    - {id: WEB-020, kind: numeric, state: reserved, prefix: WEB, component: "20"}
+    - {id: WEB-021, kind: numeric, state: reserved, prefix: WEB, component: "21"}
+    - {id: WEB-022, kind: numeric, state: reserved, prefix: WEB, component: "22"}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}
@@ -2308,3 +2313,5 @@ high-water:
     - {id: CAP-028, kind: numeric, state: reserved, prefix: CAP, component: "28"}
     - {id: CH-146, kind: numeric, state: reserved, prefix: CH, component: "146"}
     - {id: GUN-003, kind: numeric, state: reserved, prefix: GUN, component: "3"}
+    - {id: CH-149, kind: numeric, state: reserved, prefix: CH, component: "149"}
+    - {id: TURN-005, kind: numeric, state: reserved, prefix: TURN, component: "5"}
