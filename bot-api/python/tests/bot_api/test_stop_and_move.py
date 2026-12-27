@@ -247,16 +247,23 @@ class TestStopAndMove(AbstractBotTest):
         self.bot.step(self.bot.set_resume)
         self._assert_remaining(0, 35, 70, 155)
 
-    def test_a_bot_rammed_before_the_server_knew_of_the_stop_ends_the_move_for_good(self):
+    def test_ramming_another_bot_before_the_server_knew_of_the_stop_ends_the_move_for_good(self):
+        self._hit_bot(True)
+        self._assert_remaining(0, 35, 70, 155)
+
+    def test_being_hit_by_another_bot_does_not_end_the_move(self):
+        self._hit_bot(False)
+        self._assert_remaining(99, 35, 70, 155)
+
+    def _hit_bot(self, rammed: bool) -> None:
         self._move_and_turn()
         self.bot.step(self.bot.set_stop)
         self.server.add_event(BotHitBotEvent(
-            victim_id=2, bot_id=self.server.my_id, energy=100.0, x=100.0, y=100.0, rammed=True,
+            victim_id=2, bot_id=self.server.my_id, energy=100.0, x=100.0, y=100.0, rammed=rammed,
             turn_number=self.bot.turn_number + 1, type=Message.Type.BOT_HIT_BOT_EVENT))
         self._late_turn(0)
         self._turn(0)
         self.bot.step(self.bot.set_resume)
-        self._assert_remaining(0, 35, 70, 155)
 
     def test_a_wall_hit_before_the_server_knew_of_an_order_does_not_end_it(self):
         self.bot.step(lambda: self.bot.set_forward(100))

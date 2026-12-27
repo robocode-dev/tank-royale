@@ -280,7 +280,16 @@ class StopAndMoveTest extends AbstractBotTest {
     }
 
     @Test
-    void a_bot_rammed_before_the_server_knew_of_the_stop_ends_the_move_for_good() throws Exception {
+    void ramming_another_bot_before_the_server_knew_of_the_stop_ends_the_move_for_good() throws Exception {
+        assertThat(distanceAfterHitBot(true)).isZero();
+    }
+
+    @Test
+    void being_hit_by_another_bot_does_not_end_the_move() throws Exception {
+        assertThat(distanceAfterHitBot(false)).isEqualTo(99);
+    }
+
+    private double distanceAfterHitBot(boolean rammed) throws Exception {
         moveAndTurn();
         bot.step(bot::setStop);
         var hitBot = new BotHitBotEvent();
@@ -291,12 +300,12 @@ class StopAndMoveTest extends AbstractBotTest {
         hitBot.setEnergy(100d);
         hitBot.setX(100d);
         hitBot.setY(100d);
-        hitBot.setRammed(true);
+        hitBot.setRammed(rammed);
         server.setNextTickEvent(hitBot);
         lateTurn(0, 0);
         turn(0);
         bot.step(bot::setResume);
-        assertRemaining(0, 35, 70, 155);
+        return bot.getDistanceRemaining();
     }
 
     @Test

@@ -172,15 +172,18 @@ describe("TR-API-CMD-005: Moving, stopping and resuming", () => {
     expectSent(5, 0, 0, 0);
   });
 
-  it("Negative: a bot rammed before the server knew of the stop ends the move for good", () => {
+  it.each([
+    ["ramming another bot before the server knew of the stop ends the move for good", true, 0],
+    ["being hit by another bot does not end the move", false, 99],
+  ])("Negative: %s", (_, rammed, distance) => {
     moveAndTurn();
     bot.setStop();
     tick(0, 0, 0, 0, [
-      { type: "BotHitBotEvent", turnNumber: 3, victimId: 2, botId: 1, energy: 100, x: 100, y: 100, rammed: true },
+      { type: "BotHitBotEvent", turnNumber: 3, victimId: 2, botId: 1, energy: 100, x: 100, y: 100, rammed },
     ]);
     takeTicks();
     bot.setResume();
-    expectRemaining(0, 35, 70, 155);
+    expectRemaining(distance, 35, 70, 155);
   });
 
   it("Positive: a wall that the bot hits before the server knew of an order does not end it", () => {

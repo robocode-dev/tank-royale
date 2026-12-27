@@ -293,20 +293,21 @@ public class StopAndMoveTest : AbstractBotTest
         AssertRemaining(0, 35, 70, 155);
     }
 
-    [Test]
-    public void ABotRammedBeforeTheServerKnewOfTheStopEndsTheMoveForGood()
+    [TestCase(true, 0, Description = "Ramming another bot before the server knew of the stop ends the move for good")]
+    [TestCase(false, 99, Description = "Being hit by another bot does not end the move")]
+    public void HittingAnotherBotBeforeTheServerKnewOfTheStop(bool rammed, double distance)
     {
         MoveAndTurn();
         _bot.Step(() => _bot.SetStop());
         Server.AddEvent(new Schema.BotHitBotEvent
         {
             Type = "BotHitBotEvent", TurnNumber = _bot.TurnNumber + 1, VictimId = 2, BotId = MockedServer.MyId,
-            Energy = 100, X = 100, Y = 100, Rammed = true
+            Energy = 100, X = 100, Y = 100, Rammed = rammed
         });
         LateTurn(0);
         Turn(0);
         _bot.Step(_bot.SetResume);
-        AssertRemaining(0, 35, 70, 155);
+        AssertRemaining(distance, 35, 70, 155);
     }
 
     [Test]
