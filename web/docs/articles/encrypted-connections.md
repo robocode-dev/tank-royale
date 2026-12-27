@@ -1,4 +1,4 @@
-# Encrypted Connections to a Server
+# Setting up a Server with an Encrypted Connection (wss)
 
 A Tank Royale server speaks plain WebSocket (`ws://`). That is fine on your own computer and on a home network you trust. If the server can be reached from the internet, use an encrypted connection (`wss://`). Otherwise, others on the way can read the server's secrets and use them to control your battles.
 
@@ -79,6 +79,34 @@ The `map` block goes in the `http` section, beside the `server` block. `proxy_re
 
 If the proxy serves other things as well, you can give the server a path of its own, such as `wss://example.org/tankroyale`. The server accepts any path, so the proxy does not have to remove it. In Caddy, write `handle /tankroyale* { ... }` around `reverse_proxy`. In nginx, write `location /tankroyale`.
 
+## At a school or university
+
+A class can share one server, so that the bots of all students meet in the same battles. These points often come up:
+
+- **Who gets which secret.** Give the students the *bot secret* only. Their bots can then join, but the students cannot start or stop battles. Keep the *controller secret* for the teacher, who runs the battles in the GUI and shows them on a big screen. At present nobody can be allowed to watch without also being able to control. The teacher can record battles and share the recordings, which students can play in their own GUI.
+- **Where the bots run.** Each student's bot runs on the student's own computer and connects out to the server, usually on port 443. That works from most networks, and no port has to be opened on the students' computers. The server never runs the students' code.
+- **The certificate.** Ask the IT department first. Many schools already have certificates for their own domain and can give you a name such as `tankroyale.example.edu`. If you get the certificate and its key as files, tell Caddy to use them. The certificate file must also have the certificates of the authority in between, if there are any:
+
+```
+tankroyale.example.edu {
+	tls /path/to/certificate.pem /path/to/key.pem
+	reverse_proxy localhost:7654
+}
+```
+
+- **A server that only the school's own network can reach.** Let's Encrypt can still give you a certificate if the name belongs to a public domain, but you have to prove that you own the domain with a [DNS record](https://letsencrypt.org/docs/challenge-types/#dns-01-challenge) instead of a visit to the server.
+- **A certificate from the school's own authority.** Computers managed by the school often trust it already, but Java and Node.js do not. See [Certificates from a private authority](#certificates-from-a-private-authority). A certificate from a public authority saves the students that work. Only Python on a Mac needs one step, which is described there.
+- **A small class in one room** can do without encryption on a network you trust. Start the server with secrets, and use `ws://` with the machine's name or address and port 7654.
+
+What to give the students:
+
+```bash
+export SERVER_URL=wss://tankroyale.example.edu
+export SERVER_SECRET=<bot secret>
+```
+
+In the Windows command prompt, write `set` instead of `export`. Then the student starts the bot as described in [Debugging](debug.md).
+
 ## Connecting
 
 ### The GUI and the web browser
@@ -111,10 +139,23 @@ localhost:8443 {
 }
 ```
 
-The address is then `wss://localhost:8443`. Nobody trusts such a certificate until you tell them to:
+The address is then `wss://localhost:8443`. Nobody trusts such a certificate until you tell them to.
 
-- **Web browsers** use the certificates of your operating system. (Firefox may also need its own setting.) The command `caddy trust` adds Caddy's own authority there, and `caddy untrust` removes it again.
-- **The GUI and Java bots** use Java's own list. Put the authority's certificate in a file of its own, and let the program use that file. Caddy keeps the certificate as `pki/authorities/local/root.crt` in its [data directory](https://caddyserver.com/docs/conventions#data-directory).
+Caddy keeps the certificate of its own authority as `pki/authorities/local/root.crt` in its [data directory](https://caddyserver.com/docs/conventions#data-directory). The command `caddy trust` adds it to the certificates of your operating system, and `caddy untrust` removes it again. The next section tells what each program needs.
+
+## Certificates from a private authority
+
+This is for certificates that a school, a company or your own Caddy has signed. Certificates from a public authority, such as Let's Encrypt, need none of it, with one exception: Python from [python.org](https://www.python.org/) on a Mac trusts no certificates at all until you have run `Install Certificates.command` in its folder under Applications once. In the examples, `root.crt` is the certificate of the authority.
+
+| Program | What it trusts | How to add the authority |
+|---|---|---|
+| Web browser | The certificates of the operating system. Firefox may also need its own setting. | Add it to the operating system. |
+| GUI and Java bots | Java's own list | See below. |
+| .NET bots | The certificates of the operating system | Add it to the operating system. |
+| Python bots | The certificates of the operating system on Windows, and those of OpenSSL on other systems | Set `SSL_CERT_FILE=/path/to/root.crt` |
+| TypeScript bots | The list in Node.js | Set `NODE_EXTRA_CA_CERTS=/path/to/root.crt` |
+
+For Java, put the authority's certificate in a file of its own, and let the program use that file:
 
 ```bash
 keytool -importcert -alias caddy -file root.crt -keystore trust.p12 -storepass changeit
@@ -122,8 +163,6 @@ java -Djavax.net.ssl.trustStore=/path/to/trust.p12 -Djavax.net.ssl.trustStorePas
 ```
 
 A program started this way trusts only the certificates in that file. The bots and the recorder that the GUI starts are programs of their own and do not get the setting. To give it to them too, put both options in the environment variable `JAVA_TOOL_OPTIONS` before you start the GUI. Write the full path to `trust.p12`, because each bot starts in its own folder. Java does not say so if the file is missing, but uses its normal list instead. Java then prints a line about the variable each time a program starts, so the GUI may open the Booter Error Log with these lines. They are harmless.
-
-The same applies to a certificate from the private authority of a company or school.
 
 ## When it does not work
 
@@ -134,5 +173,6 @@ The same applies to a certificate from the private authority of a company or sch
 | The GUI says that it cannot connect | The proxy does not run, the firewall blocks its port, the port in the address is wrong, or the proxy does not pass WebSocket on. With nginx, check the `Upgrade` and `Connection` lines. An address with `wss://` must lead to the proxy, not directly to port 7654. |
 | **Test** finds the server, but the connection is closed at once | The secret is wrong. |
 | The connection is lost after a quiet minute | The proxy closes quiet connections. Give it a longer time limit, such as `proxy_read_timeout` in nginx. |
+| A Python bot on a Mac says `CERTIFICATE_VERIFY_FAILED` | Python from python.org has no trusted certificates yet. Run `Install Certificates.command` in the folder of that Python under Applications. |
 
 There is no setting to ignore a certificate that is not trusted. It would let anyone on the way pretend to be your server.

@@ -277,16 +277,16 @@ server is configured to require bots to present a secret to connect. The bot sec
 server to authorize access.
 
 When a server is running, it will automatically create a `server.properties` file. If bot secrets are required, that
-file will contain generated keys to be used by external bots and controllers. In that case, look for the `bot-secrets`
+file will contain generated keys to be used by external bots and controllers. In that case, look for the `bots-secrets`
 field like this example:
 
 ```
 bots-secrets=zDuQrkCLQU5VQgytofkNrQ
 ```
 
-Here, the value of `bot-secrets` (e.g., `zDuQrkCLQU5VQgytofkNrQ`) is the secret your bot must supply.
+Here, the value of `bots-secrets` (e.g., `zDuQrkCLQU5VQgytofkNrQ`) is the secret your bot must supply.
 
-A simple way to set the bot secret for the Java and .NET bot APIs is to set the environment variable `BOT_SECRETS` in
+A simple way to set the bot secret for the Java and .NET bot APIs is to set the environment variable `SERVER_SECRET` in
 the shell before running the bot:
 
 Mac/Linux bash/shell:
@@ -298,13 +298,13 @@ export VARIABLE_NAME=value
 Windows command line
 
 ```cmd
-set BOT_SECRETS=zDuQrkCLQU5VQgytofkNrQ
+set SERVER_SECRET=zDuQrkCLQU5VQgytofkNrQ
 ```
 
 Windows PowerShell:
 
 ```powershell
-$Env:BOT_SECRETS = zDuQrkCLQU5VQgytofkNrQ
+$Env:SERVER_SECRET = "zDuQrkCLQU5VQgytofkNrQ"
 ```
 
 Note that it is also possible to provide the server secret and URL programmatically with the Bot APIs with the `Bot`

@@ -34,27 +34,34 @@ object ServerProcess {
         return process != null && process.isAlive
     }
 
+    /** The options that come from the settings of the server. */
+    private fun optionsFromSettings() = ServerSettings.run {
+        listOfNotNull(
+            "--port=${localPort}",
+            "--controller-secrets=${controllerSecrets.joinToString(",")}",
+            "--bot-secrets=${botSecrets.joinToString(",")}",
+            if (initialPositionsEnabled) "--enable-initial-position" else null,
+        )
+    }
+
+    private var startedWith = emptyList<String>()
+
+    /** Whether the running server was started with other settings than the present ones, so that it needs to start again. */
+    fun hasOtherSettings(): Boolean = isRunning() && !ServerSettings.useRemoteServer && startedWith != optionsFromSettings()
+
     fun start() {
         if (isRunning()) return
 
-        var command: MutableList<String>
-        ServerSettings.apply {
-            command = mutableListOf(
-                JavaExec.java(),
-                "-Dapp.processName=RobocodeTankRoyale-Server",
-                *JavaExec.nativeAccessArgs().toTypedArray(),
-                "-jar",
-                getServerJar(),
-                "--port=${localPort}",
-                "--games=${GameType.serverGamesArgument()}",
-                "--tps=${ConfigSettings.tps}",
-                "--controller-secrets=${controllerSecrets.joinToString(",")}",
-                "--bot-secrets=${botSecrets.joinToString(",")}"
-            )
-            if (initialPositionsEnabled) {
-                command += "--enable-initial-position"
-            }
-        }
+        startedWith = optionsFromSettings()
+        val command = listOf(
+            JavaExec.java(),
+            "-Dapp.processName=RobocodeTankRoyale-Server",
+            *JavaExec.nativeAccessArgs().toTypedArray(),
+            "-jar",
+            getServerJar(),
+            "--games=${GameType.serverGamesArgument()}",
+            "--tps=${ConfigSettings.tps}",
+        ) + startedWith
         ProcessBuilder(command).apply {
             redirectErrorStream(true)
             val process = start()

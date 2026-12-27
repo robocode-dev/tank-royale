@@ -190,7 +190,6 @@ class LocalBattleWindowTest {
     }
 
     private fun availableServerPort(): Int {
-        // The GUI stores its local port as a signed short.
         repeat(30) {
             val port = (10_000..Short.MAX_VALUE.toInt()).random()
             try {

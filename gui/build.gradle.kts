@@ -1,3 +1,4 @@
+import java.time.Duration
 import build.tasks.FatJar
 import java.io.OutputStream
 import java.util.zip.ZipFile
@@ -275,6 +276,8 @@ tasks {
     }
 
     test {
+        dependsOn(copyJars) // some tests start a server
+        timeout = Duration.ofMinutes(3) // they take about one, so a test that hangs is stopped early
         useJUnitPlatform()
         // The tests get a user data folder of their own, so they never read or change the settings of the person who runs them.
         val userData = layout.buildDirectory.dir("test-user-data").get().asFile

@@ -13,7 +13,7 @@ import javax.swing.UIManager
 // https://github.com/DJ-Raven/java-swing-switch-button/blob/main/src/swing/SwitchButton.java
 //
 // This version takes an initial selection state, and has been ported for Kotlin as well
-class ToggleSwitch(initiallyOn: Boolean) : JComponent() {
+open class ToggleSwitch(initiallyOn: Boolean) : JComponent() {
 
     private var knobLocation: Float = 2f
     private val animationTimer = createAnimationTimer()

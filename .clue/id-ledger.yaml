@@ -2328,6 +2328,18 @@ events:
     - {id: CH-151, kind: numeric, state: retired, prefix: CH, component: "151"}
     - {id: CH-151-tasks, kind: opaque, state: retired}
     - {id: CH-151-open-questions, kind: opaque, state: retired}
+    - {id: CH-152, kind: numeric, state: live, prefix: CH, component: "152"}
+    - {id: CH-152-tasks, kind: opaque, state: live}
+    - {id: CH-152-open-questions, kind: opaque, state: live}
+    - {id: CAP-031, kind: numeric, state: live, prefix: CAP, component: "31"}
+    - {id: GSS-001, kind: numeric, state: live, prefix: GSS, component: "1"}
+    - {id: GSS-002, kind: numeric, state: live, prefix: GSS, component: "2"}
+    - {id: GSS-003, kind: numeric, state: live, prefix: GSS, component: "3"}
+    - {id: CAP-031-criteria, kind: opaque, state: live}
+    - {id: CAP-031-design, kind: opaque, state: live}
+    - {id: CH-152, kind: numeric, state: retired, prefix: CH, component: "152"}
+    - {id: CH-152-tasks, kind: opaque, state: retired}
+    - {id: CH-152-open-questions, kind: opaque, state: retired}
     - {id: CAP-031, kind: numeric, state: reserved, prefix: CAP, component: "31"}
     - {id: CH-152, kind: numeric, state: reserved, prefix: CH, component: "152"}
     - {id: CH-153, kind: numeric, state: reserved, prefix: CH, component: "153"}

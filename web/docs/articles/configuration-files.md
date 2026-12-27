@@ -56,31 +56,25 @@ controllers. It is created automatically when you first start the local server o
 
 ```properties
 # Port number for the local server
-port=7654
+local-port=7654
 # Bot authentication secret
 bots-secrets=/zWlsdEfhNX1YPggA9DJlw
 # Controller authentication secret (for GUI and recorder)
 controller-secrets=Xcrw0ydtiscD7L7xAT/K4g
 # Enable server secrets authentication
-enable-server-secrets=false
-# Allow turn-by-turn debug stepping (set false for tournaments)
-# debugModeSupported=true
-# Allow breakpoint mode for debugged bots (set false for tournaments)
-# breakpointModeSupported=true
+server-secrets-enabled=false
 ```
 
 | Property                  | Description                                                                 | Default        |
 |:--------------------------|:----------------------------------------------------------------------------|:---------------|
-| `port`                    | WebSocket port for the local server                                         | `7654`         |
+| `local-port`              | WebSocket port for the local server                                         | `7654`         |
 | `bots-secrets`            | Secret for bot authentication                                               | Auto-generated |
 | `controller-secrets`      | Secret for controller and GUI authentication                                | Auto-generated |
-| `enable-server-secrets`   | Enable or disable secret authentication                                     | `false`        |
-| `debugModeSupported`      | Allow turn-by-turn stepping; set `false` for tournaments                    | `true`         |
-| `breakpointModeSupported` | Allow breakpoint mode for debugged bots; set `false` for tournaments        | `true`         |
+| `server-secrets-enabled`  | Enable or disable secret authentication                                     | `false`        |
 
 Security considerations:
 
-- the secrets are generated automatically on first run
+- the secrets are generated automatically the first time they are needed after you enable them
 - keep them confidential if you expose the server publicly
 - bots can provide the bot secret through the Bot API or the `SERVER_SECRET` environment variable
 
