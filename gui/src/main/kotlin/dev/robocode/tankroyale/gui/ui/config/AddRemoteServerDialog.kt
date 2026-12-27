@@ -112,6 +112,7 @@ private class AddRemoteServerPanel(val owner: Window) : JPanel(MigLayout("insets
             fun validate() {
                 val valid = isValidServerUrl() && !isServerUrlPresent()
                 serverUrlField.background = if (valid) lightGreen else lightRed
+                serverUrlField.foreground = Color.BLACK // the light text of the dark theme cannot be read on these colors
                 okButton.isEnabled = valid
 
                 if (isServerUrlPresent()) {

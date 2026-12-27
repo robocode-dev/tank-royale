@@ -5,8 +5,11 @@
 import {gzipSync} from 'node:zlib';
 import {fork} from 'node:child_process';
 import {mkdirSync} from 'node:fs';
+import {connect} from 'node:net';
+import {createServer} from 'node:tls';
 import {fileURLToPath} from 'node:url';
 import {chromium, firefox} from 'playwright-core';
+import {makeCertificate} from './certificate.mjs';
 import {standIn} from './stand-in.mjs';
 
 const browsers = process.argv.length > 2 ? process.argv.slice(2) : ['msedge'];
@@ -46,6 +49,15 @@ function talk(line) {
   return `${JSON.stringify(tick)}\n`;
 }
 
+// A proxy provides the encryption for the server, which knows nothing about it.
+const encrypting = createServer(makeCertificate(), client => {
+  const server = connect(PORT, 'localhost');
+  client.pipe(server).pipe(client);
+  for (const socket of [client, server]) socket.on('error', () => [client, server].forEach(one => one.destroy()));
+});
+encrypting.on('tlsClientError', () => {}); // a browser that does not trust the certificate
+await new Promise(resolve => encrypting.listen(0, resolve));
+
 let failures = 0;
 function check(what, isRight) {
   if (!isRight) failures++;
@@ -67,8 +79,10 @@ async function tryBrowser(name) {
   const picture = what => page.screenshot({path: `out/${label}-${what}.png`});
   const turn = async () => Number((await page.textContent('#turn')).replace(/\D/g, ''));
   try {
+    const encrypted = Promise.all([tryEncrypted(browser, true), tryEncrypted(browser, false)]);
     await page.goto(desktop.address);
     await page.waitForFunction(() => document.querySelectorAll('.bot').length > 1, null, {timeout: 15000});
+    await encrypted;
     check('the page takes over the battle', desktop.isPageShowing());
     check('the names are right', /Corners|Crazy|Chatter|Fire|Bot|Walls/.test(await page.textContent('.bot b')));
     const before = await turn();
@@ -232,6 +246,28 @@ async function tryBrowser(name) {
   } finally {
     desktop.close();
     await browser.close();
+  }
+}
+
+/** Opens the page with a server behind the encrypting proxy. */
+async function tryEncrypted(browser, isTrusted) {
+  const desktop = await standIn({url: `wss://localhost:${encrypting.address().port}/tankroyale`});
+  const context = await browser.newContext({locale: 'en-US', ignoreHTTPSErrors: isTrusted});
+  try {
+    const page = await context.newPage();
+    await page.goto(desktop.address);
+    if (isTrusted) {
+      await page.waitForFunction(() => document.querySelectorAll('.bot').length > 1, null, {timeout: 15000});
+      check('a battle over an encrypted connection is shown', true);
+    } else {
+      await page.waitForFunction(() => /certificate/.test(document.getElementById('cover-help').textContent), null, {timeout: 15000});
+      check('a certificate that is not trusted is named as a possible reason, and there is no battle', await page.locator('.bot').count() === 0);
+    }
+  } catch (error) {
+    check(`${isTrusted ? 'trusted' : 'untrusted'} encrypted connection: ${error.message}`, false);
+  } finally {
+    desktop.close();
+    await context.close();
   }
 }
 

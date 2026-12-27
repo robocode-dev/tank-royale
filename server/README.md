@@ -74,6 +74,11 @@ setting the port like this: `--port=inherit`.
 
 You can read more about how to set to socket activation with [this guide](docs/systemd-socket-activation.md).
 
+## Encrypted connections
+
+The server itself only speaks `ws`. Put a reverse proxy in front of it to let clients connect with `wss`, which you should
+do for a server on the internet. See [Encrypted connections](https://robocode.dev/articles/encrypted-connections.html).
+
 ## Secrets
 
 ### Controller Secrets

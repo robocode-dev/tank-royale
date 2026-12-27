@@ -24,6 +24,7 @@
   "connectingHelp": "Suele tardar un momento.",
   "lost": "Sin conexión con el servidor",
   "lostHelp": "La página se conecta sola cuando el servidor funciona. Tank Royale inicia el servidor cuando inicias una batalla.",
+  "lostEncryptedHelp": "La página se conecta sola cuando puede llegar al servidor. Si el servidor funciona, puede que tu navegador no confíe en su certificado.",
   "refused": "El servidor no dejó entrar a la página",
   "refusedHelp": "El secreto del servidor no es correcto. Compruébalo en las opciones del servidor de Tank Royale y abre la página de nuevo.",
   "noBattle": "No hay ninguna batalla en curso",

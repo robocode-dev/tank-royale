@@ -22,7 +22,7 @@ tasks {
     val npmBuild by registering(NpmTask::class) {
         dependsOn(npmInstall)
         args = listOf("run", "build")
-        inputs.files("package.json", "tsconfig.json", "build.mjs")
+        inputs.files("package.json", "tsconfig.json", "build.mjs", "scripts/certificate.d.mts")
         inputs.dir("src")
         inputs.dir("test")
         inputs.dir("texts")
@@ -35,7 +35,7 @@ tasks {
         dependsOn(npmInstall)
         group = "verification"
         args = listOf("test")
-        inputs.files("package.json", "tsconfig.json")
+        inputs.files("package.json", "tsconfig.json", "scripts/certificate.mjs", "scripts/certificate.d.mts")
         inputs.dir("src")
         inputs.dir("test")
         inputs.dir("texts")

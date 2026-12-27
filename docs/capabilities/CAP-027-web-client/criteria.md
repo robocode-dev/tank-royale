@@ -203,4 +203,23 @@ Feature: web client — watch live and recorded battles in the browser
     When the player chooses to see the properties
     Then the page SHALL show the same properties as the Swing client, with their values in the turn that is shown
     And a bot that is destroyed SHALL be shown with its last values, and the page SHALL say that it was destroyed
+
+  @WEB-023
+  Scenario: Use a server over an encrypted connection
+    Test-type: Integration
+    Given a remote server that is reached through a proxy with a certificate that is trusted
+    When the player adds its `wss` address in the Swing client, with or without a port and with or without a path, and uses it
+    Then the Swing client and the page SHALL both connect to it over the encrypted connection and show its battle
+    And both SHALL use the secret of that server, however the port is written
+    And the port SHALL be 443 for a `wss` address without one, and 7654 for a `ws` address without one
+    And addresses that were saved before SHALL work without being changed
+
+  @WEB-024
+  Scenario: Refuse a server whose certificate is not trusted
+    Test-type: Integration
+    Given a remote server with a `wss` address
+    When its certificate is not trusted, or belongs to another address
+    Then neither the Swing client nor the page SHALL connect to it, and nothing SHALL offer to connect anyway
+    And the Swing client SHALL say that the certificate is the reason, and SHALL NOT say so when there is another reason
+    And the page, which cannot know the reason, SHALL name the certificate as a possible one
 ```

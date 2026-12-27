@@ -2,8 +2,9 @@
 import {File as NodeFile} from 'node:buffer';
 import {readFileSync} from 'node:fs';
 import {gzipSync} from 'node:zlib';
-import {afterEach, beforeEach, expect, it, vi} from 'vitest';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {WebSocket} from 'ws';
+import {makeCertificate} from '../scripts/certificate.mjs';
 import type {Happening} from '../src/battle.js';
 import {bot, ended, killed, recorded, SETUP, scan, started, TestServer, tick, wall} from './server.js';
 
@@ -42,10 +43,13 @@ const isVisible = (id: string) => !document.getElementById(id)!.hidden;
 const until = (check: () => void) => vi.waitFor(check, {timeout: 6000, interval: 10});
 const pause = (millis: number) => new Promise(resolve => setTimeout(resolve, millis));
 
+/** The certificate the browser trusts, if any. */
+let trusted: string | undefined;
+
 /** The simulated page and Node's own WebSocket do not agree on events. Unlike a browser, this one demands an error handler. */
 class PageSocket extends WebSocket {
   constructor(url: string) {
-    super(url);
+    super(url, {ca: trusted});
     this.on('error', () => {});
   }
 }
@@ -134,6 +138,43 @@ afterEach(async () => {
   await pause(20);
   endPage();
   await server.stop();
+});
+
+describe('a server with an encrypted connection', () => {
+  const certificate = makeCertificate();
+
+  beforeEach(async () => {
+    await server.stop();
+    server = await TestServer.start({gameSetup: SETUP, certificate, secret: 'its-secret'});
+  });
+  afterEach(() => { trusted = undefined; });
+
+  it('WEB-023: Positive: the page shows its battle, also when the address has a path', async () => {
+    trusted = certificate.ca;
+    await open({url: `${server.url}/tankroyale`, secret: 'its-secret'});
+    await until(() => expect(text('cover-title')).toBe('No battle is running'));
+    server.send(tick(1), tick(2));
+    await until(() => expect(text('turn')).toBe('TURN 2'));
+    expect(server.url).toMatch(/^wss:/);
+    expect(server.paths).toEqual(['/tankroyale']);
+  });
+
+  it('WEB-024: Negative: the page does not connect when the certificate is not trusted, and names it as a possible reason', async () => {
+    await open({url: server.url, secret: 'its-secret'});
+    await until(() => expect(text('cover-title')).toBe('No connection to the server'));
+    expect(text('cover-help')).toContain('may not trust its certificate');
+    expect(isVisible('cover-button')).toBe(false);
+    expect(server.paths).toEqual([]);
+  });
+});
+
+it('WEB-024: Negative: the certificate is not mentioned when the connection is not encrypted', async () => {
+  await open();
+  await until(() => expect(text('cover-title')).toBe('No battle is running'));
+  await server.stop();
+  await until(() => expect(text('cover-title')).toBe('No connection to the server'));
+  expect(text('cover-help')).not.toContain('certificate');
+  server = await TestServer.start({gameSetup: SETUP}); // for the end of the test
 });
 
 it('WEB-002: Positive: the page shows the standing, the round and turn, and the results', async () => {

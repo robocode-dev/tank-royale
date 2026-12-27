@@ -15,7 +15,8 @@
   ├─ changelog.md                       ← CHANGELOG.md, release notes
   ├─ standards.md                       ← UTF-8, encoding, repo boundaries
   ├─ architecture.md                    ← ADRs, C4, design decisions
-  └─ debugging.md                       ← Bug hunting, timing, race conditions
+  ├─ debugging.md                       ← Bug hunting, timing, race conditions
+  └─ encrypted-connections.md           ← wss, certificates, reverse proxy
 ```
 
 Process (change loop, proposals, review boundary) lives in the corpus (`docs/README.md`) and the `clue-*` skills — never in `.agents/instructions/`.

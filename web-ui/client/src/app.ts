@@ -225,7 +225,9 @@ function coverNow(): Cover | undefined {
   if (connectionState !== 'connected') {
     return connectionState === 'refused' ? say('refused', 'refusedHelp')
       // While it tries again and again, the message stays the same.
-      : connectionState === 'lost' || hasLostConnection ? say('lost', 'lostHelp') : say('connecting', 'connectingHelp');
+      : connectionState === 'lost' || hasLostConnection
+        // A browser does not tell a page why an encrypted connection failed.
+        ? say('lost', /^wss:/i.test(server?.url ?? '') ? 'lostEncryptedHelp' : 'lostHelp') : say('connecting', 'connectingHelp');
   }
   if (battle.phase === 'none') return say('noBattle', 'noBattleHelp');
   if (battle.phase === 'aborted') return say('aborted', 'noBattleHelp');

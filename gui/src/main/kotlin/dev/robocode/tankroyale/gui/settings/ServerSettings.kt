@@ -49,11 +49,9 @@ object ServerSettings : PropertiesStore("Robocode Server Settings", "server.prop
             save(USE_REMOTE_SERVER, value.toString())
         }
 
+    /** The complete address of the remote server to use. It can be saved without a port. */
     var useRemoteServerUrl: String
-        get() {
-            val url = load(USE_REMOTE_SERVER_URL, localhostUrl())
-            return WsUrl(url).origin
-        }
+        get() = WsUrl(savedRemoteServerUrl()).origin
         set(value) {
             save(USE_REMOTE_SERVER_URL, value)
         }
@@ -103,13 +101,25 @@ object ServerSettings : PropertiesStore("Robocode Server Settings", "server.prop
             save()
         }
 
+    private fun savedRemoteServerUrl(): String = load(USE_REMOTE_SERVER_URL, localhostUrl())
+
+    /** The remote server to use as it is written in the list of remote servers, or null if it is not there. */
+    fun selectedRemoteServer(): String? = remoteServerUrls.getOrNull(remoteServerIndex())
+
+    /** Finds the server to use as it is written, or else one with the same complete address. */
+    private fun remoteServerIndex(): Int {
+        val url = savedRemoteServerUrl().trim()
+        val index = remoteServerUrls.indexOf(url)
+        return if (index >= 0) index else remoteServerUrls.indexOfFirst { runCatching { WsUrl(it) == WsUrl(url) }.getOrDefault(false) }
+    }
+
     private fun remoteServerControllerSecret(): String {
-        val index = remoteServerUrls.indexOf(useRemoteServerUrl)
+        val index = remoteServerIndex()
         return if (index >= 0) remoteServerControllerSecrets[index] else ""
     }
 
     private fun remoteServerBotSecret(): String {
-        val index = remoteServerUrls.indexOf(useRemoteServerUrl)
+        val index = remoteServerIndex()
         return if (index >= 0) remoteServerBotSecrets[index] else ""
     }
 
@@ -159,9 +169,14 @@ object ServerSettings : PropertiesStore("Robocode Server Settings", "server.prop
         saveIndexedProperties(REMOTE_SERVER_BOT_SECRETS, updatedRemoteServerBotSecrets)
     }
 
+    /** The server keeps its place in the list, so that it is still the selected one. */
     fun updateRemoteServer(oldServerUrl: String, newServerUrl: String, controllerSecret: String, botSecret: String) {
-        removeRemoteServer(oldServerUrl)
-        addRemoteServer(newServerUrl, controllerSecret, botSecret)
+        val index = remoteServerUrls.indexOf(oldServerUrl.trim())
+        if (index < 0) throw IllegalStateException("Remote server url not found: $oldServerUrl")
+
+        remoteServerUrls = ArrayList(remoteServerUrls).also { it[index] = newServerUrl.trim() }
+        remoteServerControllerSecrets = ArrayList(remoteServerControllerSecrets).also { it[index] = controllerSecret.trim() }
+        remoteServerBotSecrets = ArrayList(remoteServerBotSecrets).also { it[index] = botSecret.trim() }
     }
 
     fun getRemoteServerData(serverUrl: String): RemoteServerData {
