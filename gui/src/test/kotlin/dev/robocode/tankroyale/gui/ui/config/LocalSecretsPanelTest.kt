@@ -189,4 +189,25 @@ class LocalSecretsPanelTest : FunSpec({
             }
             questions shouldBe 1
         }
+
+    test("GSS-002: Positive: Cancel undoes the other changes but keeps the renewed secrets")
+        .config(tags = setOf(Tag("GSS-002"))) {
+            onEventThread {
+                Server.stopLocal()
+                ServerSettings.backup() // as the dialog does when it is opened
+                ServerSettings.addRemoteServer("ws://added", "c", "b")
+                ServerSettings.localPort = port - 1
+                val old = ServerSettings.controllerSecret()
+                panel().button("server.secrets.renew").doClick()
+                val new = ServerSettings.controllerSecret() to ServerSettings.botSecret()
+                ServerSettings.serverSecretsEnabled = false
+                ServerSettings.restore()
+
+                ServerSettings.localPort shouldBe port
+                ServerSettings.remoteServerUrls.contains("ws://added") shouldBe false
+                ServerSettings.serverSecretsEnabled shouldBe true
+                (ServerSettings.controllerSecret() to ServerSettings.botSecret()) shouldBe new
+                new.first shouldNotBe old
+            }
+        }
 })

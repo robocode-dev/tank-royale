@@ -51,4 +51,8 @@ This change is plan-less: no milestone asks for it. A new capability for the ser
 
 ## Human evidence
 
-None yet. The maintainer tries the dialog before accepting the change, because whether it is easy to understand cannot be tested automatically.
+The maintainer tried the dialog in the Swing client on Windows on 2026-12-27, from a jar built from this change, and said: "dialogen virker fint" (the dialog works fine). The maintainer did not describe which steps were tried. The correction of Cancel below was made afterwards.
+
+## Found while building
+
+**Cancel** in the Server Options did not undo anything, because each save replaced what it was to go back to. It now undoes the changes, except renewed secrets. The maintainer asked for faults to be corrected.

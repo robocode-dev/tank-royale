@@ -28,6 +28,7 @@ Feature: secrets of the local server — see, copy and renew them in the Swing c
     Then the bot secret and the controller secret SHALL both be new, and SHALL be hidden
     And the server SHALL start again without another question, let in those with the new secrets and refuse those with the old ones
     And the Swing client SHALL be able to connect to it
+    And the new secrets SHALL be kept when the player leaves the Server Options with Cancel
 
   @GSS-003
   Scenario: Decide not to renew the secrets

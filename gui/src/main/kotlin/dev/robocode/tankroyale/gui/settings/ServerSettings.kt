@@ -156,6 +156,8 @@ object ServerSettings : PropertiesStore("Robocode Server Settings", "server.prop
         } finally {
             isRenewing = false
         }
+        // The player has confirmed the new secrets, and a running server uses them.
+        listOf(CONTROLLER_SECRETS, BOT_SECRETS).forEach(::keepOnRestore)
     }
 
     fun addRemoteServer(serverUrl: String, controllerSecret: String, botSecret: String) {
