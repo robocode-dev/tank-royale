@@ -1,5 +1,6 @@
 package dev.robocode.tankroyale.gui.ui.server
 
+import dev.robocode.tankroyale.gui.booter.BootProcess
 import dev.robocode.tankroyale.gui.client.Client
 import dev.robocode.tankroyale.gui.client.ClientEvents
 import dev.robocode.tankroyale.gui.server.ServerProcess
@@ -94,6 +95,16 @@ object Server {
     fun stopLocal() {
         Client.close()
         ServerProcess.stop()
+    }
+
+    /** A running server knows only the secrets it was started with, so it starts again with the new ones. */
+    fun renewLocalSecrets() {
+        val isRunning = ServerProcess.isRunning()
+        ServerSettings.renewSecrets()
+        if (isRunning) {
+            BootProcess.stop()
+            rebootLocal()
+        }
     }
 
     fun rebootLocal() {

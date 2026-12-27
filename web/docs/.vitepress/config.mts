@@ -114,7 +114,7 @@ export default withMermaid(defineConfig({
           { text: 'Testing & Debugging Guide', link: '/articles/testing-guide' },
           { text: 'Performance Optimization', link: '/articles/performance-optimization' },
           { text: 'Custom Game Setup', link: '/articles/custom-game-setup' },
-          { text: 'Encrypted Connections', link: '/articles/encrypted-connections' },
+          { text: 'Setting up a Server with wss', link: '/articles/encrypted-connections' },
           { text: 'Team Strategies', link: '/articles/team-strategies' },
         ]
       }

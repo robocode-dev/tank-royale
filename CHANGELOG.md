@@ -8,6 +8,7 @@
   - The page in the browser has a console for each bot, with what it writes, its events and its properties. Click the console button beside a bot in the standing. You can have three consoles open at once, also in recorded battles, where they follow the turn you are at. On the Events tab you can choose which kinds of events to see.
   - You can now drop a recording on the GUI's window to play it there.
   - You can now use a remote server with an encrypted connection (`wss://`), in the GUI and in the browser. The port can be left out when it is 443, and the address can have a path. The GUI tells you when the server's certificate is not trusted. See [Encrypted connections](https://robocode.dev/articles/encrypted-connections.html) for how to set up such a server.
+  - The Server Options now show the secrets of the local server when they are turned on. You can show them, copy them to give them to others, and renew both if the wrong person has seen one.
 
 ### 🚀 Improvements
 
@@ -44,6 +45,9 @@
   - A remote server added without a port, such as `ws://hostname`, is now used with its secrets. The GUI sent an empty secret, so the server did not let it in.
   - A remote server you edit in the Server Options now keeps its place in the list and stays selected. Another server could be selected instead.
   - The address you type for a remote server can now be read in the dark theme. It was light text on a light green or red background.
+  - The port of the local server can now be above 32767. Such a port was saved as a negative number, and the server could not start.
+  - **Cancel** in the Server Options now undoes the changes you made there. They were kept.
+  - The GUI asks about restarting the local server only when you have changed something that concerns it. It also asked when you had changed the list of remote servers.
   - Messages from a remote server are no longer handled twice after the connection was closed and made again.
   - The bot directories in the New Battle window are shown from the left again when the paths fit in the list. They were always moved to the right.
   - Text in a bot's console that sets several styles at once, such as bold and a color, now gets all of them. Only the first one was used.

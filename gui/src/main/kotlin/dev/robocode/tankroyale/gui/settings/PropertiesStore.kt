@@ -18,6 +18,8 @@ open class PropertiesStore(private val title: String, private val fileName: Stri
     val onSaved = Event<Unit>()
 
     private val properties = Properties()
+    /** What the file holds after the latest save, so that only a change is saved. */
+    private val savedProperties = Properties()
     private val backedUpProperties = Properties()
 
     // Use platform-specific user data directory for storing settings
@@ -38,8 +40,8 @@ open class PropertiesStore(private val title: String, private val fileName: Stri
 
     open fun save() {
         // Check if properties content has changed by comparing as maps
-        if (properties.size == backedUpProperties.size &&
-            properties.all { (key, value) -> backedUpProperties[key] == value }
+        if (properties.size == savedProperties.size &&
+            properties.all { (key, value) -> savedProperties[key] == value }
         ) {
             return
         }
@@ -48,21 +50,26 @@ open class PropertiesStore(private val title: String, private val fileName: Stri
         if (!file.parentFile.exists()) file.parentFile.mkdirs()
         file.writeBytes(write(properties, title))
 
-        // Update backup to reflect the current saved state
-        backedUpProperties.clear()
-        backedUpProperties.putAll(properties)
+        savedProperties.clear()
+        savedProperties.putAll(properties)
 
         onSaved(Unit)
     }
 
     fun propertyNames(): Set<String> = properties.stringPropertyNames()
 
+    /** Remembers the settings as they are now for [restore], whatever is saved in the meantime. */
     fun backup() {
         load()
-        backedUpProperties.apply {
-            clear()
-            putAll(properties)
+        listOf(savedProperties, backedUpProperties).forEach {
+            it.clear()
+            it.putAll(properties)
         }
+    }
+
+    /** Lets a setting keep its present value when the others are restored. */
+    protected fun keepOnRestore(propertyName: String) {
+        backedUpProperties[propertyName] = properties[propertyName]
     }
 
     fun restore() {

@@ -46,10 +46,10 @@ This assumes the TypeScript source has been compiled to JavaScript first.
 ## Supply a server secret
 
 Server authentication is **disabled by default** — bots can connect without any secret when running the GUI locally.
-You only need to supply a secret if authentication has been explicitly enabled (via `enable-server-secrets=true` in
+You only need to supply a secret if authentication has been explicitly enabled (via `server-secrets-enabled=true` in
 `server.properties` or the Server Options dialog).
 
-When secrets are enabled, the `server.properties` file contains the generated key your bot must supply. Look for the
+When secrets are enabled, you can copy the bot secret in the Server Options dialog. It is also in the `server.properties` file. Look for the
 `bots-secrets` field:
 
 ```
@@ -177,18 +177,13 @@ Battle dialog. From the [Battle Runner API](../api/battle-runner), the same effe
 ### Server configuration for debugging
 
 By default, both debug mode and breakpoint mode are enabled. For tournament or production servers where
-these features should be unavailable, edit `server.properties`:
+these features should be unavailable, start the server by itself with these options:
 
-```properties
-# Disable turn-by-turn stepping (tournament safety)
-debugModeSupported=false
-
-# Disable breakpoint mode (tournament safety)
-breakpointModeSupported=false
+```
+java -jar robocode-tankroyale-server-x.y.z.jar --no-debug-mode --no-breakpoint-mode
 ```
 
-Or pass CLI flags when starting the server standalone: `--no-debug-mode` / `--no-breakpoint-mode`.
-When `breakpointModeSupported=false` the server silently ignores any `breakpointEnabled` requests, so
+The server that the GUI starts always supports both. With `--no-breakpoint-mode`, the server silently ignores any `breakpointEnabled` requests, so
 it is safe to leave debugger detection enabled in bots even when connecting to a tournament server.
 
 ## Graphical Debugging

@@ -4,6 +4,7 @@ import dev.robocode.tankroyale.look.StatusColors
 import dev.robocode.tankroyale.common.event.Event
 import dev.robocode.tankroyale.gui.settings.ServerSettings
 import dev.robocode.tankroyale.gui.ui.MainFrame
+import dev.robocode.tankroyale.gui.ui.Hints
 import dev.robocode.tankroyale.gui.ui.Messages
 import dev.robocode.tankroyale.gui.ui.Strings
 import dev.robocode.tankroyale.gui.ui.components.PortInputField
@@ -33,7 +34,15 @@ import java.awt.event.ItemListener
 import javax.swing.*
 
 class ServerConfigDialog : RcDialog(MainFrame, "server_config_dialog") {
+    private companion object {
+        var latest: ServerConfigDialog? = null
+    }
+
     init {
+        // Two dialogs would show and restore the same settings, each in its own way.
+        latest?.dispose()
+        latest = this
+
         contentPane.add(ServerConfigPanel(this))
         pack()
         setLocationRelativeTo(owner) // center on owner window
@@ -47,7 +56,7 @@ class ServerConfigDialog : RcDialog(MainFrame, "server_config_dialog") {
 private class ServerConfigPanel(val owner: RcDialog) : JPanel() {
 
     val onToggleRemoteServer = Event<Boolean>()
-    val onPortUpdated = Event<Short>()
+    val onPortUpdated = Event<Int>()
     val onOk = Event<JButton>()
     val onCancel = Event<JButton>()
     val onTest = Event<JButton>()
@@ -67,6 +76,7 @@ private class ServerConfigPanel(val owner: RcDialog) : JPanel() {
     private val useRemoteOrLocalServerLabel = createUseRemoteOrLocalServerLabel()
     private val localPortInputField = createLocalPortInputField()
     private val serverSecretsSwitchButton = createServerSecretsToggleSwitch()
+    private val localSecretsPanel = LocalSecretsPanel()
     private val remoteServerComboBox = createRemoteServerComboBox()
     private val localServerPanel = createLocalServerPanel()
     private val remoteServerPanel = createRemoteServerPanel()
@@ -185,6 +195,7 @@ private class ServerConfigPanel(val owner: RcDialog) : JPanel() {
         border = BorderFactory.createTitledBorder(Strings.get("option.server.local_server"))
         add(createPortPanel(), "wrap")
         add(createServerSecretsPanel(), "wrap")
+        add(localSecretsPanel, "growx, wrap")
     }
 
     private fun createPortPanel() = JPanel().apply {
@@ -197,9 +208,15 @@ private class ServerConfigPanel(val owner: RcDialog) : JPanel() {
         add(serverSecretsSwitchButton)
     }
 
-    private fun createServerSecretsToggleSwitch() = ToggleSwitch(ServerSettings.serverSecretsEnabled).apply {
-        addSwitchHandler { isSelected -> ServerSettings.serverSecretsEnabled = isSelected }
-        toolTipText = Messages.get("switch_between_local_and_remote_server")
+    private fun createServerSecretsToggleSwitch() = object : ToggleSwitch(ServerSettings.serverSecretsEnabled) {
+        override fun createToolTip() = RcToolTip()
+    }.apply {
+        name = "server.secrets"
+        addSwitchHandler { isSelected ->
+            ServerSettings.serverSecretsEnabled = isSelected
+            localSecretsPanel.update()
+        }
+        toolTipText = Hints.get("option.server.enable_server_secrets")
     }
 
     private fun createRemoteServerPanel() = JPanel(MigLayout("insets 10, fillx", "[right][grow][]", "[][]")).apply {
@@ -238,6 +255,7 @@ private class ServerConfigPanel(val owner: RcDialog) : JPanel() {
         setRemoteServerButtonStates(remoteServerComboBox)
 
         localServerPanel.enableAll(!useRemoteServer)
+        localSecretsPanel.update()
         enableRemoteServerPanel(useRemoteServer)
     }
 

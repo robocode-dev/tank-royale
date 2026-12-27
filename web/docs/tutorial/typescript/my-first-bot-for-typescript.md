@@ -299,24 +299,24 @@ them. Look for the `bots-secrets` field in the server's `server.properties` file
 bots-secrets=zDuQrkCLQU5VQgytofkNrQ
 ```
 
-Set the `BOT_SECRETS` environment variable before running your bot:
+Set the `SERVER_SECRET` environment variable before running your bot:
 
 Mac/Linux bash/shell:
 
 ```bash
-export BOT_SECRETS=zDuQrkCLQU5VQgytofkNrQ
+export SERVER_SECRET=zDuQrkCLQU5VQgytofkNrQ
 ```
 
 Windows command line:
 
 ```cmd
-set BOT_SECRETS=zDuQrkCLQU5VQgytofkNrQ
+set SERVER_SECRET=zDuQrkCLQU5VQgytofkNrQ
 ```
 
 Windows PowerShell:
 
 ```powershell
-$Env:BOT_SECRETS = "zDuQrkCLQU5VQgytofkNrQ"
+$Env:SERVER_SECRET = "zDuQrkCLQU5VQgytofkNrQ"
 ```
 
 It is also possible to provide the server secret and URL programmatically via the `Bot` constructor.
