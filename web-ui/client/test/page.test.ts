@@ -573,7 +573,7 @@ const goTo = (index: number) => {
   timeline.dispatchEvent(new Event('input'));
   timeline.dispatchEvent(new Event('change'));
 };
-const consoleRows = () => [...document.querySelectorAll('.console .lines > div')].map(({textContent}) => textContent);
+const consoleRows = () => [...document.querySelectorAll('.console .listing:not([hidden]) .lines > div')].map(({textContent}) => textContent);
 const openConsole = (name: string) => document.querySelector<HTMLElement>(`.open-console[aria-label="Console of ${name}"]`)!.click();
 const writes = (stdOut: string) => ({botStates: [bot(1, {stdOut}), bot(2)]});
 
@@ -634,6 +634,29 @@ it('WEB-021: Positive: the events of a bot in a live battle are those since the 
   server.send(started(), tick(1, {events: [wall(1, 1)]}));
   await until(() => expect(document.querySelector('.open-console[aria-label="Console of Corners"]')).not.toBeNull());
   await until(() => expect(eventRows()).toEqual(['1BotHitWallEvent']));
+});
+
+it.each(['Walls', 'Bot 1'])('WEB-020: Negative: nothing from the battle before is shown when the page comes back to another one (%s)', async name => {
+  await open();
+  await until(() => expect(server.openConnections).toBe(1));
+  server.send(tick(1, {...writes('before'), events: [wall(1, 1)]}));
+  await until(() => expect(text('turn')).toBe('TURN 1'));
+  openConsole('Bot 1');
+  chooseTab('Events');
+  await until(() => expect(eventRows()).toEqual(['1BotHitWallEvent']));
+  desktop.tell({type: 'rest'});
+  await until(() => expect(server.openConnections).toBe(0));
+  document.getElementById('cover-button')!.click();
+  await until(() => expect(server.openConnections).toBe(1));
+  await until(() => expect(text('cover-title')).toBe('No battle is running'));
+  server.send(tick(50, {botStates: [bot(1, {name}), bot(2)], events: [wall(50, 1)]}));
+  await until(() => expect(text('turn')).toBe('TURN 50'));
+  await until(() => expect(document.querySelector(`.open-console[aria-label="Console of ${name}"]`)).not.toBeNull());
+  if (!isVisible('consoles')) openConsole(name);
+  chooseTab('Events');
+  await until(() => expect(eventRows()).toEqual(['50BotHitWallEvent']));
+  chooseTab('Console');
+  await until(() => expect(consoleRows()).toEqual(['The text begins at round 1, turn 50. The page does not have what was written before.']));
 });
 
 it('WEB-022: Positive: the properties of a bot in a live battle are those of the turn that is shown', async () => {

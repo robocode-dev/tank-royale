@@ -15,6 +15,15 @@ export interface LogEntry {
   event?: BotEvent;
 }
 
+type BotNames = ReadonlyMap<number, {name: string; version: string}>;
+
+/** What a bot was like at some moment. */
+export interface BotAtMoment {
+  tick: TickEvent;
+  state: BotState;
+  isDestroyed: boolean;
+}
+
 const TURNS_READ = 200;
 const BEGINS_ROUND = 1 << GROUPS.length;
 const countMoments = (moments: readonly number[], until: number) => countUntil(moments.length, index => moments[index]!, until);
@@ -26,15 +35,15 @@ const bitsOf = (groups: Iterable<Group>) => [...groups].reduce((bits, group) => 
  */
 export class BattleLog {
   private readonly bots = new Map<number, BotTurns>();
-  private names: ReadonlyMap<number, {name: string; version: string}> = new Map();
+  private readonly names = new Map<number, {name: string; version: string}>();
   /** The turns that were read last. Several consoles often show the same ones. */
   private readonly turnsRead = new Map<number, TickEvent>();
 
   constructor(private readonly readTurn: (moment: number) => TickEvent | undefined) {}
 
-  /** Adds a turn. The names are those of the bots in the battle, also of those in later turns. */
-  add(tick: TickEvent, moment: number, isNewRound: boolean, names: BattleLog['names']) {
-    this.names = names;
+  /** Adds a turn, with the names of the bots in the battle. */
+  add(tick: TickEvent, moment: number, isNewRound: boolean, names: BotNames) {
+    names.forEach((name, id) => this.names.set(id, name));
     for (const [id, groups] of groupsIn(tick)) {
       let turns = this.bots.get(id);
       if (!turns) this.bots.set(id, turns = {moments: [], groups: []});
@@ -74,7 +83,7 @@ export class BattleLog {
   }
 
   /** The state of a bot at a moment, or the last one before it was destroyed. */
-  state(id: number, moment: number): {tick: TickEvent; state: BotState; isDestroyed: boolean} | undefined {
+  state(id: number, moment: number): BotAtMoment | undefined {
     const moments = this.bots.get(id)?.moments ?? [];
     const last = countMoments(moments, moment) - 1;
     // A destroyed bot is not among the bots of the turn it was destroyed in.
@@ -97,6 +106,7 @@ export class BattleLog {
 
   clear() {
     this.bots.clear();
+    this.names.clear();
     this.turnsRead.clear();
   }
 
@@ -120,6 +130,8 @@ export class LiveLog extends BattleLog {
   /** As text, which takes less room than objects and costs the browser nothing when it looks for memory to free. */
   private readonly turns: Map<number, string>;
   private characters = 0;
+  /** The last values of the destroyed bots, which are shown for longer than their turns are kept. */
+  private readonly ends = new Map<number, {moment: number; last: BotAtMoment}>();
 
   constructor(private readonly maxCharacters: number) {
     const turns = new Map<number, string>();
@@ -130,8 +142,12 @@ export class LiveLog extends BattleLog {
     this.turns = turns;
   }
 
-  override add(tick: TickEvent, moment: number, isNewRound: boolean, names: Parameters<BattleLog['add']>[3]) {
+  override add(tick: TickEvent, moment: number, isNewRound: boolean, names: BotNames) {
     super.add(tick, moment, isNewRound, names);
+    for (const event of tick.events) {
+      const last = event.type === 'BotDeathEvent' && this.state(event.victimId, moment - 1);
+      if (last) this.ends.set(event.victimId, {moment, last: {...last, isDestroyed: true}});
+    }
     // The debug graphics can be large, and are not shown.
     const text = JSON.stringify(tick, (key, value: unknown) => key === 'debugGraphics' ? undefined : value);
     this.turns.set(moment, text);
@@ -147,8 +163,14 @@ export class LiveLog extends BattleLog {
     }
   }
 
+  override state(id: number, moment: number) {
+    const end = this.ends.get(id);
+    return super.state(id, moment) ?? (end && end.moment <= moment ? end.last : undefined);
+  }
+
   override clear() {
     super.clear();
+    this.ends.clear();
     this.turns.clear();
     this.characters = 0;
   }

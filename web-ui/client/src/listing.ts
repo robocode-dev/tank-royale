@@ -40,6 +40,8 @@ export class Listing {
   private hasAllLines = false;
   /** Where the page itself has scrolled to. */
   private scrolledTo = -1;
+  /** How high the rows were before the viewer opened or closed one. */
+  private heightBefore = 0;
 
   constructor(emptyText: string) {
     this.element.className = 'listing';
@@ -61,7 +63,9 @@ export class Listing {
     });
     // It holds still from the click. The toggling is told later, and by then the row could have moved away.
     this.output.addEventListener('click', ({target}) => {
-      if ((target as Element).closest('summary')) this.isReading = true;
+      if (!(target as Element).closest('summary')) return;
+      this.isReading = true;
+      this.heightBefore = this.output.scrollHeight;
     });
     this.output.addEventListener('toggle', ({target}) => this.onToggle(target as HTMLDetailsElement), {capture: true});
     this.empty.className = 'muted';
@@ -76,6 +80,14 @@ export class Listing {
     this.element.hidden = !isVisible;
     // A hidden list loses its place.
     if (isVisible) this.scrollTo(this.isReading ? this.scrolledTo : this.output.scrollHeight);
+  }
+
+  /** Tells a list that is hidden which moment is shown. */
+  pass(moment: number) {
+    this.moment = moment;
+    if (moment >= this.clearedUntil) return;
+    this.clearedUntil = -1;
+    this.remove();
   }
 
   /** Begins again with other rows. What the viewer has cleared stays away if they are from the same battle. */
@@ -129,6 +141,9 @@ export class Listing {
   private onScroll() {
     if (this.element.hidden || this.output.scrollTop === this.scrolledTo) return;
     this.scrolledTo = -1;
+    const hasShrunk = this.output.scrollHeight < this.heightBefore;
+    this.heightBefore = 0;
+    if (hasShrunk && this.hasOpened()) return; // the browser moved the end up when a row was closed
     const isAtEnd = this.isAtEnd();
     if (!isAtEnd) this.showAllLines();
     this.isReading = !isAtEnd;
@@ -170,7 +185,8 @@ export class Listing {
     const count = shown.findLastIndex(row => row.moment <= moment) + 1;
     if (!count) output.replaceChildren();
     for (const {element} of shown.splice(count)) element.remove();
-    if (!count) this.hasAllLines = this.isReading = false;
+    this.hasAllLines = false;
+    if (!count) this.isReading = false;
     this.showEarlier(NEWEST_LINES);
     this.isReading &&= !this.isAtEnd() || this.hasOpened();
     if (!this.isReading) this.scrollTo(output.scrollHeight);

@@ -132,6 +132,7 @@ class Console {
   /** Only what the viewer can see is brought up to date. */
   private update() {
     if (!this.record) return;
+    for (const list of [this.output, this.events]) if (list.element.hidden) list.pass(this.moment);
     if (this.tab === 'properties') this.properties.show(this.record.log, this.id, this.moment);
     else this.list.show(this.moment);
   }

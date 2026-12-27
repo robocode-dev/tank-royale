@@ -2240,8 +2240,6 @@ events:
     - {id: CH-145, kind: numeric, state: retired, prefix: CH, component: "145"}
     - {id: CH-145-tasks, kind: opaque, state: retired}
     - {id: CH-145-open-questions, kind: opaque, state: retired}
-    - {id: CAP-029, kind: numeric, state: reserved, prefix: CAP, component: "29"}
-    - {id: CH-147, kind: numeric, state: reserved, prefix: CH, component: "147"}
     - {id: CH-147, kind: numeric, state: reserved, prefix: CH, component: "147"}
     - {id: CAP-029, kind: numeric, state: reserved, prefix: CAP, component: "29"}
     - {id: TURN-001, kind: numeric, state: reserved, prefix: TURN, component: "1"}
@@ -2335,5 +2333,3 @@ high-water:
     - {id: CAP-028, kind: numeric, state: reserved, prefix: CAP, component: "28"}
     - {id: CH-146, kind: numeric, state: reserved, prefix: CH, component: "146"}
     - {id: GUN-003, kind: numeric, state: reserved, prefix: GUN, component: "3"}
-    - {id: CH-149, kind: numeric, state: reserved, prefix: CH, component: "149"}
-    - {id: TURN-005, kind: numeric, state: reserved, prefix: TURN, component: "5"}

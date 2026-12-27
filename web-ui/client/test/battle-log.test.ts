@@ -66,4 +66,13 @@ describe('the log of a battle', () => {
     log.clear();
     expect(log.events(1, -1, 1000, ALL, 9999)).toEqual([]);
   });
+
+  it('WEB-022: Positive: the last values of a destroyed bot are kept for longer than its turns', () => {
+    const log = new LiveLog(JSON.stringify(tick(100)).length * 20);
+    log.add(tick(1, {botStates: [bot(1, {energy: 7}), bot(2)]}), 1, true, names);
+    log.add(tick(2, {botStates: [bot(2)], events: [killed(1, 2)]}), 2, false, names);
+    for (let turn = 3; turn <= 500; turn++) log.add(tick(turn, {botStates: [bot(2)]}), turn, false, names);
+    const {state, isDestroyed, tick: last} = log.state(1, 500)!;
+    expect([state.energy, isDestroyed, last.turnNumber]).toEqual([7, true, 1]);
+  });
 });

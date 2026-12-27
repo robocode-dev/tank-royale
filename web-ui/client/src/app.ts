@@ -58,7 +58,7 @@ let playback: Playback | undefined;
 const shownBattle = () => playback?.battle ?? battle;
 /** Enough for about 2,000 turns with 20 bots that write a lot, and for many more with few. */
 const MAX_LOG_CHARACTERS = 50_000_000;
-/** What the bots in the live battle have written and met since the page was opened. */
+/** What the bots in the live battle have written and met since the page connected to the server. */
 const live = {texts: new BotTexts(MAX_CHARACTERS), log: new LiveLog(MAX_LOG_CHARACTERS)};
 const playhead = new Playhead();
 const sound = new Sound(() => updateSound());
@@ -154,10 +154,20 @@ function hasToWait(message: ServerMessage) {
 /** The moments of a live battle, where a later round comes after every turn of the ones before it. */
 const liveMoment = (turn: number) => battle.roundKey * 10_000_000 + turn;
 
+function forgetLive() {
+  live.texts.clear();
+  live.log.clear();
+}
+
+/** The page has connected again, and nothing tells whether the battle is still the same one. */
+let mayBeAnotherBattle = false;
+
 function receive(message: ServerMessage) {
-  if (message.type === 'GameStartedEventForObserver') {
-    live.texts.clear();
-    live.log.clear();
+  if (message.type === 'GameStartedEventForObserver') forgetLive();
+  if (message.type === 'ServerHandshake') mayBeAnotherBattle = true;
+  if (message.type === 'TickEventForObserver' && mayBeAnotherBattle) {
+    mayBeAnotherBattle = false;
+    forgetLive();
   }
   const isNewRound = message.type === 'TickEventForObserver' && battle.isNewRound(message);
   battle.receive(message);

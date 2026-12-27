@@ -220,6 +220,29 @@ describe('the console', () => {
     expect(rows().length).toBe(22);
   });
 
+  it('WEB-018: Positive: cleared text is back when the viewer has gone back before it on another tab', () => {
+    for (let turn = 1; turn <= 30; turn++) play(turn, {botStates: [bot(1, {stdOut: `line ${turn}`}), bot(2)]});
+    consoles.toggle(1, 'Corners');
+    show(20);
+    press('Clear');
+    press('Events');
+    show(5);
+    show(25);
+    press('Console');
+    expect(rows().length).toBe(26);
+  });
+
+  it('WEB-018: Positive: earlier lines can be reached after going back while reading', () => {
+    consoles.toggle(1, 'Corners');
+    measure();
+    for (let turn = 1; turn <= MAX_LINES + 1000; turn++) write(turn, `line ${turn}`);
+    show(MAX_LINES + 1000);
+    scrollTo(100 * LINE);
+    show(1100);
+    scrollTo(0);
+    expect(rows()[1]).toBe('1|line 1');
+  });
+
   it('WEB-018: Negative: a viewer who reads later text does not keep it after going back', () => {
     consoles.toggle(1, 'Corners');
     measure();
@@ -336,6 +359,25 @@ describe('the events of a bot', () => {
     show(251);
     expect(eventRows().at(-1)).toBe('251|BotHitWallEvent|');
     expect([...list().querySelectorAll('details')].filter(({open}) => open).length).toBe(1);
+  });
+
+  it('WEB-021: Negative: the list does not move on when one of two opened events is closed', async () => {
+    consoles.toggle(1, 'Corners');
+    for (let turn = 1; turn <= 100; turn++) play(turn, {events: [wall(turn, 1)]});
+    show(50);
+    press('Events');
+    measureEvents();
+    openEvent(48);
+    openEvent(49);
+    await new Promise(resolve => setTimeout(resolve));
+    openEvent(49);
+    scrollEvents(list().scrollHeight - 10 * LINE); // where the browser moves it to
+    await new Promise(resolve => setTimeout(resolve));
+    show(100);
+    expect(eventRows().at(-1)).toBe('50|BotHitWallEvent|');
+    scrollEvents(1e6);
+    show(100);
+    expect(eventRows().at(-1)).toBe('100|BotHitWallEvent|');
   });
 
   it('WEB-021: Positive: an opened event stays open when the viewer steps back', async () => {
