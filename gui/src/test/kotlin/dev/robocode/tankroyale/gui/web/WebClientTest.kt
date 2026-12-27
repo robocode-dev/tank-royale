@@ -114,14 +114,14 @@ class WebClientTest : FunSpec({
         }
 
     /** The turns of a recording, with one bot, and results at the end. */
-    fun recordingOf(turns: Int) = Files.createTempFile("recording", ".battle").toFile().apply {
+    fun recordingOf(turns: Int, hasResults: Boolean = true) = Files.createTempFile("recording", ".battle").toFile().apply {
         deleteOnExit()
         writeText((1..turns).joinToString("\n", postfix = "\n") {
             """{"type":"TickEventForObserver","roundNumber":1,"turnNumber":$it,"bulletStates":[],"events":[],"botStates":[""" +
                     """{"id":1,"sessionId":"a","name":"Bot","version":"1","isDroid":false,"energy":100,"x":$it,"y":50,"direction":0,"gunDirection":0,""" +
                     """"radarDirection":0,"radarSweep":0,"speed":0,"turnRate":0,"gunTurnRate":0,"radarTurnRate":0,"gunHeat":0,""" +
                     """"enemyCount":0,"isDebuggingEnabled":false}]}"""
-        } + """{"type":"GameEndedEventForObserver","numberOfRounds":1,"results":[]}""")
+        } + if (hasResults) """{"type":"GameEndedEventForObserver","numberOfRounds":1,"results":[]}""" else "")
     }
 
     fun <T> onEventThread(action: () -> T): T {
@@ -186,13 +186,22 @@ class WebClientTest : FunSpec({
                 it.take(number)
                 it.tellReached(number, 49, true)
             }
-            eventually(5.seconds) { player.position.isPaused shouldBe true }
+            eventually(5.seconds) { player.position shouldBe ReplayPosition(49, true) }
             Client.currentTick?.turnNumber shouldBe 50
             results.shouldBeEmpty()
             onEventThread { Client.resumeGame() }
             eventually(5.seconds) { results.size shouldBe 1 }
             ClientEvents.onGameEnded.off(owner)
             TestPage(WebClient.pageUrl()).use { it.numberIn(it.hello) shouldBe null } // it has ended
+        }
+
+    test("WEB-015: Negative: a recording without results is not offered when it has come to its end")
+        .config(tags = setOf(Tag("WEB-015"))) {
+            val player = onEventThread { ReplayBattlePlayer(recordingOf(5, hasResults = false)).also(Client::setPlayer) }
+            eventually(5.seconds) { player.isRunning() shouldBe false }
+            eventually(5.seconds) { TestPage(WebClient.pageUrl()).use { it.numberIn(it.hello) shouldBe null } }
+            player.position shouldBe ReplayPosition(4, true)
+            onEventThread { Client.stopGame() }
         }
 
     test("WEB-015: Positive: a recording opened while a page shows the battles is left to that page")

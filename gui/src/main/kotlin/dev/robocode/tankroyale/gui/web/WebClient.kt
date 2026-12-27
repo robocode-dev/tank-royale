@@ -66,6 +66,7 @@ object WebClient {
     private fun offer(player: ReplayBattlePlayer?) {
         if (player == recording) return
         recording = player
+        player?.onFinished?.on(WebClient) { if (recording == player) offer(null) }
         if (server.isInitialized()) server.value.useRecording(player?.replayFile)
         showingChanged()
     }

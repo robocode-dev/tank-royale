@@ -57,13 +57,13 @@ At high speed several turns pass between two pictures. The last turn of a round 
 
 When the page opens a recording, it closes its connection to the Swing client, just as if the page had been closed. The live battle is then back in the Swing client, and the page asks for it again when the player wants it.
 
-A recording can come from somebody else. The numbers it needs are checked while it is read, colors that are not colors are ignored, and names are only ever shown as text.
+A recording can come from somebody else. The numbers it needs are checked while it is read, an arena more than twice as wide or high as the rules allow is refused, colors that are not colors are ignored, and names are only ever shown as text.
 
 A recording that began during a battle does not hold the size of the arena. The page uses 800 x 600, the size the Swing client uses, or as many hundreds more as the bots have needed.
 
 ## A recording that moves between the Swing client and the page
 
-The page shows what the Swing client shows: the recording it plays, or else the battles on its server. A recording that has been stopped or played to its end is no longer offered.
+The page shows what the Swing client shows: the recording it plays, or else the battles on its server. A recording that has been stopped or played to its end is no longer offered. If the player opens a file while the page is reading the recording from the Swing client, the reading goes on until the file has been read, so a damaged file changes nothing.
 
 The Swing client goes on playing until the page has read the file and asks for it. It then stops at its turn and answers with that turn, so nothing is skipped while a large file is read. Both count the turns through all rounds in the same way, so the count is enough.
 

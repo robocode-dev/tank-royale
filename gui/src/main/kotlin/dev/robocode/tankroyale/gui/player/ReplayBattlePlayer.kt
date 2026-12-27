@@ -32,6 +32,9 @@ class ReplayBattlePlayer(val replayFile: File) : BattlePlayer {
 
     private var turns = mutableListOf<List<Message>>()
     private var currentMessageIndex = 0
+
+    /** The turn that is shown. The next one to play is usually the one after it. */
+    private var shownIndex = 0
     private var currentTps = ConfigSettings.tps
 
     private var playbackTimer: Timer? = null
@@ -55,6 +58,9 @@ class ReplayBattlePlayer(val replayFile: File) : BattlePlayer {
     override val onSeekToTurn = Event<TickEvent>()
 
     val onReplayEvent = Event<Int>()
+
+    /** The playback has come to its end, also when the recording holds no results. */
+    val onFinished = Event<Unit>()
 
     init {
         val fileReader = ReplayFileReader(replayFile)
@@ -129,6 +135,7 @@ class ReplayBattlePlayer(val replayFile: File) : BattlePlayer {
         }
 
         currentMessageIndex = 0
+        shownIndex = 0
         isRunning.set(true)
         isPaused.set(false)
 
@@ -174,6 +181,7 @@ class ReplayBattlePlayer(val replayFile: File) : BattlePlayer {
         isRunning.set(false)
         isPaused.set(false)
         currentMessageIndex = 0
+        shownIndex = 0
 
         // Fire game aborted if we were running
         if (currentGameSetup != null) {
@@ -183,7 +191,7 @@ class ReplayBattlePlayer(val replayFile: File) : BattlePlayer {
     }
 
     /** Where the playback is now. */
-    val position get() = ReplayPosition(maxOf(currentMessageIndex - 1, 0), isPaused.get() || !isRunning.get())
+    val position get() = ReplayPosition(shownIndex, isPaused.get() || !isRunning.get())
 
     /** Lets the recording be played somewhere else. The controls have no effect in the meantime. */
     fun leave() {
@@ -214,6 +222,7 @@ class ReplayBattlePlayer(val replayFile: File) : BattlePlayer {
             }
             onReplayEvent(index)
             currentMessageIndex = index
+            shownIndex = index
         }
     }
 
@@ -258,6 +267,7 @@ class ReplayBattlePlayer(val replayFile: File) : BattlePlayer {
             // Rebuild stdout state up to the target turn
             rebuildStateUpToIndex(turnNumber)
             currentMessageIndex = turnNumber
+            shownIndex = turnNumber
 
             // If we were running, continue; if paused, stay paused
             if (wasRunning) {
@@ -359,6 +369,7 @@ class ReplayBattlePlayer(val replayFile: File) : BattlePlayer {
                 // GameAbortedEvent or resetting playback position.
                 stopPlaybackTimer()
                 isRunning.set(false)
+                onFinished(Unit)
             }
         } else {
             stop()
@@ -391,7 +402,7 @@ class ReplayBattlePlayer(val replayFile: File) : BattlePlayer {
                 handleMessage(it)
             }
             onReplayEvent(currentMessageIndex)
-            currentMessageIndex++
+            shownIndex = currentMessageIndex++
         }
     }
 

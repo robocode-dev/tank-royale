@@ -57,6 +57,8 @@ class TestDesktop {
   /** The recording the Swing client plays, and where it is when a page takes it. */
   file?: Uint8Array;
   position = {turn: 0, paused: false};
+  /** The recording is on its way until then. */
+  isReady = Promise.resolve();
   private pages = 0;
   private stream?: ReadableStreamDefaultController<Uint8Array>;
 
@@ -69,6 +71,7 @@ class TestDesktop {
         this.tell({type: 'hello', page: ++this.pages, server: this.server, recording: this.recording});
         return {ok: true, body};
       }
+      if (path.startsWith('recording?')) await this.isReady;
       if (path.startsWith('recording?')) return {ok: this.file !== undefined, blob: async () => new NodeFile([this.file!], 'file')};
       if (path.startsWith('reached?')) {
         this.reached.push(path.slice(path.indexOf('&') + 1));
@@ -458,4 +461,44 @@ it('WEB-015: Negative: a file opened on the page takes the place of the recordin
   await pause(400);
   expect(swing.reached.length).toBe(length);
   expect(swing.reached.at(-1)).toBe('recording=1&turn=7&paused=true');
+});
+
+it.each([['at once', false], ['after another recording', true]])(
+  'WEB-011: Negative: a damaged file does not stop the recording from the Swing client that is being opened %s', async (_, isSecond) => {
+    const swing = new TestDesktop({url: server.url}, offer(1));
+    swing.file = recorded(...shortBattle(300));
+    swing.position = {turn: 7, paused: true};
+    let send = () => {};
+    const slow = () => { swing.isReady = new Promise(resolve => { send = resolve; }); };
+    if (!isSecond) slow();
+    await open(undefined, '', swing);
+    if (isSecond) {
+      await until(() => expect(text('turn')).toBe('TURN 8'));
+      slow();
+      swing.position = {turn: 20, paused: true};
+      swing.tell({type: 'recording', recording: offer(2)});
+    }
+    await until(() => expect(text('cover-title')).toBe('Opening battle.battle.gz'));
+    drop(fileOf(Buffer.from('{"hello": 1}'), 'notes.txt'));
+    await until(() => expect(text('notice')).toMatch(/^notes\.txt cannot be played/));
+    send();
+    await until(() => expect(text('turn')).toBe(isSecond ? 'TURN 21' : 'TURN 8'));
+    expect(swing.shows.at(-1)).toBe(`show?page=1&recording=${isSecond ? 2 : 1}`);
+    expect(isVisible('cover')).toBe(false);
+    expect(isVisible('notice')).toBe(true); // the player can still read what was wrong with the file
+  });
+
+it('WEB-015: Negative: a file opened before the recording from the Swing client has arrived is played instead of it', async () => {
+  const swing = new TestDesktop({url: server.url}, offer(1));
+  swing.file = recorded(...shortBattle(300));
+  let send = () => {};
+  swing.isReady = new Promise(resolve => { send = resolve; });
+  await open(undefined, '', swing);
+  await until(() => expect(text('cover-title')).toBe('Opening battle.battle.gz'));
+  drop(fileOf(recorded(...shortBattle(20))));
+  await until(() => expect(isVisible('to-desktop')).toBe(true));
+  send();
+  await pause(200);
+  expect((document.getElementById('timeline') as HTMLInputElement).max).toBe('20');
+  expect([swing.shows, swing.reached]).toEqual([[], []]);
 });

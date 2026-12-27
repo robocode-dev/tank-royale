@@ -128,6 +128,9 @@ it.each([
   ['compressed but cut off', whole.subarray(0, whole.length / 2)],
   ['with half a last line', recorded(started(), tick(1), tick(2)).subarray(0, -20)],
   ['a bot without a place', recorded(started(), {...tick(1), botStates: [{id: 1}]})],
+  ['an arena without end', recorded({...started(), gameSetup: {...SETUP, arenaWidth: 1e15}}, tick(1))],
+  ['an arena below nothing', recorded({...started(), gameSetup: {...SETUP, arenaHeight: -5}}, tick(1))],
+  ['a bot far away and no arena', recorded({...tick(1), botStates: [bot(1, {x: 1e300})]})],
   ['a turn without events', recorded(started(), {...tick(1), events: undefined})],
 ] as const)('WEB-011: Negative: a file that is %s is damaged', async (_, content) => {
   await expect(read(content)).rejects.toMatchObject({reason: 'damaged'});

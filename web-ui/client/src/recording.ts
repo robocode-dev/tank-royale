@@ -35,11 +35,15 @@ const TURNS_BETWEEN_MEMORIES = 64;
 const MILLIS_BEFORE_REST = 30;
 const NEW_LINE = 10;
 const HALF_BOT = 18;
+/** Twice what the rules allow. The floor of a much larger arena would take forever to draw. */
+const MAX_ARENA = 10_000;
 
 const areNumbers = (thing: object, names: string[]) =>
   names.every(name => Number.isFinite((thing as Record<string, unknown>)[name]));
 const isListOf = (list: unknown, names: string[]) =>
   Array.isArray(list) && list.every(item => typeof item === 'object' && item && areNumbers(item, names));
+
+const isArena = (width: number, height: number) => [width, height].every(size => size >= 1 && size <= MAX_ARENA);
 
 function isTick(message: ServerMessage): message is TickEvent {
   return message.type === 'TickEventForObserver' && areNumbers(message, ['roundNumber', 'turnNumber'])
@@ -130,7 +134,8 @@ export class Recording {
   add(message: ServerMessage, bytes: () => Uint8Array, battle: Battle) {
     switch (message.type) {
       case 'GameStartedEventForObserver':
-        if (!areNumbers(message.gameSetup, ['arenaWidth', 'arenaHeight'])) throw new UnreadableRecording('damaged');
+        if (!areNumbers(message.gameSetup, ['arenaWidth', 'arenaHeight'])
+          || !isArena(message.gameSetup.arenaWidth, message.gameSetup.arenaHeight)) throw new UnreadableRecording('damaged');
         battle.receive(message);
         break;
       case 'TickEventForObserver': {
@@ -161,6 +166,7 @@ export class Recording {
 
   /** For `Reading` only. A recording that began during the battle does not say how large the arena is. */
   useArena(arenaWidth: number, arenaHeight: number) {
+    if (!isArena(arenaWidth, arenaHeight)) throw new UnreadableRecording('damaged');
     for (const {memory} of this.memories) memory.setup = {...memory.setup, arenaWidth, arenaHeight};
   }
 }

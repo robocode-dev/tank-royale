@@ -244,6 +244,8 @@ function resultsTable() {
 }
 
 function showHere() {
+  filesChosen++; // the battle is wanted instead of a file that is being read
+  find('notice').hidden = true;
   isResting = false;
   sound.start();
   battle.phase = 'none';
@@ -264,8 +266,10 @@ const PAUSE_ICON = 'M2 1h4v14H2zM10 1h4v14h-4z';
 const timeline = find<HTMLInputElement>('timeline');
 const speed = find<HTMLSelectElement>('speed');
 const file = find<HTMLInputElement>('file');
-/** Counts the recordings that have been asked for. Only the latest is wanted. */
-let recordingsWanted = 0;
+/** Counts the files the viewer has chosen. Only the latest is wanted. */
+let filesChosen = 0;
+/** Counts the recordings from the Swing client in the same way. A file that turns out to be damaged does not stop them. */
+let offersOpened = 0;
 /** The recording that is played here on behalf of the Swing client. */
 let offered: OfferedRecording | undefined;
 /** The turn the viewer has dragged the timeline to. It is shown with the next picture. */
@@ -275,16 +279,19 @@ let wasPlaying = false;
 
 speed.append(...SPEEDS.map(value => new Option(format(texts.turnsPerSecond, value), String(value), value === 30, value === 30)));
 
-/** Opens a file the viewer has chosen. What the Swing client shows goes on there. */
+/** Opens a file the viewer has chosen. What is shown goes on until the file has been read, and stays if it cannot be played. */
 async function openRecording(chosen: File) {
   if (!view) return;
-  const attempt = ++recordingsWanted;
-  const recording = await readRecording(attempt, chosen.name, async () => chosen);
-  if (!recording) return;
+  const attempt = ++filesChosen;
+  notify(format(texts.opening, chosen.name));
+  const recording = await readRecording(chosen.name, async () => chosen);
+  if (attempt !== filesChosen) return;
+  if (!(recording instanceof Recording)) return notify(recording.problem, 12000);
   tellReached(performance.now(), 0);
   desktop.rest();
   disconnect();
-  offered = undefined;
+  stopPlayback();
+  isResting = false;
   startPlayback(recording);
   playback!.play();
   updatePlayback();
@@ -296,34 +303,26 @@ async function openOffered(recording: OfferedRecording) {
   stopPlayback();
   offered = recording;
   updateCover();
-  const attempt = ++recordingsWanted;
-  const content = await readRecording(attempt, recording.name, () => desktop.read(recording));
-  if (attempt !== recordingsWanted) return;
-  if (!content) {
-    // The recording is left to the Swing client, and the page still says why.
-    const reason = find('notice').textContent;
+  const attempt = ++offersOpened;
+  const content = await readRecording(recording.name, () => desktop.read(recording));
+  if (attempt !== offersOpened) return;
+  if (!(content instanceof Recording)) {
+    // The recording is left to the Swing client.
     desktop.rest();
     rest();
-    notify(reason, 12000);
+    notify(content.problem, 12000);
     return;
   }
   startPlayback(content);
   await takeRecording(playback!, recording);
 }
 
-/** Reads a recording, or says why it cannot be played. It gives nothing if another one is wanted before it is done. */
-async function readRecording(attempt: number, name: string, content: () => Promise<Blob | undefined>) {
-  notify(format(texts.opening, name));
+/** Reads a recording, or tells why it cannot be played. */
+async function readRecording(name: string, content: () => Promise<Blob | undefined>): Promise<Recording | {problem: string}> {
   try {
-    const recording = await Recording.read(await content() ?? new Blob());
-    if (attempt !== recordingsWanted) return undefined;
-    find('notice').hidden = true;
-    return recording;
+    return await Recording.read(await content() ?? new Blob());
   } catch (error) {
-    if (attempt === recordingsWanted) {
-      notify(format(texts[error instanceof UnreadableRecording ? error.reason : 'damaged'], name), 12000);
-    }
-    return undefined;
+    return {problem: format(texts[error instanceof UnreadableRecording ? error.reason : 'damaged'], name)};
   }
 }
 
@@ -367,7 +366,7 @@ function startPlayback(recording: Recording) {
 }
 
 function stopPlayback() {
-  recordingsWanted++; // one that is being opened is not wanted any more
+  offersOpened++; // one that is being opened is not wanted any more
   find('notice').hidden = true;
   forgetDragging();
   playback = undefined;
