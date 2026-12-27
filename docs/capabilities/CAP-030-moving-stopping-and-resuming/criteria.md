@@ -57,4 +57,20 @@ Feature: moving, stopping and resuming — a bot moves as far as it asked for an
     Then the body SHALL turn first, by at most what the speed the bot had when the turn began allows
     And the bot SHALL then change its speed and move in the direction it turned to
     And a bot that hits a wall in that move SHALL keep the direction it turned to
+
+  @MOVE-006
+  Scenario: Use the last maximum
+    Test-type: Unit
+    Given a bot has asked for a move, a target speed or turns in this turn or an earlier turn of the round in the Java, .NET, Python or TypeScript Bot API
+    When it sets the maximum speed or a maximum turn rate before the intent is sent
+    Then the intent SHALL be limited by the last maximum that the bot set, and not by an earlier one
+    And a bot that is stopped SHALL stay stopped
+
+  @MOVE-007
+  Scenario: Pay for each ramming
+    Test-type: Unit
+    Given two bots collide
+    When the server handles the collision
+    Then both bots SHALL lose 0.6 energy for each of them that drives towards the other
+    And no bot SHALL lose energy if neither drives towards the other
 ```

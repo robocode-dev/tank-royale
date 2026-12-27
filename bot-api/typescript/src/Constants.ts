@@ -109,8 +109,8 @@ export const Constants = {
   INACTIVITY_ZAP: 0.1,
 
   /**
-   * The amount of damage dealt to each bot involved in a collision when two bots ram into each
-   * other, which is 0.6 energy points per collision.
+   * The amount of damage both bots take each time one of them rams the other, which is 0.6 energy points.
+   * When two bots ram each other, each of them takes this damage twice.
    */
   RAM_DAMAGE: 0.6,
 

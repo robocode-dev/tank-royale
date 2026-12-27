@@ -333,11 +333,12 @@ class CollisionDetector(
             val bot1 = botsMap[outcome.bot1Id] ?: continue
             val bot2 = botsMap[outcome.bot2Id] ?: continue
 
-            // Apply ram damage and determine kills
+            // Apply ram damage for each bot that rams, and determine kills
             val bot1WasAlive = bot1.isAlive
             val bot2WasAlive = bot2.isAlive
-            bot1.applyDamage(RAM_DAMAGE)
-            bot2.applyDamage(RAM_DAMAGE)
+            val damage = RAM_DAMAGE * listOf(outcome.isBot1Ramming, outcome.isBot2Ramming).count { it }
+            bot1.applyDamage(damage)
+            bot2.applyDamage(damage)
             val bot1Killed = bot1.isDead && bot1WasAlive
             val bot2Killed = bot2.isDead && bot2WasAlive
 

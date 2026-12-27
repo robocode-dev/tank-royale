@@ -84,7 +84,7 @@
     },
     {
       "id": "TR-API-VAL-005-constants-ram-damage",
-      "description": "Ram damage per collision",
+      "description": "Damage to both bots each time one of them rams the other",
       "type": "positive",
       "method": "getConstant",
       "args": ["RAM_DAMAGE"],

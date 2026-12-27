@@ -192,8 +192,10 @@ class BotInternals(StopResumeListenerABC):
         base.turn_rate = orders.turn.rate
         base.gun_turn_rate = orders.gun_turn.rate
         base.radar_turn_rate = orders.radar_turn.rate
+        self._apply_move(orders.move)
 
-        move = orders.move
+    def _apply_move(self, move: _Order) -> None:
+        base = self._base_bot_internals
         if move.continuous_rate is not None:
             base.target_speed = move.continuous_rate
         elif math.isinf(move.remaining):
@@ -331,6 +333,10 @@ class BotInternals(StopResumeListenerABC):
     def on_resume(self) -> None:
         self._orders = self._saved_orders
         self._apply_orders()
+
+    def on_max_speed_changed(self) -> None:
+        """The speed for a move over a distance depends on the maximum speed."""
+        self._apply_move(self._orders.move)
 
     def _count_move(self, move: _Order) -> None:
         if move.continuous_rate is not None or math.isinf(move.remaining):

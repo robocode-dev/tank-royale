@@ -93,10 +93,8 @@ public final class BaseBotInternals {
     private double maxGunTurnRate = MAX_GUN_TURN_RATE;
     private double maxRadarTurnRate = MAX_RADAR_TURN_RATE;
 
-    private Double savedTargetSpeed;
-    private Double savedTurnRate;
-    private Double savedGunTurnRate;
-    private Double savedRadarTurnRate;
+    private Rates requested = new Rates();
+    private Rates saved = new Rates();
 
     // The settings in the last intent sent before the tick arrives, which the turn in that tick was made with
     private volatile boolean sentAdjustGunForBodyTurn;
@@ -317,6 +315,7 @@ public final class BaseBotInternals {
     }
 
     private void resetMovement() {
+        // The server goes on with the rates it got, so what the bot asked for is still what a new maximum limits
         botIntent.setTurnRate(null);
         botIntent.setGunTurnRate(null);
         botIntent.setRadarTurnRate(null);
@@ -370,6 +369,7 @@ public final class BaseBotInternals {
         tickEvent = null;
         eventQueue.clear();
         isStopped = false;
+        requested = new Rates();
         eventHandlingDisabledTurn = 0;
         lastExecuteTurnNumber = -1;
         movementResetPending = true; // defer movement reset until after first intent
@@ -710,18 +710,35 @@ public final class BaseBotInternals {
 
     public void setTurnRate(double turnRate) {
         botIntent.setTurnRate(IntentValidator.validateTurnRate(turnRate, maxTurnRate));
+        requested.turnRate = turnRate;
     }
 
     public void setGunTurnRate(double gunTurnRate) {
         botIntent.setGunTurnRate(IntentValidator.validateGunTurnRate(gunTurnRate, maxGunTurnRate));
+        requested.gunTurnRate = gunTurnRate;
     }
 
     public void setRadarTurnRate(double radarTurnRate) {
         botIntent.setRadarTurnRate(IntentValidator.validateRadarTurnRate(radarTurnRate, maxRadarTurnRate));
+        requested.radarTurnRate = radarTurnRate;
     }
 
     public void setTargetSpeed(double targetSpeed) {
         botIntent.setTargetSpeed(IntentValidator.validateTargetSpeed(targetSpeed, maxSpeed));
+        requested.targetSpeed = targetSpeed;
+    }
+
+    /** Sets the intent to what the bot has asked for within the maximums it has now. */
+    private void applyRequested() {
+        var rates = requested;
+        botIntent.setTargetSpeed(rates.targetSpeed == null ? null
+                : IntentValidator.validateTargetSpeed(rates.targetSpeed, maxSpeed));
+        botIntent.setTurnRate(rates.turnRate == null ? null
+                : IntentValidator.validateTurnRate(rates.turnRate, maxTurnRate));
+        botIntent.setGunTurnRate(rates.gunTurnRate == null ? null
+                : IntentValidator.validateGunTurnRate(rates.gunTurnRate, maxGunTurnRate));
+        botIntent.setRadarTurnRate(rates.radarTurnRate == null ? null
+                : IntentValidator.validateRadarTurnRate(rates.radarTurnRate, maxRadarTurnRate));
     }
 
     public double getTurnRate() {
@@ -751,6 +768,12 @@ public final class BaseBotInternals {
 
     public void setMaxSpeed(double maxSpeed) {
         this.maxSpeed = IntentValidator.validateMaxSpeed(maxSpeed);
+        if (requested.targetSpeed != null) {
+            setTargetSpeed(requested.targetSpeed);
+        }
+        if (stopResumeListener != null) {
+            stopResumeListener.onMaxSpeedChanged();
+        }
     }
 
     public double getMaxTurnRate() {
@@ -759,6 +782,9 @@ public final class BaseBotInternals {
 
     public void setMaxTurnRate(double maxTurnRate) {
         this.maxTurnRate = IntentValidator.validateMaxTurnRate(maxTurnRate);
+        if (requested.turnRate != null) {
+            setTurnRate(requested.turnRate);
+        }
     }
 
     public double getMaxGunTurnRate() {
@@ -767,6 +793,9 @@ public final class BaseBotInternals {
 
     public void setMaxGunTurnRate(double maxGunTurnRate) {
         this.maxGunTurnRate = IntentValidator.validateMaxGunTurnRate(maxGunTurnRate);
+        if (requested.gunTurnRate != null) {
+            setGunTurnRate(requested.gunTurnRate);
+        }
     }
 
     public double getMaxRadarTurnRate() {
@@ -775,6 +804,9 @@ public final class BaseBotInternals {
 
     public void setMaxRadarTurnRate(double maxRadarTurnRate) {
         this.maxRadarTurnRate = IntentValidator.validateMaxRadarTurnRate(maxRadarTurnRate);
+        if (requested.radarTurnRate != null) {
+            setRadarTurnRate(requested.radarTurnRate);
+        }
     }
 
     double getNewTargetSpeed(double speed, double distance) {
@@ -797,29 +829,22 @@ public final class BaseBotInternals {
         if (!isStopped || overwrite) {
             isStopped = true;
 
-            savedTargetSpeed = botIntent.getTargetSpeed();
-            savedTurnRate = botIntent.getTurnRate();
-            savedGunTurnRate = botIntent.getGunTurnRate();
-            savedRadarTurnRate = botIntent.getRadarTurnRate();
+            saved = requested;
 
             // First, so that a tick that arrives in the meantime ends with the new orders
             if (stopResumeListener != null) {
                 stopResumeListener.onStop();
             }
 
-            botIntent.setTargetSpeed(0d);
-            botIntent.setTurnRate(0d);
-            botIntent.setGunTurnRate(0d);
-            botIntent.setRadarTurnRate(0d);
+            requested = Rates.standStill();
+            applyRequested();
         }
     }
 
     public void setResume() {
         if (isStopped) {
-            botIntent.setTargetSpeed(savedTargetSpeed);
-            botIntent.setTurnRate(savedTurnRate);
-            botIntent.setGunTurnRate(savedGunTurnRate);
-            botIntent.setRadarTurnRate(savedRadarTurnRate);
+            requested = saved;
+            applyRequested();
 
             if (stopResumeListener != null) {
                 stopResumeListener.onResume();
@@ -989,5 +1014,22 @@ public final class BaseBotInternals {
             secret = EnvVars.getServerSecret();
         }
         return secret;
+    }
+
+    /** What the bot has asked for before its maximums limit it. A null means that it has not asked for anything. */
+    private static final class Rates {
+        Double targetSpeed;
+        Double turnRate;
+        Double gunTurnRate;
+        Double radarTurnRate;
+
+        static Rates standStill() {
+            var rates = new Rates();
+            rates.targetSpeed = 0d;
+            rates.turnRate = 0d;
+            rates.gunTurnRate = 0d;
+            rates.radarTurnRate = 0d;
+            return rates;
+        }
     }
 }

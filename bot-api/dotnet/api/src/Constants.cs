@@ -135,10 +135,10 @@ public static class Constants
     public const double InactivityZap = 0.1;
 
     /// <summary>
-    /// The amount of damage dealt to each bot involved in a collision when two bots ram into each
-    /// other, which is 0.6 energy points per collision.
+    /// The amount of damage both bots take each time one of them rams the other, which is 0.6 energy points.
+    /// When two bots ram each other, each of them takes this damage twice.
     /// </summary>
-    /// <value>The ram damage per collision, which is 0.6 energy points.</value>
+    /// <value>The damage of a ramming, which is 0.6 energy points.</value>
     public const double RamDamage = 0.6;
 
     /// <summary>

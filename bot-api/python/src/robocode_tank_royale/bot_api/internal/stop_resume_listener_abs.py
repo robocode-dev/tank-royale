@@ -6,3 +6,6 @@ class StopResumeListenerABC(ABC):
 
     def on_resume(self):
         pass
+
+    def on_max_speed_changed(self):
+        pass
