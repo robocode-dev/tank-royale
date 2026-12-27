@@ -7,7 +7,7 @@
   - The page in the browser also plays recorded battles. Click **Open Recording** or drop the file on the page. A recording you play in the GUI can also be shown there with **Open in Browser**. It goes on from the same turn, and back in the GUI when you close the page. You can pause, step one turn forward or back, change the speed and drag the timeline to any turn.
   - The page in the browser has a console for each bot, with what it writes, its events and its properties. Click the console button beside a bot in the standing. You can have three consoles open at once, also in recorded battles, where they follow the turn you are at. On the Events tab you can choose which kinds of events to see.
   - You can now drop a recording on the GUI's window to play it there.
-  - You can now use a remote server with an encrypted connection (`wss://`), in the GUI and in the browser. The port can be left out when it is 443, and the address can have a path. The GUI tells you when the server's certificate is not trusted. See [Encrypted connections](https://robocode.dev/articles/encrypted-connections.html) for how to set up such a server.
+  - #106: You can now use a remote server with an encrypted connection (`wss://`), in the GUI and in the browser. The port can be left out when it is 443, and the address can have a path. The GUI tells you when the server's certificate is not trusted. See [Encrypted connections](https://robocode.dev/articles/encrypted-connections.html) for how to set up such a server.
   - The Server Options now show the secrets of the local server when they are turned on. You can show them, copy them to give them to others, and renew both if the wrong person has seen one.
 
 ### 🚀 Improvements
