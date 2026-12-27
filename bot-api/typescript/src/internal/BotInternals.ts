@@ -16,12 +16,6 @@ export class BotInternals implements IStopResumeListener {
   private readonly bot: IBot;
   private readonly base: BaseBotInternals;
 
-  // Remaining movement tracking
-  distanceRemaining = 0;
-  turnRemaining = 0;
-  gunTurnRemaining = 0;
-  radarTurnRemaining = 0;
-
   // Previous directions (for delta calculation)
   private previousDirection = 0;
   private previousGunDirection = 0;
@@ -29,34 +23,17 @@ export class BotInternals implements IStopResumeListener {
   private previousGunTurnMade = 0;
   private previousRadarTurnMade = 0;
 
-  // Saved state for stop/resume
-  private savedDistanceRemaining = 0;
-  private savedTurnRemaining = 0;
-  private savedGunTurnRemaining = 0;
-  private savedRadarTurnRemaining = 0;
-  private savedPreviousDirection = 0;
-  private savedPreviousGunDirection = 0;
-  private savedPreviousRadarDirection = 0;
-  private savedPreviousGunTurnMade = 0;
-  private savedPreviousRadarTurnMade = 0;
-
-  // Override flags — true when Bot.setForward/setTurnLeft etc. have been called
-  overrideTurnRate = false;
-  overrideGunTurnRate = false;
-  overrideRadarTurnRate = false;
-  overrideTargetSpeed = false;
-
-  private continuousTurnRate = 0;
-  private continuousGunTurnRate = 0;
-  private continuousRadarTurnRate = 0;
-  private continuousTargetSpeed = 0;
-
-  private isOverDriving = false;
+  private orders = new Orders();
+  // The orders in each sent intent, from the one that the server made the last turn with
+  private sentOrders = new Map<number, Orders>();
+  // What a stopped bot resumes with
+  private savedOrders = this.orders;
 
   constructor(bot: IBot, base: BaseBotInternals) {
     this.bot = bot;
     this.base = base;
     base.setStopResumeListener(this);
+    base.setSendIntentHandler((intentId) => this.sentOrders.set(intentId, this.orders.copy()));
 
     const ih = base.internalEventHandlers;
     // Priority 110 — runs BEFORE BaseBotInternals.onNextTurn (priority 100) which notifies worker
@@ -78,9 +55,9 @@ export class BotInternals implements IStopResumeListener {
     ih.onGameEnded.subscribe(() => base.stopThread(), 90);
     ih.onDisconnected.subscribe(() => base.stopThread(), 90);
     ih.onDeath.subscribe(() => base.stopThread(), 90);
-    ih.onHitWall.subscribe(() => { this.distanceRemaining = 0; }, 90);
+    ih.onHitWall.subscribe(() => this.endMove(), 90);
     ih.onHitBot.subscribe((e) => {
-      if ((e as unknown as HitBotEvent).isRammed) this.distanceRemaining = 0;
+      if ((e as unknown as HitBotEvent).isRammed) this.endMove();
     }, 90);
   }
 
@@ -110,14 +87,8 @@ export class BotInternals implements IStopResumeListener {
   }
 
   private clearRemaining(): void {
-    this.distanceRemaining = 0;
-    this.turnRemaining = 0;
-    this.gunTurnRemaining = 0;
-    this.radarTurnRemaining = 0;
-    this.continuousTurnRate = 0;
-    this.continuousGunTurnRate = 0;
-    this.continuousRadarTurnRate = 0;
-    this.continuousTargetSpeed = 0;
+    this.orders = new Orders();
+    this.sentOrders.clear();
     // tickEvent may be null when called from onRoundStartedPrewarm (before turn 1 tick arrives)
     if (this.base.getCurrentTickOrNull() != null) {
       this.previousDirection = this.bot.getDirection();
@@ -136,159 +107,138 @@ export class BotInternals implements IStopResumeListener {
     if (this.bot.isDisabled()) {
       this.clearRemaining();
     } else {
-      const bodyTurn = this.bot.calcDeltaAngle(this.bot.getDirection(), this.previousDirection);
-      const gunTurn = this.bot.calcDeltaAngle(this.bot.getGunDirection(), this.previousGunDirection);
-      const radarTurn = this.bot.calcDeltaAngle(this.bot.getRadarDirection(), this.previousRadarDirection);
-      this.previousDirection = this.bot.getDirection();
-      this.previousGunDirection = this.bot.getGunDirection();
-      this.previousRadarDirection = this.bot.getRadarDirection();
-
-      // What the body and gun carry the parts above them is not a part of the turn that the bot has asked for
-      this.updateTurnRemaining(bodyTurn);
-      const requestedGunTurn = this.base.getRequestedGunTurn(bodyTurn, gunTurn, this.previousGunTurnMade);
-      const requestedRadarTurn =
-        this.base.getRequestedRadarTurn(bodyTurn, gunTurn, radarTurn, this.previousRadarTurnMade);
-      this.previousGunTurnMade = this.base.getGunTurnMade();
-      this.previousRadarTurnMade = this.base.getRadarTurnMade();
-      this.updateGunTurnRemaining(requestedGunTurn);
-      this.updateRadarTurnRemaining(requestedRadarTurn);
-      this.updateMovement();
+      this.countTurn();
+      this.applyOrders();
     }
   }
 
-  private updateTurnRemaining(delta: number): void {
-    if (!this.overrideTurnRate) {
-      this.base.setTurnRate(this.continuousTurnRate);
-      return;
+  /** Counts what the server made in the turn that has ended. It made the orders in the last intent it got. */
+  private countTurn(): void {
+    const bodyTurn = this.bot.calcDeltaAngle(this.bot.getDirection(), this.previousDirection);
+    const gunTurn = this.bot.calcDeltaAngle(this.bot.getGunDirection(), this.previousGunDirection);
+    const radarTurn = this.bot.calcDeltaAngle(this.bot.getRadarDirection(), this.previousRadarDirection);
+    this.previousDirection = this.bot.getDirection();
+    this.previousGunDirection = this.bot.getGunDirection();
+    this.previousRadarDirection = this.bot.getRadarDirection();
+
+    // What the body and gun carry the parts above them is not a part of the turn that the bot has asked for
+    const requestedGunTurn = this.base.getRequestedGunTurn(bodyTurn, gunTurn, this.previousGunTurnMade);
+    const requestedRadarTurn =
+      this.base.getRequestedRadarTurn(bodyTurn, gunTurn, radarTurn, this.previousRadarTurnMade);
+    this.previousGunTurnMade = this.base.getGunTurnMade();
+    this.previousRadarTurnMade = this.base.getRadarTurnMade();
+
+    const made = this.takeSentOrders();
+    made.turn.countTurn(bodyTurn);
+    made.gunTurn.countTurn(requestedGunTurn);
+    made.radarTurn.countTurn(requestedRadarTurn);
+    this.countMove(made.move);
+  }
+
+  /** Returns the orders that the server made the turn with, and forgets the orders that were sent before them. */
+  private takeSentOrders(): Orders {
+    const sentIntentId = this.base.getSentIntentId();
+    for (const intentId of this.sentOrders.keys()) {
+      if (intentId < sentIntentId) this.sentOrders.delete(intentId);
     }
-    if (Math.abs(this.turnRemaining) <= Math.abs(delta)) {
-      this.turnRemaining = 0;
+    return this.sentOrders.get(sentIntentId) ?? new Orders();
+  }
+
+  /** Sets what the next intent asks for from what is left of the orders. */
+  private applyOrders(): void {
+    const { move, turn, gunTurn, radarTurn } = this.orders;
+    this.base.setTurnRate(turn.rate);
+    this.base.setGunTurnRate(gunTurn.rate);
+    this.base.setRadarTurnRate(radarTurn.rate);
+
+    if (move.isContinuous) {
+      this.base.setTargetSpeed(move.rate);
+    } else if (!isFinite(move.remaining)) {
+      this.base.setTargetSpeed(move.remaining > 0 ? MAX_SPEED : -MAX_SPEED);
     } else {
-      this.turnRemaining -= delta;
-      if (this.isNearZero(this.turnRemaining)) this.turnRemaining = 0;
-    }
-    this.base.setTurnRate(this.turnRemaining);
-  }
-
-  private updateGunTurnRemaining(delta: number): void {
-    if (!this.overrideGunTurnRate) {
-      this.base.setGunTurnRate(this.continuousGunTurnRate);
-      return;
-    }
-    if (Math.abs(this.gunTurnRemaining) <= Math.abs(delta)) {
-      this.gunTurnRemaining = 0;
-    } else {
-      this.gunTurnRemaining -= delta;
-      if (this.isNearZero(this.gunTurnRemaining)) this.gunTurnRemaining = 0;
-    }
-    this.base.setGunTurnRate(this.gunTurnRemaining);
-  }
-
-  private updateRadarTurnRemaining(delta: number): void {
-    if (!this.overrideRadarTurnRate) {
-      this.base.setRadarTurnRate(this.continuousRadarTurnRate);
-      return;
-    }
-    if (Math.abs(this.radarTurnRemaining) <= Math.abs(delta)) {
-      this.radarTurnRemaining = 0;
-    } else {
-      this.radarTurnRemaining -= delta;
-      if (this.isNearZero(this.radarTurnRemaining)) this.radarTurnRemaining = 0;
-    }
-    this.base.setRadarTurnRate(this.radarTurnRemaining);
-  }
-
-  private updateMovement(): void {
-    if (!this.overrideTargetSpeed) {
-      this.base.setTargetSpeed(this.continuousTargetSpeed);
-      if (Math.abs(this.distanceRemaining) < Math.abs(this.bot.getSpeed())) {
-        this.distanceRemaining = 0;
-      } else {
-        this.distanceRemaining -= this.bot.getSpeed();
-      }
-    } else if (!isFinite(this.distanceRemaining)) {
-      this.base.setTargetSpeed(this.distanceRemaining > 0 ? MAX_SPEED : -MAX_SPEED);
-    } else {
-      let distance = this.distanceRemaining;
-      // Nat Pavasant's optimal velocity algorithm
-      const newSpeed = this.getAndSetNewTargetSpeed(distance);
-      if (this.isNearZero(newSpeed) && this.isOverDriving) {
-        distance = 0;
-        this.isOverDriving = false;
-      }
-      if (Math.sign(distance * newSpeed) !== -1) {
-        this.isOverDriving = this.base.getDistanceTraveledUntilStop(newSpeed) > Math.abs(distance);
-      }
-      this.distanceRemaining = distance - newSpeed;
+      this.setNewTargetSpeed(move.remaining);
     }
   }
 
-  private getAndSetNewTargetSpeed(distance: number): number {
-    const speed = this.base.getNewTargetSpeed(this.bot.getSpeed(), distance);
-    this.base.setTargetSpeed(speed);
-    return speed;
+  /** A bot that is late may already have a new order. The collision did not come from that one, so it goes on. */
+  private endMove(): void {
+    this.takeSentOrders().move.remaining = 0;
   }
+
+  private countMove(move: Order): void {
+    if (move.isContinuous || !isFinite(move.remaining)) return;
+
+    let distance = move.remaining;
+    const speed = this.bot.getSpeed();
+
+    // This is Nat Pavasant's method described here:
+    // https://robowiki.net/wiki/User:Positive/Optimal_Velocity#Nat.27s_updateMovement
+
+    // If we are over-driving our distance, and we are now at speed=0, then we stopped
+    if (isNearZero(speed) && move.isOverDriving) {
+      distance = 0;
+      move.isOverDriving = false;
+    }
+
+    // the overdrive flag
+    if (Math.sign(distance * speed) !== -1) {
+      move.isOverDriving = this.base.getDistanceTraveledUntilStop(speed) > Math.abs(distance);
+    }
+
+    move.remaining = distance - speed;
+  }
+
+  private setNewTargetSpeed(distance: number): void {
+    this.base.setTargetSpeed(this.base.getNewTargetSpeed(this.bot.getSpeed(), distance));
+  }
+
+  get distanceRemaining(): number { return this.orders.move.remaining; }
+  get turnRemaining(): number { return this.orders.turn.remaining; }
+  get gunTurnRemaining(): number { return this.orders.gunTurn.remaining; }
+  get radarTurnRemaining(): number { return this.orders.radarTurn.remaining; }
 
   // ---------------------------------------------------------------------------
   // Setters called by Bot (override the BaseBotInternals simple setters)
   // ---------------------------------------------------------------------------
 
   setTurnRate(turnRate: number): void {
-    this.overrideTurnRate = false;
-    this.continuousTurnRate = turnRate;
-    this.turnRemaining = toInfiniteValue(turnRate);
+    this.orders.turn = Order.continuous(turnRate);
     this.base.setTurnRate(turnRate);
   }
 
   setGunTurnRate(gunTurnRate: number): void {
-    this.overrideGunTurnRate = false;
-    this.continuousGunTurnRate = gunTurnRate;
-    this.gunTurnRemaining = toInfiniteValue(gunTurnRate);
+    this.orders.gunTurn = Order.continuous(gunTurnRate);
     this.base.setGunTurnRate(gunTurnRate);
   }
 
   setRadarTurnRate(radarTurnRate: number): void {
-    this.overrideRadarTurnRate = false;
-    this.continuousRadarTurnRate = radarTurnRate;
-    this.radarTurnRemaining = toInfiniteValue(radarTurnRate);
+    this.orders.radarTurn = Order.continuous(radarTurnRate);
     this.base.setRadarTurnRate(radarTurnRate);
   }
 
   setTargetSpeed(targetSpeed: number): void {
-    this.overrideTargetSpeed = false;
-    this.continuousTargetSpeed = targetSpeed;
-    if (targetSpeed > 0) {
-      this.distanceRemaining = Infinity;
-    } else if (targetSpeed < 0) {
-      this.distanceRemaining = -Infinity;
-    } else {
-      this.distanceRemaining = 0;
-    }
+    this.orders.move = Order.continuous(targetSpeed);
     this.base.setTargetSpeed(targetSpeed);
   }
 
   setForward(distance: number): void {
     if (isNaN(distance)) throw new Error("'distance' cannot be NaN");
-    this.overrideTargetSpeed = true;
-    this.getAndSetNewTargetSpeed(distance);
-    this.distanceRemaining = distance;
+    this.setNewTargetSpeed(distance);
+    this.orders.move = Order.of(distance);
   }
 
   setTurnLeft(degrees: number): void {
-    this.overrideTurnRate = true;
-    this.turnRemaining = degrees;
+    this.orders.turn = Order.of(degrees);
     this.base.setTurnRate(degrees);
   }
 
   setTurnGunLeft(degrees: number): void {
-    this.overrideGunTurnRate = true;
-    this.gunTurnRemaining = degrees;
+    this.orders.gunTurn = Order.of(degrees);
     this.base.setGunTurnRate(degrees);
   }
 
   setTurnRadarLeft(degrees: number): void {
-    this.overrideRadarTurnRate = true;
-    this.radarTurnRemaining = degrees;
+    this.orders.radarTurn = Order.of(degrees);
     this.base.setRadarTurnRate(degrees);
   }
 
@@ -297,27 +247,13 @@ export class BotInternals implements IStopResumeListener {
   // ---------------------------------------------------------------------------
 
   onStop(): void {
-    this.savedPreviousDirection = this.previousDirection;
-    this.savedPreviousGunDirection = this.previousGunDirection;
-    this.savedPreviousRadarDirection = this.previousRadarDirection;
-    this.savedPreviousGunTurnMade = this.previousGunTurnMade;
-    this.savedPreviousRadarTurnMade = this.previousRadarTurnMade;
-    this.savedDistanceRemaining = this.distanceRemaining;
-    this.savedTurnRemaining = this.turnRemaining;
-    this.savedGunTurnRemaining = this.gunTurnRemaining;
-    this.savedRadarTurnRemaining = this.radarTurnRemaining;
+    this.savedOrders = this.orders;
+    this.orders = new Orders();
   }
 
   onResume(): void {
-    this.previousDirection = this.savedPreviousDirection;
-    this.previousGunDirection = this.savedPreviousGunDirection;
-    this.previousRadarDirection = this.savedPreviousRadarDirection;
-    this.previousGunTurnMade = this.savedPreviousGunTurnMade;
-    this.previousRadarTurnMade = this.savedPreviousRadarTurnMade;
-    this.distanceRemaining = this.savedDistanceRemaining;
-    this.turnRemaining = this.savedTurnRemaining;
-    this.gunTurnRemaining = this.savedGunTurnRemaining;
-    this.radarTurnRemaining = this.savedRadarTurnRemaining;
+    this.orders = this.savedOrders;
+    this.applyOrders();
   }
 
   // ---------------------------------------------------------------------------
@@ -391,18 +327,53 @@ export class BotInternals implements IStopResumeListener {
   private hasTurn(): boolean {
     return this.base.getCurrentTickOrNull() != null;
   }
+}
+/** A move or turn that the bot has asked for, either until an amount is made or at a rate until it asks for another. */
+class Order {
+  isOverDriving = false; // only used for a move
 
-  // ---------------------------------------------------------------------------
-  // Helpers
-  // ---------------------------------------------------------------------------
+  private constructor(private readonly continuousRate: number | null, public remaining: number) {}
 
-  private isNearZero(value: number): boolean {
-    return Math.abs(value) < 0.00001;
+  static of(amount: number): Order {
+    return new Order(null, amount);
+  }
+
+  static continuous(rate: number): Order {
+    return new Order(rate, rate > 0 ? Infinity : rate < 0 ? -Infinity : 0);
+  }
+
+  get isContinuous(): boolean {
+    return this.continuousRate !== null;
+  }
+
+  /** The rate to ask for. The base internals limit it. */
+  get rate(): number {
+    return this.continuousRate ?? this.remaining;
+  }
+
+  countTurn(made: number): void {
+    if (Math.abs(this.remaining) <= Math.abs(made)) {
+      this.remaining = 0;
+    } else {
+      this.remaining -= made;
+      if (isNearZero(this.remaining)) this.remaining = 0;
+    }
   }
 }
 
-function toInfiniteValue(rate: number): number {
-  if (rate > 0) return Infinity;
-  if (rate < 0) return -Infinity;
-  return 0;
+/** What the bot has asked its body, gun and radar to do. It stands still until it asks for something. */
+class Orders {
+  move = Order.continuous(0);
+  turn = Order.of(0);
+  gunTurn = Order.of(0);
+  radarTurn = Order.of(0);
+
+  /** Holds the same orders, so what is counted in the copy is counted here as well. */
+  copy(): Orders {
+    return Object.assign(new Orders(), this);
+  }
+}
+
+function isNearZero(value: number): boolean {
+  return Math.abs(value) < 0.00001;
 }

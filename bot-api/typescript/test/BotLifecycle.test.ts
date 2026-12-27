@@ -864,7 +864,8 @@ describe("Unit: Task 6: BotInternals", () => {
     bot.setTurnLeft(90);
     // setStop on BaseBotInternals triggers stopResumeListener.onStop() in BotInternals
     bot._internals.setStop();
-    expect(bot.getDistanceRemaining()).toBe(100); // BotInternals saved it
+    expect(bot.getDistanceRemaining()).toBe(0); // BotInternals saved it, and a stopped bot has nothing left to do
+    expect(bot.getTurnRemaining()).toBe(0);
     bot._internals.setResume();
     expect(bot.getDistanceRemaining()).toBe(100); // restored
     expect(bot.getTurnRemaining()).toBe(90);

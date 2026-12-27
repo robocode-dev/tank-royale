@@ -86,6 +86,7 @@ public final class BaseBotInternals {
     private boolean isStopped;
 
     private IStopResumeListener stopResumeListener;
+    private Runnable sendIntentHandler = () -> { };
 
     private double maxSpeed = MAX_SPEED;
     private double maxTurnRate = MAX_TURN_RATE;
@@ -304,6 +305,11 @@ public final class BaseBotInternals {
         stopResumeListener = listener;
     }
 
+    /** Sets what to do each time an intent is about to be sent. */
+    void setSendIntentHandler(Runnable handler) {
+        sendIntentHandler = handler;
+    }
+
     private static BotIntent newBotIntent() {
         var botIntent = new BotIntent();
         botIntent.setType(Message.Type.BOT_INTENT); // must be set!
@@ -477,6 +483,7 @@ public final class BaseBotInternals {
         synchronized (this) {
             renderGraphicsToBotIntent();
             transferStdOutToBotIntent();
+            sendIntentHandler.run();
             sentAdjustGunForBodyTurn = Boolean.TRUE.equals(botIntent.getAdjustGunForBodyTurn());
             sentAdjustRadarForBodyTurn = Boolean.TRUE.equals(botIntent.getAdjustRadarForBodyTurn());
             sentAdjustRadarForGunTurn = Boolean.TRUE.equals(botIntent.getAdjustRadarForGunTurn());
@@ -795,14 +802,15 @@ public final class BaseBotInternals {
             savedGunTurnRate = botIntent.getGunTurnRate();
             savedRadarTurnRate = botIntent.getRadarTurnRate();
 
+            // First, so that a tick that arrives in the meantime ends with the new orders
+            if (stopResumeListener != null) {
+                stopResumeListener.onStop();
+            }
+
             botIntent.setTargetSpeed(0d);
             botIntent.setTurnRate(0d);
             botIntent.setGunTurnRate(0d);
             botIntent.setRadarTurnRate(0d);
-
-            if (stopResumeListener != null) {
-                stopResumeListener.onStop();
-            }
         }
     }
 

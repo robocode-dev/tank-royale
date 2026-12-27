@@ -65,6 +65,7 @@ sealed class BaseBotInternals
     private readonly object _isRunningLock = new();
 
     private IStopResumeListener _stopResumeListener;
+    private Action _sendIntentHandler = () => { };
 
     private double _maxSpeed;
     private double _maxTurnRate;
@@ -349,6 +350,9 @@ sealed class BaseBotInternals
 
     public void SetStopResumeHandler(IStopResumeListener listener) => _stopResumeListener = listener;
 
+    /// <summary>Sets what to do each time an intent is about to be sent.</summary>
+    internal void SetSendIntentHandler(Action handler) => _sendIntentHandler = handler;
+
     private static S.BotIntent NewBotIntent() => new()
     {
         Type = EnumUtil.GetEnumMemberAttrValue(S.MessageType.BotIntent), // must be set
@@ -506,6 +510,7 @@ sealed class BaseBotInternals
         {
             RenderGraphicsToBotIntent();
             TransferStdOutToBotIntent();
+            _sendIntentHandler();
             _sentAdjustGunForBodyTurn = BotIntent.AdjustGunForBodyTurn == true;
             _sentAdjustRadarForBodyTurn = BotIntent.AdjustRadarForBodyTurn == true;
             _sentAdjustRadarForGunTurn = BotIntent.AdjustRadarForGunTurn == true;
@@ -820,12 +825,13 @@ sealed class BaseBotInternals
             _savedGunTurnRate = BotIntent.GunTurnRate;
             _savedRadarTurnRate = BotIntent.RadarTurnRate;
 
+            // First, so that a tick that arrives in the meantime ends with the new orders
+            _stopResumeListener?.OnStop();
+
             BotIntent.TargetSpeed = 0;
             BotIntent.TurnRate = 0;
             BotIntent.GunTurnRate = 0;
             BotIntent.RadarTurnRate = 0;
-
-            _stopResumeListener?.OnStop();
         }
     }
 

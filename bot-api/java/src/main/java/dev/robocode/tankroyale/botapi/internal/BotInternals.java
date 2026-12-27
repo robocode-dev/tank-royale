@@ -14,45 +14,22 @@ public final class BotInternals implements IStopResumeListener {
     private final Bot bot;
     private final BaseBotInternals baseBotInternals;
 
-    private boolean overrideTurnRate;
-    private boolean overrideGunTurnRate;
-    private boolean overrideRadarTurnRate;
-    private boolean overrideTargetSpeed;
-
-    private double continuousTurnRate;
-    private double continuousGunTurnRate;
-    private double continuousRadarTurnRate;
-    private double continuousTargetSpeed;
-
     private double previousDirection;
     private double previousGunDirection;
     private double previousRadarDirection;
     private double previousGunTurnMade;
     private double previousRadarTurnMade;
 
-    private double distanceRemaining;
-    private double turnRemaining;
-    private double gunTurnRemaining;
-    private double radarTurnRemaining;
-
-    private boolean isOverDriving;
-
-    private double savedPreviousDirection;
-    private double savedPreviousGunDirection;
-    private double savedPreviousRadarDirection;
-    private double savedPreviousGunTurnMade;
-    private double savedPreviousRadarTurnMade;
-
-    private double savedDistanceRemaining;
-    private double savedTurnRemaining;
-    private double savedGunTurnRemaining;
-    private double savedRadarTurnRemaining;
+    private volatile Orders orders = new Orders();
+    private volatile Orders sentOrders = new Orders(); // the server made the turn in the next tick with these
+    private volatile Orders savedOrders = orders; // what a stopped bot resumes with
 
     public BotInternals(Bot bot, BaseBotInternals baseBotInternals) {
         this.bot = bot;
         this.baseBotInternals = baseBotInternals;
 
         baseBotInternals.setStopResumeHandler(this);
+        baseBotInternals.setSendIntentHandler(() -> sentOrders = orders.copy());
 
         // Bot events have higher priorities than BaseBot events, meaning that these events will be executed first
         var instantEventHandlers = baseBotInternals.getInstantEventHandlers();
@@ -94,15 +71,8 @@ public final class BotInternals implements IStopResumeListener {
     }
 
     private void clearRemaining() {
-        distanceRemaining = 0;
-        turnRemaining = 0;
-        gunTurnRemaining = 0;
-        radarTurnRemaining = 0;
-
-        continuousTurnRate = 0;
-        continuousGunTurnRate = 0;
-        continuousRadarTurnRate = 0;
-        continuousTargetSpeed = 0;
+        orders = new Orders();
+        sentOrders = new Orders(); // the bot has not sent any yet
 
         previousDirection = bot.getDirection();
         previousGunDirection = bot.getGunDirection();
@@ -132,34 +102,71 @@ public final class BotInternals implements IStopResumeListener {
         if (bot.isDisabled()) {
             clearRemaining();
         } else {
-            double bodyTurn = bot.calcDeltaAngle(bot.getDirection(), previousDirection);
-            double gunTurn = bot.calcDeltaAngle(bot.getGunDirection(), previousGunDirection);
-            double radarTurn = bot.calcDeltaAngle(bot.getRadarDirection(), previousRadarDirection);
-            previousDirection = bot.getDirection();
-            previousGunDirection = bot.getGunDirection();
-            previousRadarDirection = bot.getRadarDirection();
+            countTurn();
+            applyOrders();
+        }
+    }
 
-            // What the body and gun carry the parts above them is not a part of the turn that the bot has asked for
-            updateTurnRemaining(bodyTurn);
-            double requestedGunTurn = baseBotInternals.getRequestedGunTurn(bodyTurn, gunTurn, previousGunTurnMade);
-            double requestedRadarTurn =
-                    baseBotInternals.getRequestedRadarTurn(bodyTurn, gunTurn, radarTurn, previousRadarTurnMade);
-            previousGunTurnMade = baseBotInternals.getGunTurnMade();
-            previousRadarTurnMade = baseBotInternals.getRadarTurnMade();
-            updateGunTurnRemaining(requestedGunTurn);
-            updateRadarTurnRemaining(requestedRadarTurn);
-            updateMovement();
+    /** Counts what the server made in the turn that has ended. It made the orders in the last intent it got. */
+    private void countTurn() {
+        double bodyTurn = bot.calcDeltaAngle(bot.getDirection(), previousDirection);
+        double gunTurn = bot.calcDeltaAngle(bot.getGunDirection(), previousGunDirection);
+        double radarTurn = bot.calcDeltaAngle(bot.getRadarDirection(), previousRadarDirection);
+        previousDirection = bot.getDirection();
+        previousGunDirection = bot.getGunDirection();
+        previousRadarDirection = bot.getRadarDirection();
+
+        // What the body and gun carry the parts above them is not a part of the turn that the bot has asked for
+        double requestedGunTurn = baseBotInternals.getRequestedGunTurn(bodyTurn, gunTurn, previousGunTurnMade);
+        double requestedRadarTurn =
+                baseBotInternals.getRequestedRadarTurn(bodyTurn, gunTurn, radarTurn, previousRadarTurnMade);
+        previousGunTurnMade = baseBotInternals.getGunTurnMade();
+        previousRadarTurnMade = baseBotInternals.getRadarTurnMade();
+
+        var made = sentOrders;
+        made.turn.countTurn(bodyTurn);
+        made.gunTurn.countTurn(requestedGunTurn);
+        made.radarTurn.countTurn(requestedRadarTurn);
+        countMove(made.move);
+    }
+
+    /** Sets what the next intent asks for from what is left of the orders. */
+    private void applyOrders() {
+        Orders current;
+        do {
+            current = orders;
+            apply(current);
+        } while (current != orders); // the bot stopped or resumed in the meantime
+    }
+
+    private void apply(Orders current) {
+        baseBotInternals.setTurnRate(current.turn.getRate());
+        baseBotInternals.setGunTurnRate(current.gunTurn.getRate());
+        baseBotInternals.setRadarTurnRate(current.radarTurn.getRate());
+
+        var move = current.move;
+        if (move.isContinuous()) {
+            baseBotInternals.setTargetSpeed(move.getRate());
+        } else if (Double.isInfinite(move.remaining)) {
+            baseBotInternals.setTargetSpeed(move.remaining > 0 ? MAX_SPEED : -MAX_SPEED);
+        } else {
+            setNewTargetSpeed(move.remaining);
         }
     }
 
     private void onHitWall() {
-        distanceRemaining = 0;
+        endMove();
     }
 
     private void onHitBot(HitBotEvent e) {
         if (e.isRammed()) {
-            distanceRemaining = 0;
+            endMove();
         }
+    }
+
+    /** A bot that is late may already have a new order. The collision did not come from that one, so it goes on. */
+    private void endMove() {
+        sentOrders.move.remaining = 0;
     }
 
     private void onDeath() {
@@ -167,72 +174,47 @@ public final class BotInternals implements IStopResumeListener {
     }
 
     public void setTurnRate(double turnRate) {
-        overrideTurnRate = false;
-        continuousTurnRate = turnRate;
-        turnRemaining = toInfiniteValue(turnRate);
+        orders.turn = Order.continuous(turnRate);
         baseBotInternals.setTurnRate(turnRate);
     }
 
     public void setGunTurnRate(double gunTurnRate) {
-        overrideGunTurnRate = false;
-        continuousGunTurnRate = gunTurnRate;
-        gunTurnRemaining = toInfiniteValue(gunTurnRate);
+        orders.gunTurn = Order.continuous(gunTurnRate);
         baseBotInternals.setGunTurnRate(gunTurnRate);
     }
 
     public void setRadarTurnRate(double radarTurnRate) {
-        overrideRadarTurnRate = false;
-        continuousRadarTurnRate = radarTurnRate;
-        radarTurnRemaining = toInfiniteValue(radarTurnRate);
+        orders.radarTurn = Order.continuous(radarTurnRate);
         baseBotInternals.setRadarTurnRate(radarTurnRate);
     }
 
-    private static double toInfiniteValue(double turnRate) {
-        if (turnRate > 0) {
-            return Double.POSITIVE_INFINITY;
-        }
-        if (turnRate < 0) {
-            return Double.NEGATIVE_INFINITY;
-        }
-        return 0;
-    }
-
     public double getDistanceRemaining() {
-        return distanceRemaining;
+        return orders.move.remaining;
     }
 
     public double getTurnRemaining() {
-        return turnRemaining;
+        return orders.turn.remaining;
     }
 
     public double getGunTurnRemaining() {
-        return gunTurnRemaining;
+        return orders.gunTurn.remaining;
     }
 
     public double getRadarTurnRemaining() {
-        return radarTurnRemaining;
+        return orders.radarTurn.remaining;
     }
 
     public void setTargetSpeed(double targetSpeed) {
-        overrideTargetSpeed = false;
-        continuousTargetSpeed = targetSpeed;
-        if (targetSpeed > 0) {
-            distanceRemaining = Double.POSITIVE_INFINITY;
-        } else if (targetSpeed < 0) {
-            distanceRemaining = Double.NEGATIVE_INFINITY;
-        } else {
-            distanceRemaining = 0;
-        }
+        orders.move = Order.continuous(targetSpeed);
         baseBotInternals.setTargetSpeed(targetSpeed);
     }
 
     public void setForward(double distance) {
-        overrideTargetSpeed = true;
         if (Double.isNaN(distance)) {
             throw new IllegalArgumentException("'distance' cannot be NaN");
         }
-        getAndSetNewTargetSpeed(distance);
-        distanceRemaining = distance;
+        setNewTargetSpeed(distance);
+        orders.move = Order.of(distance);
     }
 
     public void forward(double distance) {
@@ -240,13 +222,12 @@ public final class BotInternals implements IStopResumeListener {
             bot.go(); // skip turn by doing nothing in the turn
         } else {
             setForward(distance);
-            waitFor(() -> distanceRemaining == 0 && bot.getSpeed() == 0);
+            waitFor(() -> getDistanceRemaining() == 0 && bot.getSpeed() == 0);
         }
     }
 
     public void setTurnLeft(double degrees) {
-        overrideTurnRate = true;
-        turnRemaining = degrees;
+        orders.turn = Order.of(degrees);
         baseBotInternals.setTurnRate(degrees);
     }
 
@@ -255,13 +236,12 @@ public final class BotInternals implements IStopResumeListener {
             bot.go(); // skip turn by doing nothing in the turn
         } else {
             setTurnLeft(degrees);
-            waitFor(() -> turnRemaining == 0);
+            waitFor(() -> getTurnRemaining() == 0);
         }
     }
 
     public void setTurnGunLeft(double degrees) {
-        overrideGunTurnRate = true;
-        gunTurnRemaining = degrees;
+        orders.gunTurn = Order.of(degrees);
         baseBotInternals.setGunTurnRate(degrees);
     }
 
@@ -270,13 +250,12 @@ public final class BotInternals implements IStopResumeListener {
             bot.go(); // skip turn by doing nothing in the turn
         } else {
             setTurnGunLeft(degrees);
-            waitFor(() -> gunTurnRemaining == 0);
+            waitFor(() -> getGunTurnRemaining() == 0);
         }
     }
 
     public void setTurnRadarLeft(double degrees) {
-        overrideRadarTurnRate = true;
-        radarTurnRemaining = degrees;
+        orders.radarTurn = Order.of(degrees);
         baseBotInternals.setRadarTurnRate(degrees);
     }
 
@@ -285,7 +264,7 @@ public final class BotInternals implements IStopResumeListener {
             bot.go(); // skip turn by doing nothing in the turn
         } else {
             setTurnRadarLeft(degrees);
-            waitFor(() -> radarTurnRemaining == 0);
+            waitFor(() -> getRadarTurnRemaining() == 0);
         }
     }
 
@@ -332,121 +311,103 @@ public final class BotInternals implements IStopResumeListener {
     }
 
     public void onStop() {
-        savedPreviousDirection = previousDirection;
-        savedPreviousGunDirection = previousGunDirection;
-        savedPreviousRadarDirection = previousRadarDirection;
-        savedPreviousGunTurnMade = previousGunTurnMade;
-        savedPreviousRadarTurnMade = previousRadarTurnMade;
-
-        savedDistanceRemaining = distanceRemaining;
-        savedTurnRemaining = turnRemaining;
-        savedGunTurnRemaining = gunTurnRemaining;
-        savedRadarTurnRemaining = radarTurnRemaining;
+        savedOrders = orders;
+        orders = new Orders();
     }
 
     public void onResume() {
-        previousDirection = savedPreviousDirection;
-        previousGunDirection = savedPreviousGunDirection;
-        previousRadarDirection = savedPreviousRadarDirection;
-        previousGunTurnMade = savedPreviousGunTurnMade;
-        previousRadarTurnMade = savedPreviousRadarTurnMade;
-
-        distanceRemaining = savedDistanceRemaining;
-        turnRemaining = savedTurnRemaining;
-        gunTurnRemaining = savedGunTurnRemaining;
-        radarTurnRemaining = savedRadarTurnRemaining;
+        orders = savedOrders;
+        applyOrders();
     }
 
-    private void updateTurnRemaining(double delta) {
-        if (!overrideTurnRate) {
-            baseBotInternals.setTurnRate(continuousTurnRate);
+    private void countMove(Order move) {
+        if (move.isContinuous() || Double.isInfinite(move.remaining)) {
             return;
         }
+        double distance = move.remaining;
+        double speed = bot.getSpeed();
 
-        if (abs(turnRemaining) <= abs(delta)) {
-            turnRemaining = 0;
-        } else {
-            turnRemaining -= delta;
-            if (isNearZero(turnRemaining)) {
-                turnRemaining = 0;
-            }
+        // This is Nat Pavasant's method described here:
+        // https://robowiki.net/wiki/User:Positive/Optimal_Velocity#Nat.27s_updateMovement
+
+        // If we are over-driving our distance, and we are now at speed=0, then we stopped
+        if (Order.isNearZero(speed) && move.isOverDriving) {
+            distance = 0;
+            move.isOverDriving = false;
         }
-        baseBotInternals.setTurnRate(turnRemaining);
+
+        // the overdrive flag
+        if (Math.signum(distance * speed) != -1) {
+            move.isOverDriving = baseBotInternals.getDistanceTraveledUntilStop(speed) > abs(distance);
+        }
+
+        move.remaining = distance - speed;
     }
 
-    private void updateGunTurnRemaining(double delta) {
-        if (!overrideGunTurnRate) {
-            baseBotInternals.setGunTurnRate(continuousGunTurnRate);
-            return;
-        }
-
-        if (abs(gunTurnRemaining) <= abs(delta)) {
-            gunTurnRemaining = 0;
-        } else {
-            gunTurnRemaining -= delta;
-            if (isNearZero(gunTurnRemaining)) {
-                gunTurnRemaining = 0;
-            }
-        }
-        baseBotInternals.setGunTurnRate(gunTurnRemaining);
+    private void setNewTargetSpeed(double distance) {
+        baseBotInternals.setTargetSpeed(baseBotInternals.getNewTargetSpeed(bot.getSpeed(), distance));
     }
 
-    private void updateRadarTurnRemaining(double delta) {
-        if (!overrideRadarTurnRate) {
-            baseBotInternals.setRadarTurnRate(continuousRadarTurnRate);
-            return;
-        }
+    /** What the bot has asked its body, gun and radar to do. It stands still until it asks for something. */
+    private static final class Orders {
+        volatile Order move = Order.continuous(0);
+        volatile Order turn = Order.of(0);
+        volatile Order gunTurn = Order.of(0);
+        volatile Order radarTurn = Order.of(0);
 
-        if (abs(radarTurnRemaining) <= abs(delta)) {
-            radarTurnRemaining = 0;
-        } else {
-            radarTurnRemaining -= delta;
-            if (isNearZero(radarTurnRemaining)) {
-                radarTurnRemaining = 0;
-            }
+        /** Holds the same orders, so what is counted in the copy is counted here as well. */
+        Orders copy() {
+            var copy = new Orders();
+            copy.move = move;
+            copy.turn = turn;
+            copy.gunTurn = gunTurn;
+            copy.radarTurn = radarTurn;
+            return copy;
         }
-        baseBotInternals.setRadarTurnRate(radarTurnRemaining);
     }
 
-    private void updateMovement() {
-        if (!overrideTargetSpeed) {
-            baseBotInternals.setTargetSpeed(continuousTargetSpeed);
-            if (abs(distanceRemaining) < abs(bot.getSpeed())) {
-                distanceRemaining = 0;
+    /** A move or turn that the bot has asked for, either until an amount is made or at a rate until it asks for another. */
+    private static final class Order {
+        private final Double continuousRate;
+        volatile double remaining;
+        boolean isOverDriving; // only used for a move
+
+        private Order(Double continuousRate, double remaining) {
+            this.continuousRate = continuousRate;
+            this.remaining = remaining;
+        }
+
+        static Order of(double amount) {
+            return new Order(null, amount);
+        }
+
+        static Order continuous(double rate) {
+            return new Order(rate, rate > 0 ? Double.POSITIVE_INFINITY : rate < 0 ? Double.NEGATIVE_INFINITY : 0);
+        }
+
+        boolean isContinuous() {
+            return continuousRate != null;
+        }
+
+        /** The rate to ask for. The base internals limit it. */
+        double getRate() {
+            return isContinuous() ? continuousRate : remaining;
+        }
+
+        @SuppressWarnings("NonAtomicOperationOnVolatileField") // only the thread that takes the ticks counts
+        void countTurn(double made) {
+            if (abs(remaining) <= abs(made)) {
+                remaining = 0;
             } else {
-                distanceRemaining -= bot.getSpeed();
+                remaining -= made;
+                if (isNearZero(remaining)) {
+                    remaining = 0;
+                }
             }
-        } else if (Double.isInfinite(distanceRemaining)) {
-            baseBotInternals.setTargetSpeed(distanceRemaining == Double.POSITIVE_INFINITY ? MAX_SPEED : -MAX_SPEED);
-        } else {
-            double distance = distanceRemaining;
-
-            // This is Nat Pavasant's method described here:
-            // https://robowiki.net/wiki/User:Positive/Optimal_Velocity#Nat.27s_updateMovement
-            double newSpeed = getAndSetNewTargetSpeed(distance);
-
-            // If we are over-driving our distance, and we are now at speed=0, then we stopped
-            if (isNearZero(newSpeed) && isOverDriving) {
-                distance = 0;
-                isOverDriving = false;
-            }
-
-            // the overdrive flag
-            if (Math.signum(distance * newSpeed) != -1) {
-                isOverDriving = baseBotInternals.getDistanceTraveledUntilStop(newSpeed) > abs(distance);
-            }
-
-            distanceRemaining = distance - newSpeed;
         }
-    }
 
-    private double getAndSetNewTargetSpeed(double distance) {
-        double speed = baseBotInternals.getNewTargetSpeed(bot.getSpeed(), distance);
-        baseBotInternals.setTargetSpeed(speed);
-        return speed;
-    }
-
-    private boolean isNearZero(double value) {
-        return abs(value) < .00001;
+        static boolean isNearZero(double value) {
+            return abs(value) < .00001;
+        }
     }
 }
