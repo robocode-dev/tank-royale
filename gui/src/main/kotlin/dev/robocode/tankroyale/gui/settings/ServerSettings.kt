@@ -35,8 +35,9 @@ object ServerSettings : PropertiesStore("Robocode Server Settings", "server.prop
 
     private fun localhostUrl(): String = "$LOCALHOST_URL:$localPort"
 
-    var localPort: Short
-        get() = load(LOCAL_PORT, "$DEFAULT_PORT").toShort()
+    var localPort: Int
+        // Earlier versions saved a port above 32767 as a negative number. These bits are the port that was meant.
+        get() = load(LOCAL_PORT, "$DEFAULT_PORT").toInt() and 0xFFFF
         set(value) {
             save(LOCAL_PORT, value.toString())
         }

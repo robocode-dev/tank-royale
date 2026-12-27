@@ -38,6 +38,7 @@
   - A remote server added without a port, such as `ws://hostname`, is now used with its secrets. The GUI sent an empty secret, so the server did not let it in.
   - A remote server you edit in the Server Options now keeps its place in the list and stays selected. Another server could be selected instead.
   - The address you type for a remote server can now be read in the dark theme. It was light text on a light green or red background.
+  - The port of the local server can now be above 32767. Such a port was saved as a negative number, and the server could not start.
   - Messages from a remote server are no longer handled twice after the connection was closed and made again.
   - The bot directories in the New Battle window are shown from the left again when the paths fit in the list. They were always moved to the right.
   - Text in a bot's console that sets several styles at once, such as bold and a color, now gets all of them. Only the first one was used.

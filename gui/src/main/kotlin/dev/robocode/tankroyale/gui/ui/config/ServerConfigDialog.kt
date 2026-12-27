@@ -4,6 +4,7 @@ import dev.robocode.tankroyale.look.StatusColors
 import dev.robocode.tankroyale.common.event.Event
 import dev.robocode.tankroyale.gui.settings.ServerSettings
 import dev.robocode.tankroyale.gui.ui.MainFrame
+import dev.robocode.tankroyale.gui.ui.Hints
 import dev.robocode.tankroyale.gui.ui.Messages
 import dev.robocode.tankroyale.gui.ui.Strings
 import dev.robocode.tankroyale.gui.ui.components.PortInputField
@@ -47,7 +48,7 @@ class ServerConfigDialog : RcDialog(MainFrame, "server_config_dialog") {
 private class ServerConfigPanel(val owner: RcDialog) : JPanel() {
 
     val onToggleRemoteServer = Event<Boolean>()
-    val onPortUpdated = Event<Short>()
+    val onPortUpdated = Event<Int>()
     val onOk = Event<JButton>()
     val onCancel = Event<JButton>()
     val onTest = Event<JButton>()
@@ -197,9 +198,12 @@ private class ServerConfigPanel(val owner: RcDialog) : JPanel() {
         add(serverSecretsSwitchButton)
     }
 
-    private fun createServerSecretsToggleSwitch() = ToggleSwitch(ServerSettings.serverSecretsEnabled).apply {
+    private fun createServerSecretsToggleSwitch() = object : ToggleSwitch(ServerSettings.serverSecretsEnabled) {
+        override fun createToolTip() = RcToolTip()
+    }.apply {
+        name = "server.secrets"
         addSwitchHandler { isSelected -> ServerSettings.serverSecretsEnabled = isSelected }
-        toolTipText = Messages.get("switch_between_local_and_remote_server")
+        toolTipText = Hints.get("option.server.enable_server_secrets")
     }
 
     private fun createRemoteServerPanel() = JPanel(MigLayout("insets 10, fillx", "[right][grow][]", "[][]")).apply {

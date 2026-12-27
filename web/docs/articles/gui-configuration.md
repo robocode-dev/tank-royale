@@ -72,13 +72,14 @@ provide the secret through either:
 
 #### Local Server Secrets
 
-Secret authentication is disabled by default (`enable-server-secrets=false`). Enable it in the Server Options dialog or
+Secret authentication is disabled by default (`server-secrets-enabled=false`). Enable it in the Server Options dialog or
 edit `server.properties` directly when you need to restrict access to the server.
 
 When secrets are enabled, `server.properties` contains the generated keys that bots and controllers must present to
 connect.
 
-You can change the secrets by editing the file manually or regenerating them through the Server Options dialog.
+You can change the secrets by editing the file. If you remove the lines `controller-secrets` and `bots-secrets`, the GUI
+makes new secrets the next time it needs them. Restart the local server afterwards.
 
 For the full `server.properties` reference, see [Configuration files](configuration-files.md).
 
