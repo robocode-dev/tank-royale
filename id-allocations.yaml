@@ -2345,6 +2345,26 @@ claims:
       state: reserved
       prefix: M
       component: "59"
+    - id: MOVE-001
+      kind: numeric
+      state: reserved
+      prefix: MOVE
+      component: "1"
+    - id: MOVE-002
+      kind: numeric
+      state: reserved
+      prefix: MOVE
+      component: "2"
+    - id: MOVE-003
+      kind: numeric
+      state: reserved
+      prefix: MOVE
+      component: "3"
+    - id: MOVE-004
+      kind: numeric
+      state: reserved
+      prefix: MOVE
+      component: "4"
     - id: OQ-001
       kind: numeric
       state: reserved
@@ -5801,8 +5821,8 @@ high-water:
       state: reserved
       prefix: VIS
       component: "1"
-    - id: WEB-022
+    - id: WEB-025
       kind: numeric
       state: reserved
       prefix: WEB
-      component: "22"
+      component: "25"
