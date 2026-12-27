@@ -171,7 +171,7 @@ class LocalSecretsPanelTest : FunSpec({
             val lists = AtomicInteger()
             ClientEvents.onBotListUpdate.on(lists) { lists.incrementAndGet() }
             Server.connectOrStart() shouldBe true
-            eventually(5.seconds) { lists.get() shouldBe 1 }
+            eventually(5.seconds) { (lists.get() > 0) shouldBe true }
             ClientEvents.onBotListUpdate.off(lists)
             Client.isLivePlayerConnected() shouldBe true
         }

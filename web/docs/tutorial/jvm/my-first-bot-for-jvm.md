@@ -292,7 +292,7 @@ the shell before running the bot:
 Mac/Linux bash/shell:
 
 ```bash
-export VARIABLE_NAME=value
+export SERVER_SECRET=zDuQrkCLQU5VQgytofkNrQ
 ```
 
 Windows command line
