@@ -2216,6 +2216,9 @@ events:
     - {id: CH-146-open-questions, kind: opaque, state: live}
     - {id: CAP-028-criteria, kind: opaque, state: live}
     - {id: CAP-028-design, kind: opaque, state: live}
+    - {id: CH-146, kind: numeric, state: retired, prefix: CH, component: "146"}
+    - {id: CH-146-tasks, kind: opaque, state: retired}
+    - {id: CH-146-open-questions, kind: opaque, state: retired}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}
