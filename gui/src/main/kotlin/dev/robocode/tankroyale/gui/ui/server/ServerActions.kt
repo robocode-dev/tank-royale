@@ -9,6 +9,9 @@ import dev.robocode.tankroyale.gui.util.MessageDialog
 import dev.robocode.tankroyale.gui.util.isRemoteEndpoint
 
 object ServerActions {
+    /** Asks the player. A test answers by itself. */
+    internal var confirm: (String) -> Boolean = { MessageDialog.showConfirm(it) }
+
     init {
         ServerEventTriggers.apply {
             onStartLocalServer.on(this) {
@@ -39,7 +42,7 @@ object ServerActions {
             else
                 "reboot_server_confirmation"
 
-        if (MessageDialog.showConfirm(Messages.get(resourceKey))) {
+        if (confirm(Messages.get(resourceKey))) {
             enqueue {
                 BootProcess.stop()
                 Server.rebootLocal()

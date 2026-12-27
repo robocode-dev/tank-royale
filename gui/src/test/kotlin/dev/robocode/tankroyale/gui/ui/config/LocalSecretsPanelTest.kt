@@ -6,7 +6,7 @@ import dev.robocode.tankroyale.gui.server.ServerProcess
 import dev.robocode.tankroyale.gui.settings.ServerSettings
 import dev.robocode.tankroyale.gui.ui.server.Server
 import dev.robocode.tankroyale.gui.ui.server.ServerActions
-import dev.robocode.tankroyale.gui.ui.server.ServerEventTriggers
+import dev.robocode.tankroyale.gui.util.MessageDialog
 import io.kotest.assertions.nondeterministic.eventually
 import io.kotest.core.Tag
 import io.kotest.core.spec.style.FunSpec
@@ -40,6 +40,7 @@ class LocalSecretsPanelTest : FunSpec({
 
     val port = ServerSocket(0).use { it.localPort }
     val copied = mutableListOf<String>()
+    var questions = 0
     val hasDisplay = !GraphicsEnvironment.isHeadless() // the server's log has a window
 
     fun Container.button(name: String) = components.filterIsInstance<JButton>().single { it.name == name }
@@ -79,8 +80,8 @@ class LocalSecretsPanelTest : FunSpec({
     }
 
     beforeSpec {
-        // Otherwise the real question about restarting the server would open a window and wait for an answer.
-        ServerEventTriggers.onRebootLocalServer.off(ServerActions)
+        // The real question about restarting the server would open a window and wait for an answer.
+        ServerActions.confirm = { questions++; false }
     }
 
     beforeTest {
@@ -90,6 +91,7 @@ class LocalSecretsPanelTest : FunSpec({
             ServerSettings.useRemoteServer = false
             ServerSettings.serverSecretsEnabled = true
         }
+        questions = 0
     }
 
     afterSpec {
@@ -98,6 +100,7 @@ class LocalSecretsPanelTest : FunSpec({
             ServerSettings.serverSecretsEnabled = false
             ServerSettings.localPort = ServerSettings.DEFAULT_PORT
         }
+        ServerActions.confirm = { MessageDialog.showConfirm(it) }
     }
 
     test("GSS-001: Positive: the secrets are hidden until the player asks, and copied without being shown")
@@ -149,9 +152,6 @@ class LocalSecretsPanelTest : FunSpec({
             eventually(10.seconds) { isLetIn("ObserverHandshake", old.first) shouldBe true }
             isLetIn("BotHandshake", old.second) shouldBe true
 
-            var questions = 0
-            val owner = Any()
-            ServerEventTriggers.onRebootLocalServer.on(owner) { questions++ }
             onEventThread {
                 val panel = panel()
                 panel.button("server.bot_secret.show").doClick()
@@ -159,7 +159,6 @@ class LocalSecretsPanelTest : FunSpec({
                 String(panel.field("server.bot_secret").password) shouldBe ServerSettings.botSecret()
                 panel.field("server.bot_secret").isHidden() shouldBe true
             }
-            ServerEventTriggers.onRebootLocalServer.off(owner)
             questions shouldBe 0 // the player has already answered
 
             ServerSettings.controllerSecret() shouldNotBe old.first
@@ -189,18 +188,16 @@ class LocalSecretsPanelTest : FunSpec({
         }
 
     test("GSS-001: Positive: the player is asked only once about the server when the secrets are turned on")
-        .config(tags = setOf(Tag("GSS-001"))) {
-            var questions = 0
-            val owner = Any()
+        .config(tags = setOf(Tag("GSS-001")), enabled = hasDisplay) {
             onEventThread {
                 Server.stopLocal()
                 ServerSettings.serverSecretsEnabled = false
                 ServerSettings.controllerSecrets = emptySet()
                 ServerSettings.botSecrets = emptySet()
-                ServerEventTriggers.onRebootLocalServer.on(owner) { questions++ }
+                Server.startLocal()
+                questions = 0
                 ServerSettings.serverSecretsEnabled = true
                 panel()
-                ServerEventTriggers.onRebootLocalServer.off(owner)
             }
             questions shouldBe 1
         }
@@ -233,15 +230,18 @@ class LocalSecretsPanelTest : FunSpec({
                 ServerSettings.backup()
                 ServerProcess.hasOtherSettings() shouldBe false
                 ServerSettings.addRemoteServer("ws://added", "c", "b")
-                ServerProcess.hasOtherSettings() shouldBe false
+                questions shouldBe 0
                 ServerSettings.localPort = port - 1
-                ServerProcess.hasOtherSettings() shouldBe true
+                questions shouldBe 1
                 ServerSettings.initialPositionsEnabled = true
                 ServerSettings.restore()
                 ServerSettings.localPort shouldBe port
                 ServerSettings.initialPositionsEnabled shouldBe true // not set in the dialog that restores
                 ServerSettings.initialPositionsEnabled = false
-                ServerProcess.hasOtherSettings() shouldBe false
+                questions = 0
+                ServerSettings.addRemoteServer("ws://last", "c", "b")
+                questions shouldBe 0 // the running server has the present settings again
+                ServerSettings.removeRemoteServer("ws://last")
             }
         }
 })
