@@ -26,6 +26,8 @@ export class BotInternals implements IStopResumeListener {
   private previousDirection = 0;
   private previousGunDirection = 0;
   private previousRadarDirection = 0;
+  private previousGunTurnMade = 0;
+  private previousRadarTurnMade = 0;
 
   // Saved state for stop/resume
   private savedDistanceRemaining = 0;
@@ -35,6 +37,8 @@ export class BotInternals implements IStopResumeListener {
   private savedPreviousDirection = 0;
   private savedPreviousGunDirection = 0;
   private savedPreviousRadarDirection = 0;
+  private savedPreviousGunTurnMade = 0;
+  private savedPreviousRadarTurnMade = 0;
 
   // Override flags — true when Bot.setForward/setTurnLeft etc. have been called
   overrideTurnRate = false;
@@ -124,6 +128,8 @@ export class BotInternals implements IStopResumeListener {
       this.previousGunDirection = 0;
       this.previousRadarDirection = 0;
     }
+    this.previousGunTurnMade = this.base.getGunTurnMade();
+    this.previousRadarTurnMade = this.base.getRadarTurnMade();
   }
 
   private processTurn(): void {
@@ -139,8 +145,13 @@ export class BotInternals implements IStopResumeListener {
 
       // What the body and gun carry the parts above them is not a part of the turn that the bot has asked for
       this.updateTurnRemaining(bodyTurn);
-      this.updateGunTurnRemaining(this.base.getRequestedGunTurn(bodyTurn, gunTurn));
-      this.updateRadarTurnRemaining(this.base.getRequestedRadarTurn(bodyTurn, gunTurn, radarTurn));
+      const requestedGunTurn = this.base.getRequestedGunTurn(bodyTurn, gunTurn, this.previousGunTurnMade);
+      const requestedRadarTurn =
+        this.base.getRequestedRadarTurn(bodyTurn, gunTurn, radarTurn, this.previousRadarTurnMade);
+      this.previousGunTurnMade = this.base.getGunTurnMade();
+      this.previousRadarTurnMade = this.base.getRadarTurnMade();
+      this.updateGunTurnRemaining(requestedGunTurn);
+      this.updateRadarTurnRemaining(requestedRadarTurn);
       this.updateMovement();
     }
   }
@@ -289,6 +300,8 @@ export class BotInternals implements IStopResumeListener {
     this.savedPreviousDirection = this.previousDirection;
     this.savedPreviousGunDirection = this.previousGunDirection;
     this.savedPreviousRadarDirection = this.previousRadarDirection;
+    this.savedPreviousGunTurnMade = this.previousGunTurnMade;
+    this.savedPreviousRadarTurnMade = this.previousRadarTurnMade;
     this.savedDistanceRemaining = this.distanceRemaining;
     this.savedTurnRemaining = this.turnRemaining;
     this.savedGunTurnRemaining = this.gunTurnRemaining;
@@ -299,6 +312,8 @@ export class BotInternals implements IStopResumeListener {
     this.previousDirection = this.savedPreviousDirection;
     this.previousGunDirection = this.savedPreviousGunDirection;
     this.previousRadarDirection = this.savedPreviousRadarDirection;
+    this.previousGunTurnMade = this.savedPreviousGunTurnMade;
+    this.previousRadarTurnMade = this.savedPreviousRadarTurnMade;
     this.distanceRemaining = this.savedDistanceRemaining;
     this.turnRemaining = this.savedTurnRemaining;
     this.gunTurnRemaining = this.savedGunTurnRemaining;

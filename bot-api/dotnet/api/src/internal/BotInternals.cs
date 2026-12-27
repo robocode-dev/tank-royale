@@ -22,12 +22,16 @@ sealed class BotInternals : IStopResumeListener
     private double _previousDirection;
     private double _previousGunDirection;
     private double _previousRadarDirection;
+    private double _previousGunTurnMade;
+    private double _previousRadarTurnMade;
 
     private bool _isOverDriving;
 
     private double _savedPreviousDirection;
     private double _savedPreviousGunDirection;
     private double _savedPreviousRadarDirection;
+    private double _savedPreviousGunTurnMade;
+    private double _savedPreviousRadarTurnMade;
 
     private double _savedDistanceRemaining;
     private double _savedTurnRemaining;
@@ -104,6 +108,8 @@ sealed class BotInternals : IStopResumeListener
         _previousDirection = _bot.Direction;
         _previousGunDirection = _bot.GunDirection;
         _previousRadarDirection = _bot.RadarDirection;
+        _previousGunTurnMade = _baseBotInternals.GunTurnMade;
+        _previousRadarTurnMade = _baseBotInternals.RadarTurnMade;
     }
 
     private void OnGameAborted(object dummy)
@@ -144,8 +150,13 @@ sealed class BotInternals : IStopResumeListener
 
             // What the body and gun carry the parts above them is not a part of the turn that the bot has asked for
             UpdateTurnRemaining(bodyTurn);
-            UpdateGunTurnRemaining(_baseBotInternals.GetRequestedGunTurn(bodyTurn, gunTurn));
-            UpdateRadarTurnRemaining(_baseBotInternals.GetRequestedRadarTurn(bodyTurn, gunTurn, radarTurn));
+            var requestedGunTurn = _baseBotInternals.GetRequestedGunTurn(bodyTurn, gunTurn, _previousGunTurnMade);
+            var requestedRadarTurn =
+                _baseBotInternals.GetRequestedRadarTurn(bodyTurn, gunTurn, radarTurn, _previousRadarTurnMade);
+            _previousGunTurnMade = _baseBotInternals.GunTurnMade;
+            _previousRadarTurnMade = _baseBotInternals.RadarTurnMade;
+            UpdateGunTurnRemaining(requestedGunTurn);
+            UpdateRadarTurnRemaining(requestedRadarTurn);
             UpdateMovement();
         }
     }
@@ -340,6 +351,8 @@ sealed class BotInternals : IStopResumeListener
         _savedPreviousDirection = _previousDirection;
         _savedPreviousGunDirection = _previousGunDirection;
         _savedPreviousRadarDirection = _previousRadarDirection;
+        _savedPreviousGunTurnMade = _previousGunTurnMade;
+        _savedPreviousRadarTurnMade = _previousRadarTurnMade;
 
         _savedDistanceRemaining = DistanceRemaining;
         _savedTurnRemaining = TurnRemaining;
@@ -352,6 +365,8 @@ sealed class BotInternals : IStopResumeListener
         _previousDirection = _savedPreviousDirection;
         _previousGunDirection = _savedPreviousGunDirection;
         _previousRadarDirection = _savedPreviousRadarDirection;
+        _previousGunTurnMade = _savedPreviousGunTurnMade;
+        _previousRadarTurnMade = _savedPreviousRadarTurnMade;
 
         DistanceRemaining = _savedDistanceRemaining;
         TurnRemaining = _savedTurnRemaining;

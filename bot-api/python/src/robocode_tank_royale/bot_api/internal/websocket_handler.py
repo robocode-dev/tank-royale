@@ -197,7 +197,7 @@ class WebSocketHandler:
         )
 
         self.base_bot_internals.tick_event = mapped_tick_event
-        self.base_bot_internals.set_turn_made(
+        self.base_bot_internals.add_turn_made(
             tick_event_for_bot.gun_turn_made, tick_event_for_bot.radar_turn_made
         )
 

@@ -102,9 +102,11 @@ public final class BaseBotInternals {
     private volatile boolean sentAdjustRadarForBodyTurn;
     private volatile boolean sentAdjustRadarForGunTurn;
 
-    // How much of the turn asked of the gun and radar the server tells was made, or null from a server up to 1.7.0
-    private volatile Double gunTurnMade;
-    private volatile Double radarTurnMade;
+    // How much of the turns asked of the gun and radar the server tells was made, in all turns so far. A server up to
+    // 1.7.0 does not tell.
+    private volatile boolean isTurnMadeTold;
+    private volatile double gunTurnMade;
+    private volatile double radarTurnMade;
 
     private int eventHandlingDisabledTurn;
 
@@ -448,17 +450,21 @@ public final class BaseBotInternals {
         }
     }
 
-    /** How much of the turn asked of the gun was made. Worked out from how far the parts turned if the server does not tell. */
-    double getRequestedGunTurn(double bodyTurn, double gunTurn) {
-        Double made = gunTurnMade;
-        if (made != null) return made;
+    /**
+     * How much of the turn asked of the gun was made since {@link #getGunTurnMade()} had the given value. Worked out from
+     * how far the parts turned if the server does not tell.
+     */
+    double getRequestedGunTurn(double bodyTurn, double gunTurn, double previousGunTurnMade) {
+        if (isTurnMadeTold) return gunTurnMade - previousGunTurnMade;
         return IntentValidator.getRequestedGunTurn(bodyTurn, gunTurn, sentAdjustGunForBodyTurn);
     }
 
-    /** How much of the turn asked of the radar was made. Worked out from how far the parts turned if the server does not tell. */
-    double getRequestedRadarTurn(double bodyTurn, double gunTurn, double radarTurn) {
-        Double made = radarTurnMade;
-        if (made != null) return made;
+    /**
+     * How much of the turn asked of the radar was made since {@link #getRadarTurnMade()} had the given value. Worked out
+     * from how far the parts turned if the server does not tell.
+     */
+    double getRequestedRadarTurn(double bodyTurn, double gunTurn, double radarTurn, double previousRadarTurnMade) {
+        if (isTurnMadeTold) return radarTurnMade - previousRadarTurnMade;
         return IntentValidator.getRequestedRadarTurn(bodyTurn, gunTurn, radarTurn,
                 sentAdjustGunForBodyTurn, sentAdjustRadarForBodyTurn, sentAdjustRadarForGunTurn);
     }
@@ -625,9 +631,22 @@ public final class BaseBotInternals {
         this.tickEvent = tickEvent;
     }
 
-    void setTurnMade(Double gunTurnMade, Double radarTurnMade) {
-        this.gunTurnMade = gunTurnMade;
-        this.radarTurnMade = radarTurnMade;
+    /** Adds what the server tells was made in a turn. Both are null if it does not tell. */
+    @SuppressWarnings("NonAtomicOperationOnVolatileField") // only the thread that takes the ticks writes them
+    void addTurnMade(Double gunTurnMade, Double radarTurnMade) {
+        isTurnMadeTold = gunTurnMade != null && radarTurnMade != null;
+        if (isTurnMadeTold) {
+            this.gunTurnMade += gunTurnMade;
+            this.radarTurnMade += radarTurnMade;
+        }
+    }
+
+    double getGunTurnMade() {
+        return gunTurnMade;
+    }
+
+    double getRadarTurnMade() {
+        return radarTurnMade;
     }
 
     private long getTicksStart() {

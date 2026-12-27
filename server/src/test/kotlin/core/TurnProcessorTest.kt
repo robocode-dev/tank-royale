@@ -127,6 +127,8 @@ class TurnProcessorTest : FunSpec({
             val bot = MutableBot(botId1, position = Point(400.0, 300.0), direction = 180.0, gunDirection = 180.0, radarDirection = 180.0)
             bot.speed = speed
             bot.energy = energy
+            bot.gunTurnMade = 5.0 // from the turn before
+            bot.radarTurnMade = 7.0
             val other = MutableBot(botId2, position = Point(700.0, 500.0), direction = 0.0, gunDirection = 0.0, radarDirection = 0.0)
             val intent = BotIntent(
                 targetSpeed = speed, turnRate = body, gunTurnRate = gun, radarTurnRate = radar,

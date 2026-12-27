@@ -114,9 +114,11 @@ export class BaseBotInternals {
   // thread keeps them and passes them on with each tick, because the worker can send an intent before it takes a tick.
   private sentSettings: SentSettings = { gunForBody: false, radarForBody: false, radarForGun: false };
 
-  // How much of the turn asked of the gun and radar the server tells was made, or null from a server up to 1.7.0
-  private gunTurnMade: number | null = null;
-  private radarTurnMade: number | null = null;
+  // How much of the turns asked of the gun and radar the server tells was made, in all turns so far. A server up to 1.7.0
+  // does not tell.
+  private isTurnMadeTold = false;
+  private gunTurnMade = 0;
+  private radarTurnMade = 0;
 
   // Thread/worker state
   private running = false;
@@ -655,8 +657,7 @@ export class BaseBotInternals {
     this.tickStartTime = Date.now();
     const tick = EventMapper.map(msg, this.myId);
     this.tickEvent = tick;
-    this.gunTurnMade = msg.gunTurnMade ?? null;
-    this.radarTurnMade = msg.radarTurnMade ?? null;
+    this.addTurnMade(msg.gunTurnMade, msg.radarTurnMade);
     this.addEventsFromTick(tick);
     this.enableEventHandling(true);
     // Internal handlers (processTurn, Atomics.notify) fire synchronously.
@@ -767,14 +768,37 @@ export class BaseBotInternals {
     };
   }
 
-  /** How much of the turn asked of the gun was made. Worked out from how far the parts turned if the server does not tell. */
-  getRequestedGunTurn(bodyTurn: number, gunTurn: number): number {
-    return this.gunTurnMade ?? IntentValidator.getRequestedGunTurn(bodyTurn, gunTurn, this.sentSettings.gunForBody);
+  /** Adds what the server tells was made in a turn. Both are missing if it does not tell. */
+  private addTurnMade(gunTurnMade?: number | null, radarTurnMade?: number | null): void {
+    this.isTurnMadeTold = gunTurnMade != null && radarTurnMade != null;
+    this.gunTurnMade += gunTurnMade ?? 0;
+    this.radarTurnMade += radarTurnMade ?? 0;
   }
 
-  /** How much of the turn asked of the radar was made. Worked out from how far the parts turned if the server does not tell. */
-  getRequestedRadarTurn(bodyTurn: number, gunTurn: number, radarTurn: number): number {
-    return this.radarTurnMade ?? IntentValidator.getRequestedRadarTurn(
+  getGunTurnMade(): number {
+    return this.gunTurnMade;
+  }
+
+  getRadarTurnMade(): number {
+    return this.radarTurnMade;
+  }
+
+  /**
+   * How much of the turn asked of the gun was made since getGunTurnMade() had the given value. Worked out from how far the
+   * parts turned if the server does not tell.
+   */
+  getRequestedGunTurn(bodyTurn: number, gunTurn: number, previousGunTurnMade: number): number {
+    if (this.isTurnMadeTold) return this.gunTurnMade - previousGunTurnMade;
+    return IntentValidator.getRequestedGunTurn(bodyTurn, gunTurn, this.sentSettings.gunForBody);
+  }
+
+  /**
+   * How much of the turn asked of the radar was made since getRadarTurnMade() had the given value. Worked out from how far
+   * the parts turned if the server does not tell.
+   */
+  getRequestedRadarTurn(bodyTurn: number, gunTurn: number, radarTurn: number, previousRadarTurnMade: number): number {
+    if (this.isTurnMadeTold) return this.radarTurnMade - previousRadarTurnMade;
+    return IntentValidator.getRequestedRadarTurn(
       bodyTurn, gunTurn, radarTurn,
       this.sentSettings.gunForBody, this.sentSettings.radarForBody, this.sentSettings.radarForGun,
     );

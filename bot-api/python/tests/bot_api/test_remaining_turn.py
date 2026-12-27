@@ -36,8 +36,9 @@ class TurningBot(Bot):
 class LateBot(Bot):
     """Changes the settings after its first turn, and is so late that the next turn is over before it sends them."""
 
-    def __init__(self, bot_info, server_url):
+    def __init__(self, bot_info, server_url, stops: bool = False):
         super().__init__(bot_info, server_url)
+        self._stops = stops
         self.late = threading.Event()
         self.remaining: list[float] = []
         self.measured = threading.Event()
@@ -49,9 +50,14 @@ class LateBot(Bot):
         self.adjust_gun_for_body_turn = True
         self.adjust_radar_for_body_turn = True
         self.adjust_radar_for_gun_turn = True
+        if self._stops:
+            self.set_stop()
         self.late.set()
         while self.running and (self.gun_turn_remaining == 45 or self.radar_turn_remaining == 100):
             time.sleep(0.001)
+        if self._stops:
+            self.set_resume()
+            self.go()
         self.remaining = [self.gun_turn_remaining, self.radar_turn_remaining]
         self.measured.set()
 
@@ -80,8 +86,8 @@ class TestRemainingTurn(AbstractBotTest):
     def test_what_the_body_and_gun_carry_does_not_count_as_turning(self):
         assert self._remaining_after_one_turn(False) == pytest.approx([25, 55])
 
-    def _remaining_of_late_bot(self, made: tuple[float, float] | None) -> list[float]:
-        bot = LateBot(self.bot_info, self.server.server_url)
+    def _remaining_of_late_bot(self, made: tuple[float, float] | None, stops: bool = False) -> list[float]:
+        bot = LateBot(self.bot_info, self.server.server_url, stops)
         self._bots.append(bot)
         self.start_async(bot)
         self.assertTrue(self.server.await_bot_ready(5000))
@@ -94,6 +100,8 @@ class TestRemainingTurn(AbstractBotTest):
             gun_direction=self.server.get_gun_direction() + 30,
             radar_direction=self.server.get_radar_direction() + 75,
         )
+        if stops:
+            self.server.continue_bot_intent()
 
         self.assertTrue(bot.measured.wait(5))
         return bot.remaining
@@ -104,6 +112,10 @@ class TestRemainingTurn(AbstractBotTest):
     def test_what_the_server_tells_was_made_counts(self):
         # Neither the settings that were sent nor the current ones fit what the server tells
         assert self._remaining_of_late_bot((5, 7)) == pytest.approx([40, 93])
+
+    def test_what_was_made_while_the_bot_was_stopped_counts_when_it_resumes(self):
+        # One turn ends after the bot has stopped, and one after it has resumed
+        assert self._remaining_of_late_bot((5, 7), stops=True) == pytest.approx([35, 86])
 
     def test_the_whole_turn_of_independent_parts_counts(self):
         assert self._remaining_after_one_turn(True) == pytest.approx([15, 25])
