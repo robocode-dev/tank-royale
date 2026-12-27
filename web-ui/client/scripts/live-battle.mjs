@@ -11,7 +11,9 @@ const [port = '7699', seconds = '0', rounds = '3'] = process.argv.slice(2);
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const url = `ws://localhost:${port}`;
 const botRoot = path.join(root, 'sample-bots/java/build/archive');
-const bots = ['Corners', 'Crazy', 'Fire', 'PaintingBot', 'RamFire', 'SpinBot', 'TrackFire', 'VelociBot', 'Walls'];
+const bots = ['Corners', 'Crazy', 'Fire', 'PaintingBot', 'RamFire', 'SpinBot', 'TrackFire', 'VelociBot', 'Walls']
+  .map(name => path.join(botRoot, name));
+bots.push(fileURLToPath(new URL('Chatter', import.meta.url))); // it writes a lot
 
 const serverLibs = path.join(root, 'server/build/libs');
 const serverJar = readdirSync(serverLibs).find(name => /^robocode-tankroyale-server-[\d.]+\.jar$/.test(name));
@@ -65,9 +67,9 @@ socket.onmessage = ({data}) => {
   const message = JSON.parse(data);
   if (message.type === 'ServerHandshake') {
     send({type: 'ControllerHandshake', sessionId: message.sessionId, name: 'Test battle', version: '1'});
-    for (const name of bots) {
-      children.push(spawn('java', ['-cp', path.join(botRoot, 'lib', '*'), path.join(botRoot, name, `${name}.java`)],
-        {cwd: path.join(botRoot, name), env: {...process.env, SERVER_URL: url}, stdio: 'ignore'}));
+    for (const folder of bots) {
+      children.push(spawn('java', ['-cp', path.join(botRoot, 'lib', '*'), path.join(folder, `${path.basename(folder)}.java`)],
+        {cwd: folder, env: {...process.env, SERVER_URL: url}, stdio: 'ignore'}));
     }
   } else if (message.type === 'BotListUpdate') {
     connected = message.bots;

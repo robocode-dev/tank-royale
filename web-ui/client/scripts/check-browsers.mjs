@@ -36,6 +36,16 @@ function record() {
   return lines;
 }
 
+/** Lets every bot write ten lines in every turn, which is more than most do. */
+function talk(line) {
+  if (!line.includes('"TickEventForObserver"')) return line;
+  const tick = JSON.parse(line);
+  for (const bot of tick.botStates) {
+    bot.stdOut = Array.from({length: 10}, (_, index) => `\x1b[3${index % 8}mturn ${tick.turnNumber} line ${index}\x1b[0m of ${bot.name}\n`).join('');
+  }
+  return `${JSON.stringify(tick)}\n`;
+}
+
 let failures = 0;
 function check(what, isRight) {
   if (!isRight) failures++;
@@ -60,7 +70,7 @@ async function tryBrowser(name) {
     await page.goto(desktop.address);
     await page.waitForFunction(() => document.querySelectorAll('.bot').length > 1, null, {timeout: 15000});
     check('the page takes over the battle', desktop.isPageShowing());
-    check('the names are right', /Corners|Crazy|Fire|Bot|Walls/.test(await page.textContent('.bot b')));
+    check('the names are right', /Corners|Crazy|Chatter|Fire|Bot|Walls/.test(await page.textContent('.bot b')));
     const before = await turn();
     await page.waitForTimeout(2000);
     check('the battle moves on', await turn() !== before);
@@ -68,6 +78,58 @@ async function tryBrowser(name) {
     await page.click('[data-camera=side]');
     await page.waitForTimeout(1500);
     await picture('side');
+    const chatter = page.locator('li', {hasText: 'Chatter'});
+    await chatter.locator('.open-console').click();
+    await page.waitForFunction(() => document.querySelectorAll('.lines .output').length > 20);
+    const newest = () => page.textContent('.lines > div:last-child');
+    const written = await newest();
+    await page.waitForTimeout(500);
+    const isAtEnd = () => page.evaluate(() => {
+      const {scrollHeight, scrollTop, clientHeight} = document.querySelector('.lines');
+      return scrollHeight - scrollTop - clientHeight < 2;
+    });
+    check('the console follows what the bot writes', await newest() !== written && await isAtEnd());
+    await page.hover('.lines');
+    await page.mouse.wheel(0, -400);
+    await page.waitForTimeout(300);
+    const topLine = () => page.evaluate(() => {
+      const {x, y} = document.querySelector('.lines').getBoundingClientRect();
+      return document.elementFromPoint(x + 80, y + 15).closest('.lines > div')?.textContent;
+    });
+    const read = await topLine();
+    await page.waitForTimeout(700);
+    check('what is being read does not move', read && await topLine() === read && !await isAtEnd());
+    await picture('console');
+    await page.focus('.lines');
+    await page.keyboard.press('End');
+    await page.waitForTimeout(400);
+    check('the End key leads to the newest line', await isAtEnd() && await newest() !== read);
+    const choose = (name, nth = 0) => page.locator('.console').nth(nth).locator('.tabs button', {hasText: name}).click();
+    await choose('Events');
+    await page.waitForFunction(() => document.querySelectorAll('details.event').length > 5);
+    const events = page.locator('.listing:not([hidden]) .lines');
+    await events.locator('details').last().locator('summary').click();
+    await page.waitForTimeout(200);
+    const place = () => events.evaluate(list => {
+      const opened = list.querySelector('details[open]');
+      return opened?.querySelector('dl') && opened.getBoundingClientRect().top;
+    });
+    const openedAt = await place();
+    await page.waitForTimeout(1200);
+    check('an event that is opened stays open and in place', openedAt && await place() === openedAt);
+    await picture('events');
+    await page.keyboard.press('End');
+    const turnOf = () => events.locator('details').last().locator('.at').textContent();
+    const last = await turnOf();
+    await page.waitForFunction(before => [...document.querySelectorAll('details.event .at')].at(-1).textContent !== before, last);
+    check('the End key leads to the newest event', true);
+    await choose('Properties');
+    const turnShown = () => page.textContent('.properties tr:nth-child(4) td');
+    const turnThen = await turnShown();
+    await page.waitForTimeout(400);
+    check('the properties follow the battle', Number(await turnShown()) !== Number(turnThen));
+    await picture('properties');
+    await choose('Console');
     await page.click('.bot >> nth=0');
     await page.click('[data-camera=follow]');
     await page.waitForTimeout(1500);
@@ -92,14 +154,20 @@ async function tryBrowser(name) {
     await page.waitForSelector('#cover', {state: 'hidden'});
     check('the page shows the battle again', desktop.isPageShowing());
 
+    const talkative = recorded.map(talk);
     const turns = recorded.filter(line => line.includes('"TickEventForObserver"')).length;
-    await page.setInputFiles('#file', {name: 'check.battle.gz', mimeType: 'application/gzip', buffer: gzipSync(recorded.join(''))});
+    await page.setInputFiles('#file', {name: 'check.battle.gz', mimeType: 'application/gzip', buffer: gzipSync(talkative.join(''))});
     await page.waitForSelector('#playback:visible');
     check('a recording is played', await page.textContent('#mode') === 'REPLAY' && Number(await page.getAttribute('#timeline', 'max')) === turns - 1);
     await page.waitForFunction(() => document.querySelectorAll('.bot').length > 1);
     await page.waitForTimeout(1500);
     check('the recording moves on', await turn() > 20);
     check('the Swing client shows the live battle again', !desktop.isPageShowing());
+    for (const place of [0, 1, 2]) {
+      const button = page.locator('.open-console').nth(place);
+      if (await button.getAttribute('aria-pressed') === 'false') await button.click();
+    }
+    await page.waitForFunction(() => document.querySelectorAll('.console').length === 3);
     const {x, y, width, height} = await page.locator('#timeline').boundingBox();
     await page.mouse.move(x + width * 0.2, y + height / 2);
     await page.mouse.down();
@@ -122,15 +190,40 @@ async function tryBrowser(name) {
     await page.waitForTimeout(300);
     check('the space bar pauses', await turn() === stopped);
     await page.keyboard.press('ArrowRight');
-    await page.waitForTimeout(100);
+    await page.waitForTimeout(200);
     check('an arrow key steps', await turn() === stopped + 1);
+    const ends = await page.evaluate(() => [...document.querySelectorAll('.listing:not([hidden]) .lines')].map(({lastElementChild}) => lastElementChild.textContent));
+    check('the consoles are at the turn that is shown', ends.length === 3 && ends.some(end => end.includes('line 9'))
+      && ends.every(end => end.includes(`turn ${stopped + 1} line 9`) || end.endsWith('destroyed')));
+    for (const nth of [0, 1, 2]) {
+      await choose('Events', nth);
+      await page.locator('.console').nth(nth).locator('.kinds button').last().click(); // every turn, which is the most there can be
+    }
+    await page.waitForTimeout(300);
+    check('the events are those until the turn that is shown', await page.evaluate(turn =>
+      [...document.querySelectorAll('details.event:last-child .at')].every(({textContent}) => Number(textContent) <= turn), stopped + 1));
     await picture('recording');
+    await page.mouse.move(x + width * (stopped / turns), y + height / 2);
+    await page.mouse.down();
+    await page.evaluate(() => { window.pictureGaps = []; });
+    await page.mouse.move(x + width * 0.1, y + height / 2, {steps: 60});
+    await page.mouse.move(x + width * 0.9, y + height / 2, {steps: 60});
+    const gaps = await page.evaluate(() => window.pictureGaps.slice(1));
+    await page.mouse.up();
+    console.log(`         at most ${Math.max(...gaps).toFixed(0)} ms with three lists of events, and ${(1000 * gaps.length / gaps.reduce((sum, gap) => sum + gap, 0)).toFixed(0)} pictures per second`);
     await page.click('#to-desktop');
     await page.waitForSelector('#cover', {state: 'hidden'});
     check('the page shows the live battle again', desktop.isPageShowing() && await page.textContent('#mode') === 'LIVE');
+    // Another battle may have begun in the meantime, and then the consoles are closed.
+    if (await page.isHidden('#consoles')) await page.click('.open-console >> nth=0');
     await page.setViewportSize({width: 420, height: 800});
     await page.waitForTimeout(500);
     await picture('narrow');
+    const inside = await page.evaluate(() => ['standing', 'consoles', 'canvas'].every(id => {
+      const {left, right} = document.getElementById(id).getBoundingClientRect();
+      return left >= 0 && right <= innerWidth && right - left > innerWidth * 0.9;
+    }));
+    check('everything fits in a narrow window', inside);
     desktop.close();
     check(`no errors${problems.map(problem => `\n         ${problem}`).join('')}`, !problems.length);
   } catch (error) {

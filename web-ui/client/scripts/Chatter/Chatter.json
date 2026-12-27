@@ -1,0 +1,10 @@
+{
+  "name": "Chatter",
+  "version": "1.0",
+  "authors": [
+    "The Tank Royale project"
+  ],
+  "description": "Writes a lot, to try the console of a bot on.",
+  "platform": "JVM",
+  "programmingLang": "Java 11"
+}

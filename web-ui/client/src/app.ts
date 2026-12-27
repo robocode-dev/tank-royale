@@ -1,5 +1,9 @@
+import {ansi} from '../../../lib/look/src/main/resources/bot-console.json';
 import {Battle, DEFAULT_COLORS} from './battle.js';
+import {LiveLog} from './battle-log.js';
+import {BotTexts} from './bot-texts.js';
 import {Connection, type ConnectionState, type ServerAddress} from './connection.js';
+import {Consoles, MAX_CHARACTERS} from './consoles.js';
 import {Desktop, type OfferedRecording} from './desktop.js';
 import {Playback} from './playback.js';
 import {Playhead} from './playhead.js';
@@ -30,7 +34,11 @@ const themeChoice = find<HTMLSelectElement>('theme');
 const prefersLight = matchMedia('(prefers-color-scheme: light)');
 function showTheme() {
   const {value} = themeChoice;
-  document.documentElement.dataset.theme = value === 'system' ? (prefersLight.matches ? 'light' : 'dark') : value;
+  const theme = value === 'system' ? (prefersLight.matches ? 'light' : 'dark') : value as 'dark' | 'light';
+  const {dataset, style} = document.documentElement;
+  dataset.theme = theme;
+  style.setProperty('--terminal', ansi[theme].default);
+  ansi[theme].colors.forEach((color, index) => style.setProperty(`--terminal-${index}`, color));
 }
 const savedTheme = localStorage.getItem('theme');
 themeChoice.value = savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : 'system';
@@ -48,6 +56,10 @@ const battle = new Battle();
 /** The recording that is shown instead of it. */
 let playback: Playback | undefined;
 const shownBattle = () => playback?.battle ?? battle;
+/** Enough for about 2,000 turns with 20 bots that write a lot, and for many more with few. */
+const MAX_LOG_CHARACTERS = 50_000_000;
+/** What the bots in the live battle have written and met since the page connected to the server. */
+const live = {texts: new BotTexts(MAX_CHARACTERS), log: new LiveLog(MAX_LOG_CHARACTERS)};
 const playhead = new Playhead();
 const sound = new Sound(() => updateSound());
 let connection: Connection | undefined;
@@ -66,7 +78,12 @@ const waiting: ServerMessage[] = [];
 const MAX_WAITING = 30;
 
 const view = createView();
-const standing = new Standing(find('bots'), pick);
+const consoles = new Consoles(find('consoles'), texts, message => notify(message, 5000));
+const standing = new Standing(find('bots'), pick, {
+  isOpen: id => consoles.isOpen(id),
+  toggle: (id, name) => consoles.toggle(id, name),
+  label: name => format(texts.consoleOf, name),
+});
 
 const desktop = new Desktop({
   onChoice(address, recording) {
@@ -134,9 +151,29 @@ function hasToWait(message: ServerMessage) {
     && isBattleShown() && !document.hidden && waiting.length <= MAX_WAITING;
 }
 
+/** The moments of a live battle, where a later round comes after every turn of the ones before it. */
+const liveMoment = (turn: number) => battle.roundKey * 10_000_000 + turn;
+
+function forgetLive() {
+  live.texts.clear();
+  live.log.clear();
+}
+
+/** The page has connected again, and nothing tells whether the battle is still the same one. */
+let mayBeAnotherBattle = false;
+
 function receive(message: ServerMessage) {
+  if (message.type === 'GameStartedEventForObserver') forgetLive();
+  if (message.type === 'ServerHandshake') mayBeAnotherBattle = true;
+  if (message.type === 'TickEventForObserver' && mayBeAnotherBattle) {
+    mayBeAnotherBattle = false;
+    forgetLive();
+  }
+  const isNewRound = message.type === 'TickEventForObserver' && battle.isNewRound(message);
   battle.receive(message);
   if (message.type === 'TickEventForObserver') {
+    live.texts.add(message, liveMoment(message.turnNumber), isNewRound);
+    live.log.add(message, liveMoment(message.turnNumber), isNewRound, battle.names);
     // The Swing client shows the battle until this page is able to.
     if (view && !hasTakenOver) {
       hasTakenOver = true;
@@ -688,6 +725,8 @@ function drawPicture(now: number) {
   drawLabels(shown);
   playSounds(shown, position);
   keepUp(now, gap);
+  if (playback) consoles.show(playback.recording, Math.floor(playback.position), shown.colors, now);
+  else consoles.show(live, liveMoment(Math.floor(position)), shown.colors, now);
 
   find('turn').textContent = format(texts.turn, Math.floor(position));
   if (now - lastStanding > 200) {

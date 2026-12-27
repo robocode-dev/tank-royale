@@ -1,10 +1,29 @@
 package dev.robocode.tankroyale.gui.ansi
 
+import io.kotest.assertions.withClue
 import io.kotest.core.Tag
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import java.awt.Color
+import java.io.File
+
+private fun styledTextOf(part: JsonObject): StyledText {
+    fun has(style: String) = part[style]?.jsonPrimitive?.boolean ?: false
+    fun color(name: String) = part[name]?.jsonPrimitive?.let {
+        if (it.isString) AnsiColor.Rgb(Color.decode(it.content)) else AnsiColor.Indexed(it.int)
+    }
+    val style = TextStyle(color("color") ?: AnsiColor.Default, color("background"), has("isBold"), has("isItalic"), has("isUnderlined"))
+    return StyledText(part.getValue("text").jsonPrimitive.content, style)
+}
 
 class AnsiLineParserTest : FunSpec({
 
@@ -23,6 +42,18 @@ class AnsiLineParserTest : FunSpec({
             StyledText("a", TextStyle(AnsiColor.Rgb(Color(1, 2, 3)))),
             StyledText("b", TextStyle(AnsiColor.Rgb(Color(1, 2, 3)), AnsiColor.Rgb(Color(255, 0, 0)))),
         )
+    }
+
+    test("GBC-004: Positive: the examples shared with the web client are shown as given").config(tags = setOf(Tag("GBC-004"))) {
+        val examples = Json.parseToJsonElement(File("../lib/look/src/test/resources/terminal-text.json").readText()).jsonArray
+        examples.size shouldBeGreaterThan 5
+        for (example in examples.map { it.jsonObject }) {
+            val text = example.getValue("text").jsonPrimitive.content
+            withClue(text) {
+                AnsiLineParser().parse(text).map { it.parts } shouldContainExactly
+                    example.getValue("lines").jsonArray.map { line -> line.jsonArray.map { styledTextOf(it.jsonObject) } }
+            }
+        }
     }
 
     test("GBC-004: Positive: text after a reset has the default color of the theme").config(tags = setOf(Tag("GBC-004"))) {
