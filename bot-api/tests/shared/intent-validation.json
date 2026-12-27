@@ -138,6 +138,33 @@
       "expected": { "firepower": 0.0, "returns": false }
     },
     {
+      "id": "TR-API-CMD-002-fire-all-energy",
+      "description": "setFire with exactly the energy of the bot returns true (GUN-003)",
+      "type": "positive",
+      "method": "setFire",
+      "setup": { "energy": 3.0, "gunHeat": 0.0 },
+      "args": [3.0],
+      "expected": { "firepower": 3.0, "returns": true }
+    },
+    {
+      "id": "TR-API-CMD-002-fire-zero-replaces-earlier",
+      "description": "setFire with 0 replaces an earlier firepower of the same turn (GUN-003)",
+      "type": "negative",
+      "method": "setFire",
+      "setup": { "energy": 100.0, "gunHeat": 0.0, "firepower": 1.0 },
+      "args": [0.0],
+      "expected": { "firepower": 0.0, "returns": true }
+    },
+    {
+      "id": "TR-API-CMD-002-fire-negative-replaces-earlier",
+      "description": "setFire below 0 replaces an earlier firepower of the same turn with 0 (GUN-003)",
+      "type": "negative",
+      "method": "setFire",
+      "setup": { "energy": 100.0, "gunHeat": 0.0, "firepower": 1.0 },
+      "args": [-1.0],
+      "expected": { "firepower": 0.0, "returns": true }
+    },
+    {
       "id": "TR-API-CMD-001-turnrate-clamping-high",
       "description": "setTurnRate above max is clamped to max",
       "type": "negative",

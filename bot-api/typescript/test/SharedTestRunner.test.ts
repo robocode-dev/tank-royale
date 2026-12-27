@@ -127,6 +127,7 @@ describe('Unit: Shared Cross-Platform Tests', () => {
             if (setup.maxTurnRate !== undefined) internals.setMaxTurnRate(setup.maxTurnRate);
             if (setup.maxGunTurnRate !== undefined) internals.setMaxGunTurnRate(setup.maxGunTurnRate);
             if (setup.maxRadarTurnRate !== undefined) internals.setMaxRadarTurnRate(setup.maxRadarTurnRate);
+            if (setup.firepower !== undefined) internals.setFire(setup.firepower);
           }
 
           let lastActionValue: any = null;

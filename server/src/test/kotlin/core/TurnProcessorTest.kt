@@ -38,6 +38,41 @@ class TurnProcessorTest : FunSpec({
         setup, gunEngine, collisionDetector, scoreTracker, scoreCalculator, participantIds
     )
 
+    context("GUN-001: A shot that costs all the energy").config(tags = setOf(Tag("GUN-001"))) {
+
+        // Fires with all its energy at a bot that stands [distance] in front of it, while it asks to move
+        fun fireWithAllEnergy(distance: Double, turns: Int): Pair<MutableBot, MutableSet<Bullet>> {
+            val shooter = MutableBot(botId1, position = Point(100.0, 100.0), direction = 90.0, gunDirection = 0.0, radarDirection = 0.0)
+            shooter.gunHeat = 0.0
+            shooter.energy = 3.0
+            val target = MutableBot(botId2, position = Point(100.0 + distance, 100.0), direction = 0.0, gunDirection = 0.0, radarDirection = 0.0)
+            val botsMap = mutableMapOf(botId1 to shooter, botId2 to target)
+            val round = MutableRound(1)
+            val bullets = mutableSetOf<Bullet>()
+            repeat(turns) {
+                val intents = mutableMapOf(botId1 to BotIntent(firepower = 3.0, targetSpeed = 8.0), botId2 to BotIntent())
+                turnProcessor.processTurn(MutableTurn(it + 1), botsMap, intents, mutableMapOf(), round, bullets, 0)
+            }
+            return shooter to bullets
+        }
+
+        test("Positive: the bot is disabled in the turn it fires and does not move") {
+            val (shooter, bullets) = fireWithAllEnergy(distance = 500.0, turns = 1)
+
+            bullets shouldHaveSize 1
+            shooter.energy shouldBe 0.0
+            shooter.isDisabled shouldBe true
+            shooter.y shouldBe 100.0
+        }
+
+        test("Positive: the bot can act again when its bullet hits") {
+            val (shooter, _) = fireWithAllEnergy(distance = 100.0, turns = 10)
+
+            shooter.isEnabled shouldBe true
+            shooter.energy shouldBe 9.0
+        }
+    }
+
     context("TR-SRV-PLN-001: Turn-step pipeline").config(tags = setOf(Tag("TR-SRV-PLN-001"))) {
 
         test("Positive: Normal turn — bots moving and scanning") {

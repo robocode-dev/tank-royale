@@ -129,6 +129,9 @@ public class SharedTestRunner {
             if (testCase.setup.containsKey("maxRadarTurnRate")) {
                 internals.setMaxRadarTurnRate(((Number) testCase.setup.get("maxRadarTurnRate")).doubleValue());
             }
+            if (testCase.setup.containsKey("firepower")) {
+                internals.setFire(((Number) testCase.setup.get("firepower")).doubleValue());
+            }
         }
 
         Object[] lastActionValue = new Object[1];

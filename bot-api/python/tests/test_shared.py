@@ -128,6 +128,7 @@ def test_shared(suite_name, test_case):
     if 'maxTurnRate' in setup: internals.set_max_turn_rate(float(setup['maxTurnRate']))
     if 'maxGunTurnRate' in setup: internals.max_gun_turn_rate = float(setup['maxGunTurnRate'])
     if 'maxRadarTurnRate' in setup: internals.max_radar_turn_rate = float(setup['maxRadarTurnRate'])
+    if 'firepower' in setup: internals.set_fire(float(setup['firepower']))
 
     last_action_value = [None]
     

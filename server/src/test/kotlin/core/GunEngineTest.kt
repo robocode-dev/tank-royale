@@ -161,8 +161,21 @@ class GunEngineTest : FunSpec({
             }
         }
 
-        test("Negative: a bot without more energy than the limited firepower does not fire") {
-            listOf(3.0 to 98.0, 2.9 to 98.0, 0.1 to 0.05, 0.06 to 0.05).forEach { (energy, requested) ->
+        listOf(3.0 to 3.0, 3.0 to 98.0, 1.7 to 1.7, 0.1 to 0.05).forEach { (energy, requested) ->
+            test("Positive: a bot with $energy energy that asks for $requested fires and has 0 energy left") {
+                val bot = coolBot(energy)
+                val bullets = mutableSetOf<Bullet>()
+
+                turn(bot, requested, bullets) shouldHaveSize 1
+
+                bullets.single().power shouldBe energy
+                bot.energy shouldBe 0.0
+                bot.isDisabled shouldBe true
+            }
+        }
+
+        test("Negative: a bot with less energy than the limited firepower does not fire") {
+            listOf(2.9 to 98.0, 0.99 to 1.0, 0.06 to 0.05).forEach { (energy, requested) ->
                 val bot = coolBot(energy)
                 turn(bot, requested).shouldBeEmpty()
                 bot.energy shouldBe energy
