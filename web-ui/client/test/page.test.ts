@@ -7,7 +7,7 @@ import {WebSocket} from 'ws';
 import type {Happening} from '../src/battle.js';
 import {bot, ended, killed, recorded, SETUP, started, TestServer, tick} from './server.js';
 
-const shown = vi.hoisted(() => ({pictures: 0, positions: [] as number[], heard: [] as string[], silenced: 0, has3d: true}));
+const shown = vi.hoisted(() => ({pictures: 0, positions: [] as number[], heard: [] as string[], silenced: 0, has3d: true, hasSound: true}));
 
 // The browser's 3D and sound are not there in a test, so these two only note what they are asked to do.
 vi.mock('../src/scene/view.js', () => ({
@@ -26,10 +26,13 @@ vi.mock('../src/scene/view.js', () => ({
 }));
 vi.mock('../src/sound.js', () => ({
   Sound: class {
-    isReady = true;
-    start() {}
-    silence() { shown.silenced++; }
-    play(happening: Happening) { shown.heard.push(happening.kind); }
+    get isReady() { return shown.hasSound; }
+    start() { shown.hasSound = true; }
+    silence() {
+      shown.silenced++;
+      shown.hasSound = false;
+    }
+    play(happening: Happening) { if (shown.hasSound) shown.heard.push(happening.kind); }
   },
 }));
 
@@ -65,7 +68,7 @@ class TestDesktop {
   constructor(private readonly server: object, private readonly recording?: object) {
     vi.stubGlobal('fetch', async (path: string, {signal}: {signal?: AbortSignal}) => {
       if (path === 'session') {
-        const body = new ReadableStream<Uint8Array>({start: stream => { this.stream = stream; }});
+        const body = new ReadableStream<Uint8Array>({start: stream => { this.stream = stream; }, cancel: () => { this.stream = undefined; }});
         const session = this.sessions.push(true) - 1;
         signal?.addEventListener('abort', () => { this.sessions[session] = false; });
         this.tell({type: 'hello', page: ++this.pages, server: this.server, recording: this.recording});
@@ -82,8 +85,9 @@ class TestDesktop {
     });
   }
 
+  /** A page that has left hears nothing. */
   tell(message: object) {
-    this.stream!.enqueue(new TextEncoder().encode(`${JSON.stringify(message)}\n`));
+    this.stream?.enqueue(new TextEncoder().encode(`${JSON.stringify(message)}\n`));
   }
 }
 
@@ -119,7 +123,7 @@ async function open(address: object = {url: server.url}, search = '', prepared?:
 }
 
 beforeEach(async () => {
-  Object.assign(shown, {pictures: 0, positions: [], heard: [], silenced: 0, has3d: true});
+  Object.assign(shown, {pictures: 0, positions: [], heard: [], silenced: 0, has3d: true, hasSound: true});
   vi.stubGlobal('WebSocket', PageSocket);
   vi.stubGlobal('matchMedia', () => ({matches: false, addEventListener() {}}));
   server = await TestServer.start({gameSetup: SETUP});
@@ -313,6 +317,42 @@ it('WEB-010: Positive: the player pauses, steps and jumps with the keys, the but
   await until(() => expect(shown.heard).toEqual(['death']));
 });
 
+it('WEB-010: Positive: the list of speeds decides how fast the recording plays, also while it plays', async () => {
+  const speed = () => document.getElementById('speed') as HTMLSelectElement;
+  const choose = (turns: number) => {
+    speed().value = String(turns);
+    speed().dispatchEvent(new Event('change'));
+  };
+  const turnsIn = async (millis: number) => {
+    const [from, start] = [shown.positions.at(-1)!, performance.now()];
+    await pause(millis);
+    return (shown.positions.at(-1)! - from) / (performance.now() - start) * 1000;
+  };
+  await open();
+  drop(fileOf(recorded(...shortBattle(900))));
+  await until(() => expect(shown.positions.at(-1)).toBeGreaterThan(1));
+  expect(speed().value).toBe('30');
+  const usual = await turnsIn(600);
+  choose(250);
+  const fast = await turnsIn(600);
+  choose(5);
+  const slow = await turnsIn(600);
+  expect(usual).toBeGreaterThan(15);
+  expect(usual).toBeLessThan(60);
+  expect(fast).toBeGreaterThan(125);
+  expect(slow).toBeLessThan(15);
+});
+
+it('WEB-010: Positive: the timeline marks where each round after the first begins, and a click goes there', async () => {
+  await open();
+  drop(fileOf(recorded(started(), ...[1, 2, 3].flatMap(roundNumber =>
+    Array.from({length: 40}, (_, index) => tick(index + 1, {roundNumber}))), ended)));
+  await until(() => expect(isVisible('playback')).toBe(true));
+  const marks = [...document.querySelectorAll<HTMLElement>('#marks .round')];
+  expect(marks.map(({dataset}) => dataset.index)).toEqual(['40', '80']);
+  expect(marks.map(({style}) => parseFloat(style.getPropertyValue('--place')))).toEqual([40, 80].map(index => expect.closeTo(index / 119 * 100)));
+});
+
 it('WEB-010: Positive: the recording plays on after the timeline has been dragged, also when it is let go where it was', async () => {
   await open();
   drop(fileOf(recorded(...shortBattle(3000))));
@@ -501,4 +541,28 @@ it('WEB-015: Negative: a file opened before the recording from the Swing client 
   await pause(200);
   expect((document.getElementById('timeline') as HTMLInputElement).max).toBe('20');
   expect([swing.shows, swing.reached]).toEqual([[], []]);
+});
+
+it('WEB-009: Positive: a page that rests plays a dropped recording with sound, and says that it is being read until then', async () => {
+  // The browser starts no sound before the player has touched the page.
+  Object.defineProperty(navigator, 'userActivation', {value: {hasBeenActive: true}, configurable: true});
+  await open();
+  await until(() => expect(server.openConnections).toBe(1));
+  const file = fileOf(recorded(...shortBattle(20)));
+  let finish = () => {};
+  const isRead = new Promise<void>(resolve => { finish = resolve; });
+  const slice = file.slice.bind(file);
+  Object.assign(file, {slice: (from: number, to: number) => {
+    const part = slice(from, to);
+    return {arrayBuffer: async () => { await isRead; return part.arrayBuffer(); }};
+  }});
+  drop(file);
+  desktop.tell({type: 'rest'});
+  await until(() => expect(text('cover-title')).toBe('The battle is shown somewhere else'));
+  expect([isVisible('notice'), text('notice')]).toEqual([true, 'Opening battle.battle']);
+  expect(shown.hasSound).toBe(false);
+  finish();
+  await until(() => expect(text('mode')).toBe('REPLAY'));
+  expect(isVisible('notice')).toBe(false);
+  await until(() => expect(shown.heard).toEqual(['death']));
 });
