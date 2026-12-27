@@ -65,6 +65,7 @@ Load the file(s) matching your task type before starting work:
 | Debugging, timing, race conditions | `.agents/instructions/debugging.md` · `docs/DEBUGGING-GUIDE.md` |
 | Bot API (Java / Python / .NET / TS) | `.agents/instructions/cross-platform.md` |
 | Protocol, WebSocket, server comms | `docs/architecture/models/flows/README.md` · `docs/architecture/models/message-schema/README.md` |
+| Encrypted connections, `wss`, certificates, reverse proxy | `.agents/instructions/encrypted-connections.md` |
 | Testing, builds, Gradle | `.agents/instructions/testing-and-build.md` |
 | Documentation, README, Javadoc | `.agents/instructions/documentation.md` |
 | Changelog, release notes | `.agents/instructions/changelog.md` |

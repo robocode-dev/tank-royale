@@ -113,6 +113,7 @@ private class EditRemoteServerPanel(val dialog: EditRemoteServerDialog, var serv
             fun validate() {
                 val valid = isValidServerUrl()
                 serverUrlField.background = if (valid) lightGreen else lightRed
+                serverUrlField.foreground = Color.BLACK // the light text of the dark theme cannot be read on these colors
                 okButton.isEnabled = valid
             }
         })

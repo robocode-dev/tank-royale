@@ -158,6 +158,7 @@ class LiveBattlePlayer : BattlePlayer {
             close()
         }
         if (!isConnected()) {
+            unsubscribe() // the server or a proxy can have closed the earlier connection
             serverUrl.set(url)
             websocket = WebSocketClient(URI(url))
 
@@ -174,25 +175,27 @@ class LiveBattlePlayer : BattlePlayer {
                     } catch (_: Exception) {
                         // to prevent redundant subscriptions which are kept both on failure, and
                         // new attempt to open the web socket
-                        onOpen.off(ws)
-                        onMessage.off(ws)
-                        onError.off(ws)
+                        unsubscribe()
                     }
                 }
             }
         }
     }
 
+    private fun unsubscribe() {
+        websocket?.let { ws ->
+            WebSocketClientEvents.apply {
+                onOpen.off(ws)
+                onMessage.off(ws)
+                onError.off(ws)
+            }
+        }
+    }
+
     fun close() {
         if (isConnected()) {
-            WebSocketClientEvents.apply {
-                websocket?.let { ws ->
-                    onOpen.off(ws)
-                    onMessage.off(ws)
-                    onError.off(ws)
-                    ws.close()
-                }
-            }
+            unsubscribe()
+            websocket?.close()
             websocket = null
         }
 

@@ -89,11 +89,16 @@ started automatically when you launch a battle.
 
 To connect to a remote server:
 
-1. Enter the server URL in WebSocket format, such as `ws://hostname:port`
+1. Enter the server URL in WebSocket format, such as `ws://hostname:port`, or `wss://hostname` for an encrypted connection
 2. Provide the controller and bot secrets configured on that server
 3. Click **Apply**
 
 Without the correct secrets, neither the GUI nor bots can authenticate and connect to the remote server.
+
+If you leave out the port, the GUI uses 7654 for `ws://` and 443 for `wss://`. An address with `wss://` can also have a
+path, such as `wss://example.org/tankroyale`. Use `wss://` for a server on the internet. See
+[Encrypted connections](encrypted-connections.md) for how to set up such a server, and for what to do if the GUI says
+that the certificate is not trusted.
 
 <ThemeImage
   dark-src="/images/gui/dark/server-options-remote.png"

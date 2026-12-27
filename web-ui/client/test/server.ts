@@ -1,4 +1,5 @@
 import {once} from 'node:events';
+import {createServer, type Server} from 'node:https';
 import {type AddressInfo} from 'node:net';
 import {type WebSocket as Socket, WebSocketServer} from 'ws';
 import type {BattleEvent, BotState, BulletState, GameSetup, TickEvent} from '../src/protocol.js';
@@ -40,14 +41,20 @@ export class TestServer {
   handshakes: Record<string, unknown>[] = [];
   private sockets: Socket[] = [];
 
-  private constructor(private readonly server: WebSocketServer, readonly port: number) {}
+  /** The paths the clients have asked for. */
+  readonly paths: (string | undefined)[] = [];
 
-  static async start({port = 0, secret, gameSetup}: {port?: number; secret?: string; gameSetup?: GameSetup} = {}) {
-    const server = new WebSocketServer({port});
+  private constructor(private readonly server: WebSocketServer, readonly port: number, private readonly https?: Server) {}
+
+  static async start({port = 0, secret, gameSetup, certificate}:
+  {port?: number; secret?: string; gameSetup?: GameSetup; certificate?: {pfx: Buffer; passphrase: string}} = {}) {
+    const https = certificate && createServer(certificate).listen(port);
+    const server = new WebSocketServer(https ? {server: https} : {port});
     await once(server, 'listening');
-    const self = new TestServer(server, (server.address() as AddressInfo).port);
-    server.on('connection', socket => {
+    const self = new TestServer(server, (server.address() as AddressInfo).port, https);
+    server.on('connection', (socket, {url}) => {
       self.sockets.push(socket);
+      self.paths.push(url);
       socket.on('message', data => {
         const handshake = JSON.parse(String(data)) as Record<string, unknown>;
         self.handshakes.push(handshake);
@@ -64,7 +71,7 @@ export class TestServer {
   }
 
   get url() {
-    return `ws://localhost:${this.port}`;
+    return `${this.https ? 'wss' : 'ws'}://localhost:${this.port}`;
   }
 
   send(...messages: object[]) {
@@ -75,5 +82,6 @@ export class TestServer {
     this.sockets.forEach(socket => socket.terminate());
     this.server.close();
     await once(this.server, 'close');
+    if (this.https) await new Promise(resolve => this.https!.close(resolve));
   }
 }

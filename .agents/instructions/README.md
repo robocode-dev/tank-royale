@@ -15,6 +15,7 @@ Load only files relevant to your task.
 | `standards.md`          | ~25   | encoding, UTF-8, file format, characters, ANSI, properties                      |
 | `architecture.md`       | ~30   | architecture, ADR, design decision, C4, protocol design                         |
 | `debugging.md`          | ~140  | debug, bug, reproduce, hanging test, Battle Runner, three-layer, intent diagnostics |
+| `encrypted-connections.md` | ~75 | wss, TLS, SSL, certificate, reverse proxy, Caddy, nginx, remote server, truststore |
 
 ## AI Learning Loop
 

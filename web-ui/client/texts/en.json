@@ -24,6 +24,7 @@
   "connectingHelp": "This usually takes a moment.",
   "lost": "No connection to the server",
   "lostHelp": "The page connects by itself when the server runs. Tank Royale starts the server when you start a battle.",
+  "lostEncryptedHelp": "The page connects by itself when it can reach the server. If the server runs, your browser may not trust its certificate.",
   "refused": "The server did not let the page in",
   "refusedHelp": "The secret for the server is wrong. Check it under Server Options in Tank Royale, and open the page again.",
   "noBattle": "No battle is running",

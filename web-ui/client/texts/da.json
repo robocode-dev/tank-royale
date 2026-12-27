@@ -24,6 +24,7 @@
   "connectingHelp": "Det tager som regel et øjeblik.",
   "lost": "Ingen forbindelse til serveren",
   "lostHelp": "Siden forbinder af sig selv, når serveren kører. Tank Royale starter serveren, når du starter en kamp.",
+  "lostEncryptedHelp": "Siden forbinder af sig selv, når den kan nå serveren. Hvis serveren kører, har din browser måske ikke tillid til dens certifikat.",
   "refused": "Serveren lukkede ikke siden ind",
   "refusedHelp": "Hemmeligheden til serveren er forkert. Se efter under Serverindstillinger i Tank Royale, og åbn siden igen.",
   "noBattle": "Der er ingen kamp i gang",
