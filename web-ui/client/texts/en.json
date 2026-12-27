@@ -42,5 +42,19 @@
   "score": "Score",
   "close": "Close",
   "soundHelp": "Click anywhere to hear the battle.",
-  "shadowsOff": "Shadows are off, because this computer could not keep up. You can turn them on again under Show."
+  "shadowsOff": "Shadows are off, because this computer could not keep up. You can turn them on again under Show.",
+  "replay": "REPLAY",
+  "openRecording": "Open Recording",
+  "toDesktop": "Back to the Battle in Tank Royale",
+  "back": "One turn back",
+  "play": "Play",
+  "pause": "Pause",
+  "forward": "One turn forward",
+  "timeline": "Turn in the recording",
+  "speed": "Speed",
+  "turnsPerSecond": "{0} turns/s",
+  "dropHere": "Drop the recording here",
+  "opening": "Opening {0}",
+  "damaged": "{0} cannot be played. It is not a recording of a battle, or it is damaged.",
+  "tooLarge": "{0} is too large for the browser to play."
 }

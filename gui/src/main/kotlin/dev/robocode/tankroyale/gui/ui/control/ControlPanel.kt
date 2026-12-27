@@ -15,14 +15,17 @@ import dev.robocode.tankroyale.gui.ui.tps.TpsEvents
 import dev.robocode.tankroyale.gui.ui.tps.TpsField
 import dev.robocode.tankroyale.gui.ui.tps.TpsSlider
 import dev.robocode.tankroyale.gui.util.RegisterWsProtocol
+import dev.robocode.tankroyale.gui.web.WebClient
+import net.miginfocom.swing.MigLayout
 import java.awt.BorderLayout
+import java.awt.CardLayout
 import java.awt.EventQueue
 import java.awt.FlowLayout
 import javax.swing.JButton
 import javax.swing.JPanel
 import javax.swing.JToggleButton
 
-object ControlPanel : JPanel() {
+object ControlPanel : JPanel(CardLayout()) {
 
     private val controlsPanel = JPanel(FlowLayout())
 
@@ -51,14 +54,20 @@ object ControlPanel : JPanel() {
     private val onDefaultTps = Event<JButton>()
 
     init {
-        // Set BorderLayout for the main panel
-        layout = BorderLayout()
+        add(JPanel(BorderLayout()).apply {
+            add(ProgressSlider, BorderLayout.NORTH)
+            add(controlsPanel, BorderLayout.CENTER)
+        }, "controls")
 
-        // Add progress slider at the top (NORTH)
-        add(ProgressSlider, BorderLayout.NORTH)
-
-        // Add controls panel at the bottom (CENTER)
-        add(controlsPanel, BorderLayout.CENTER)
+        // Stands in the place of the controls while the page in the browser plays the recording.
+        add(JPanel(MigLayout("alignx center, aligny center")).apply {
+            addLabel("recording_in_browser")
+        }, "browser")
+        WebClient.onShowingChanged.on(this) {
+            EventQueue.invokeLater {
+                (layout as CardLayout).show(this, if (WebClient.isShowingRecording) "browser" else "controls")
+            }
+        }
 
         // Add buttons and controls to the controls panel
         controlsPanel.addButton("restart", ControlEvents.onRestart).apply {

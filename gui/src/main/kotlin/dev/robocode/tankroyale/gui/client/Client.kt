@@ -75,7 +75,9 @@ object Client {
     fun isLivePlayerConnected(): Boolean =
         currentPlayer == liveBattlePlayer && liveBattlePlayer.isCorrectlyConnected()
 
-    fun isReplaying(): Boolean = currentPlayer is ReplayBattlePlayer
+    fun isReplaying(): Boolean = replayPlayer != null
+
+    val replayPlayer: ReplayBattlePlayer? get() = currentPlayer as? ReplayBattlePlayer
 
     fun close() {
         liveBattlePlayer.close()

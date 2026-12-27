@@ -54,9 +54,7 @@ object ReplayFileChooser {
             val allBattleFilter = object : FileFilter() {
                 override fun accept(f: File): Boolean {
                     // Show directories for navigation and battle files for selection
-                    return f.isDirectory ||
-                           f.name.endsWith(".battle.gz", ignoreCase = true) ||
-                           f.name.endsWith(".battle", ignoreCase = true)
+                    return f.isDirectory || isRecording(f)
                 }
                 override fun getDescription(): String = "All Battle Files (*.battle.gz, *.battle)"
             }
@@ -76,7 +74,11 @@ object ReplayFileChooser {
         return fileChooser
     }
 
-    private fun startReplay(file: File): Boolean {
+    /** The name says that the file is a recording, compressed or not. */
+    fun isRecording(file: File) =
+        file.name.endsWith(".battle.gz", ignoreCase = true) || file.name.endsWith(".battle", ignoreCase = true)
+
+    fun startReplay(file: File): Boolean {
         try {
             // Validate file exists and is readable
             if (!file.exists() || !file.canRead()) {

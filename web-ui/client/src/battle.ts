@@ -58,12 +58,22 @@ export interface BotName {
 export type BattlePhase = 'none' | 'running' | 'ended' | 'aborted';
 
 /** Effects are drawn from earlier turns. The longest is the wreck of a bot, which lies there for 62 turns. */
-const TURNS_KEPT = 90;
+export const TURNS_KEPT = 90;
 const HALF_TRACK_DISTANCE = 13.15;
 const DEFAULT_SETUP: GameSetup = {arenaWidth: 800, arenaHeight: 600, numberOfRounds: 1};
 
 const color = (value: string | null | undefined, standard: string) =>
-  value ? (value.length > 5 ? value.slice(0, 7) : value.slice(0, 4)) : standard;
+  value && /^#[\da-f]{3,8}$/i.test(value) ? (value.length > 5 ? value.slice(0, 7) : value.slice(0, 4)) : standard;
+
+/** The state after a turn, without the turns before it. */
+export interface BattleMemory {
+  setup: GameSetup;
+  round: number;
+  names: [number, BotName][];
+  latest: Turn[];
+  destroyed: [number, number][];
+  colors: [number, BotColors][];
+}
 
 /** What the page knows about the battle on the server, kept up to date by the server's messages. */
 export class Battle {
@@ -113,6 +123,23 @@ export class Battle {
         this.isPaused = false;
         break;
     }
+  }
+
+  remember(): BattleMemory {
+    return {
+      setup: this.setup, round: this.round, names: [...this.names], latest: this.turns.slice(-1),
+      destroyed: [...this.destroyed], colors: [...this.colors],
+    };
+  }
+
+  restore({setup, round, names, latest, destroyed, colors}: BattleMemory) {
+    this.reset(setup);
+    this.round = round;
+    this.phase = 'running';
+    this.turns.push(...latest);
+    names.forEach(([id, name]) => this.names.set(id, name));
+    destroyed.forEach(([id, turn]) => this.destroyed.set(id, turn));
+    colors.forEach(([id, value]) => this.colors.set(id, value));
   }
 
   private reset(setup: GameSetup) {

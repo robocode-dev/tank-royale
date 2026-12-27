@@ -2,6 +2,7 @@
 // Build the web client, the server and the Java sample bots first.
 //
 //   node scripts/check-browsers.mjs [chrome | msedge | path of a Chrome or Firefox made for Playwright ...]
+import {gzipSync} from 'node:zlib';
 import {fork} from 'node:child_process';
 import {mkdirSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
@@ -13,7 +14,27 @@ const PORT = 7698;
 mkdirSync('out', {recursive: true});
 
 const battle = fork(fileURLToPath(new URL('live-battle.mjs', import.meta.url)), [String(PORT), '0', '2'], {silent: true});
+const recorded = record();
 await new Promise(resolve => battle.stdout.on('data', text => String(text).includes('Battle started') && resolve()));
+
+/** Follows the battle as an observer and keeps the messages, as the recorder does. */
+function record() {
+  const lines = [];
+  const connect = () => {
+    const socket = new WebSocket(`ws://localhost:${PORT}`);
+    socket.onerror = () => setTimeout(connect, 200);
+    socket.onmessage = ({data}) => {
+      const {type, sessionId} = JSON.parse(data);
+      if (type === 'ServerHandshake') {
+        socket.send(JSON.stringify({type: 'ObserverHandshake', sessionId, name: 'Check', version: '1'}));
+      } else if (/^(Game(Started|Ended)|Round(Started|Ended)|Tick)Event/.test(type)) {
+        lines.push(`${data}\n`);
+      }
+    };
+  };
+  connect();
+  return lines;
+}
 
 let failures = 0;
 function check(what, isRight) {
@@ -70,6 +91,43 @@ async function tryBrowser(name) {
     await page.click('#cover-button');
     await page.waitForSelector('#cover', {state: 'hidden'});
     check('the page shows the battle again', desktop.isPageShowing());
+
+    const turns = recorded.filter(line => line.includes('"TickEventForObserver"')).length;
+    await page.setInputFiles('#file', {name: 'check.battle.gz', mimeType: 'application/gzip', buffer: gzipSync(recorded.join(''))});
+    await page.waitForSelector('#playback:visible');
+    check('a recording is played', await page.textContent('#mode') === 'REPLAY' && Number(await page.getAttribute('#timeline', 'max')) === turns - 1);
+    await page.waitForFunction(() => document.querySelectorAll('.bot').length > 1);
+    await page.waitForTimeout(1500);
+    check('the recording moves on', await turn() > 20);
+    check('the Swing client shows the live battle again', !desktop.isPageShowing());
+    const {x, y, width, height} = await page.locator('#timeline').boundingBox();
+    await page.mouse.move(x + width * 0.2, y + height / 2);
+    await page.mouse.down();
+    await page.evaluate(() => {
+      window.pictureGaps = [];
+      let last = performance.now();
+      const note = now => { window.pictureGaps.push(now - last); last = now; requestAnimationFrame(note); };
+      requestAnimationFrame(note);
+    });
+    await page.mouse.move(x + width * 0.75, y + height / 2, {steps: 60});
+    const dragged = Number(await page.inputValue('#timeline'));
+    check('the timeline follows the pointer', Math.abs(dragged / turns - 0.75) < 0.03 && Math.abs(await turn() - dragged) < 25);
+    const slowest = await page.evaluate(() => Math.max(...window.pictureGaps.slice(1)));
+    console.log(`         at most ${slowest.toFixed(0)} ms between two pictures while the timeline is dragged`);
+    await page.mouse.up();
+    await page.click('[data-camera=side]'); // the button has the focus now
+    await page.keyboard.press('Space');
+    await page.waitForTimeout(100); // it stops at the next whole turn
+    const stopped = await turn();
+    await page.waitForTimeout(300);
+    check('the space bar pauses', await turn() === stopped);
+    await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(100);
+    check('an arrow key steps', await turn() === stopped + 1);
+    await picture('recording');
+    await page.click('#to-desktop');
+    await page.waitForSelector('#cover', {state: 'hidden'});
+    check('the page shows the live battle again', desktop.isPageShowing() && await page.textContent('#mode') === 'LIVE');
     await page.setViewportSize({width: 420, height: 800});
     await page.waitForTimeout(500);
     await picture('narrow');

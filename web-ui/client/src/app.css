@@ -104,6 +104,7 @@ header {
   background: var(--panel);
 }
 
+.choices { display: flex; gap: 9px; }
 .brand { display: flex; align-items: center; gap: 10px; font-size: 19px; white-space: nowrap; }
 .brand svg { width: 30px; height: 26px; }
 
@@ -169,6 +170,7 @@ main { display: grid; grid-template: minmax(0, 1fr) auto / auto minmax(0, 1fr); 
 
 .indicator span { padding: 0 9px; }
 .indicator .mode { position: relative; z-index: 1; border-radius: 5px; background: #0078d7; font-size: 14.5px; font-weight: 700; }
+.indicator .mode.replay { background: #282828; }
 .indicator .round { margin-left: -5px; padding-left: 14px; background: #3c3c3ccc; }
 .indicator .turn { border-radius: 0 5px 5px 0; background: #505050cc; }
 
@@ -183,6 +185,7 @@ main { display: grid; grid-template: minmax(0, 1fr) auto / auto minmax(0, 1fr); 
 
 .notice {
   position: absolute;
+  z-index: 4;
   bottom: 14px;
   left: 50%;
   max-width: calc(100% - 28px);
@@ -213,9 +216,45 @@ footer {
   background: var(--panel);
 }
 
+.playback { display: flex; flex: 1 0 100%; align-items: center; gap: 9px; }
+.playback button { display: grid; width: 42px; padding: 0; place-items: center; }
+.playback svg { width: 17px; height: 17px; fill: currentColor; }
+
+/* The skulls are where they are on the timeline that Jan Durovec designed for the Swing client. */
+.timeline { --thumb: 16px; position: relative; flex: 1; min-width: 0; margin: 0 5px; }
+.timeline input { display: block; width: 100%; height: 20px; margin: 0; background: none; cursor: pointer; appearance: none; }
+.timeline input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--hover); }
+.timeline input::-moz-range-track { height: 6px; border-radius: 3px; background: var(--hover); }
+.timeline input::-webkit-slider-thumb { width: var(--thumb); height: var(--thumb); margin-top: -5px; border-radius: 50%; background: var(--accent); appearance: none; }
+.timeline input::-moz-range-thumb { width: var(--thumb); height: var(--thumb); border: 0; border-radius: 50%; background: var(--accent); }
+.marks { position: relative; height: 18px; margin: 0 calc(var(--thumb) / 2); }
+.marks i { position: absolute; left: var(--place); }
+.marks .round { top: -20px; height: 20px; border-left: 2px solid var(--muted); pointer-events: none; }
+.marks .skull { width: 16px; height: 18px; margin-left: -8px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-.5 -.5 15 17'%3E%3Cpath d='M7 0C2 0 0 3 0 7c0 2 1 4 3 5v3h2v1h4v-1h2v-3c2-1 3-3 3-5 0-4-2-7-7-7z' fill='%23eee' stroke='%23333' stroke-width='.5'/%3E%3Cellipse cx='4' cy='7' rx='2' ry='2.5'/%3E%3Cellipse cx='10' cy='7' rx='2' ry='2.5'/%3E%3Cpath d='M7 9l-1 2h2z' fill='%23333'/%3E%3Cpath d='M5 13v2M6 13v2M7 13v2M8 13v2M9 13v2' stroke='%23333' stroke-width='.3'/%3E%3C/svg%3E") center / contain no-repeat; opacity: .6; cursor: pointer; }
+.marks .skull:hover, .marks .last { z-index: 1; opacity: 1; }
+
+.drop {
+  position: fixed;
+  inset: 10px;
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  border: 3px dashed var(--accent);
+  border-radius: 14px;
+  background: #0f0f12d0;
+  color: #fff;
+  font-size: 24px;
+  pointer-events: none;
+}
+
 .sound { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 
 @media (max-width: 760px) {
+  header { flex-wrap: wrap; gap: 6px 12px; padding: 8px 12px; }
+  .choices { flex: 1 0 100%; flex-wrap: wrap; }
+  .playback { flex-wrap: wrap; }
+  .timeline { flex: 1 0 calc(100% - 10px); order: -1; }
+  .playback select { margin-left: auto; }
   main { grid-template: minmax(0, 1fr) minmax(0, 34%) auto / minmax(0, 1fr); }
   .view { grid-column: 1; grid-row: 1; }
   .standing { width: auto; border-top: 1px solid var(--line); border-right: 0; }

@@ -94,6 +94,7 @@ export type ServerMessage =
   | GameStartedEvent
   | TickEvent
   | GameEndedEvent
+  | {type: 'RoundEndedEventForObserver'}
   | {type: 'GameAbortedEvent'}
   | {type: 'GamePausedEventForObserver'}
   | {type: 'GameResumedEventForObserver'};
