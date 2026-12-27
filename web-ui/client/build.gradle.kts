@@ -15,6 +15,9 @@ node {
     npmInstallCommand = "ci"
 }
 
+/** What the console of a bot shows, which the Swing client reads too. */
+val consoleRules = rootProject.file("lib/look/src/main/resources/bot-console.json")
+
 tasks {
     val npmBuild by registering(NpmTask::class) {
         dependsOn(npmInstall)
@@ -24,6 +27,7 @@ tasks {
         inputs.dir("test")
         inputs.dir("texts")
         inputs.dir("../sounds")
+        inputs.file(consoleRules)
         outputs.dir("dist")
     }
 
@@ -36,6 +40,7 @@ tasks {
         inputs.dir("test")
         inputs.dir("texts")
         inputs.dir(rootProject.file("schema/schemas"))
+        inputs.files(consoleRules, rootProject.file("lib/look/src/test/resources/terminal-text.json"))
         outputs.upToDateWhen { true }
     }
 

@@ -42,8 +42,24 @@ sounds. Everything else in the GUI works as usual, so you still start, pause and
 Browsers play no sound until you have clicked somewhere on the page.
 :::
 
-The page can also [play recorded battles](gui-recording-and-replay.md#replaying-in-the-browser). It cannot show bot
-consoles or debug graphics yet. Use the GUI for those.
+### Reading what a bot writes
+
+Click on the button to the right of a bot in the standing to open its console beside the battle:
+
+<ThemeImage
+  dark-src="/images/gui/dark/browser-console.png"
+  light-src="/images/gui/light/browser-console.png"
+  alt="Bot consoles beside the battle in the browser"
+/>
+
+The console shows what the bot writes to its standard output and its error output, with the turn number to the left. You
+can have three consoles open at once. The newest text is kept in view until you scroll up to read. Scroll back to the
+end, or click on the text and press **End**, to follow it again.
+
+The page only has what the bots have written since you opened it. Open the bot console in the GUI to see earlier text.
+
+The page can also [play recorded battles](gui-recording-and-replay.md#replaying-in-the-browser). It cannot show the
+properties and events of a bot or debug graphics yet. Use the GUI for those.
 
 ## Battle results
 

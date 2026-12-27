@@ -56,5 +56,14 @@
   "dropHere": "Drop the recording here",
   "opening": "Opening {0}",
   "damaged": "{0} cannot be played. It is not a recording of a battle, or it is damaged.",
-  "tooLarge": "{0} is too large for the browser to play."
+  "tooLarge": "{0} is too large for the browser to play.",
+  "consoleOf": "Console of {0}",
+  "consoleEmpty": "The bot has not written anything yet.",
+  "consoleRound": "Round {0}",
+  "consoleBegins": "The text begins at round {0}, turn {1}. The page does not have what was written before.",
+  "consoleDestroyed": "The bot was destroyed",
+  "copy": "Copy",
+  "clear": "Clear",
+  "copied": "The text has been copied.",
+  "consoleReplaced": "The console of {0} was closed, because three can be open at once."
 }

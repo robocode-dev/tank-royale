@@ -1,4 +1,5 @@
 import {Battle, type BattleMemory, TURNS_KEPT} from './battle.js';
+import {BotTexts} from './bot-texts.js';
 import type {GameEndedEvent, ServerMessage, TickEvent} from './protocol.js';
 
 /** Why a file cannot be played. */
@@ -60,6 +61,8 @@ function isTick(message: ServerMessage): message is TickEvent {
 export class Recording {
   readonly rounds: Round[] = [];
   readonly losses: Loss[] = [];
+  /** What the bots have written. The moments are turns counted from the beginning of the recording. */
+  readonly texts = new BotTexts();
   /** The results, unless the battle was stopped. */
   end?: GameEndedEvent;
   private readonly entries: Entry[] = [];
@@ -141,7 +144,9 @@ export class Recording {
       case 'TickEventForObserver': {
         if (!isTick(message)) throw new UnreadableRecording('damaged');
         const index = this.entries.length;
-        if (!index || battle.isNewRound(message)) this.rounds.push({number: message.roundNumber, first: index, last: index});
+        const isNewRound = !index || battle.isNewRound(message);
+        this.texts.add(message, index, isNewRound);
+        if (isNewRound) this.rounds.push({number: message.roundNumber, first: index, last: index});
         const round = this.rounds.at(-1)!;
         round.last = index;
         this.entries.push({turn: message.turnNumber, round: this.rounds.length - 1, bytes: bytes()});

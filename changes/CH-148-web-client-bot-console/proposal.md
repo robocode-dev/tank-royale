@@ -26,7 +26,7 @@ In a recording the console holds the text up to the turn that is shown. If the p
 
 The server already sends each bot's text to viewers with the turn, and a recording holds it too. The server, the protocol, the recorder, the Bot APIs and the Swing client do not change.
 
-The 16 terminal colors come from the file the Swing client reads, so the two cannot drift apart. The code for the console text is new in the web client and follows the rules of the Swing client's reader of terminal text. The same examples are tested in both. Only the lines that can be seen are put on the page, so a long text does not slow the battle down. The newest 100,000 characters of each bot are kept, as many as the Swing client keeps by default.
+The 16 terminal colors come from the file the Swing client reads, so the two cannot drift apart. The code for the console text is new in the web client and follows the rules of the Swing client's reader of terminal text. The same examples are tested in both. Only the newest lines are put on the page until the player scrolls up to read, so a long text does not slow the battle down. In a live battle the newest 100,000 characters of each bot are kept, as many as the Swing client keeps by default.
 
 ## What could go wrong
 

@@ -566,3 +566,51 @@ it('WEB-009: Positive: a page that rests plays a dropped recording with sound, a
   expect(isVisible('notice')).toBe(false);
   await until(() => expect(shown.heard).toEqual(['death']));
 });
+
+const consoleRows = () => [...document.querySelectorAll('.console .lines > div')].map(({textContent}) => textContent);
+const openConsole = (name: string) => document.querySelector<HTMLElement>(`.open-console[aria-label="Console of ${name}"]`)!.click();
+const writes = (stdOut: string) => ({botStates: [bot(1, {stdOut}), bot(2)]});
+
+it('WEB-016: Positive: the console of a bot in a live battle has all it has written since the page was opened', async () => {
+  await open();
+  await until(() => expect(server.openConnections).toBe(1));
+  server.send(tick(7, writes('first')));
+  await until(() => expect(text('turn')).toBe('TURN 7'));
+  server.send(tick(8, writes('second')));
+  await until(() => expect(text('turn')).toBe('TURN 8'));
+  openConsole('Bot 1');
+  await until(() => expect(consoleRows()).toEqual([
+    'The text begins at round 1, turn 7. The page does not have what was written before.', '7first', '8second']));
+  const button = document.querySelector('.open-console')!;
+  expect(button.getAttribute('aria-pressed')).toBe('true');
+  server.send(tick(1, {roundNumber: 2, ...writes('again')}));
+  await until(() => expect(consoleRows().slice(-2)).toEqual(['Round 2', '1again']));
+
+  server.send(started(), tick(1, writes('another battle')));
+  await until(() => expect(consoleRows()).toEqual(['Round 1', '1another battle']));
+  document.querySelector<HTMLElement>('.open-console')!.click();
+  expect(isVisible('consoles')).toBe(false);
+  expect(button.getAttribute('aria-pressed')).toBe('false');
+});
+
+it('WEB-018: Positive: the console of a bot in a recording follows the turn that is shown', async () => {
+  await open();
+  drop(fileOf(recorded(started(), ...Array.from({length: 300}, (_, index) =>
+    tick(index + 1, writes((index + 1) % 100 ? '' : `line ${index + 1}`))), ended)));
+  await until(() => expect(isVisible('playback')).toBe(true));
+  press(' ');
+  await until(() => expect(document.querySelector('.open-console[aria-label="Console of Corners"]')).not.toBeNull());
+  openConsole('Corners');
+  const goTo = (index: number) => {
+    const timeline = document.getElementById('timeline') as HTMLInputElement;
+    timeline.value = String(index);
+    timeline.dispatchEvent(new Event('input'));
+    timeline.dispatchEvent(new Event('change'));
+  };
+  goTo(250);
+  await until(() => expect(consoleRows()).toEqual(['Round 1', '100line 100', '200line 200']));
+  goTo(198);
+  await until(() => expect(consoleRows()).toEqual(['Round 1', '100line 100']));
+  press('ArrowRight');
+  await until(() => expect(consoleRows()).toEqual(['Round 1', '100line 100', '200line 200']));
+});

@@ -71,6 +71,16 @@ The page controls the recording while it shows it, and the Swing client shows a 
 
 The speed is not taken along, because the two have different steps.
 
+## What a bot writes
+
+The server sends what each bot has written with the turn, and a recording holds it too. `BotTexts` keeps it for all bots as notes, each with the moment it belongs to. In a live battle the moment is made of the round and the turn, and the notes of each bot are limited to its newest 100,000 characters, as many as the Swing client keeps by default. In a recording the moment is the number of the turn from the beginning, and `Recording` keeps all notes, so the text until any turn is found with a binary search.
+
+`Console` shows the notes until the moment that is shown on the page. Each note begins on a new line without the style of the one before it. `terminalLines` reads the colors and styles by the same rules as `AnsiLineParser` in the Swing client, and both are tested with the examples in [`terminal-text.json`](../../../lib/look/src/test/resources/terminal-text.json). The 16 colors come from [`bot-console.json`](../../../lib/look/src/main/resources/bot-console.json), which both clients read.
+
+Only the newest 150 lines are on the page while the player follows them. With all of them there, the battle stuttered in the first trial. With the newest only it kept 60 pictures a second in Edge on a processor slowed down to a quarter, with 20 bots that wrote ten lines each turn and three consoles open. The earlier lines, up to 5,000 in all, are put on the page when the player scrolls up. Nothing is added while the player reads or has marked text, so nothing can move. The text goes on when the player is back at the end.
+
+The page does not have what was written before it was opened, and the Swing client does not hand it over, because the web client is meant to work without the Swing client later. A bot that is destroyed is not among the bots of that turn, so what it writes in its last turn is in neither client.
+
 ## Dropping a recording on the Swing client
 
 `ReplayDropHandler` belongs to the main window and does the same as **Replay from File**. It always asks for a copy, because the program a file is dragged from may otherwise remove the file after a move. The small field for the speed takes text itself, so a file dropped there is not played.

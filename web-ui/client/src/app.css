@@ -108,7 +108,7 @@ header {
 .brand { display: flex; align-items: center; gap: 10px; font-size: 19px; white-space: nowrap; }
 .brand svg { width: 30px; height: 26px; }
 
-main { display: grid; grid-template: minmax(0, 1fr) auto / auto minmax(0, 1fr); }
+main { display: grid; grid-template: minmax(0, 1fr) auto / auto minmax(0, 1fr) auto; }
 
 .standing { width: 270px; padding: 12px 8px; overflow: auto; border-right: 1px solid var(--line); background: var(--panel); }
 .heading { display: flex; align-items: baseline; justify-content: space-between; padding: 2px 8px 9px; }
@@ -134,7 +134,40 @@ main { display: grid; grid-template: minmax(0, 1fr) auto / auto minmax(0, 1fr); 
 .bot[aria-pressed=true] { border-color: var(--accent); background: var(--hover); color: var(--text); }
 .bot.destroyed { opacity: .45; }
 
-.view { position: relative; grid-column: 2; min-width: 0; min-height: 0; overflow: hidden; background: var(--background); color: var(--text); }
+.standing li { display: flex; align-items: center; }
+.standing .bot { flex: 1; min-width: 0; }
+.open-console { display: grid; flex: none; width: 32px; min-height: 32px; padding: 0; place-items: center; border-color: transparent; background: none; color: var(--muted); }
+.open-console svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.3; }
+
+.consoles { display: grid; grid-area: 1 / 3; grid-auto-rows: minmax(0, 1fr); width: min(400px, 36vw); min-height: 0; border-left: 1px solid var(--line); background: var(--panel); }
+.console { display: flex; flex-direction: column; gap: 7px; min-height: 0; padding: 8px 10px 10px; }
+.console + .console { border-top: 1px solid var(--line); }
+.console .row { display: flex; align-items: center; gap: 6px; }
+.console h2 { flex: 1; overflow: hidden; font-size: 18px; text-overflow: ellipsis; white-space: nowrap; }
+.console .row svg { flex: none; width: 26px; height: 22px; }
+.console button { min-height: 28px; padding: 3px 9px; }
+.console p { padding: 0 4px; }
+
+.lines {
+  flex: 1;
+  min-height: 0;
+  padding: 7px 10px;
+  overflow: hidden auto;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--field);
+  color: var(--terminal);
+  contain: strict;
+  overflow-anchor: none;
+  font: 13px/20px ui-monospace, Consolas, Menlo, monospace;
+}
+
+.lines > div { display: grid; grid-template-columns: 44px minmax(0, 1fr); min-height: 20px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.lines .at { color: var(--terminal-6); user-select: none; }
+.lines .error { color: var(--terminal-9); }
+.lines .round, .lines .begin, .lines .destroyed { color: var(--terminal-10); }
+
+.view { container-type: inline-size; position: relative; grid-column: 2; min-width: 0; min-height: 0; overflow: hidden; background: var(--background); color: var(--text); }
 .view canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; outline-offset: -3px; touch-action: none; }
 
 .label {
@@ -249,6 +282,12 @@ footer {
 
 .sound { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 
+/* The buttons would cover the turn number. */
+@container (max-width: 640px) {
+  .cameras { top: 56px; }
+  .options { top: 106px; }
+}
+
 @media (max-width: 760px) {
   header { flex-wrap: wrap; gap: 6px 12px; padding: 8px 12px; }
   .choices { flex: 1 0 100%; flex-wrap: wrap; }
@@ -257,7 +296,10 @@ footer {
   .playback select { margin-left: auto; }
   main { grid-template: minmax(0, 1fr) minmax(0, 34%) auto / minmax(0, 1fr); }
   .view { grid-column: 1; grid-row: 1; }
-  .standing { width: auto; border-top: 1px solid var(--line); border-right: 0; }
+  .standing { grid-area: 2 / 1; width: auto; border-top: 1px solid var(--line); border-right: 0; }
+  /* There is only room for one console, in place of the standing. */
+  .consoles { z-index: 1; grid-area: 2 / 1; width: auto; border-top: 1px solid var(--line); border-left: 0; }
+  .console:not(:last-child) { display: none; }
   .cameras { top: auto; bottom: 12px; }
   .cameras button { padding: 4px 9px; }
   .options { top: 12px; }

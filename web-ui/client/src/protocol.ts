@@ -39,6 +39,8 @@ export interface BotState {
   gunColor?: string | null;
   tracksColor?: string | null;
   scanColor?: string | null;
+  stdOut?: string | null;
+  stdErr?: string | null;
 }
 
 export interface BulletState {
