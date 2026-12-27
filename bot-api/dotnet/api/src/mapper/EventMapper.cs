@@ -10,9 +10,11 @@ namespace Robocode.TankRoyale.BotApi.Mapper;
 
 static class EventMapper
 {
-    internal static TickEvent Map(string json, IBaseBot baseBot)
+    internal static TickEvent Map(string json, IBaseBot baseBot) => Map(json, baseBot, out _);
+
+    internal static TickEvent Map(string json, IBaseBot baseBot, out Schema.TickEventForBot tickEvent)
     {
-        var tickEvent = JsonConverter.FromJson<Schema.TickEventForBot>(json);
+        tickEvent = JsonConverter.FromJson<Schema.TickEventForBot>(json);
         if (tickEvent == null)
             throw new BotException("TickEventForBot is missing in JSON message from server");
 

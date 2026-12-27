@@ -70,11 +70,17 @@ class RemainingTurnTest extends AbstractBotTest {
 
     /** Changes the settings after its first turn, and is so late that the next turn is over before it sends them. */
     private static class LateBot extends Bot {
+        private final boolean stops;
         final CompletableFuture<Void> late = new CompletableFuture<>();
         final CompletableFuture<double[]> remaining = new CompletableFuture<>();
 
         LateBot() {
+            this(false);
+        }
+
+        LateBot(boolean stops) {
             super(botInfo, MockedServer.getServerUrl());
+            this.stops = stops;
         }
 
         @Override
@@ -85,25 +91,60 @@ class RemainingTurnTest extends AbstractBotTest {
             setAdjustGunForBodyTurn(true);
             setAdjustRadarForBodyTurn(true);
             setAdjustRadarForGunTurn(true);
+            if (stops) setStop();
             late.complete(null);
             while (isRunning() && (getGunTurnRemaining() == 45 || getRadarTurnRemaining() == 100)) Thread.onSpinWait();
+            if (stops) {
+                setResume();
+                go();
+            }
             remaining.complete(new double[]{getGunTurnRemaining(), getRadarTurnRemaining()});
         }
     }
 
     @Test
     void a_late_bot_counts_with_the_settings_it_sent_for_the_turn() throws Exception {
-        server.setTurnIncrement(10);
-        server.setGunTurnIncrement(30);
-        server.setRadarTurnIncrement(75);
-
         var bot = new LateBot();
         startAsync(bot);
         server.continueBotIntent();
         bot.late.get(5, TimeUnit.SECONDS);
-        server.setBotStateAndAwaitTick((Double) null, null, null, null, null, null);
+        // The body turned 10 degrees, and all motors turned at full speed
+        server.setBotStateAndAwaitTick(null, null, null,
+                MockedServer.BOT_DIRECTION + 10, MockedServer.BOT_GUN_DIRECTION + 30, MockedServer.BOT_RADAR_DIRECTION + 75);
 
         assertThat(bot.remaining.get(5, TimeUnit.SECONDS)).containsExactly(new double[]{25, 55}, within(1e-6));
+    }
+
+    @Test
+    void what_the_server_tells_was_made_counts() throws Exception {
+        var bot = new LateBot();
+        startAsync(bot);
+        server.continueBotIntent();
+        bot.late.get(5, TimeUnit.SECONDS);
+        // Neither the settings that were sent nor the current ones fit what the server tells
+        server.setTurnMade(5, 7);
+        server.setBotStateAndAwaitTick(null, null, null,
+                MockedServer.BOT_DIRECTION + 10, MockedServer.BOT_GUN_DIRECTION + 30, MockedServer.BOT_RADAR_DIRECTION + 75);
+
+        assertThat(bot.remaining.get(5, TimeUnit.SECONDS)).containsExactly(new double[]{40, 93}, within(1e-6));
+    }
+
+    @Test
+    void what_was_made_while_the_bot_was_stopped_counts_when_it_resumes() throws Exception {
+        var bot = new LateBot(true);
+        startAsync(bot);
+        server.continueBotIntent();
+        bot.late.get(5, TimeUnit.SECONDS);
+        // The turn that ends after the bot has stopped, and then the first turn after it has resumed
+        server.setTurnMade(5, 7);
+        server.setBotStateAndAwaitTick(null, null, null,
+                MockedServer.BOT_DIRECTION + 10, MockedServer.BOT_GUN_DIRECTION + 30, MockedServer.BOT_RADAR_DIRECTION + 75);
+        assertThat(awaitCondition(() -> {
+            server.continueBotIntent();
+            return bot.remaining.isDone();
+        }, 5000)).isTrue();
+
+        assertThat(bot.remaining.get()).containsExactly(new double[]{35, 86}, within(1e-6));
     }
 
     @Test

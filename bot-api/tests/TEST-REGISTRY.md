@@ -49,7 +49,7 @@ This applies to all tiers and all categories (VAL, CMD, TCK, BOT, UTL, GFX).
 | TR-API-CMD-001 | Movement commands clamped correctly, with room for the gun and radar to compensate (TURN-003) | 1 | ✅ | ✅ | ✅ | ✅ |
 | TR-API-CMD-002 | Fire commands validated (energy, gunHeat, NaN) and the firepower limited to 0.1 to 3 (GUN-003) | 1 | ✅ | ✅ | ✅ | ✅ |
 | TR-API-CMD-003 | Radar commands (rescan, adjust) | 2 | ✅ | ✅ | ✅ | ✅ |
-| TR-API-CMD-004 | The remaining turn of the gun and radar counts only their own turn (TURN-004) | 1 | ✅ | ✅ | ✅ | ✅ |
+| TR-API-CMD-004 | The remaining turn of the gun and radar is counted down by what the server tells was made (TURN-004) | 1 | ✅ | ✅ | ✅ | ✅ |
 
 ## TCK — Protocol Conformance
 

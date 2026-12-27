@@ -27,6 +27,8 @@ public final class BotInternals implements IStopResumeListener {
     private double previousDirection;
     private double previousGunDirection;
     private double previousRadarDirection;
+    private double previousGunTurnMade;
+    private double previousRadarTurnMade;
 
     private double distanceRemaining;
     private double turnRemaining;
@@ -38,6 +40,8 @@ public final class BotInternals implements IStopResumeListener {
     private double savedPreviousDirection;
     private double savedPreviousGunDirection;
     private double savedPreviousRadarDirection;
+    private double savedPreviousGunTurnMade;
+    private double savedPreviousRadarTurnMade;
 
     private double savedDistanceRemaining;
     private double savedTurnRemaining;
@@ -103,6 +107,8 @@ public final class BotInternals implements IStopResumeListener {
         previousDirection = bot.getDirection();
         previousGunDirection = bot.getGunDirection();
         previousRadarDirection = bot.getRadarDirection();
+        previousGunTurnMade = baseBotInternals.getGunTurnMade();
+        previousRadarTurnMade = baseBotInternals.getRadarTurnMade();
     }
 
     private void onGameAborted() {
@@ -135,8 +141,13 @@ public final class BotInternals implements IStopResumeListener {
 
             // What the body and gun carry the parts above them is not a part of the turn that the bot has asked for
             updateTurnRemaining(bodyTurn);
-            updateGunTurnRemaining(baseBotInternals.getRequestedGunTurn(bodyTurn, gunTurn));
-            updateRadarTurnRemaining(baseBotInternals.getRequestedRadarTurn(bodyTurn, gunTurn, radarTurn));
+            double requestedGunTurn = baseBotInternals.getRequestedGunTurn(bodyTurn, gunTurn, previousGunTurnMade);
+            double requestedRadarTurn =
+                    baseBotInternals.getRequestedRadarTurn(bodyTurn, gunTurn, radarTurn, previousRadarTurnMade);
+            previousGunTurnMade = baseBotInternals.getGunTurnMade();
+            previousRadarTurnMade = baseBotInternals.getRadarTurnMade();
+            updateGunTurnRemaining(requestedGunTurn);
+            updateRadarTurnRemaining(requestedRadarTurn);
             updateMovement();
         }
     }
@@ -324,6 +335,8 @@ public final class BotInternals implements IStopResumeListener {
         savedPreviousDirection = previousDirection;
         savedPreviousGunDirection = previousGunDirection;
         savedPreviousRadarDirection = previousRadarDirection;
+        savedPreviousGunTurnMade = previousGunTurnMade;
+        savedPreviousRadarTurnMade = previousRadarTurnMade;
 
         savedDistanceRemaining = distanceRemaining;
         savedTurnRemaining = turnRemaining;
@@ -335,6 +348,8 @@ public final class BotInternals implements IStopResumeListener {
         previousDirection = savedPreviousDirection;
         previousGunDirection = savedPreviousGunDirection;
         previousRadarDirection = savedPreviousRadarDirection;
+        previousGunTurnMade = savedPreviousGunTurnMade;
+        previousRadarTurnMade = savedPreviousRadarTurnMade;
 
         distanceRemaining = savedDistanceRemaining;
         turnRemaining = savedTurnRemaining;

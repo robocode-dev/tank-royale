@@ -272,6 +272,10 @@ export interface TickEventForBot extends Message {
   turnNumber: number;
   roundNumber: number;
   botState: BotState;
+  /** How much of the turn asked of the gun was made. Servers up to 1.7.0 do not send it. */
+  gunTurnMade?: number;
+  /** How much of the turn asked of the radar was made. Servers up to 1.7.0 do not send it. */
+  radarTurnMade?: number;
   bulletStates: BulletState[];
   events: TickEvent[];
 }

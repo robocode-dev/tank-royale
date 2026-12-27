@@ -106,6 +106,8 @@ data class MutableTurn(
                 bot.turnRate,
                 bot.gunTurnRate,
                 bot.radarTurnRate,
+                bot.gunTurnMade,
+                bot.radarTurnMade,
                 bot.gunHeat,
                 bot.bodyColor,
                 bot.turretColor,

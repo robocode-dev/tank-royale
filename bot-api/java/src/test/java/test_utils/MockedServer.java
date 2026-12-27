@@ -64,6 +64,8 @@ public final class MockedServer {
     private double turnIncrement;
     private double gunTurnIncrement;
     private double radarTurnIncrement;
+    private volatile Double gunTurnMade;
+    private volatile Double radarTurnMade;
 
     private Double speedMinLimit;
     private Double speedMaxLimit;
@@ -461,6 +463,15 @@ public final class MockedServer {
     }
 
     /**
+     * Sets how much of the requested gun and radar turn the next ticks tell was made. As from an old server, the ticks do
+     * not tell it until this is called.
+     */
+    public void setTurnMade(double gunTurnMade, double radarTurnMade) {
+        this.gunTurnMade = gunTurnMade;
+        this.radarTurnMade = radarTurnMade;
+    }
+
+    /**
      * Update the internal bot state with non-null parameters WITHOUT sending a tick.
      * This is useful for setting initial state before the bot starts running.
      * Unlike setBotStateAndAwaitTick, this does not require connections to be established.
@@ -573,6 +584,8 @@ public final class MockedServer {
         tickEvent.setType(TICK_EVENT_FOR_BOT);
         tickEvent.setRoundNumber(1);
         tickEvent.setTurnNumber(turnNumber);
+        tickEvent.setGunTurnMade(gunTurnMade);
+        tickEvent.setRadarTurnMade(radarTurnMade);
 
         var state = new BotState();
         state.setEnergy(energy);

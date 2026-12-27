@@ -81,6 +81,9 @@ sealed class BaseBotInternals
     private volatile bool _sentAdjustRadarForBodyTurn;
     private volatile bool _sentAdjustRadarForGunTurn;
 
+    // A server up to 1.7.0 does not tell how much of the turns asked of the gun and radar was made.
+    private bool _isTurnMadeTold;
+
     private readonly HashSet<Events.Condition> _conditions = new();
 
     private int _eventHandlingDisabledTurn;
@@ -467,13 +470,34 @@ sealed class BaseBotInternals
         }
     }
 
-    /// <summary>How much of the turn asked of the gun was made, with the settings the server used in that turn.</summary>
-    internal double GetRequestedGunTurn(double bodyTurn, double gunTurn) =>
-        IntentValidator.GetRequestedGunTurn(bodyTurn, gunTurn, _sentAdjustGunForBodyTurn);
+    /// <summary>How much of the turns asked of the gun the server tells was made, in all turns so far.</summary>
+    internal double GunTurnMade { get; private set; }
 
-    /// <summary>How much of the turn asked of the radar was made, with the settings the server used in that turn.</summary>
-    internal double GetRequestedRadarTurn(double bodyTurn, double gunTurn, double radarTurn) =>
-        IntentValidator.GetRequestedRadarTurn(bodyTurn, gunTurn, radarTurn,
+    /// <summary>How much of the turns asked of the radar the server tells was made, in all turns so far.</summary>
+    internal double RadarTurnMade { get; private set; }
+
+    /// <summary>Adds what the server tells was made in a turn. Both are null if it does not tell.</summary>
+    private void AddTurnMade(double? gunTurnMade, double? radarTurnMade)
+    {
+        _isTurnMadeTold = gunTurnMade != null && radarTurnMade != null;
+        if (!_isTurnMadeTold) return;
+        GunTurnMade += gunTurnMade!.Value;
+        RadarTurnMade += radarTurnMade!.Value;
+    }
+
+    /// <summary>
+    /// How much of the turn asked of the gun was made since <see cref="GunTurnMade"/> had the given value. Worked out from
+    /// how far the parts turned if the server does not tell.
+    /// </summary>
+    internal double GetRequestedGunTurn(double bodyTurn, double gunTurn, double previousGunTurnMade) =>
+        _isTurnMadeTold ? GunTurnMade - previousGunTurnMade : IntentValidator.GetRequestedGunTurn(bodyTurn, gunTurn, _sentAdjustGunForBodyTurn);
+
+    /// <summary>
+    /// How much of the turn asked of the radar was made since <see cref="RadarTurnMade"/> had the given value. Worked out
+    /// from how far the parts turned if the server does not tell.
+    /// </summary>
+    internal double GetRequestedRadarTurn(double bodyTurn, double gunTurn, double radarTurn, double previousRadarTurnMade) =>
+        _isTurnMadeTold ? RadarTurnMade - previousRadarTurnMade : IntentValidator.GetRequestedRadarTurn(bodyTurn, gunTurn, radarTurn,
             _sentAdjustGunForBodyTurn, _sentAdjustRadarForBodyTurn, _sentAdjustRadarForGunTurn);
 
     private void SendIntent()
@@ -1021,10 +1045,11 @@ sealed class BaseBotInternals
 
         _ticksStart = Stopwatch.GetTimestamp();
 
-        var mappedTickEvent = EventMapper.Map(json, _baseBot);
+        var mappedTickEvent = EventMapper.Map(json, _baseBot, out var tickEventForBot);
         AddEventsFromTick(mappedTickEvent);
 
         _tickEvent = mappedTickEvent;
+        AddTurnMade(tickEventForBot.GunTurnMade, tickEventForBot.RadarTurnMade);
 
         foreach (var botEvent in _tickEvent.Events)
         {

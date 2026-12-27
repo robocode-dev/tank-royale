@@ -50,6 +50,12 @@ interface IBot {
     /** Radar turn rate */
     val radarTurnRate: Double
 
+    /** How much of the turn asked of the gun was made in the turn */
+    val gunTurnMade: Double
+
+    /** How much of the turn asked of the radar was made in the turn */
+    val radarTurnMade: Double
+
     /** Gun heat */
     val gunHeat: Double
 

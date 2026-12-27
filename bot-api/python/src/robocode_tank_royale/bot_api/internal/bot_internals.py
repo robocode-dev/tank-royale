@@ -91,6 +91,8 @@ class BotInternals(StopResumeListenerABC):
             self._previous_direction = 0.0
             self._previous_gun_direction = 0.0
             self._previous_radar_direction = 0.0
+        self._previous_gun_turn_made: float = self._base_bot_internals.gun_turn_made
+        self._previous_radar_turn_made: float = self._base_bot_internals.radar_turn_made
 
     def _process_turn(self) -> None:
         """Process the bot's turn, updating movement and turn values."""
@@ -107,8 +109,14 @@ class BotInternals(StopResumeListenerABC):
         # What the body and gun carry the parts above them is not a part of the turn that the bot has asked for
         base = self._base_bot_internals
         self._update_turn_remaining(body_turn)
-        self._update_gun_turn_remaining(base.get_requested_gun_turn(body_turn, gun_turn))
-        self._update_radar_turn_remaining(base.get_requested_radar_turn(body_turn, gun_turn, radar_turn))
+        requested_gun_turn = base.get_requested_gun_turn(body_turn, gun_turn, self._previous_gun_turn_made)
+        requested_radar_turn = base.get_requested_radar_turn(
+            body_turn, gun_turn, radar_turn, self._previous_radar_turn_made
+        )
+        self._previous_gun_turn_made = base.gun_turn_made
+        self._previous_radar_turn_made = base.radar_turn_made
+        self._update_gun_turn_remaining(requested_gun_turn)
+        self._update_radar_turn_remaining(requested_radar_turn)
         self._update_movement()
 
     def on_hit_wall(self):
@@ -257,6 +265,8 @@ class BotInternals(StopResumeListenerABC):
         self._saved_previous_direction = self._previous_direction
         self._saved_previous_gun_direction = self._previous_gun_direction
         self._saved_previous_radar_direction = self._previous_radar_direction
+        self._saved_previous_gun_turn_made = self._previous_gun_turn_made
+        self._saved_previous_radar_turn_made = self._previous_radar_turn_made
 
         self._saved_distance_remaining = self.distance_remaining
         self._saved_turn_remaining = self.turn_remaining
@@ -267,6 +277,8 @@ class BotInternals(StopResumeListenerABC):
         self._previous_direction = self._saved_previous_direction
         self._previous_gun_direction = self._saved_previous_gun_direction
         self._previous_radar_direction = self._saved_previous_radar_direction
+        self._previous_gun_turn_made = self._saved_previous_gun_turn_made
+        self._previous_radar_turn_made = self._saved_previous_radar_turn_made
 
         self.distance_remaining = self._saved_distance_remaining
         self.turn_remaining = self._saved_turn_remaining

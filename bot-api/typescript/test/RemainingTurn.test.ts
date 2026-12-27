@@ -31,9 +31,9 @@ describe("TR-API-CMD-004: Remaining turn of the gun and radar", () => {
       bot,
       sent,
       send: (): void => worker.sendIntentToMain(),
-      tick: (turnNumber: number, direction: number, gunDirection: number, radarDirection: number): void =>
+      tick: (turnNumber: number, direction: number, gunDirection: number, radarDirection: number, made = {}): void =>
         main.handleTick({
-          type: "TickEventForBot", turnNumber, roundNumber: 1, bulletStates: [], events: [],
+          ...made, type: "TickEventForBot", turnNumber, roundNumber: 1, bulletStates: [], events: [],
           botState: { energy: 100, x: 100, y: 100, speed: 0, direction, gunDirection, radarDirection },
         }),
       takeTicks: (): void => queue.splice(0).forEach((message) => worker.processWorkerMessage(message)),
@@ -90,5 +90,37 @@ describe("TR-API-CMD-004: Remaining turn of the gun and radar", () => {
     tick(3, 20, 50, 105);
     takeTicks();
     expect(remaining()).toEqual([5, 25]);
+  });
+
+  it("Positive: what the server tells was made counts", () => {
+    const { bot, send, tick, takeTicks, setIndependent, remaining } = turningBot();
+    tick(1, 0, 0, 0, { gunTurnMade: 0, radarTurnMade: 0 });
+    takeTicks();
+    bot.setTurnGunLeft(45);
+    bot.setTurnRadarLeft(100);
+    send();
+    setIndependent(true);
+    // Neither the settings that were sent nor the current ones fit what the server tells
+    tick(2, 10, 30, 75, { gunTurnMade: 5, radarTurnMade: 7 });
+    takeTicks();
+    expect(remaining()).toEqual([40, 93]);
+  });
+
+  it("Positive: what was made while the bot was stopped counts when it resumes", () => {
+    const { bot, send, tick, takeTicks, remaining } = turningBot();
+    tick(1, 0, 0, 0, { gunTurnMade: 0, radarTurnMade: 0 });
+    takeTicks();
+    bot.setTurnGunLeft(45);
+    bot.setTurnRadarLeft(100);
+    send();
+    bot.setStop();
+    // The turn that ends after the bot has stopped, and then the first turn after it has resumed
+    tick(2, 10, 30, 75, { gunTurnMade: 5, radarTurnMade: 7 });
+    takeTicks();
+    bot.setResume();
+    send();
+    tick(3, 10, 30, 75, { gunTurnMade: 5, radarTurnMade: 7 });
+    takeTicks();
+    expect(remaining()).toEqual([35, 86]);
   });
 });

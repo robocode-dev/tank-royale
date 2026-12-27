@@ -111,6 +111,12 @@ class BaseBotInternals:
         self._sent_adjust_gun_for_body_turn: bool = False
         self._sent_adjust_radar_for_body_turn: bool = False
         self._sent_adjust_radar_for_gun_turn: bool = False
+
+        # How much of the turns asked of the gun and radar the server tells was made, in all turns so far. A server up to
+        # 1.7.0 does not tell.
+        self._is_turn_made_told: bool = False
+        self.gun_turn_made: float = 0.0
+        self.radar_turn_made: float = 0.0
         # Flag set when the current event handler was interrupted by a new event
         self.was_current_event_interrupted: bool = False
         # Recording writers for capturing stdout/stderr
@@ -651,12 +657,31 @@ class BaseBotInternals:
         if new_tick is not None:
             self.dispatch_events(new_tick.turn_number)
 
-    def get_requested_gun_turn(self, body_turn: float, gun_turn: float) -> float:
-        """How much of the turn asked of the gun was made, with the settings the server used in that turn."""
+    def add_turn_made(self, gun_turn_made: float | None, radar_turn_made: float | None) -> None:
+        """Add what the server tells was made in a turn. Both are None if it does not tell."""
+        self._is_turn_made_told = gun_turn_made is not None and radar_turn_made is not None
+        if gun_turn_made is not None and radar_turn_made is not None:
+            self.gun_turn_made += gun_turn_made
+            self.radar_turn_made += radar_turn_made
+
+    def get_requested_gun_turn(self, body_turn: float, gun_turn: float, previous_gun_turn_made: float) -> float:
+        """How much of the turn asked of the gun was made since `gun_turn_made` had the given value.
+
+        Worked out from how far the parts turned if the server does not tell.
+        """
+        if self._is_turn_made_told:
+            return self.gun_turn_made - previous_gun_turn_made
         return IntentValidator.get_requested_gun_turn(body_turn, gun_turn, self._sent_adjust_gun_for_body_turn)
 
-    def get_requested_radar_turn(self, body_turn: float, gun_turn: float, radar_turn: float) -> float:
-        """How much of the turn asked of the radar was made, with the settings the server used in that turn."""
+    def get_requested_radar_turn(
+        self, body_turn: float, gun_turn: float, radar_turn: float, previous_radar_turn_made: float
+    ) -> float:
+        """How much of the turn asked of the radar was made since `radar_turn_made` had the given value.
+
+        Worked out from how far the parts turned if the server does not tell.
+        """
+        if self._is_turn_made_told:
+            return self.radar_turn_made - previous_radar_turn_made
         return IntentValidator.get_requested_radar_turn(
             body_turn, gun_turn, radar_turn, self._sent_adjust_gun_for_body_turn,
             self._sent_adjust_radar_for_body_turn, self._sent_adjust_radar_for_gun_turn,

@@ -15,6 +15,8 @@ object TurnToTickEventForBotMapper {
             this.roundNumber = roundNumber
             turnNumber = turn.turnNumber
             botState = map(bot, enemyCount)
+            gunTurnMade = bot.gunTurnMade
+            radarTurnMade = bot.radarTurnMade
             bulletStates = map(turn.bullets.filter { it.botId == bot.id }.toSet())
             events = EventsMapper.map(turn.getEvents(botId))
         }

@@ -49,6 +49,12 @@ data class MutableBot(
     /** Radar turn rate */
     override var radarTurnRate: Double = 0.0,
 
+    /** How much of the turn asked of the gun was made in the turn */
+    override var gunTurnMade: Double = 0.0,
+
+    /** How much of the turn asked of the radar was made in the turn */
+    override var radarTurnMade: Double = 0.0,
+
     /** Gun heat */
     override var gunHeat: Double = INITIAL_GUN_HEAT,
 

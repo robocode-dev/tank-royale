@@ -81,6 +81,8 @@ public class MockedServer
     private double _turnIncrement;
     private double _gunTurnIncrement;
     private double _radarTurnIncrement;
+    private double? _gunTurnMade;
+    private double? _radarTurnMade;
 
     private double? _speedMinLimit;
     private double? _speedMaxLimit;
@@ -169,6 +171,16 @@ public class MockedServer
 
     public void SetRadarTurnIncrement(double increment) {
         _radarTurnIncrement = increment;
+    }
+
+    /// <summary>
+    /// Sets how much of the requested gun and radar turn the next ticks tell was made. As from an old server, the ticks do
+    /// not tell it until this is called.
+    /// </summary>
+    public void SetTurnMade(double gunTurnMade, double radarTurnMade)
+    {
+        _gunTurnMade = gunTurnMade;
+        _radarTurnMade = radarTurnMade;
     }
 
     public void SetSpeedMinLimit(double minLimit) {
@@ -650,6 +662,8 @@ public class MockedServer
             Type = EnumUtil.GetEnumMemberAttrValue(MessageType.TickEventForBot),
             RoundNumber = 1,
             TurnNumber = turnNumber,
+            GunTurnMade = _gunTurnMade,
+            RadarTurnMade = _radarTurnMade,
         };
 
         var turnRate = BotTurnRate;
