@@ -101,4 +101,5 @@ Writing guidelines: be specific (technical detail, not concepts); show your work
 - [ADR-065 — Tank Royale gets an official web client with the same rights as the Swing client](ADR-065-web-client-beside-swing.md) · `verified` — The WebSocket protocol was designed so that anyone can write a user interface for Tank Royale, and the Swing client is a reference implementation and not a privileged one.
 - [ADR-066 — The web client renders battles in 3D with Three.js](ADR-066-web-battle-view-renders-in-3d.md) · `verified` — The Swing client shows a battle in one 2D view from above.
 - [ADR-067 — A local service owns battles for the browser and the command line](ADR-067-local-service-owns-battles-for-browser-and-command-line.md) · `inferred` — A browser cannot start a server or bot programs, search bot folders or save recordings on the player's machine.
+- [ADR-068 — The gun and radar turn with their own motors, also where Classic Robocode differs](ADR-068-gun-and-radar-turn-with-their-own-motors.md) · `inferred` — The body carries the gun, and the gun carries the radar.
 <!-- clue:index:end -->

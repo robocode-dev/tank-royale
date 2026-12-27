@@ -35,15 +35,58 @@ class IntentValidator:
 
     @staticmethod
     def validate_gun_turn_rate(gun_turn_rate: float, max_gun_turn_rate: float) -> float:
+        """Limits the turn asked of the gun.
+
+        The server limits what the gun's motor turns, after it has compensated for the body. A request may therefore
+        exceed the motor's rate by what the body can turn, unless the bot has set a lower max.
+        """
         if math.isnan(gun_turn_rate):
             raise ValueError("'gun_turn_rate' cannot be NaN")
-        return MathUtil.clamp(gun_turn_rate, -max_gun_turn_rate, max_gun_turn_rate)
+        limit = max_gun_turn_rate if max_gun_turn_rate < MAX_GUN_TURN_RATE else MAX_GUN_TURN_RATE + MAX_TURN_RATE
+        return MathUtil.clamp(gun_turn_rate, -limit, limit)
 
     @staticmethod
     def validate_radar_turn_rate(radar_turn_rate: float, max_radar_turn_rate: float) -> float:
+        """Limits the turn asked of the radar, like the gun's but with room for the body and the gun."""
         if math.isnan(radar_turn_rate):
             raise ValueError("'radar_turn_rate' cannot be NaN")
-        return MathUtil.clamp(radar_turn_rate, -max_radar_turn_rate, max_radar_turn_rate)
+        limit = (
+            max_radar_turn_rate if max_radar_turn_rate < MAX_RADAR_TURN_RATE
+            else MAX_RADAR_TURN_RATE + MAX_GUN_TURN_RATE + MAX_TURN_RATE
+        )
+        return MathUtil.clamp(radar_turn_rate, -limit, limit)
+
+    @staticmethod
+    def get_requested_gun_turn(body_turn: float, gun_turn: float, gun_for_body: bool) -> float:
+        """Returns how much of the turn asked of the gun was made, which excludes what the body carried the gun.
+
+        Args:
+            body_turn: How far the body turned.
+            gun_turn: How far the direction of the gun turned.
+            gun_for_body: Whether the gun compensated for the body.
+        """
+        return gun_turn if gun_for_body else gun_turn - body_turn
+
+    @staticmethod
+    def get_requested_radar_turn(
+        body_turn: float, gun_turn: float, radar_turn: float,
+        gun_for_body: bool, radar_for_body: bool, radar_for_gun: bool,
+    ) -> float:
+        """Returns how much of the turn asked of the radar was made, which excludes what the body and gun carried it.
+
+        Args:
+            body_turn: How far the body turned.
+            gun_turn: How far the direction of the gun turned.
+            radar_turn: How far the direction of the radar turned.
+            gun_for_body: Whether the gun compensated for the body.
+            radar_for_body: Whether the radar compensated for the body.
+            radar_for_gun: Whether the radar compensated for the gun.
+        """
+        if radar_for_gun:
+            return radar_turn if radar_for_body else radar_turn - body_turn
+        # The radar follows the gun. If the gun compensates for the body, the radar has nothing more to compensate for
+        carried = gun_turn - body_turn if radar_for_body and not gun_for_body else gun_turn
+        return radar_turn - carried
 
     @staticmethod
     def validate_target_speed(target_speed: float, max_speed: float) -> float:

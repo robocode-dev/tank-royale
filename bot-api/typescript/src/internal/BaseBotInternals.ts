@@ -57,6 +57,9 @@ const GAME_NOT_RUNNING_MSG = "Game is not running. Make sure onGameStarted() eve
 const TICK_NOT_AVAILABLE_MSG = "Game is not running or tick has not occurred yet. Make sure onTick() event handler has been called first";
 const NOT_CONNECTED_TO_SERVER_MSG = "Not connected to a game server. Make sure onConnected() event handler has been called first";
 
+type SentAdjustments = Pick<SchemaBotIntent, "adjustGunForBodyTurn" | "adjustRadarForBodyTurn" | "adjustRadarForGunTurn">;
+type SentSettings = { gunForBody: boolean; radarForBody: boolean; radarForGun: boolean };
+
 /**
  * Full internal implementation for BaseBot.
  * Manages WebSocket connection, event dispatching, bot intent, and worker thread synchronization.
@@ -106,6 +109,10 @@ export class BaseBotInternals {
   private savedTurnRate: number | null = null;
   private savedGunTurnRate: number | null = null;
   private savedRadarTurnRate: number | null = null;
+
+  // The settings in the last intent sent before the tick arrived, which the turn in that tick was made with. The main
+  // thread keeps them and passes them on with each tick, because the worker can send an intent before it takes a tick.
+  private sentSettings: SentSettings = { gunForBody: false, radarForBody: false, radarForGun: false };
 
   // Thread/worker state
   private running = false;
@@ -269,11 +276,7 @@ export class BaseBotInternals {
     this.mainPort = port1;
 
     // Listen on port1 for intent messages from Worker
-    port1.on("message", (msg: any) => {
-      if (msg.type === "intent" && this.wsHandler != null) {
-        this.wsHandler.sendBotIntent(msg.intent);
-      }
-    });
+    port1.on("message", (msg: any) => this.handleWorkerMessage(msg));
 
     // Spawn the Worker (re-running the same script with workerData.isWorker=true)
     const worker = new wt.Worker(process.argv[1], {
@@ -291,6 +294,13 @@ export class BaseBotInternals {
 
     // Connect WebSocket on main thread
     this.connect();
+  }
+
+  private handleWorkerMessage(msg: any): void {
+    if (msg.type === "intent" && this.wsHandler != null) {
+      this.rememberSentSettings(msg.intent);
+      this.wsHandler.sendBotIntent(msg.intent);
+    }
   }
 
   private startAsWorker(wt: any): void {
@@ -448,7 +458,7 @@ export class BaseBotInternals {
 
   private handleTick(msg: import("../protocol/schema.js").TickEventForBot): void {
     if (this.mainPort != null) {
-      this.forwardToWorker("tick", msg);
+      this.forwardToWorker("tick", { tick: msg, sentSettings: this.sentSettings });
     } else {
       this.processTick(msg);
     }
@@ -558,7 +568,8 @@ export class BaseBotInternals {
         this.processRoundEnded(msg.data);
         break;
       case "tick":
-        this.processTick(msg.data);
+        this.sentSettings = msg.data.sentSettings;
+        this.processTick(msg.data.tick);
         break;
       case "skippedTurn":
         {
@@ -742,9 +753,31 @@ export class BaseBotInternals {
     }
   }
 
+  private rememberSentSettings(intent: SentAdjustments): void {
+    this.sentSettings = {
+      gunForBody: intent.adjustGunForBodyTurn === true,
+      radarForBody: intent.adjustRadarForBodyTurn === true,
+      radarForGun: intent.adjustRadarForGunTurn === true,
+    };
+  }
+
+  /** How much of the turn asked of the gun was made, with the settings the server used in that turn. */
+  getRequestedGunTurn(bodyTurn: number, gunTurn: number): number {
+    return IntentValidator.getRequestedGunTurn(bodyTurn, gunTurn, this.sentSettings.gunForBody);
+  }
+
+  /** How much of the turn asked of the radar was made, with the settings the server used in that turn. */
+  getRequestedRadarTurn(bodyTurn: number, gunTurn: number, radarTurn: number): number {
+    return IntentValidator.getRequestedRadarTurn(
+      bodyTurn, gunTurn, radarTurn,
+      this.sentSettings.gunForBody, this.sentSettings.radarForBody, this.sentSettings.radarForGun,
+    );
+  }
+
   private sendIntentDirect(): void {
     if (this.wsHandler == null) return;
     this.renderGraphicsToIntent();
+    this.rememberSentSettings(this.intent);
     const intent: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(this.intent)) {
       if (v != null) intent[k] = v;
@@ -1095,14 +1128,18 @@ export class BaseBotInternals {
   getMaxTurnRate(): number { return this.maxTurnRate; }
   setMaxTurnRate(maxTurnRate: number): void { this.maxTurnRate = IntentValidator.validateMaxTurnRate(maxTurnRate); }
 
-  getGunTurnRate(): number { return this.intent.gunTurnRate ?? 0; }
+  getGunTurnRate(): number {
+    return MathUtil.clamp(this.intent.gunTurnRate ?? 0, -Constants.MAX_GUN_TURN_RATE, Constants.MAX_GUN_TURN_RATE);
+  }
   setGunTurnRate(gunTurnRate: number): void {
     this.intent.gunTurnRate = IntentValidator.validateGunTurnRate(gunTurnRate, this.maxGunTurnRate);
   }
   getMaxGunTurnRate(): number { return this.maxGunTurnRate; }
   setMaxGunTurnRate(maxGunTurnRate: number): void { this.maxGunTurnRate = IntentValidator.validateMaxGunTurnRate(maxGunTurnRate); }
 
-  getRadarTurnRate(): number { return this.intent.radarTurnRate ?? 0; }
+  getRadarTurnRate(): number {
+    return MathUtil.clamp(this.intent.radarTurnRate ?? 0, -Constants.MAX_RADAR_TURN_RATE, Constants.MAX_RADAR_TURN_RATE);
+  }
   setRadarTurnRate(radarTurnRate: number): void {
     this.intent.radarTurnRate = IntentValidator.validateRadarTurnRate(radarTurnRate, this.maxRadarTurnRate);
   }

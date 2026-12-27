@@ -61,11 +61,56 @@ If moving with a max. speed of 8 units/turn, the maximum rate of rotation is onl
 
 ### Gun rotation
 
-The maximum rate of rotation is 20° per turn. This is added to the current rate of rotation of the bot.
+The maximum rate of rotation is 20° per turn. This is added to the current rate of rotation of the body, which carries
+the gun.
 
 ### Radar rotation
 
-The maximum rate of rotation is 45° per turn. This is added to the current rate of rotation of the gun.
+The maximum rate of rotation is 45° per turn. This is added to the current rate of rotation of the gun, which carries
+the radar.
+
+### How the parts carry each other
+
+Think of the body, gun and radar as three parts with a motor each. The gun sits on the body, and the radar sits on the
+gun. In each turn, a part turns by what it is carried plus what its own motor turns:
+
+- **Body** = body motor (at most 10°)
+- **Gun** = body + gun motor (at most 20°)
+- **Radar** = gun + radar motor (at most 45°)
+
+If the bot stands still and all three motors turn the same way at full speed, the radar turns 10° + 20° + 45° = 75° in
+one turn. It scans everything it passes, so the bot has looked all the way around after 5 turns. With the radar motor
+alone, it takes 8 turns.
+
+### Independent gun and radar
+
+A bot can ask for a gun or radar that is not turned by the parts below it:
+
+| Setting (Java) | The motor also turns against |
+|---|---|
+| `setAdjustGunForBodyTurn(true)` | the body |
+| `setAdjustRadarForGunTurn(true)` | the gun motor |
+| `setAdjustRadarForBodyTurn(true)` | the body, unless the radar follows a gun that already does |
+
+The part is still carried. Its motor turns the other way to make up for it, and this uses some of what the motor can
+turn. Here the body turns 10° to the left, and the gun is independent of the body:
+
+| The bot asks the gun to turn | The gun motor turns | The gun ends up |
+|---|---|---|
+| nothing | 10° right | where it was |
+| 20° left | 10° left | 20° to the left |
+| as far left as possible | 20° left | 30° to the left |
+| as far right as possible | 20° right | 10° to the right |
+
+An independent gun can therefore turn faster in the direction the body turns, and slower in the other direction. The
+same applies to the radar. When a part needs to turn as fast as possible, turn the parts below it the same way.
+
+The remaining turn, such as `getGunTurnRemaining()`, only counts down by the turn the bot asked for. Being carried by the
+body does not bring a `setTurnGunLeft(45)` closer to its end.
+
+> The original Robocode differs on two points. There, `setAdjustRadarForGunTurn` also sets the radar's setting for the
+> body, unless the robot sets that one itself. And if the gun and radar are both independent of the body while the
+> radar follows the gun, the radar makes up for the body twice and turns against it, even when the gun stands still.
 
 ## Bullets
 

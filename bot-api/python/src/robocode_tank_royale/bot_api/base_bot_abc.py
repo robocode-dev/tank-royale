@@ -488,7 +488,8 @@ class BaseBotABC(ABC):
         To compensate for the gun's turn rate, you can subtract the gun turn rate from the radar turn
         rate, but note that the radar turn limits cannot be exceeded.
 
-        The gun turn rate is truncated to the maximum allowed turn rate if it exceeds that value.
+        The motor of the gun turns at most `Constants.MAX_GUN_TURN_RATE` per turn, including what it turns to
+        compensate for the body, see `adjust_gun_for_body_turn`.
 
         If this property is set multiple times, only the last value set prior to calling `go()` is used.
 
@@ -562,7 +563,8 @@ class BaseBotABC(ABC):
             - You can compensate for the turn rate of the gun by subtracting the turn rates of the bot
               and gun from the radar turn rate. However, be aware that the turn limits defined for the
               radar cannot be exceeded.
-            - The radar turn rate is truncated to `Constants.MAX_RADAR_TURN_RATE` if it exceeds this value.
+            - The motor of the radar turns at most `Constants.MAX_RADAR_TURN_RATE` per turn, including what it turns
+              to compensate for the body and gun, see `adjust_radar_for_body_turn` and `adjust_radar_for_gun_turn`.
             - If this method is called multiple times, the last value set before the `go()` method is called
               will take effect.
 
@@ -806,7 +808,10 @@ class BaseBotABC(ABC):
         """
         Sets whether the gun's direction should adjust for the bot's body turn.
 
-        When set to True, the gun maintains its direction relative to the body as the bot turns.
+        When set to True, the gun turns independently of the body. The body still carries the gun, so the motor of the
+        gun turns the opposite way to compensate for it. This is a part of the `Constants.MAX_GUN_TURN_RATE` it can
+        turn. If the body turns 10 degrees, the gun can turn up to 30 degrees the same way, but only 10 degrees the
+        other way.
         When set to False, the gun turns with the body.
 
         Args:
@@ -831,7 +836,10 @@ class BaseBotABC(ABC):
         """
         Sets whether the radar's direction should adjust for the bot's body turn.
 
-        When set to True, the radar maintains its direction relative to the body as the bot turns.
+        When set to True, the radar turns independently of the body. The motor of the radar turns the opposite way of
+        the body to compensate for it, and this is a part of the `Constants.MAX_RADAR_TURN_RATE` it can turn. If the
+        radar follows the gun, and the gun already compensates for the body, then the body does not turn the radar, and
+        this setting has no effect.
         When set to False, the radar turns with the body.
 
         Args:
@@ -856,7 +864,9 @@ class BaseBotABC(ABC):
         """
         Sets whether the radar's direction should adjust for the gun's turn.
 
-        When set to True, the radar maintains its direction relative to the gun as the gun turns.
+        When set to True, the radar turns independently of the gun. The motor of the radar turns the opposite way of the
+        motor of the gun to compensate for it, and this is a part of the `Constants.MAX_RADAR_TURN_RATE` it can turn.
+        The body still turns the radar, unless `adjust_radar_for_body_turn` is set as well.
         When set to False, the radar turns with the gun.
 
         Args:

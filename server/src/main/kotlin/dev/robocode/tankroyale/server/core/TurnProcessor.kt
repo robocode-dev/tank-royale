@@ -438,38 +438,37 @@ class TurnProcessor(
         intent.teamMessages = null
     }
 
+    /**
+     * Turns the body, gun and radar (ADR-068). Each part turns by what the part below carries it plus what its own motor
+     * turns. A part that is independent compensates with its motor, so the compensation counts in what the motor can turn.
+     */
     private fun updateBotTurnRatesAndDirections(bot: MutableBot, intent: BotIntent) {
-        val turnRate = limitTurnRate(intent.turnRate ?: 0.0, bot.speed)
-        val gunTurnRate = limitGunTurnRate(intent.gunTurnRate ?: 0.0)
-        val radarTurnRate = limitRadarTurnRate(intent.radarTurnRate ?: 0.0)
+        val gunIgnoresBody = intent.adjustGunForBodyTurn == true
+        val radarIgnoresBody = intent.adjustRadarForBodyTurn == true
+        val radarIgnoresGun = intent.adjustRadarForGunTurn == true
 
-        bot.turnRate = turnRate
-        bot.gunTurnRate = gunTurnRate
-        bot.radarTurnRate = radarTurnRate
+        val bodyMotor = limitTurnRate(intent.turnRate ?: 0.0, bot.speed)
 
-        // -- Gun adjustment
-        var gunAdjustment = turnRate + gunTurnRate
-        if (intent.adjustGunForBodyTurn == true) {
-            gunAdjustment -= turnRate
-        }
+        val gunCompensation = if (gunIgnoresBody) -bodyMotor else 0.0
+        val gunMotor = limitGunTurnRate((intent.gunTurnRate ?: 0.0) + gunCompensation)
 
-        // -- Radar adjustment
-        var radarAdjustment = gunAdjustment + radarTurnRate
-        if (intent.adjustRadarForGunTurn == true) {
-            radarAdjustment -= gunTurnRate
+        // A radar that follows an independent gun is not carried by the body, so there is nothing more to compensate for
+        val isBodyTurnLeft = radarIgnoresGun || !gunIgnoresBody
+        val radarCompensation = (if (radarIgnoresGun) -gunMotor else 0.0) +
+                (if (radarIgnoresBody && isBodyTurnLeft) -bodyMotor else 0.0)
+        val radarMotor = limitRadarTurnRate((intent.radarTurnRate ?: 0.0) + radarCompensation)
 
-            if (intent.adjustGunForBodyTurn == true) {  // orig. Robocode compatibility
-                radarAdjustment += turnRate
-            }
-        }
-        if (intent.adjustRadarForBodyTurn == true) {
-            radarAdjustment -= turnRate
-        }
+        val gunTurn = bodyMotor + gunMotor
+        val radarTurn = gunTurn + radarMotor
 
-        bot.direction = normalizeAbsoluteDegrees(bot.direction + turnRate)
-        bot.gunDirection = normalizeAbsoluteDegrees(bot.gunDirection + gunAdjustment)
-        bot.radarDirection = normalizeAbsoluteDegrees(bot.radarDirection + radarAdjustment)
-        bot.radarSpreadAngle = radarAdjustment
+        bot.turnRate = bodyMotor
+        bot.gunTurnRate = gunMotor
+        bot.radarTurnRate = radarMotor
+
+        bot.direction = normalizeAbsoluteDegrees(bot.direction + bodyMotor)
+        bot.gunDirection = normalizeAbsoluteDegrees(bot.gunDirection + gunTurn)
+        bot.radarDirection = normalizeAbsoluteDegrees(bot.radarDirection + radarTurn)
+        bot.radarSpreadAngle = radarTurn
     }
 
     private fun updateBotColors(bot: MutableBot, intent: BotIntent) {

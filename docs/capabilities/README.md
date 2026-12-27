@@ -36,4 +36,5 @@ Each capability folder holds `README.md` (what and why), `criteria.md` (acceptan
 - [CAP-026 — Interruptible event handlers in the Bot APIs](CAP-026-bot-api-event-interruption/README.md) · `draft`
 - [CAP-027-web-client/](CAP-027-web-client/README.md)
 - [CAP-028 — Firing the gun](CAP-028-firing-the-gun/README.md) · `draft`
+- [CAP-029 — Turning the body, gun and radar](CAP-029-turning-the-body-gun-and-radar/README.md) · `draft`
 <!-- clue:index:end -->

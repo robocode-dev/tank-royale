@@ -345,8 +345,8 @@ public interface IBaseBot {
      * gun by subtracting the turn rate of the gun from the turn rate of the radar. But be aware that
      * the turn limits defined for the radar cannot be exceeded.
      *
-     * <p>The gun turn rate is truncated to {@link Constants#MAX_GUN_TURN_RATE} if the gun turn rate exceeds
-     * this value.
+     * <p>The motor of the gun turns at most {@link Constants#MAX_GUN_TURN_RATE} per turn, including what it turns to
+     * compensate for the body, see {@link #setAdjustGunForBodyTurn}.
      *
      * <p>If this property is set multiple times, the last value set before {@link #go} counts.
      *
@@ -403,8 +403,8 @@ public interface IBaseBot {
      * the bot and gun from the turn rate of the radar. But be aware that the turn limits defined for
      * the radar cannot be exceeded.
      *
-     * <p>The radar turn rate is truncated to {@link Constants#MAX_RADAR_TURN_RATE} if the radar turn rate
-     * exceeds this value.
+     * <p>The motor of the radar turns at most {@link Constants#MAX_RADAR_TURN_RATE} per turn, including what it turns to
+     * compensate for the body and gun, see {@link #setAdjustRadarForBodyTurn} and {@link #setAdjustRadarForGunTurn}.
      *
      * <p>If this property is set multiple times, the last value set before {@link #go} counts.
      *
@@ -619,11 +619,9 @@ public interface IBaseBot {
      * of the bot's body. To compensate for this, you can adjust the gun for the bot's turn. When this
      * is set, the gun will turn independent of the bot's turn.
      *
-     * <p>Note: This property is additive until you reach the maximum the gun can turn {@link
-     * Constants#MAX_GUN_TURN_RATE}. The "adjust" is added to the amount, you set for turning the bot by the
-     * turn rate, then capped by the physics of the game.
-     *
-     * <p>Note: The gun compensating this way does count as "turning the gun".
+     * <p>Note: The body still carries the gun. The motor of the gun turns the opposite way to compensate for it, and this
+     * is a part of the {@link Constants#MAX_GUN_TURN_RATE} it can turn. If the body turns 10 degrees, the gun can turn up
+     * to 30 degrees the same way, but only 10 degrees the other way.
      *
      * @param adjust {@code true} if the gun must adjust/compensate for the body turning; {@code false}
      *               if the gun must turn with the body turning (default).
@@ -663,11 +661,11 @@ public interface IBaseBot {
      * gun. To compensate for this, you can adjust the radar for the body turn. When this is set, the radar will turn
      * independent of the body's turn.
      *
-     * <p>Note: This property is additive until you reach the maximum the radar can turn ({@link
-     * Constants#MAX_RADAR_TURN_RATE}). The "adjust" is added to the amount, you set for turning the body by the
-     * body turn rate, then capped by the physics of the game.
+     * <p>Note: The motor of the radar turns the opposite way of the body to compensate for it, and this is a part of the
+     * {@link Constants#MAX_RADAR_TURN_RATE} it can turn.
      *
-     * <p>Note: The radar compensating this way does count as "turning the radar".
+     * <p>Note: If the radar follows the gun, and the gun already compensates for the body, then the body does not turn the
+     * radar, and this setting has no effect.
      *
      * @param adjust {@code true} if the radar must adjust/compensate for the body's turn; {@code
      *               false} if the radar must turn with the body turning (default).
@@ -705,12 +703,11 @@ public interface IBaseBot {
      * the gun. To compensate for this, you can adjust the radar for the gun turn. When this is set,
      * the radar will turn independent of the gun's turn.
      *
-     * <p>Note: This property is additive until you reach the maximum the radar can turn ({@link
-     * Constants#MAX_RADAR_TURN_RATE}). The "adjust" is added to the amount, you set for turning the gun by the
-     * gun turn rate, then capped by the physics of the game.
-     * <p>
-     * When the radar compensates this way it counts as "turning the radar", even when it is not
-     * explicitly turned by calling a method for turning the radar.
+     * <p>Note: The motor of the radar turns the opposite way of the motor of the gun to compensate for it, and this is a
+     * part of the {@link Constants#MAX_RADAR_TURN_RATE} it can turn. It does so even when the radar is not explicitly
+     * turned by calling a method for turning the radar.
+     *
+     * <p>Note: The body still turns the radar, unless {@link #setAdjustRadarForBodyTurn} is set as well.
      *
      * <p>Note: This method automatically disables fire assistance when set to {@code true}, and automatically
      * enables fire assistance when set to {@code false}. This is <em>not</em> the case for {@link

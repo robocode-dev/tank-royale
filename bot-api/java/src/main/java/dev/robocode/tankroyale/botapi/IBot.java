@@ -421,7 +421,8 @@ public interface IBot extends IBaseBot {
     /**
      * Returns the remaining turn in degrees till the gun has finished turning after having called
      * {@link #setTurnGunLeft}, {@link #setTurnGunRight}, {@link #turnGunLeft}, or {@link #turnGunRight}.
-     * When the turn remaining has reached 0, the gun has finished turning.
+     * When the turn remaining has reached 0, the gun has finished turning. Only the turn of the gun itself counts. What the
+     * body carries the gun does not.
      *
      * <p>When the turn remaining is positive, the bot is turning to the left (along the unit circle).
      * When the turn remaining is negative, the bot is turning to the right.
@@ -548,7 +549,8 @@ public interface IBot extends IBaseBot {
     /**
      * Returns the remaining turn in degrees till the radar has finished turning after having called
      * {@link #setTurnRadarLeft}, {@link #setTurnRadarRight}, {@link #turnRadarLeft}, or {@link #turnRadarRight}.
-     * When the turn remaining has reached 0, the radar has finished turning.
+     * When the turn remaining has reached 0, the radar has finished turning. Only the turn of the radar itself counts. What
+     * the body and gun carry the radar does not.
      *
      * <p>When the turn remaining is positive, the bot is turning to the left (along the unit circle).
      * When the turn remaining is negative, the bot is turning to the right.

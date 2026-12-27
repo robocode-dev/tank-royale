@@ -147,7 +147,12 @@ export interface IBaseBot {
   /** The current gun turn rate in degrees per turn. */
   getGunTurnRate(): number;
 
-  /** Sets the gun turn rate in degrees per turn. */
+  /**
+   * Sets the gun turn rate in degrees per turn.
+   *
+   * The motor of the gun turns at most {@link Constants.MAX_GUN_TURN_RATE} per turn, including what it turns to compensate
+   * for the body, see {@link setAdjustGunForBodyTurn}.
+   */
   setGunTurnRate(gunTurnRate: number): void;
 
   /** The maximum gun turn rate in degrees per turn. */
@@ -159,7 +164,12 @@ export interface IBaseBot {
   /** The current radar turn rate in degrees per turn. */
   getRadarTurnRate(): number;
 
-  /** Sets the radar turn rate in degrees per turn. */
+  /**
+   * Sets the radar turn rate in degrees per turn.
+   *
+   * The motor of the radar turns at most {@link Constants.MAX_RADAR_TURN_RATE} per turn, including what it turns to
+   * compensate for the body and gun, see {@link setAdjustRadarForBodyTurn} and {@link setAdjustRadarForGunTurn}.
+   */
   setRadarTurnRate(radarTurnRate: number): void;
 
   /** The maximum radar turn rate in degrees per turn. */
@@ -215,19 +225,37 @@ export interface IBaseBot {
    */
   setInterruptible(interruptible: boolean): void;
 
-  /** Sets whether the gun should adjust for the body turn. */
+  /**
+   * Sets whether the gun should adjust for the body turn, so that it turns independent of the body.
+   *
+   * The body still carries the gun. The motor of the gun turns the opposite way to compensate for it, and this is a part
+   * of the {@link Constants.MAX_GUN_TURN_RATE} it can turn. If the body turns 10 degrees, the gun can turn up to 30 degrees
+   * the same way, but only 10 degrees the other way.
+   */
   setAdjustGunForBodyTurn(adjust: boolean): void;
 
   /** Returns whether the gun is set to adjust for the body turn. */
   isAdjustGunForBodyTurn(): boolean;
 
-  /** Sets whether the radar should adjust for the body turn. */
+  /**
+   * Sets whether the radar should adjust for the body turn, so that it turns independent of the body.
+   *
+   * The motor of the radar turns the opposite way of the body to compensate for it, and this is a part of the
+   * {@link Constants.MAX_RADAR_TURN_RATE} it can turn. If the radar follows the gun, and the gun already compensates for the
+   * body, then the body does not turn the radar, and this setting has no effect.
+   */
   setAdjustRadarForBodyTurn(adjust: boolean): void;
 
   /** Returns whether the radar is set to adjust for the body turn. */
   isAdjustRadarForBodyTurn(): boolean;
 
-  /** Sets whether the radar should adjust for the gun turn. */
+  /**
+   * Sets whether the radar should adjust for the gun turn, so that it turns independent of the gun.
+   *
+   * The motor of the radar turns the opposite way of the motor of the gun to compensate for it, and this is a part of the
+   * {@link Constants.MAX_RADAR_TURN_RATE} it can turn. The body still turns the radar, unless
+   * {@link setAdjustRadarForBodyTurn} is set as well.
+   */
   setAdjustRadarForGunTurn(adjust: boolean): void;
 
   /** Returns whether the radar is set to adjust for the gun turn. */
