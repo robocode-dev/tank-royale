@@ -68,6 +68,7 @@ private class ServerConfigPanel(val owner: RcDialog) : JPanel() {
     private val useRemoteOrLocalServerLabel = createUseRemoteOrLocalServerLabel()
     private val localPortInputField = createLocalPortInputField()
     private val serverSecretsSwitchButton = createServerSecretsToggleSwitch()
+    private val localSecretsPanel = LocalSecretsPanel()
     private val remoteServerComboBox = createRemoteServerComboBox()
     private val localServerPanel = createLocalServerPanel()
     private val remoteServerPanel = createRemoteServerPanel()
@@ -186,6 +187,7 @@ private class ServerConfigPanel(val owner: RcDialog) : JPanel() {
         border = BorderFactory.createTitledBorder(Strings.get("option.server.local_server"))
         add(createPortPanel(), "wrap")
         add(createServerSecretsPanel(), "wrap")
+        add(localSecretsPanel, "growx, wrap")
     }
 
     private fun createPortPanel() = JPanel().apply {
@@ -202,7 +204,10 @@ private class ServerConfigPanel(val owner: RcDialog) : JPanel() {
         override fun createToolTip() = RcToolTip()
     }.apply {
         name = "server.secrets"
-        addSwitchHandler { isSelected -> ServerSettings.serverSecretsEnabled = isSelected }
+        addSwitchHandler { isSelected ->
+            ServerSettings.serverSecretsEnabled = isSelected
+            localSecretsPanel.update()
+        }
         toolTipText = Hints.get("option.server.enable_server_secrets")
     }
 
@@ -242,6 +247,7 @@ private class ServerConfigPanel(val owner: RcDialog) : JPanel() {
         setRemoteServerButtonStates(remoteServerComboBox)
 
         localServerPanel.enableAll(!useRemoteServer)
+        localSecretsPanel.update()
         enableRemoteServerPanel(useRemoteServer)
     }
 

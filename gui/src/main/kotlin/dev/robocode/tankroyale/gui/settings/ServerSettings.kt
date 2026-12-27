@@ -28,8 +28,11 @@ object ServerSettings : PropertiesStore("Robocode Server Settings", "server.prop
         @Suppress("UnusedExpression")
         RegisterWsProtocol // work-around for ws:// with URI class
 
-        onSaved.on(this) { ServerEventTriggers.onRebootLocalServer(true /* setting changed */) }
+        onSaved.on(this) { if (!isRenewing) ServerEventTriggers.onRebootLocalServer(true /* setting changed */) }
     }
+
+    /** The player has already been asked about starting the server again. */
+    private var isRenewing = false
 
     fun serverUrl(): String = if (useRemoteServer) useRemoteServerUrl else localhostUrl()
 
@@ -133,8 +136,27 @@ object ServerSettings : PropertiesStore("Robocode Server Settings", "server.prop
     var serverSecretsEnabled: Boolean
         get() = load(SERVER_SECRETS_ENABLED, "false").toBoolean()
         set(value) {
-            save(SERVER_SECRETS_ENABLED, value.toString())
+            // Read first, as each reading replaces what has been set and not saved yet.
+            val missingSecrets = if (value) listOf(CONTROLLER_SECRETS, BOT_SECRETS).filter { getPropertyAsSet(it).isEmpty() } else emptyList()
+            load()
+            // Saved together with the setting, so that the player is asked only once about starting the server again.
+            missingSecrets.forEach { set(it, generateSecret()) }
+            set(SERVER_SECRETS_ENABLED, value.toString())
+            save()
         }
+
+    /** Makes new secrets for the local server instead of all the present ones. */
+    fun renewSecrets() {
+        load()
+        set(CONTROLLER_SECRETS, generateSecret())
+        set(BOT_SECRETS, generateSecret())
+        isRenewing = true
+        try {
+            save()
+        } finally {
+            isRenewing = false
+        }
+    }
 
     fun addRemoteServer(serverUrl: String, controllerSecret: String, botSecret: String) {
         val updatedRemoteServerUrls = ArrayList(remoteServerUrls)

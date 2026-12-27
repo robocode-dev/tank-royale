@@ -37,4 +37,5 @@ Each capability folder holds `README.md` (what and why), `criteria.md` (acceptan
 - [CAP-027-web-client/](CAP-027-web-client/README.md)
 - [CAP-028 — Firing the gun](CAP-028-firing-the-gun/README.md) · `draft`
 - [CAP-029 — Turning the body, gun and radar](CAP-029-turning-the-body-gun-and-radar/README.md) · `draft`
+- [CAP-031 — Secrets of the local server](CAP-031-local-server-secrets/README.md) · `draft`
 <!-- clue:index:end -->

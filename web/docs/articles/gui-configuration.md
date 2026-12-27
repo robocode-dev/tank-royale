@@ -75,11 +75,19 @@ provide the secret through either:
 Secret authentication is disabled by default (`server-secrets-enabled=false`). Enable it in the Server Options dialog or
 edit `server.properties` directly when you need to restrict access to the server.
 
-When secrets are enabled, `server.properties` contains the generated keys that bots and controllers must present to
-connect.
+When secrets are enabled, the dialog has the two secrets that others need to connect:
 
-You can change the secrets by editing the file. If you remove the lines `controller-secrets` and `bots-secrets`, the GUI
-makes new secrets the next time it needs them. Restart the local server afterwards.
+- the **bot secret** lets bots join. Give it to those whose bots are to join
+- the **controller secret** gives full control of the battles. Do not share it with those who only bring bots
+
+The secrets are hidden until you click **Show**, so you can have the dialog on a screen that others see. **Copy** copies a
+secret without showing it.
+
+**Renew both** makes new secrets, for example if the wrong person has seen one of them. Bots and programs with the old
+secrets can then no longer join. If the server is running, it starts again, and its battle ends.
+
+The secrets are kept in `server.properties`, where you can also write your own. Restart the local server if you edit the
+file.
 
 For the full `server.properties` reference, see [Configuration files](configuration-files.md).
 

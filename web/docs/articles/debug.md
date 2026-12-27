@@ -49,7 +49,7 @@ Server authentication is **disabled by default** — bots can connect without an
 You only need to supply a secret if authentication has been explicitly enabled (via `server-secrets-enabled=true` in
 `server.properties` or the Server Options dialog).
 
-When secrets are enabled, the `server.properties` file contains the generated key your bot must supply. Look for the
+When secrets are enabled, you can copy the bot secret in the Server Options dialog. It is also in the `server.properties` file. Look for the
 `bots-secrets` field:
 
 ```
