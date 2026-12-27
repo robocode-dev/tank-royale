@@ -82,3 +82,5 @@ Consoles, events and debug graphics from the recording, control of a live battle
 ## Human evidence
 
 **WEB-013, a recording that moves well.** On 2026-12-27 Flemming N. Larsen tried recordings in the jar built from `dc4770deb` on the Windows desktop and reported that it runs smoothly, that the sound fits and that the battle follows the timeline. The report does not say which browser or which recordings were used, or whether a file was dragged from the file manager.
+
+**A recording that moves between the Swing client and the browser.** On 2026-12-27 the maintainer tried the jar built from `9e86f299a` on the Windows desktop and reported that it seems to work fine. The report does not say which steps or which browser were used.
