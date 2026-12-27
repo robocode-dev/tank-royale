@@ -65,4 +65,4 @@ The switches for debug graphics and breakpoints that the Swing client has among 
 
 The maintainer tried the part with the text on 2026-12-27, in the jar built from this branch before the other tabs were added. The answer was "Det hele kører fint" (it all runs well), with the remark that events were missing. The browser and the steps were not stated.
 
-Pending: the maintainer tries WEB-019 again when the events and the properties are built.
+The maintainer was then given the jar with the events and the properties the same day, with steps for trying all three tabs, live and in a recording, and answered "Det ser rigtig fint ud for mig. :D" (it looks really good to me). The browser and which of the steps were tried were not stated.

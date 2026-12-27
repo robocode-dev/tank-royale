@@ -22,5 +22,5 @@ The maintainer approved the content of the proposal in conversation on 2026-12-2
 - [x] Find the events until any turn, live with a limit and in a recording (WEB-021).
 - [x] Build the tabs, with texts in all languages (WEB-020, WEB-021, WEB-022).
 - [x] Measure and check the tabs in real browsers on Windows and Ubuntu.
-- [ ] Try it with the real jar, and let the maintainer try it (WEB-019).
+- [x] Try it with the real jar, and let the maintainer try it (WEB-019).
 - [x] Update the capability, the plan's status, the website and the changelog.
