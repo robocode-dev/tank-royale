@@ -1170,6 +1170,11 @@ claims:
       state: reserved
       prefix: CAP
       component: "30"
+    - id: CAP-031
+      kind: numeric
+      state: reserved
+      prefix: CAP
+      component: "31"
     - id: CH-001
       kind: numeric
       state: reserved
@@ -5646,11 +5651,11 @@ high-water:
       state: reserved
       prefix: CAP
       component: "30"
-    - id: CH-151
+    - id: CH-152
       kind: numeric
       state: reserved
       prefix: CH
-      component: "151"
+      component: "152"
     - id: CRB-006
       kind: numeric
       state: reserved
