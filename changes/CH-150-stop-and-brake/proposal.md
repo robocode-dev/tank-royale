@@ -16,10 +16,10 @@ A bot that calls `stop()` stands still for one turn and then moves on by itself.
 
 ## What changes
 
-- A stopped bot keeps still until it resumes or gets a new order. While it is stopped, the remaining distance and turns are 0, unless the bot asks for something new. It brakes by the normal rules.
+- A stopped bot keeps still until it resumes or gets a new order. It behaves as if it had asked to move 0 units and turn 0 degrees, so it brakes by the normal rules, and the remaining distance and turns are 0 when it stops.
 - A bot that resumes gets back what it had left when it stopped. What the server made of the old orders before it knew of the stop counts.
 - The server changes the speed by at most 1 when a bot speeds up and 2 when it brakes. When a bot passes speed 0 within a turn, the rest of the turn speeds it up the other way.
-- The remaining distance is counted down by the speed the bot had in the turn.
+- The remaining distance is counted down by the speed the bot had in the turn. What was made counts for the order that the server used, also when a late bot has given a new one.
 
 ## What does not change
 

@@ -143,6 +143,8 @@ class BaseBotInternals:
         self.thread: Optional[threading.Thread] = None
         self._thread_control_lock = threading.Lock()
         self.stop_resume_listener: Optional[StopResumeListenerABC] = None
+        # What to do each time an intent is about to be sent
+        self.send_intent_handler: Callable[[], None] = lambda: None
 
         self.max_speed: float = MAX_SPEED
         self.max_turn_rate: float = MAX_TURN_RATE
@@ -691,6 +693,7 @@ class BaseBotInternals:
         """Send bot intent to server (synchronous)"""
         self._render_graphics_to_bot_intent()
         self._transfer_std_out_to_bot_intent()
+        self.send_intent_handler()
         self._sent_adjust_gun_for_body_turn = self.bot_intent.adjust_gun_for_body_turn is True
         self._sent_adjust_radar_for_body_turn = self.bot_intent.adjust_radar_for_body_turn is True
         self._sent_adjust_radar_for_gun_turn = self.bot_intent.adjust_radar_for_gun_turn is True

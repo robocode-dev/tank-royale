@@ -1,4 +1,5 @@
 from typing import Callable, TYPE_CHECKING
+import copy
 import math
 
 if TYPE_CHECKING:
@@ -11,11 +12,51 @@ from ..events import TickEvent, HitBotEvent, ScannedBotEvent
 from ..constants import MAX_SPEED
 
 
+class _Order:
+    """A move or turn that the bot has asked for, either until an amount is made or at a rate until it asks for another."""
+
+    def __init__(self, remaining: float = 0.0, continuous_rate: float | None = None):
+        self.remaining = remaining
+        self.continuous_rate = continuous_rate
+
+    @classmethod
+    def continuous(cls, rate: float) -> "_Order":
+        return cls(math.inf if rate > 0 else -math.inf if rate < 0 else 0.0, rate)
+
+    @property
+    def rate(self) -> float:
+        """The rate to ask for. The base internals limit it."""
+        return self.remaining if self.continuous_rate is None else self.continuous_rate
+
+    def count_turn(self, made: float) -> None:
+        if abs(self.remaining) <= abs(made):
+            self.remaining = 0.0
+        else:
+            self.remaining -= made
+            if _is_near_zero(self.remaining):
+                self.remaining = 0.0
+
+
+class _Orders:
+    """What the bot has asked its body, gun and radar to do."""
+
+    def __init__(self) -> None:
+        self.move = _Order()
+        self.turn = _Order()
+        self.gun_turn = _Order()
+        self.radar_turn = _Order()
+
+
+def _is_near_zero(x: float) -> bool:
+    return abs(x) < 1e-5
+
+
 class BotInternals(StopResumeListenerABC):
     def __init__(self, bot: "Bot", base_bot_internals: BaseBotInternals):
         self._base_bot_internals = base_bot_internals
         self._bot = bot
         self._base_bot_internals.stop_resume_listener = self
+        self._base_bot_internals.send_intent_handler = self._remember_sent_orders
 
         self._clear_remaining()
 
@@ -49,10 +90,8 @@ class BotInternals(StopResumeListenerABC):
         # Did we go over desired distance to travel
         self._is_over_driving = False
 
-        self._override_target_speed = False
-        self._override_turn_rate = False
-        self._override_gun_turn_rate = False
-        self._override_radar_turn_rate = False
+        # What a stopped bot resumes with
+        self._saved_orders = self._orders
 
     def on_next_turn(self, e: TickEvent) -> None:
         """Handle the next turn event."""
@@ -75,14 +114,9 @@ class BotInternals(StopResumeListenerABC):
 
     def _clear_remaining(self) -> None:
         """Clear the remaining movement and turn values."""
-        self.distance_remaining: float = 0.0
-        self.turn_remaining: float = 0.0
-        self.gun_turn_remaining: float = 0.0
-        self.radar_turn_remaining: float = 0.0
-        self._continuous_turn_rate: float = 0.0
-        self._continuous_gun_turn_rate: float = 0.0
-        self._continuous_radar_turn_rate: float = 0.0
-        self._continuous_target_speed: float = 0.0
+        self._orders = _Orders()
+        # The server made the turn in the next tick with these. The bot has not sent any yet
+        self._sent_orders = _Orders()
         try:
             self._previous_direction: float = self._bot.direction
             self._previous_gun_direction: float = self._bot.gun_direction
@@ -94,11 +128,36 @@ class BotInternals(StopResumeListenerABC):
         self._previous_gun_turn_made: float = self._base_bot_internals.gun_turn_made
         self._previous_radar_turn_made: float = self._base_bot_internals.radar_turn_made
 
+    def _remember_sent_orders(self) -> None:
+        # A shallow copy holds the same orders, so what is counted in the copy is counted in the orders as well
+        self._sent_orders = copy.copy(self._orders)
+
+    @property
+    def distance_remaining(self) -> float:
+        return self._orders.move.remaining
+
+    @property
+    def turn_remaining(self) -> float:
+        return self._orders.turn.remaining
+
+    @property
+    def gun_turn_remaining(self) -> float:
+        return self._orders.gun_turn.remaining
+
+    @property
+    def radar_turn_remaining(self) -> float:
+        return self._orders.radar_turn.remaining
+
     def _process_turn(self) -> None:
         """Process the bot's turn, updating movement and turn values."""
         if self._bot.disabled:
             self._clear_remaining()
-            return
+        else:
+            self._count_turn()
+            self._apply_orders()
+
+    def _count_turn(self) -> None:
+        """Count what the server made in the turn that has ended. It made the orders in the last intent it got."""
         body_turn = self._bot.calc_delta_angle(self._bot.direction, self._previous_direction)
         gun_turn = self._bot.calc_delta_angle(self._bot.gun_direction, self._previous_gun_direction)
         radar_turn = self._bot.calc_delta_angle(self._bot.radar_direction, self._previous_radar_direction)
@@ -108,23 +167,41 @@ class BotInternals(StopResumeListenerABC):
 
         # What the body and gun carry the parts above them is not a part of the turn that the bot has asked for
         base = self._base_bot_internals
-        self._update_turn_remaining(body_turn)
         requested_gun_turn = base.get_requested_gun_turn(body_turn, gun_turn, self._previous_gun_turn_made)
         requested_radar_turn = base.get_requested_radar_turn(
             body_turn, gun_turn, radar_turn, self._previous_radar_turn_made
         )
         self._previous_gun_turn_made = base.gun_turn_made
         self._previous_radar_turn_made = base.radar_turn_made
-        self._update_gun_turn_remaining(requested_gun_turn)
-        self._update_radar_turn_remaining(requested_radar_turn)
-        self._update_movement()
+
+        made = self._sent_orders
+        made.turn.count_turn(body_turn)
+        made.gun_turn.count_turn(requested_gun_turn)
+        made.radar_turn.count_turn(requested_radar_turn)
+        self._count_move(made.move)
+
+    def _apply_orders(self) -> None:
+        """Set what the next intent asks for from what is left of the orders."""
+        base = self._base_bot_internals
+        orders = self._orders
+        base.turn_rate = orders.turn.rate
+        base.gun_turn_rate = orders.gun_turn.rate
+        base.radar_turn_rate = orders.radar_turn.rate
+
+        move = orders.move
+        if move.continuous_rate is not None:
+            base.target_speed = move.continuous_rate
+        elif math.isinf(move.remaining):
+            base.target_speed = MAX_SPEED if move.remaining > 0 else -MAX_SPEED
+        else:
+            self._set_new_target_speed(move.remaining)
 
     def on_hit_wall(self):
-        self.distance_remaining = 0.0
+        self._orders.move.remaining = 0.0
 
     def on_hit_bot(self, e: HitBotEvent) -> None:
         if e.rammed:
-            self.distance_remaining = 0.0
+            self._orders.move.remaining = 0.0
 
     @property
     def turn_rate(self) -> float:
@@ -132,10 +209,7 @@ class BotInternals(StopResumeListenerABC):
 
     @turn_rate.setter
     def turn_rate(self, x: float) -> None:
-        self._override_turn_rate = False
-        self._continuous_turn_rate = x
-        # Match Java semantics: remaining is based on the new requested turn rate
-        self.turn_remaining = self._to_infinite_value(x)
+        self._orders.turn = _Order.continuous(x)
         self._base_bot_internals.turn_rate = x
 
     @property
@@ -144,10 +218,7 @@ class BotInternals(StopResumeListenerABC):
 
     @gun_turn_rate.setter
     def gun_turn_rate(self, x: float) -> None:
-        self._override_gun_turn_rate = False
-        self._continuous_gun_turn_rate = x
-        # Match Java semantics: remaining is based on the new requested gun turn rate
-        self.gun_turn_remaining = self._to_infinite_value(x)
+        self._orders.gun_turn = _Order.continuous(x)
         self._base_bot_internals.gun_turn_rate = x
 
     @property
@@ -156,19 +227,8 @@ class BotInternals(StopResumeListenerABC):
 
     @radar_turn_rate.setter
     def radar_turn_rate(self, x: float) -> None:
-        self._override_radar_turn_rate = False
-        self._continuous_radar_turn_rate = x
-        # Match Java semantics: remaining is based on the new requested radar turn rate
-        self.radar_turn_remaining = self._to_infinite_value(x)
+        self._orders.radar_turn = _Order.continuous(x)
         self._base_bot_internals.radar_turn_rate = x
-
-    def _to_infinite_value(self, x: float) -> float:
-        """Convert a turn rate to an infinite value for remaining turns."""
-        if x > 0:
-            return float("inf")
-        elif x < 0:
-            return float("-inf")
-        return 0.0
 
     @property
     def target_speed(self) -> float | None:
@@ -176,17 +236,14 @@ class BotInternals(StopResumeListenerABC):
 
     @target_speed.setter
     def target_speed(self, speed: float) -> None:
-        self._override_target_speed = False
-        self._continuous_target_speed = speed
-        self.distance_remaining = self._to_infinite_value(speed)
+        self._orders.move = _Order.continuous(speed)
         self._base_bot_internals.target_speed = speed
 
     def set_forward(self, distance: float) -> None:
-        self._override_target_speed = True
         if math.isnan(distance):
             raise ValueError("'distance' cannot be NaN")
-        self._get_and_set_new_target_speed(distance)
-        self.distance_remaining = distance
+        self._set_new_target_speed(distance)
+        self._orders.move = _Order(distance)
 
     def forward(self, distance: float) -> None:
         if self._bot.stopped:
@@ -198,8 +255,7 @@ class BotInternals(StopResumeListenerABC):
             )
 
     def set_turn_left(self, degrees: float) -> None:
-        self._override_turn_rate = True
-        self.turn_remaining = degrees
+        self._orders.turn = _Order(degrees)
         self._base_bot_internals.turn_rate = degrees
 
     def turn_left(self, degrees: float) -> None:
@@ -210,8 +266,7 @@ class BotInternals(StopResumeListenerABC):
             self.wait_for(lambda: self.turn_remaining == 0)
 
     def set_turn_gun_left(self, degrees: float) -> None:
-        self._override_gun_turn_rate = True
-        self.gun_turn_remaining = degrees
+        self._orders.gun_turn = _Order(degrees)
         self._base_bot_internals.gun_turn_rate = degrees
 
     def turn_gun_left(self, degrees: float) -> None:
@@ -222,8 +277,7 @@ class BotInternals(StopResumeListenerABC):
             self.wait_for(lambda: self.gun_turn_remaining == 0)
 
     def set_turn_radar_left(self, degrees: float) -> None:
-        self._override_radar_turn_rate = True
-        self.radar_turn_remaining = degrees
+        self._orders.radar_turn = _Order(degrees)
         self._base_bot_internals.radar_turn_rate = degrees
 
     def turn_radar_left(self, degrees: float) -> None:
@@ -262,110 +316,35 @@ class BotInternals(StopResumeListenerABC):
         self._bot.go()
 
     def on_stop(self) -> None:
-        self._saved_previous_direction = self._previous_direction
-        self._saved_previous_gun_direction = self._previous_gun_direction
-        self._saved_previous_radar_direction = self._previous_radar_direction
-        self._saved_previous_gun_turn_made = self._previous_gun_turn_made
-        self._saved_previous_radar_turn_made = self._previous_radar_turn_made
+        self._saved_orders = self._orders
+        self._orders = _Orders()
 
-        self._saved_distance_remaining = self.distance_remaining
-        self._saved_turn_remaining = self.turn_remaining
-        self._saved_gun_turn_remaining = self.gun_turn_remaining
-        self._saved_radar_turn_remaining = self.radar_turn_remaining
+    def on_resume(self) -> None:
+        self._orders = self._saved_orders
+        self._apply_orders()
 
-    def on_resume(self):
-        self._previous_direction = self._saved_previous_direction
-        self._previous_gun_direction = self._saved_previous_gun_direction
-        self._previous_radar_direction = self._saved_previous_radar_direction
-        self._previous_gun_turn_made = self._saved_previous_gun_turn_made
-        self._previous_radar_turn_made = self._saved_previous_radar_turn_made
-
-        self.distance_remaining = self._saved_distance_remaining
-        self.turn_remaining = self._saved_turn_remaining
-        self.gun_turn_remaining = self._saved_gun_turn_remaining
-        self.radar_turn_remaining = self._saved_radar_turn_remaining
-
-    def _update_turn_remaining(self, delta: float) -> None:
-        """Update the turn remaining value with the turn made."""
-        if not self._override_turn_rate:
-            self._base_bot_internals.turn_rate = self._continuous_turn_rate
+    def _count_move(self, move: _Order) -> None:
+        if move.continuous_rate is not None or math.isinf(move.remaining):
             return
+        distance = move.remaining
+        speed = self._bot.speed
 
-        if abs(self.turn_remaining) <= abs(delta):
-            self.turn_remaining = 0
-        else:
-            self.turn_remaining -= delta
-            if self._is_near_zero(self.turn_remaining):
-                self.turn_remaining = 0
+        # This is Nat Pavasant's method described here:
+        # https://robowiki.net/wiki/User:Positive/Optimal_Velocity#Nat.27s_updateMovement
 
-        self._base_bot_internals.turn_rate = self.turn_remaining
+        # If we are over-driving our distance, and we are now at speed=0, then we stopped
+        if _is_near_zero(speed) and self._is_over_driving:
+            distance = 0.0
+            self._is_over_driving = False
 
-    def _update_gun_turn_remaining(self, delta: float) -> None:
-        """Update the gun turn remaining value with the turn made."""
-        if not self._override_gun_turn_rate:
-            self._base_bot_internals.gun_turn_rate = self._continuous_gun_turn_rate
-            return
-
-        if abs(self.gun_turn_remaining) <= abs(delta):
-            self.gun_turn_remaining = 0
-        else:
-            self.gun_turn_remaining -= delta
-            if self._is_near_zero(self.gun_turn_remaining):
-                self.gun_turn_remaining = 0
-
-        self._base_bot_internals.gun_turn_rate = self.gun_turn_remaining
-
-    def _update_radar_turn_remaining(self, delta: float) -> None:
-        """Update the radar turn remaining value with the turn made."""
-        if not self._override_radar_turn_rate:
-            self._base_bot_internals.radar_turn_rate = self._continuous_radar_turn_rate
-            return
-
-        if abs(self.radar_turn_remaining) <= abs(delta):
-            self.radar_turn_remaining = 0
-        else:
-            self.radar_turn_remaining -= delta
-            if self._is_near_zero(self.radar_turn_remaining):
-                self.radar_turn_remaining = 0
-
-        self._base_bot_internals.radar_turn_rate = self.radar_turn_remaining
-
-    def _update_movement(self):
-        if not self._override_target_speed:
-            self._base_bot_internals.target_speed = self._continuous_target_speed
-            if abs(self.distance_remaining) < abs(self._bot.speed):
-                self.distance_remaining = 0
-            else:
-                self.distance_remaining -= self._bot.speed
-        elif math.isinf(self.distance_remaining):
-            self._base_bot_internals.target_speed = (
-                MAX_SPEED if self.distance_remaining > 0 else -MAX_SPEED
+        # the overdrive flag
+        if distance * speed >= 0:
+            self._is_over_driving = (
+                self._base_bot_internals.get_distance_traveled_until_stop(speed) > abs(distance)
             )
-        else:
-            distance = self.distance_remaining
-            # This is Nat Pavasant's method described here:
-            # https://robowiki.net/wiki/User:Positive/Optimal_Velocity#Nat.27s_updateMovement
-            new_speed = self._get_and_set_new_target_speed(distance)
-            # If we are over-driving our distance, and we are now at speed=0, then we stopped
-            if self._is_near_zero(new_speed) and self._is_over_driving:
-                distance = 0
-                self._is_over_driving = False
-            # the overdrive flag
-            if distance * new_speed >= 0:
-                self._is_over_driving = (
-                    self._base_bot_internals.get_distance_traveled_until_stop(new_speed)
-                    > abs(distance)
-                )
 
-            self.distance_remaining = distance - new_speed
+        move.remaining = distance - speed
 
-    def _get_and_set_new_target_speed(self, distance: float) -> float:
-        """Get and set the new target speed based on the remaining distance."""
-        speed = self._base_bot_internals.get_new_target_speed(
-            self._bot.speed, distance
-        )
-        self._base_bot_internals.target_speed = speed
-        return speed
-
-    def _is_near_zero(self, x: float) -> bool:
-        return abs(x) < 1e-5
+    def _set_new_target_speed(self, distance: float) -> None:
+        base = self._base_bot_internals
+        base.target_speed = base.get_new_target_speed(self._bot.speed, distance)

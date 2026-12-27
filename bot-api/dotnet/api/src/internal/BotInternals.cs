@@ -9,41 +9,26 @@ sealed class BotInternals : IStopResumeListener
     private readonly IBot _bot;
     private readonly BaseBotInternals _baseBotInternals;
 
-    private bool _overrideTurnRate;
-    private bool _overrideGunTurnRate;
-    private bool _overrideRadarTurnRate;
-    private bool _overrideTargetSpeed;
-
-    private double _continuousTurnRate;
-    private double _continuousGunTurnRate;
-    private double _continuousRadarTurnRate;
-    private double _continuousTargetSpeed;
-
     private double _previousDirection;
     private double _previousGunDirection;
     private double _previousRadarDirection;
     private double _previousGunTurnMade;
     private double _previousRadarTurnMade;
 
+    private volatile Orders _orders = new();
+    private volatile Orders _sentOrders = new(); // the server made the turn in the next tick with these
+    private volatile Orders _savedOrders; // what a stopped bot resumes with
+
     private bool _isOverDriving;
-
-    private double _savedPreviousDirection;
-    private double _savedPreviousGunDirection;
-    private double _savedPreviousRadarDirection;
-    private double _savedPreviousGunTurnMade;
-    private double _savedPreviousRadarTurnMade;
-
-    private double _savedDistanceRemaining;
-    private double _savedTurnRemaining;
-    private double _savedGunTurnRemaining;
-    private double _savedRadarTurnRemaining;
 
     public BotInternals(IBot bot, BaseBotInternals baseBotInternals)
     {
         _bot = bot;
         _baseBotInternals = baseBotInternals;
+        _savedOrders = _orders;
 
         baseBotInternals.SetStopResumeHandler(this);
+        baseBotInternals.SetSendIntentHandler(() => _sentOrders = _orders.Copy());
 
         var internalEventHandlers = baseBotInternals.InternalEventHandlers;
 
@@ -95,15 +80,8 @@ sealed class BotInternals : IStopResumeListener
 
     private void ClearRemaining()
     {
-        DistanceRemaining = 0;
-        TurnRemaining = 0;
-        GunTurnRemaining = 0;
-        RadarTurnRemaining = 0;
-
-        _continuousTurnRate = 0;
-        _continuousGunTurnRate = 0;
-        _continuousRadarTurnRate = 0;
-        _continuousTargetSpeed = 0;
+        _orders = new Orders();
+        _sentOrders = new Orders(); // the bot has not sent any yet
 
         _previousDirection = _bot.Direction;
         _previousGunDirection = _bot.GunDirection;
@@ -141,35 +119,63 @@ sealed class BotInternals : IStopResumeListener
         }
         else
         {
-            var bodyTurn = _bot.CalcDeltaAngle(_bot.Direction, _previousDirection);
-            var gunTurn = _bot.CalcDeltaAngle(_bot.GunDirection, _previousGunDirection);
-            var radarTurn = _bot.CalcDeltaAngle(_bot.RadarDirection, _previousRadarDirection);
-            _previousDirection = _bot.Direction;
-            _previousGunDirection = _bot.GunDirection;
-            _previousRadarDirection = _bot.RadarDirection;
-
-            // What the body and gun carry the parts above them is not a part of the turn that the bot has asked for
-            UpdateTurnRemaining(bodyTurn);
-            var requestedGunTurn = _baseBotInternals.GetRequestedGunTurn(bodyTurn, gunTurn, _previousGunTurnMade);
-            var requestedRadarTurn =
-                _baseBotInternals.GetRequestedRadarTurn(bodyTurn, gunTurn, radarTurn, _previousRadarTurnMade);
-            _previousGunTurnMade = _baseBotInternals.GunTurnMade;
-            _previousRadarTurnMade = _baseBotInternals.RadarTurnMade;
-            UpdateGunTurnRemaining(requestedGunTurn);
-            UpdateRadarTurnRemaining(requestedRadarTurn);
-            UpdateMovement();
+            CountTurn();
+            ApplyOrders();
         }
+    }
+
+    /// <summary>
+    /// Counts what the server made in the turn that has ended. It made the orders in the last intent it got.
+    /// </summary>
+    private void CountTurn()
+    {
+        var bodyTurn = _bot.CalcDeltaAngle(_bot.Direction, _previousDirection);
+        var gunTurn = _bot.CalcDeltaAngle(_bot.GunDirection, _previousGunDirection);
+        var radarTurn = _bot.CalcDeltaAngle(_bot.RadarDirection, _previousRadarDirection);
+        _previousDirection = _bot.Direction;
+        _previousGunDirection = _bot.GunDirection;
+        _previousRadarDirection = _bot.RadarDirection;
+
+        // What the body and gun carry the parts above them is not a part of the turn that the bot has asked for
+        var requestedGunTurn = _baseBotInternals.GetRequestedGunTurn(bodyTurn, gunTurn, _previousGunTurnMade);
+        var requestedRadarTurn =
+            _baseBotInternals.GetRequestedRadarTurn(bodyTurn, gunTurn, radarTurn, _previousRadarTurnMade);
+        _previousGunTurnMade = _baseBotInternals.GunTurnMade;
+        _previousRadarTurnMade = _baseBotInternals.RadarTurnMade;
+
+        var made = _sentOrders;
+        made.Turn.CountTurn(bodyTurn);
+        made.GunTurn.CountTurn(requestedGunTurn);
+        made.RadarTurn.CountTurn(requestedRadarTurn);
+        CountMove(made.Move);
+    }
+
+    /// <summary>Sets what the next intent asks for from what is left of the orders.</summary>
+    private void ApplyOrders()
+    {
+        var orders = _orders;
+        _baseBotInternals.TurnRate = orders.Turn.Rate;
+        _baseBotInternals.GunTurnRate = orders.GunTurn.Rate;
+        _baseBotInternals.RadarTurnRate = orders.RadarTurn.Rate;
+
+        var move = orders.Move;
+        if (move.IsContinuous)
+            _baseBotInternals.TargetSpeed = move.Rate;
+        else if (IsInfinity(move.Remaining))
+            _baseBotInternals.TargetSpeed = move.Remaining > 0 ? Constants.MaxSpeed : -Constants.MaxSpeed;
+        else
+            SetNewTargetSpeed(move.Remaining);
     }
 
     private void OnHitWall(HitWallEvent evt)
     {
-        DistanceRemaining = 0;
+        _orders.Move.Remaining = 0;
     }
 
     private void OnHitBot(HitBotEvent evt)
     {
         if (evt.IsRammed)
-            DistanceRemaining = 0;
+            _orders.Move.Remaining = 0;
     }
 
     private void OnDeath(DeathEvent evt)
@@ -179,68 +185,44 @@ sealed class BotInternals : IStopResumeListener
 
     public void SetTurnRate(double turnRate)
     {
-        _overrideTurnRate = false;
-        _continuousTurnRate = turnRate;
-        TurnRemaining = ToInfiniteValue(turnRate);
+        _orders.Turn = Order.Continuous(turnRate);
         _baseBotInternals.TurnRate = turnRate;
     }
 
     public void SetGunTurnRate(double gunTurnRate)
     {
-        _overrideGunTurnRate = false;
-        _continuousGunTurnRate = gunTurnRate;
-        GunTurnRemaining = ToInfiniteValue(gunTurnRate);
+        _orders.GunTurn = Order.Continuous(gunTurnRate);
         _baseBotInternals.GunTurnRate = gunTurnRate;
     }
 
     public void SetRadarTurnRate(double radarTurnRate)
     {
-        _overrideRadarTurnRate = false;
-        _continuousRadarTurnRate = radarTurnRate;
-        RadarTurnRemaining = ToInfiniteValue(radarTurnRate);
+        _orders.RadarTurn = Order.Continuous(radarTurnRate);
         _baseBotInternals.RadarTurnRate = radarTurnRate;
     }
 
-    private static double ToInfiniteValue(double turnRate)
-    {
-        return turnRate switch
-        {
-            > 0 => PositiveInfinity,
-            < 0 => NegativeInfinity,
-            _ => 0
-        };
-    }
+    internal double DistanceRemaining => _orders.Move.Remaining;
 
-    internal double DistanceRemaining { get; private set; }
+    internal double TurnRemaining => _orders.Turn.Remaining;
 
-    internal double TurnRemaining { get; private set; }
+    internal double GunTurnRemaining => _orders.GunTurn.Remaining;
 
-    internal double GunTurnRemaining { get; private set; }
-
-    internal double RadarTurnRemaining { get; private set; }
+    internal double RadarTurnRemaining => _orders.RadarTurn.Remaining;
 
     internal void SetTargetSpeed(double targetSpeed)
     {
-        _overrideTargetSpeed = false;
-        _continuousTargetSpeed = targetSpeed;
-        DistanceRemaining = targetSpeed switch
-        {
-            NaN => throw new ArgumentException("'targetSpeed' cannot be NaN"),
-            > 0 => PositiveInfinity,
-            < 0 => NegativeInfinity,
-            _ => 0
-        };
-
+        if (IsNaN(targetSpeed))
+            throw new ArgumentException("'targetSpeed' cannot be NaN");
+        _orders.Move = Order.Continuous(targetSpeed);
         _baseBotInternals.TargetSpeed = targetSpeed;
     }
 
     internal void SetForward(double distance)
     {
-        _overrideTargetSpeed = true;
         if (IsNaN(distance))
             throw new ArgumentException("'distance' cannot be NaN");
-        GetAndSetNewTargetSpeed(distance);
-        DistanceRemaining = distance;
+        SetNewTargetSpeed(distance);
+        _orders.Move = Order.Of(distance);
     }
 
     internal void Forward(double distance)
@@ -256,8 +238,7 @@ sealed class BotInternals : IStopResumeListener
 
     internal void SetTurnLeft(double degrees)
     {
-        _overrideTurnRate = true;
-        TurnRemaining = degrees;
+        _orders.Turn = Order.Of(degrees);
         _baseBotInternals.TurnRate = degrees;
     }
 
@@ -274,8 +255,7 @@ sealed class BotInternals : IStopResumeListener
 
     internal void SetTurnGunLeft(double degrees)
     {
-        _overrideGunTurnRate = true;
-        GunTurnRemaining = degrees;
+        _orders.GunTurn = Order.Of(degrees);
         _baseBotInternals.GunTurnRate = degrees;
     }
 
@@ -292,8 +272,7 @@ sealed class BotInternals : IStopResumeListener
 
     internal void SetTurnRadarLeft(double degrees)
     {
-        _overrideRadarTurnRate = true;
-        RadarTurnRemaining = degrees;
+        _orders.RadarTurn = Order.Of(degrees);
         _baseBotInternals.RadarTurnRate = degrees;
     }
 
@@ -348,141 +327,93 @@ sealed class BotInternals : IStopResumeListener
 
     public void OnStop()
     {
-        _savedPreviousDirection = _previousDirection;
-        _savedPreviousGunDirection = _previousGunDirection;
-        _savedPreviousRadarDirection = _previousRadarDirection;
-        _savedPreviousGunTurnMade = _previousGunTurnMade;
-        _savedPreviousRadarTurnMade = _previousRadarTurnMade;
-
-        _savedDistanceRemaining = DistanceRemaining;
-        _savedTurnRemaining = TurnRemaining;
-        _savedGunTurnRemaining = GunTurnRemaining;
-        _savedRadarTurnRemaining = RadarTurnRemaining;
+        _savedOrders = _orders;
+        _orders = new Orders();
     }
 
     public void OnResume()
     {
-        _previousDirection = _savedPreviousDirection;
-        _previousGunDirection = _savedPreviousGunDirection;
-        _previousRadarDirection = _savedPreviousRadarDirection;
-        _previousGunTurnMade = _savedPreviousGunTurnMade;
-        _previousRadarTurnMade = _savedPreviousRadarTurnMade;
-
-        DistanceRemaining = _savedDistanceRemaining;
-        TurnRemaining = _savedTurnRemaining;
-        GunTurnRemaining = _savedGunTurnRemaining;
-        RadarTurnRemaining = _savedRadarTurnRemaining;
+        _orders = _savedOrders;
+        ApplyOrders();
     }
 
-    private void UpdateTurnRemaining(double delta)
+    private void CountMove(Order move)
     {
-        if (!_overrideTurnRate)
-        {
-            _baseBotInternals.TurnRate = _continuousTurnRate;
+        if (move.IsContinuous || IsInfinity(move.Remaining))
             return;
-        }
 
-        if (Math.Abs(TurnRemaining) <= Math.Abs(delta))
-            TurnRemaining = 0;
-        else
+        var distance = move.Remaining;
+        var speed = _bot.Speed;
+
+        // This is Nat Pavasant's method described here:
+        // https://robowiki.net/wiki/User:Positive/Optimal_Velocity#Nat.27s_updateMovement
+
+        // If we are over-driving our distance, and we are now at speed=0, then we stopped
+        if (Order.IsNearZero(speed) && _isOverDriving)
         {
-            TurnRemaining -= delta;
-            if (IsNearZero(TurnRemaining))
-                TurnRemaining = 0;
+            distance = 0;
+            _isOverDriving = false;
         }
 
-        _baseBotInternals.TurnRate = TurnRemaining;
+        // the overdrive flag
+        if (Math.Sign(distance * speed) != -1)
+            _isOverDriving = _baseBotInternals.GetDistanceTraveledUntilStop(speed) > Math.Abs(distance);
+
+        move.Remaining = distance - speed;
     }
 
-    private void UpdateGunTurnRemaining(double delta)
+    private void SetNewTargetSpeed(double distance) =>
+        _baseBotInternals.TargetSpeed = _baseBotInternals.GetNewTargetSpeed(_bot.Speed, distance);
+
+    /// <summary>What the bot has asked its body, gun and radar to do.</summary>
+    private sealed class Orders
     {
-        if (!_overrideGunTurnRate)
-        {
-            _baseBotInternals.GunTurnRate = _continuousGunTurnRate;
-            return;
-        }
+        internal volatile Order Move = Order.Of(0);
+        internal volatile Order Turn = Order.Of(0);
+        internal volatile Order GunTurn = Order.Of(0);
+        internal volatile Order RadarTurn = Order.Of(0);
 
-        if (Math.Abs(GunTurnRemaining) <= Math.Abs(delta))
-            GunTurnRemaining = 0;
-        else
-        {
-            GunTurnRemaining -= delta;
-            if (IsNearZero(GunTurnRemaining))
-                GunTurnRemaining = 0;
-        }
-
-        _baseBotInternals.GunTurnRate = GunTurnRemaining;
+        /// <summary>Holds the same orders, so what is counted in the copy is counted here as well.</summary>
+        internal Orders Copy() => new() { Move = Move, Turn = Turn, GunTurn = GunTurn, RadarTurn = RadarTurn };
     }
 
-    private void UpdateRadarTurnRemaining(double delta)
+    /// <summary>
+    /// A move or turn that the bot has asked for, either until an amount is made or at a rate until it asks for another.
+    /// </summary>
+    private sealed class Order
     {
-        if (!_overrideRadarTurnRate)
+        private readonly double? _continuousRate;
+
+        private Order(double? continuousRate, double remaining)
         {
-            _baseBotInternals.RadarTurnRate = _continuousRadarTurnRate;
-            return;
+            _continuousRate = continuousRate;
+            Remaining = remaining;
         }
 
-        if (Math.Abs(RadarTurnRemaining) <= Math.Abs(delta))
-            RadarTurnRemaining = 0;
-        else
-        {
-            RadarTurnRemaining -= delta;
-            if (IsNearZero(RadarTurnRemaining))
-                RadarTurnRemaining = 0;
-        }
+        internal static Order Of(double amount) => new(null, amount);
 
-        _baseBotInternals.RadarTurnRate = RadarTurnRemaining;
-    }
+        internal static Order Continuous(double rate) =>
+            new(rate, rate > 0 ? PositiveInfinity : rate < 0 ? NegativeInfinity : 0);
 
-    private void UpdateMovement()
-    {
-        if (!_overrideTargetSpeed)
+        internal double Remaining { get; set; }
+
+        internal bool IsContinuous => _continuousRate != null;
+
+        /// <summary>The rate to ask for. The base internals limit it.</summary>
+        internal double Rate => _continuousRate ?? Remaining;
+
+        internal void CountTurn(double made)
         {
-            _baseBotInternals.TargetSpeed = _continuousTargetSpeed;
-            if (Math.Abs(DistanceRemaining) < Math.Abs(_bot.Speed))
-            {
-                DistanceRemaining = 0;
-            }
+            if (Math.Abs(Remaining) <= Math.Abs(made))
+                Remaining = 0;
             else
             {
-                DistanceRemaining -= _bot.Speed;
+                Remaining -= made;
+                if (IsNearZero(Remaining))
+                    Remaining = 0;
             }
         }
-        else if (IsInfinity(DistanceRemaining))
-        {
-            _baseBotInternals.TargetSpeed =
-                IsPositiveInfinity(DistanceRemaining) ? Constants.MaxSpeed : -Constants.MaxSpeed;
-        }
-        else
-        {
-            var distance = DistanceRemaining;
 
-            // This is Nat Pavasant's method described here:
-            // https://robowiki.net/wiki/User:Positive/Optimal_Velocity#Nat.27s_updateMovement
-            var newSpeed = GetAndSetNewTargetSpeed(distance);
-
-            // If we are over-driving our distance and we are now at velocity=0 then we stopped
-            if (IsNearZero(newSpeed) && _isOverDriving)
-            {
-                DistanceRemaining = 0;
-                distance = 0;
-                _isOverDriving = false;
-            }
-
-            // the overdrive flag
-            if (Math.Sign(distance * newSpeed) != -1)
-                _isOverDriving = _baseBotInternals.GetDistanceTraveledUntilStop(newSpeed) > Math.Abs(distance);
-
-            DistanceRemaining = distance - newSpeed;
-        }
+        internal static bool IsNearZero(double value) => Math.Abs(value) < .00001;
     }
-
-    private double GetAndSetNewTargetSpeed(double distance)
-    {
-        var speed = _baseBotInternals.GetNewTargetSpeed(_bot.Speed, distance);
-        _baseBotInternals.TargetSpeed = speed;
-        return speed;
-    }
-
-    private static bool IsNearZero(double value) => Math.Abs(value) < .00001;
 }

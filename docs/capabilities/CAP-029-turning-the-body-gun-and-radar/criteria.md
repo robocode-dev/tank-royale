@@ -46,7 +46,6 @@ Feature: turning the body, gun and radar — parts that carry each other and tur
     When a turn has passed
     Then the remaining turn SHALL be reduced by how much of the requested turn the server tells it made
     And if the server does not tell it, the remaining turn SHALL be reduced by how far the part turned beyond what it was carried without compensating, with the settings for independence that the bot sent last before the tick arrived
-    And a turn that was made while the bot was stopped SHALL count when the bot resumes
 
   @TURN-005
   Scenario: Tell the bot how much of its turn was made

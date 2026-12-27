@@ -58,7 +58,7 @@ const TICK_NOT_AVAILABLE_MSG = "Game is not running or tick has not occurred yet
 const NOT_CONNECTED_TO_SERVER_MSG = "Not connected to a game server. Make sure onConnected() event handler has been called first";
 
 type SentAdjustments = Pick<SchemaBotIntent, "adjustGunForBodyTurn" | "adjustRadarForBodyTurn" | "adjustRadarForGunTurn">;
-type SentSettings = { gunForBody: boolean; radarForBody: boolean; radarForGun: boolean };
+type SentSettings = { gunForBody: boolean; radarForBody: boolean; radarForGun: boolean; intentId: number };
 
 /**
  * Full internal implementation for BaseBot.
@@ -112,7 +112,11 @@ export class BaseBotInternals {
 
   // The settings in the last intent sent before the tick arrived, which the turn in that tick was made with. The main
   // thread keeps them and passes them on with each tick, because the worker can send an intent before it takes a tick.
-  private sentSettings: SentSettings = { gunForBody: false, radarForBody: false, radarForGun: false };
+  private sentSettings: SentSettings = { gunForBody: false, radarForBody: false, radarForGun: false, intentId: 0 };
+
+  // Each intent has its own ID, which tells what else was sent with it
+  private lastIntentId = 0;
+  private sendIntentHandler: (intentId: number) => void = () => {};
 
   // How much of the turns asked of the gun and radar the server tells was made, in all turns so far. A server up to 1.7.0
   // does not tell.
@@ -304,7 +308,7 @@ export class BaseBotInternals {
 
   private handleWorkerMessage(msg: any): void {
     if (msg.type === "intent" && this.wsHandler != null) {
-      this.rememberSentSettings(msg.intent);
+      this.rememberSentSettings(msg.intent, msg.intentId);
       this.wsHandler.sendBotIntent(msg.intent);
     }
   }
@@ -760,12 +764,28 @@ export class BaseBotInternals {
     }
   }
 
-  private rememberSentSettings(intent: SentAdjustments): void {
+  private rememberSentSettings(intent: SentAdjustments, intentId: number): void {
     this.sentSettings = {
       gunForBody: intent.adjustGunForBodyTurn === true,
       radarForBody: intent.adjustRadarForBodyTurn === true,
       radarForGun: intent.adjustRadarForGunTurn === true,
+      intentId,
     };
+  }
+
+  /** Tells which intent the turn in the last tick was made with, or 0 if none was sent before it. */
+  getSentIntentId(): number {
+    return this.sentSettings.intentId;
+  }
+
+  /** Sets what to do each time an intent is about to be sent. */
+  setSendIntentHandler(handler: (intentId: number) => void): void {
+    this.sendIntentHandler = handler;
+  }
+
+  private nextIntentId(): number {
+    this.sendIntentHandler(++this.lastIntentId);
+    return this.lastIntentId;
   }
 
   /** Adds what the server tells was made in a turn. Both are missing if it does not tell. */
@@ -807,7 +827,7 @@ export class BaseBotInternals {
   private sendIntentDirect(): void {
     if (this.wsHandler == null) return;
     this.renderGraphicsToIntent();
-    this.rememberSentSettings(this.intent);
+    this.rememberSentSettings(this.intent, this.nextIntentId());
     const intent: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(this.intent)) {
       if (v != null) intent[k] = v;
@@ -826,7 +846,7 @@ export class BaseBotInternals {
     for (const [k, v] of Object.entries(this.intent)) {
       if (v != null) intent[k] = v;
     }
-    this.workerParentPort.postMessage({ type: "intent", intent });
+    this.workerParentPort.postMessage({ type: "intent", intent, intentId: this.nextIntentId() });
     this.intent.teamMessages = null;
     this.intent.debugGraphics = null;
     this.intent.stdOut = null;

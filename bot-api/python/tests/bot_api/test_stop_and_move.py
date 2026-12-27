@@ -1,0 +1,201 @@
+"""
+What is left of a move, and what a bot does while it is stopped and when it resumes (MOVE-002, MOVE-003, MOVE-004). The Java
+and .NET twins are StopAndMoveTest.java and StopAndMoveTest.cs, and the TypeScript twin is StopAndMove.test.ts.
+"""
+import math
+import queue
+import time
+from concurrent.futures import Future
+from typing import Callable
+
+import pytest
+
+from robocode_tank_royale.bot_api import Bot
+from tests.bot_api.abstract_bot_test import AbstractBotTest
+
+pytestmark = [pytest.mark.CMD, pytest.mark.TR_API_CMD_005]
+
+
+class SteppedBot(Bot):
+    """Does in its own thread what the test asks for."""
+
+    def __init__(self, bot_info, server_url):
+        super().__init__(bot_info, server_url)
+        self._steps: queue.Queue[tuple[Callable[[], None], Future]] = queue.Queue()
+
+    def run(self) -> None:
+        while self.running:
+            try:
+                step, done = self._steps.get(timeout=0.01)
+            except queue.Empty:
+                continue
+            try:
+                step()
+                done.set_result(None)
+            except BaseException as e:
+                done.set_exception(e)
+                raise
+
+    def step(self, step: Callable[[], None]) -> None:
+        done: Future = Future()
+        self._steps.put((step, done))
+        done.result(timeout=5)
+
+
+class TestStopAndMove(AbstractBotTest):
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.server.set_turn_made(0, 0)
+        self.bot = SteppedBot(self.bot_info, self.server.server_url)
+        self._bots.append(self.bot)
+        self.start_async(self.bot)
+        self.assertTrue(self.server.await_bot_ready(5000))
+        self._await_turn(0)
+
+    def _await_turn(self, former_turn_number: int) -> None:
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline:
+            try:
+                if self.bot.turn_number > former_turn_number:
+                    return
+            except Exception:
+                pass  # no turn yet
+            time.sleep(0.001)
+        self.fail("The bot did not get the turn")
+
+    def _turn(self, speed: float, body_turn: float = 0, gun_turn: float = 0, radar_turn: float = 0) -> None:
+        """The bot sends its orders, and the server makes a turn with them."""
+        self.server.set_turn_made(gun_turn, radar_turn)
+        self.server.set_initial_bot_state(speed=speed, direction=self.server.get_direction() + body_turn)
+        self.server.continue_bot_intent()
+        self.bot.step(self.bot.go)
+
+    def _late_turn(self, speed: float, gun_turn: float = 0) -> None:
+        """The server makes a turn with the orders that the bot sent last, because the bot is late."""
+        turn_number = self.bot.turn_number
+        self.server.set_turn_made(gun_turn, 0)
+        self.server.set_bot_state_and_await_tick(speed=speed)
+        self._await_turn(turn_number)
+
+    def _assert_remaining(self, *expected: float) -> None:
+        bot = self.bot
+        remaining = (bot.distance_remaining, bot.turn_remaining, bot.gun_turn_remaining, bot.radar_turn_remaining)
+        assert remaining == expected
+
+    def _assert_sent(self, *expected: float) -> None:
+        intent = self.server.get_bot_intent()
+        assert (intent.target_speed, intent.turn_rate, intent.gun_turn_rate, intent.radar_turn_rate) == expected
+
+    def _move_and_turn(self) -> None:
+        def orders() -> None:
+            self.bot.set_forward(100)
+            self.bot.set_turn_left(45)
+            self.bot.set_turn_gun_left(90)
+            self.bot.set_turn_radar_left(200)
+
+        self.bot.step(orders)
+        self._turn(1, 10, 20, 45)
+        self._assert_remaining(99, 35, 70, 155)
+
+    def test_the_distance_is_reduced_by_the_speed_in_each_turn(self):
+        self.bot.step(lambda: self.bot.set_forward(4))
+        self._turn(1)
+        self._assert_remaining(3, 0, 0, 0)
+        self._turn(2)
+        self._assert_remaining(1, 0, 0, 0)
+        self._turn(1)
+        self._assert_remaining(0, 0, 0, 0)
+        self._turn(0)
+        self._assert_remaining(0, 0, 0, 0)
+
+    def test_a_turn_made_before_the_server_knew_of_a_move_does_not_count(self):
+        self.bot.step(lambda: self.bot.set_forward(100))
+        self._turn(1)
+        self.bot.step(lambda: self.bot.set_forward(50))
+        self._late_turn(2)
+        self._turn(3)
+        self._assert_remaining(47, 0, 0, 0)
+
+    def test_a_stopped_bot_stays_stopped(self):
+        self._move_and_turn()
+        self.bot.step(self.bot.set_stop)
+        self._assert_remaining(0, 0, 0, 0)
+        for _ in range(3):
+            self._turn(0)
+            self._assert_sent(0, 0, 0, 0)
+            self._assert_remaining(0, 0, 0, 0)
+            assert self.bot.stopped
+
+    def test_a_stopped_bot_keeps_its_rates_from_being_sent(self):
+        def rates() -> None:
+            self.bot.target_speed = 5
+            self.bot.turn_rate = 4
+            self.bot.gun_turn_rate = 3
+            self.bot.radar_turn_rate = 2
+
+        self.bot.step(rates)
+        self._turn(1)
+        self.bot.step(self.bot.set_stop)
+        self._turn(0)
+        self._turn(0)
+        self._assert_sent(0, 0, 0, 0)
+        self.bot.step(self.bot.set_resume)
+        self._turn(1)
+        self._assert_sent(5, 4, 3, 2)
+        self._assert_remaining(math.inf, math.inf, math.inf, math.inf)
+
+    def test_a_bot_that_resumes_gets_back_what_it_had_left(self):
+        self._move_and_turn()
+        self.bot.step(self.bot.set_stop)
+        self._turn(0)
+        self._turn(0)
+        self.bot.step(self.bot.set_resume)
+        self._assert_remaining(99, 35, 70, 155)
+        assert not self.bot.stopped
+        self._turn(1, 10, 20, 45)
+        self._assert_sent(1, 10, 30, 75)
+        self._assert_remaining(98, 25, 50, 110)
+
+    def test_an_order_given_while_stopped_is_carried_out_until_the_bot_resumes(self):
+        self._move_and_turn()
+        self.bot.step(self.bot.set_stop)
+        self._turn(0)
+        self.bot.step(lambda: self.bot.set_forward(-20))
+        self._turn(-1)
+        self._assert_sent(-1, 0, 0, 0)
+        self._assert_remaining(-19, 0, 0, 0)
+        self.bot.step(self.bot.set_stop)  # already stopped
+        self._assert_remaining(-19, 0, 0, 0)
+        self.bot.step(self.bot.set_resume)
+        self._assert_remaining(99, 35, 70, 155)
+
+    def test_a_stop_that_overwrites_saves_the_newest_orders(self):
+        self._move_and_turn()
+        self.bot.step(self.bot.set_stop)
+        self._turn(0)
+        self.bot.step(lambda: self.bot.set_forward(-20))
+        self._turn(-1)
+        self.bot.step(lambda: self.bot.set_stop(True))
+        self._assert_remaining(0, 0, 0, 0)
+        self._turn(0)
+        self.bot.step(self.bot.set_resume)
+        self._assert_remaining(-19, 0, 0, 0)
+
+    def test_a_turn_made_before_the_server_knew_of_the_stop_counts(self):
+        self._move_and_turn()
+        self.bot.step(self.bot.set_stop)
+        self._late_turn(2, 20)
+        self._turn(0)
+        self._assert_remaining(0, 0, 0, 0)
+        self.bot.step(self.bot.set_resume)
+        self._assert_remaining(97, 35, 50, 155)
+
+    def test_a_turn_made_before_the_server_knew_that_the_bot_resumed_does_not_count(self):
+        self._move_and_turn()
+        self.bot.step(self.bot.set_stop)
+        self._turn(0)
+        self.bot.step(self.bot.set_resume)
+        self._late_turn(2, 20)
+        self._turn(1)
+        self._assert_remaining(98, 35, 70, 155)

@@ -1,0 +1,232 @@
+package dev.robocode.tankroyale.botapi;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import test_utils.MockedServer;
+
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * What is left of a move, and what a bot does while it is stopped and when it resumes (MOVE-002, MOVE-003, MOVE-004). The
+ * .NET and Python twins are StopAndMoveTest.cs and test_stop_and_move.py, and the TypeScript twin is StopAndMove.test.ts.
+ */
+@Tag("Unit")
+@Tag("CMD")
+@Tag("TR-API-CMD-005")
+class StopAndMoveTest extends AbstractBotTest {
+
+    /** Does in its own thread what the test asks for. */
+    private static class SteppedBot extends Bot {
+        private final LinkedBlockingQueue<Runnable> steps = new LinkedBlockingQueue<>();
+
+        SteppedBot() {
+            super(botInfo, MockedServer.getServerUrl());
+        }
+
+        @Override
+        public void run() {
+            while (isRunning()) {
+                try {
+                    var step = steps.poll(10, TimeUnit.MILLISECONDS);
+                    if (step != null) step.run();
+                } catch (InterruptedException e) {
+                    return;
+                }
+            }
+        }
+
+        void step(Runnable step) throws Exception {
+            var done = new CompletableFuture<Void>();
+            steps.add(() -> {
+                try {
+                    step.run();
+                    done.complete(null);
+                } catch (Throwable t) {
+                    done.completeExceptionally(t);
+                    throw t;
+                }
+            });
+            done.get(5, TimeUnit.SECONDS);
+        }
+    }
+
+    private SteppedBot bot;
+    private double direction = MockedServer.BOT_DIRECTION;
+
+    @BeforeEach
+    void startBot() throws Exception {
+        bot = new SteppedBot();
+        server.setTurnMade(0, 0);
+        startAsync(bot);
+        bot.step(() -> { });
+    }
+
+    /** The bot sends its orders, and the server makes a turn with them. */
+    private void turn(double speed, double bodyTurn, double gunTurn, double radarTurn) throws Exception {
+        direction += bodyTurn;
+        server.setTurnMade(gunTurn, radarTurn);
+        server.setInitialBotState(null, null, speed, direction, null, null);
+        server.continueBotIntent();
+        bot.step(bot::go);
+    }
+
+    private void turn(double speed) throws Exception {
+        turn(speed, 0, 0, 0);
+    }
+
+    /** The server makes a turn with the orders that the bot sent last, because the bot is late. */
+    private void lateTurn(double speed, double gunTurn) {
+        int turnNumber = bot.getTurnNumber();
+        server.setTurnMade(gunTurn, 0);
+        server.setBotStateAndAwaitTick(null, null, speed, direction, null, null);
+        assertThat(awaitCondition(() -> bot.getTurnNumber() > turnNumber, 5000)).isTrue();
+    }
+
+    private void assertRemaining(double distance, double turn, double gunTurn, double radarTurn) {
+        assertThat(new double[]{bot.getDistanceRemaining(), bot.getTurnRemaining(), bot.getGunTurnRemaining(),
+                bot.getRadarTurnRemaining()}).containsExactly(distance, turn, gunTurn, radarTurn);
+    }
+
+    private void assertSent(double speed, double turnRate, double gunTurnRate, double radarTurnRate) {
+        var intent = server.getBotIntent();
+        assertThat(new double[]{intent.getTargetSpeed(), intent.getTurnRate(), intent.getGunTurnRate(),
+                intent.getRadarTurnRate()}).containsExactly(speed, turnRate, gunTurnRate, radarTurnRate);
+    }
+
+    private void moveAndTurn() throws Exception {
+        bot.step(() -> {
+            bot.setForward(100);
+            bot.setTurnLeft(45);
+            bot.setTurnGunLeft(90);
+            bot.setTurnRadarLeft(200);
+        });
+        turn(1, 10, 20, 45);
+        assertRemaining(99, 35, 70, 155);
+    }
+
+    @Test
+    void the_distance_is_reduced_by_the_speed_in_each_turn() throws Exception {
+        bot.step(() -> bot.setForward(4));
+        turn(1);
+        assertRemaining(3, 0, 0, 0);
+        turn(2);
+        assertRemaining(1, 0, 0, 0);
+        turn(1);
+        assertRemaining(0, 0, 0, 0);
+        turn(0);
+        assertRemaining(0, 0, 0, 0);
+    }
+
+    @Test
+    void a_turn_made_before_the_server_knew_of_a_move_does_not_count() throws Exception {
+        bot.step(() -> bot.setForward(100));
+        turn(1);
+        bot.step(() -> bot.setForward(50));
+        lateTurn(2, 0);
+        turn(3);
+        assertRemaining(47, 0, 0, 0);
+    }
+
+    @Test
+    void a_stopped_bot_stays_stopped() throws Exception {
+        moveAndTurn();
+        bot.step(bot::setStop);
+        assertRemaining(0, 0, 0, 0);
+        for (int i = 0; i < 3; i++) {
+            turn(0);
+            assertSent(0, 0, 0, 0);
+            assertRemaining(0, 0, 0, 0);
+            assertThat(bot.isStopped()).isTrue();
+        }
+    }
+
+    @Test
+    void a_stopped_bot_keeps_its_rates_from_being_sent() throws Exception {
+        bot.step(() -> {
+            bot.setTargetSpeed(5);
+            bot.setTurnRate(4);
+            bot.setGunTurnRate(3);
+            bot.setRadarTurnRate(2);
+        });
+        turn(1);
+        bot.step(bot::setStop);
+        turn(0);
+        turn(0);
+        assertSent(0, 0, 0, 0);
+        bot.step(bot::setResume);
+        turn(1);
+        assertSent(5, 4, 3, 2);
+        assertRemaining(Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY,
+                Double.POSITIVE_INFINITY);
+    }
+
+    @Test
+    void a_bot_that_resumes_gets_back_what_it_had_left() throws Exception {
+        moveAndTurn();
+        bot.step(bot::setStop);
+        turn(0);
+        turn(0);
+        bot.step(bot::setResume);
+        assertRemaining(99, 35, 70, 155);
+        assertThat(bot.isStopped()).isFalse();
+        turn(1, 10, 20, 45);
+        assertSent(1, 10, 30, 75);
+        assertRemaining(98, 25, 50, 110);
+    }
+
+    @Test
+    void an_order_given_while_stopped_is_carried_out_until_the_bot_resumes() throws Exception {
+        moveAndTurn();
+        bot.step(bot::setStop);
+        turn(0);
+        bot.step(() -> bot.setForward(-20));
+        turn(-1);
+        assertSent(-1, 0, 0, 0);
+        assertRemaining(-19, 0, 0, 0);
+        bot.step(bot::setStop); // already stopped
+        assertRemaining(-19, 0, 0, 0);
+        bot.step(bot::setResume);
+        assertRemaining(99, 35, 70, 155);
+    }
+
+    @Test
+    void a_stop_that_overwrites_saves_the_newest_orders() throws Exception {
+        moveAndTurn();
+        bot.step(bot::setStop);
+        turn(0);
+        bot.step(() -> bot.setForward(-20));
+        turn(-1);
+        bot.step(() -> bot.setStop(true));
+        assertRemaining(0, 0, 0, 0);
+        turn(0);
+        bot.step(bot::setResume);
+        assertRemaining(-19, 0, 0, 0);
+    }
+
+    @Test
+    void a_turn_made_before_the_server_knew_of_the_stop_counts() throws Exception {
+        moveAndTurn();
+        bot.step(bot::setStop);
+        lateTurn(2, 20);
+        turn(0);
+        assertRemaining(0, 0, 0, 0);
+        bot.step(bot::setResume);
+        assertRemaining(97, 35, 50, 155);
+    }
+
+    @Test
+    void a_turn_made_before_the_server_knew_that_the_bot_resumed_does_not_count() throws Exception {
+        moveAndTurn();
+        bot.step(bot::setStop);
+        turn(0);
+        bot.step(bot::setResume);
+        lateTurn(2, 20);
+        turn(1);
+        assertRemaining(98, 35, 70, 155);
+    }
+}

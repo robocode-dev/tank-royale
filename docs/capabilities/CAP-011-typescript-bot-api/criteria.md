@@ -723,12 +723,13 @@ Feature: typescript-bot-api — TBD - created by archiving change add-typescript
   Scenario: setResume restores movement state
     When `setResume()` is called after `setStop()`
     Then `isStopped()` returns `false`
-    And the previously saved turn rates, target speed, and remaining distances are restored
+    And the orders saved by `setStop()` are restored, with what was left of them
+    And the turn rates and target speed in the BotIntent are set from them
 
   @TBA-093
   Scenario: setStop with overwrite
     When `setStop(true)` is called while already stopped
-    Then the saved movement state is overwritten with the current (zero) movement
+    Then the saved movement state is overwritten with the current movement, which is zero unless the bot was given new orders while stopped
     # ---
 
   # Requirement: Custom Events
@@ -980,13 +981,13 @@ Feature: typescript-bot-api — TBD - created by archiving change add-typescript
   @TBA-123
   Scenario: Stop saves all remaining values
     When `onStop()` is called
-    Then `distanceRemaining`, `turnRemaining`, `gunTurnRemaining`, `radarTurnRemaining` are saved
-    And previous direction values (body, gun, radar) are saved
+    Then the orders to move and to turn the body, gun and radar are saved with what is left of them
+    And `distanceRemaining`, `turnRemaining`, `gunTurnRemaining`, `radarTurnRemaining` are 0
 
   @TBA-124
   Scenario: Resume restores all remaining values
     When `onResume()` is called
-    Then all values saved by `onStop()` are restored
+    Then all orders saved by `onStop()` are restored
     And movement continues from where it was interrupted
     # ---
 

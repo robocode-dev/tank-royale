@@ -2299,6 +2299,24 @@ events:
     - {id: CH-148-open-questions, kind: opaque, state: retired}
     - {id: CH-150, kind: numeric, state: reserved, prefix: CH, component: "150"}
     - {id: CAP-030, kind: numeric, state: reserved, prefix: CAP, component: "30"}
+    - {id: CH-150, kind: numeric, state: live, prefix: CH, component: "150"}
+    - {id: CH-150-tasks, kind: opaque, state: live}
+    - {id: CH-150-open-questions, kind: opaque, state: live}
+    - {id: CAP-030, kind: numeric, state: live, prefix: CAP, component: "30"}
+    - {id: CH-151, kind: numeric, state: reserved, prefix: CH, component: "151"}
+    - {id: MOVE-001, kind: numeric, state: reserved, prefix: MOVE, component: "1"}
+    - {id: MOVE-002, kind: numeric, state: reserved, prefix: MOVE, component: "2"}
+    - {id: MOVE-003, kind: numeric, state: reserved, prefix: MOVE, component: "3"}
+    - {id: MOVE-004, kind: numeric, state: reserved, prefix: MOVE, component: "4"}
+    - {id: WEB-023, kind: numeric, state: reserved, prefix: WEB, component: "23"}
+    - {id: WEB-024, kind: numeric, state: reserved, prefix: WEB, component: "24"}
+    - {id: WEB-025, kind: numeric, state: reserved, prefix: WEB, component: "25"}
+    - {id: MOVE-001, kind: numeric, state: live, prefix: MOVE, component: "1"}
+    - {id: MOVE-002, kind: numeric, state: live, prefix: MOVE, component: "2"}
+    - {id: MOVE-003, kind: numeric, state: live, prefix: MOVE, component: "3"}
+    - {id: MOVE-004, kind: numeric, state: live, prefix: MOVE, component: "4"}
+    - {id: CAP-030-criteria, kind: opaque, state: live}
+    - {id: CAP-030-design, kind: opaque, state: live}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}
@@ -2351,3 +2369,5 @@ high-water:
     - {id: GUN-003, kind: numeric, state: reserved, prefix: GUN, component: "3"}
     - {id: CH-148, kind: numeric, state: reserved, prefix: CH, component: "148"}
     - {id: WEB-019, kind: numeric, state: reserved, prefix: WEB, component: "19"}
+    - {id: CH-151, kind: numeric, state: reserved, prefix: CH, component: "151"}
+    - {id: WEB-025, kind: numeric, state: reserved, prefix: WEB, component: "25"}

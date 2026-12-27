@@ -66,6 +66,7 @@ Commands (CMD)
 - [ ] TR-API-CMD-002 Fire command
 - [ ] TR-API-CMD-003 Radar/Scan commands
 - [x] TR-API-CMD-004 Remaining turn of the gun and radar
+- [x] TR-API-CMD-005 Moving, stopping and resuming
 
 Events (EVT)
 

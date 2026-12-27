@@ -1,0 +1,29 @@
+---
+id: CAP-030-design
+type: design
+status: draft
+links: [CAP-030]
+title: Design notes for CAP-030 (moving, stopping and resuming)
+---
+
+# CAP-030 design
+
+`calcNewBotSpeed` on the server is the only place that changes the speed of a bot that can move. A bot that passes a speed of 0 uses a part of the turn to brake and the rest to speed up. From a speed of 1 it brakes for half a turn, so it can reach a speed of 0.5 the other way.
+
+The Bot APIs keep each order for a move or turn as one object with what is left of it. The object also tells if the bot asked for a rate, which goes on until the next order. When a turn has passed, `BotInternals` first counts what was made, and then works out the next intent from what is left.
+
+What was made counts for the orders that were sent, and these need not be the ones the bot has now. A bot that is late has given new orders before the tick for the old ones arrives. Each time an intent is sent, `BotInternals` therefore notes which orders it held. Stopping puts the orders aside and starts with new ones, and resuming takes them back. A tick that is late then counts for the right orders without knowing that the bot stopped. The TypeScript Bot API runs the bot in a worker that can send an intent before it takes the last tick. Its main thread, which has the connection, passes on with each tick the ID of the intent that was sent last before the tick arrived.
+
+An intent that is sent after the server ended the turn, but before its tick arrives, is taken for the one the server used. What was made in that turn then counts for the wrong orders.
+
+A stopped bot is a bot that was asked to move 0 units. It brakes, and what it moves past the point where it stopped counts as a negative distance until it stands still. A bot that brakes from an odd speed can therefore move back a little, as it does after `setForward(0)`. Classic Robocode does the same.
+
+A blocking call such as `forward(100)` only skips a turn while the bot is stopped (TBA-104). In Classic Robocode it carries out the move.
+
+A classic robot that stopped and resumed in many ways was compared on Classic Robocode and, through the bridge, on this server and Java Bot API. The robot moved, braked, stopped and counted its distance in the same way. Three differences remain, and none of them is about these rules:
+
+- The server moves a bot before it turns it, so the speed after the move limits the turn. Classic Robocode turns the robot first.
+- In Classic Robocode the first stop in a round saves nothing, so the robot resumes with what was saved in the round before. This is an error in Classic Robocode.
+- In Classic Robocode a robot that is stopped and stops again drops the orders it got while it was stopped. In Tank Royale the second stop has no effect, as the Bot API documentation says.
+
+`BotSpeedTest` proves MOVE-001. The shared Bot API case [TR-API-CMD-005](../../../bot-api/tests/TEST-REGISTRY.md) proves MOVE-002, MOVE-003 and MOVE-004 with a test in each language, such as `StopAndMoveTest`.
