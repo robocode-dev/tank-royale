@@ -165,6 +165,15 @@
       "expected": { "firepower": 0.0, "returns": false }
     },
     {
+      "id": "TR-API-CMD-002-fire-refused-keeps-earlier",
+      "description": "setFire refused for lack of energy leaves an earlier firepower of the same turn unchanged (GUN-003)",
+      "type": "negative",
+      "method": "setFire",
+      "setup": { "energy": 2.0, "gunHeat": 0.0, "firepower": 1.0 },
+      "args": [3.0],
+      "expected": { "firepower": 1.0, "returns": false }
+    },
+    {
       "id": "TR-API-CMD-001-turnrate-clamping-high",
       "description": "setTurnRate above max is clamped to max",
       "type": "negative",

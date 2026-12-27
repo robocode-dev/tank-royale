@@ -707,7 +707,8 @@ class BaseBotABC(ABC):
         Note that the gun will automatically keep firing each turn as soon as the gun heat reaches
         zero. It is possible to disable the gun firing by setting the firepower to zero.
 
-        If this property is set multiple times, the last value set before calling `go()` is used.
+        If this property is set multiple times, the last value set before calling `go()` is used. A
+        firepower that is refused because the bot lacks the energy leaves an earlier one unchanged.
 
         Args:
             firepower (float): The new firepower.

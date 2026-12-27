@@ -42,5 +42,5 @@ Feature: firing the gun — the limits of the firepower and the time to the next
     And a firepower of 0 or below SHALL be sent as 0, which asks for no shot
     And setFire SHALL return true only when the bot can spend energy on the shot
     And setFire SHALL return false when the firepower is 0 or below
-    And setFire SHALL return false and ask for no shot when the bot has less energy than the limited firepower
+    And setFire SHALL return false when the bot has less energy than the limited firepower, and SHALL leave an earlier firepower of the same turn unchanged
 ```

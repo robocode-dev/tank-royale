@@ -189,6 +189,9 @@ export interface IBaseBot {
    * with a firepower of 0 or less.
    *
    * A bot that spends all its energy is disabled until a bullet hit gives it energy again.
+   *
+   * If the firepower is set several times, the last value set before go() counts. A firepower that is refused
+   * because the bot lacks the energy leaves an earlier one unchanged.
    */
   setFire(firepower: number): boolean;
 

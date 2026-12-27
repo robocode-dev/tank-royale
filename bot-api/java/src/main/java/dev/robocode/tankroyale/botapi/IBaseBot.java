@@ -531,7 +531,8 @@ public interface IBaseBot {
      * <p>Note that the gun will automatically keep firing at any turn as soon as the gun heat reaches
      * zero. It is possible to disable the gun firing by setting the firepower to zero.
      *
-     * <p>If this property is set multiple times, the last value set before go() counts.
+     * <p>If this property is set multiple times, the last value set before go() counts. A firepower that is refused
+     * because the bot lacks the energy leaves an earlier one unchanged.
      *
      * @param firepower is the new firepower
      * @return {@code true} only if the bot can spend energy on the shot, i.e. if the firepower is above 0, there is

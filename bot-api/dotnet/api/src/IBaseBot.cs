@@ -466,7 +466,8 @@ public interface IBaseBot
     /// It is possible to disable the gun firing by setting the firepower to zero.
     /// </note>
     ///
-    /// If this property is set multiple times, the last value set before <see cref="Go"/> counts.
+    /// If this property is set multiple times, the last value set before <see cref="Go"/> counts. A firepower
+    /// that is refused because the bot lacks the energy leaves an earlier one unchanged.
     /// </summary>
     /// <param name="firepower">The new firepower.</param>
     /// <returns><c>true</c> only if the bot can spend energy on the shot, i.e. if the firepower is above 0,
