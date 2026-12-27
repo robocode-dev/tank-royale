@@ -18,4 +18,6 @@ The server's tick has the directions of the parts, but not how much of a request
 
 An older Bot API sends at most 20 and 45 degrees and counts carried turns as before. The server treats its requests by the same rules.
 
+A classic robot that ran through every combination of the settings with small and large turns in both directions was compared on Classic Robocode and, through the bridge, on this server and Java Bot API. The turns and the remaining turns were the same, except where the gun and radar are both independent of the body and the radar follows the gun.
+
 `TurnProcessorTest` proves TURN-001 and TURN-002. The [shared Bot API cases TR-API-CMD-001 and TR-API-CMD-004](../../../bot-api/tests/TEST-REGISTRY.md) prove TURN-003 and TURN-004 in all four languages, and a test in each language, such as `RemainingTurnTest`, follows a bot through a turn.
