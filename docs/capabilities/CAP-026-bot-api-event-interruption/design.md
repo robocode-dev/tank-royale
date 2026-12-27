@@ -36,7 +36,7 @@ The bot's `run()` waits for the first turn of the round and so starts after the 
 
 A lost connection stops the bot in the same way however it is lost. Which handler tells the bot differs: a connection that the server closes always gives the event for a disconnection, but for one that is cut off or fails, the WebSocket library of each language decides whether the bot gets that event, the one for a connection error, or both. A message that the Bot API cannot process, such as one of an unknown type, counts as a failed connection in Java, .NET and Python. A TypeScript bot is told about a message of an unknown type, or one that is not valid JSON, as a connection error and goes on, because its connection still works.
 
-A TypeScript bot that runs without a worker, as in a browser, never waits, so there a blocking call does not end its handler. The TypeScript worker ends with its game or its connection, so only the other three can play another game on the same connection.
+A TypeScript bot that runs without a worker, as in a browser, never waits, so there a blocking call does not end its handler. The TypeScript worker takes part in one game, and after it only waits for its connection to end, so only the other three can play another game on the same connection.
 
 [TR-API-TCK-025 and TR-API-TCK-026](../../../bot-api/tests/TEST-REGISTRY.md) prove EVH-004 and EVH-005 with a bot on its own thread against the mocked server in Java, .NET and Python. In TypeScript the worker's messages are processed directly, without a worker thread.
 

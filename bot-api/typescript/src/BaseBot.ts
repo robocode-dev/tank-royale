@@ -71,10 +71,10 @@ export abstract class BaseBot implements IBaseBot {
    */
   constructor(botInfo: BotInfo, serverUrl: string, serverSecret: string);
   constructor(botInfo?: BotInfo, serverUrl?: string, serverSecret?: string) {
-    const info = botInfo ?? BaseBot._loadBotInfo(new.target.name);
+    const className = new.target.name;
     this._internals = new BaseBotInternals(
       this,
-      info,
+      botInfo ?? (() => BaseBot._loadBotInfo(className)), // read when the bot starts, as files cannot be read before
       serverUrl ?? null,
       serverSecret,
     );

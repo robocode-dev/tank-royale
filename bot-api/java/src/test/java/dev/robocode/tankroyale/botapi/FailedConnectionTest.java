@@ -43,6 +43,12 @@ class FailedConnectionTest {
     }
 
     @Test
+    void testRCV003_IntegrationNegative_tellsThatTheHostNameIsUnknown() {
+        assertThat(messageFor("ws://no-such-host.invalid:7654"))
+                .contains("ws://no-such-host.invalid:7654", "host name is unknown").doesNotContain(SECRET);
+    }
+
+    @Test
     void testRCV003_IntegrationNegative_tellsThatTheCertificateIsNotTrusted() throws Exception {
         try (var server = encryptingServer()) {
             var url = "wss://localhost:" + server.getLocalPort();

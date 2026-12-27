@@ -8,13 +8,15 @@ type WebSocketConstructor = new (url: string) => WsWebSocket;
 const WEB_SOCKET_LIBRARY: string = "ws";
 
 let webSocketConstructor: WebSocketConstructor | null = null;
+let fileSystem: typeof import("node:fs") | null = null;
 
 /**
- * Loads the `ws` library. It is not one of Node's own modules, so it is loaded with `import`, which finds it from this
- * package in both forms of the package. Must be awaited before `createWebSocket()`.
+ * Loads what this adapter needs. It is loaded with `import`, which works in both forms of the package, whereas
+ * `import.meta` is a syntax error in the CommonJS form. Must be awaited before `createWebSocket()` and `readFile()`.
  */
 export async function initNodeRuntime(): Promise<void> {
   if (webSocketConstructor || typeof process === "undefined" || process.env === undefined) return;
+  fileSystem = await import("node:fs");
   let ws: unknown;
   try {
     ws = await import(/* @vite-ignore */ /* webpackIgnore: true */ WEB_SOCKET_LIBRARY);
@@ -22,15 +24,6 @@ export async function initNodeRuntime(): Promise<void> {
     throw new Error(`The "ws" library could not be loaded. Install it with: npm install ws. ${String(err)}`);
   }
   webSocketConstructor = (ws as { default: WebSocketConstructor }).default;
-}
-
-/**
- * Gives one of Node's own modules at once. The constructor of a bot needs that, as it cannot wait for an `import`.
- * `import.meta` must not be used to get it, because it is a syntax error in the CommonJS form of the package.
- */
-function nodeModule(id: "node:fs"): typeof import("node:fs") {
-  if (typeof process.getBuiltinModule === "function") return process.getBuiltinModule(id);
-  return require(id); // before Node.js 22.3, where only CommonJS can do it
 }
 
 /**
@@ -86,8 +79,11 @@ export class NodeRuntimeAdapter implements RuntimeAdapter {
   }
 
   readFile(path: string): string | undefined {
+    if (!fileSystem) {
+      throw new Error("[BOT-API] Node runtime not initialized. Ensure start() was called.");
+    }
     try {
-      return nodeModule("node:fs").readFileSync(path, "utf8");
+      return fileSystem.readFileSync(path, "utf8");
     } catch {
       return undefined;
     }

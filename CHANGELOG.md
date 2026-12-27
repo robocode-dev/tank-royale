@@ -77,11 +77,11 @@
   - A blocking call in a handler for one of a round's last events, such as `onWonRound`, no longer costs the bot the other last events. They are now handled as in the other Bot APIs.
   - A blocking call in `onRoundEnded`, `onGameEnded` or `onDisconnected` no longer costs the bot the round's last events, such as `onWonRound`.
   - The bot's process now ends when the connection is lost.
-  - A bot started from the command line now reads its JSON file. It connected but never joined, because it had no name, version or authors. Bots started by the GUI were not affected. This needs Node.js 22.3 or later when the bot uses `import`.
+  - A bot started from the command line now reads its JSON file. It connected but never joined, because it had no name, version or authors. Bots started by the GUI were not affected.
   - The package can now be loaded with `require`. It stopped with a syntax error.
   - A bot now writes when it is connected, disconnected or has a connection error, as in the other Bot APIs, unless it overrides the handler. It wrote nothing, not even when its name was missing.
   - A bot that cannot connect now ends with an error code. It stayed behind without a word.
-  - `onDisconnected` now gets the status code and the reason, such as a wrong secret. They were always missing.
+  - `onDisconnected` now gets the status code and the reason, such as a wrong secret. They were always missing. It is now also called when the connection ends after a battle.
   - `onRoundStarted` is now called before the bot's `run()` in the round. It was called when `run()` had ended.
   - `clearEvents()` no longer removes the bot's custom events.
 

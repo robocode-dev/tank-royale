@@ -15,6 +15,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.http.HttpClient;
 import java.net.http.WebSocket;
+import java.nio.channels.UnresolvedAddressException;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -424,7 +425,9 @@ public final class BaseBotInternals {
         String reason = null;
         for (Throwable cause = error; cause != null; cause = cause.getCause()) {
             if (cause instanceof ConnectException && cause.getMessage() == null) {
-                return "the server does not answer"; // Java gives no text for this
+                // Java gives no text for these
+                return cause.getCause() instanceof UnresolvedAddressException
+                        ? "the host name is unknown" : "the server does not answer";
             }
             if (cause.getMessage() != null) {
                 reason = cause.getMessage();

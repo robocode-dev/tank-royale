@@ -1104,7 +1104,7 @@ Feature: typescript-bot-api — TBD - created by archiving change add-typescript
   Scenario: A bot tells about its connection
     Test-type: Integration
     Given a bot that does not override the handlers for its connection
-    When it is connected, and when it is disconnected
+    When it is connected, and when it is disconnected, before, during or after a game
     Then it writes a line about it with the address of the server, and the reason if the server gave one when it closed the connection
     When a required detail, such as its name, is missing
     Then it writes a connection error that names the detail, and closes its connection

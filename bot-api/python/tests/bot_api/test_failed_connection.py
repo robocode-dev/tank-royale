@@ -2,6 +2,7 @@
 import socket
 import ssl
 import threading
+from unittest.mock import patch
 
 import pytest
 import trustme
@@ -31,6 +32,15 @@ def test_rcv003_integration_negative_tells_that_the_server_does_not_answer():
     assert url in str(error)
     assert str(error.cause) in str(error)  # the text comes from the operating system in its own language
     assert SECRET not in str(error)
+
+
+def test_rcv003_integration_negative_names_an_error_that_has_no_text():
+    with patch(
+        "robocode_tank_royale.bot_api.internal.base_bot_internals.WebSocketHandler.connect", side_effect=TimeoutError()
+    ):
+        error = _error_for("ws://localhost:7654")
+
+    assert "(TimeoutError)" in str(error)
 
 
 def test_rcv003_integration_negative_tells_that_the_certificate_is_not_trusted():

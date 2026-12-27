@@ -37,7 +37,7 @@ npm install ws
 
 ## Requirements
 
-- **Node.js 22.3 or later** for running Node.js bots and the examples below.
+- **Node.js 22 or later** for running Node.js bots and the examples below.
 - **TypeScript 5+** (for writing bots in TypeScript)
 
 ## Quick Start
@@ -205,7 +205,7 @@ Robocode Tank Royale runs on:
 - **macOS**
 - **Linux**
 
-The TypeScript and JavaScript Bot API works with **Node.js 22.3 or later** on all supported platforms. For browser integrations, use event-driven `BaseBot` code with the browser's native WebSocket. The blocking `Bot` methods in the examples use Node.js worker threads.
+The TypeScript and JavaScript Bot API works with **Node.js 22 or later** on all supported platforms. For browser integrations, use event-driven `BaseBot` code with the browser's native WebSocket. The blocking `Bot` methods in the examples use Node.js worker threads.
 
 ## Community & Support
 

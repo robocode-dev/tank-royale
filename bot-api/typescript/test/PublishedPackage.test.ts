@@ -132,12 +132,38 @@ describe("TBA-138: a bot tells about its connection", () => {
     expect(bot.err).toBe("");
   }, WAIT_MS * 2);
 
+  for (const type of ["GameAbortedEvent", "GameEndedEventForBot"]) {
+    it(`Integration: Positive: writes when it is disconnected after a game, with ${type}`, async () => {
+      const server = new WebSocketServer({ port: 0 });
+      servers.push({ stop: () => new Promise(resolve => server.close(resolve)) });
+      server.on("connection", socket => {
+        socket.send(JSON.stringify({ type: "ServerHandshake", sessionId: "1", name: "Test", variant: "Tank Royale", version: "1.7.0", gameTypes: [] }));
+        socket.on("message", () => {
+          socket.send(JSON.stringify({ type, numberOfRounds: 1, results: {
+            rank: 1, survival: 0, lastSurvivorBonus: 0, bulletDamage: 0, bulletKillBonus: 0, ramDamage: 0, ramKillBonus: 0,
+            totalScore: 0, firstPlaces: 1, secondPlaces: 0, thirdPlaces: 0,
+          } }));
+          setTimeout(() => socket.close(1001, "The server stops"), 500); // so that the game has ended for the bot
+        });
+      });
+      const url = `ws://localhost:${(server.address() as AddressInfo).port}`;
+      const bot = start(makeBot(`after-${type}`, "import", { name: "A", version: "1", authors: ["B"] }), url);
+
+      expect(await bot.exit).toBe(0);
+      expect(bot.out).toContain(`Disconnected from: ${url}, status code: 1001, reason: The server stops`);
+      expect(bot.err).toBe("");
+    }, WAIT_MS * 2);
+  }
+
   it("Integration: Negative: writes why the server closed the connection", async () => {
     const server = new WebSocketServer({ port: 0 });
     servers.push({ stop: () => new Promise(resolve => server.close(resolve)) });
-    server.on("connection", socket => socket.close(1008, "Invalid secret"));
+    server.on("connection", socket => {
+      socket.send(JSON.stringify({ type: "ServerHandshake", sessionId: "1", name: "Test", variant: "Tank Royale", version: "1.7.0", gameTypes: [] }));
+      socket.on("message", () => socket.close(1008, "Invalid secret")); // the bot's handshake
+    });
     const url = `ws://localhost:${(server.address() as AddressInfo).port}`;
-    const bot = start(makeBot("refused-by-server", "import"), url);
+    const bot = start(makeBot("refused-by-server", "import", { name: "A", version: "1", authors: ["B"] }), url);
 
     await bot.exit;
     expect(bot.out).toContain(`Disconnected from: ${url}, status code: 1008, reason: Invalid secret`);
