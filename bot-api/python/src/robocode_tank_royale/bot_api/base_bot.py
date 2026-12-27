@@ -606,7 +606,7 @@ class BaseBot(BaseBotABC):
         """
         Sets whether the gun's direction should adjust for the bot's body turn.
 
-        When set to True, the gun will maintain its direction relative to the body as the bot turns.
+        When set to True, the gun will turn independently of the body.
         When set to False, the gun will turn with the body.
 
         Args:
@@ -634,7 +634,7 @@ class BaseBot(BaseBotABC):
         """
         Sets whether the radar's direction should adjust for the gun's turn.
 
-        When set to True, the radar will maintain its direction relative to the gun as the gun turns.
+        When set to True, the radar will turn independently of the gun.
         When set to False, the radar will turn with the gun.
 
         Args:

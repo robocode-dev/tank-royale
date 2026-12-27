@@ -33,10 +33,10 @@ properties:
     description: Turn rate of the body in degrees per turn (can be positive and negative)
     type: number
   gunTurnRate:
-    description: Turn rate of the gun in degrees per turn (can be positive and negative)
+    description: What the gun's own motor turned in degrees per turn, including compensation for the body (can be positive and negative)
     type: number
   radarTurnRate:
-    description: Turn rate of the radar in degrees per turn (can be positive and negative)
+    description: What the radar's own motor turned in degrees per turn, including compensation for the body and gun (can be positive and negative)
     type: number
   gunHeat:
     description: Gun heat

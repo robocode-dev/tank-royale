@@ -20,8 +20,12 @@
   - A firepower above 3 now counts as 3 for everything. A bot that called `setFire(98)` paid 98 energy for a bullet of power 3, and did not fire at all when it had less than 98 energy. The TypeScript Bot API refused such a value.
   - A firepower above 0 and below 0.1 now counts as 0.1, as in Classic Robocode. The gun did not fire, although `setFire` returned `true` in Java, .NET and Python. A firepower of 0 still means that the bot does not fire.
   - `setFire` now returns `true` only if the bot can spend energy on the shot. In Java, .NET and Python it also returned `true` for a firepower of 0 or less. In TypeScript, `setFire(0)` now cancels an earlier `setFire` of the same turn, as in the other Bot APIs.
+  - The remaining turn of the gun and radar no longer counts down when the body carries them. If the body turned while `setTurnGunLeft(45)` was running, the gun stopped too early. The same applies to the radar, which both the body and the gun carry.
 
 - Server:
+  - Making the gun or radar independent of the parts below now uses some of what it can turn, as the Bot API documentation says and as in Classic Robocode. When the body turns 10° one way, an independent gun at full speed turns 30° the same way, but only 10° the other way. It was 20° both ways. Bots built with an older Bot API can turn slower against the body, but not faster with it. See [Physics](https://robocode.dev/articles/physics.html) for how the body, gun and radar carry each other.
+  - The radar no longer turns against the body when the gun and radar are both independent of the body and the radar follows the gun. This was copied from Classic Robocode, where the radar makes up for the body twice.
+  - The gun and radar turn rates in a bot's state are now what the gun and radar turned themselves, including what they turned to stay independent.
   - A bot with exactly the energy a shot costs can now fire, as in Classic Robocode and as `setFire` answered. It then has 0 energy and is disabled at once, until its bullet hits and gives it energy again.
   - A bot that is disabled while it moves is now reported with a speed and turn rates of 0. It stood still, but other bots still scanned it with its last speed, and its last console output was repeated every turn.
   - The gun now also cools down in the turn it is fired, as in Classic Robocode, so a bot can fire again one turn earlier. If your bot counts the turns between shots itself, read the gun heat instead.

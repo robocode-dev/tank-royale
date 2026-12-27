@@ -65,7 +65,7 @@ Commands (CMD)
 - [ ] TR-API-CMD-001 Movement commands (new: `commands/CommandsTest.cs`)
 - [ ] TR-API-CMD-002 Fire command
 - [ ] TR-API-CMD-003 Radar/Scan commands
-- [ ] TR-API-CMD-004 Graphics frame emission
+- [x] TR-API-CMD-004 Remaining turn of the gun and radar
 
 Events (EVT)
 

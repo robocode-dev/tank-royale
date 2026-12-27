@@ -101,7 +101,10 @@ export interface IBot extends IBaseBot {
    */
   turnGunRight(degrees: number): void;
 
-  /** The gun turn remaining until the gun has finished turning. */
+  /**
+   * The gun turn remaining until the gun has finished turning.
+   * Only the turn of the gun itself counts. What the body carries the gun does not.
+   */
   getGunTurnRemaining(): number;
 
   /**
@@ -130,7 +133,10 @@ export interface IBot extends IBaseBot {
    */
   turnRadarRight(degrees: number): void;
 
-  /** The radar turn remaining until the radar has finished turning. */
+  /**
+   * The radar turn remaining until the radar has finished turning.
+   * Only the turn of the radar itself counts. What the body and gun carry the radar does not.
+   */
   getRadarTurnRemaining(): number;
 
   /**

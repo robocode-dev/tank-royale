@@ -139,8 +139,8 @@ The server accepts at most 64 packets and 128 logical payloads across the comple
 | Field | Type | Range | Default | Description |
 |-------|------|-------|---------|-------------|
 | `turnRate` | number | -10.0 to +10.0 | 0.0 | Body turn rate (degrees/turn), clamped by speed |
-| `gunTurnRate` | number | -20.0 to +20.0 | 0.0 | Gun turn rate (degrees/turn) |
-| `radarTurnRate` | number | -45.0 to +45.0 | 0.0 | Radar turn rate (degrees/turn) |
+| `gunTurnRate` | number | -30.0 to +30.0 | 0.0 | Turn asked of the gun (degrees/turn). The motor turns at most 20, including the compensation for the body |
+| `radarTurnRate` | number | -75.0 to +75.0 | 0.0 | Turn asked of the radar (degrees/turn). The motor turns at most 45, including the compensation for the body and gun |
 | `targetSpeed` | number | -8.0 to +8.0 | 0.0 | Desired speed (units/turn) |
 
 **Notes:**
@@ -148,6 +148,7 @@ The server accepts at most 64 packets and 128 logical payloads across the comple
 - Negative `targetSpeed` = reverse, Positive = forward
 - Server applies acceleration/deceleration (can't instantly change speed)
 - Actual turn rate limited by current speed (fast bots turn slower)
+- Each part turns by what the part below carries it plus what its own motor turns (ADR-068)
 
 #### Firing
 
@@ -187,17 +188,17 @@ The gun cools in every turn, also the turn it fires in.
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `adjustGunForBodyTurn` | boolean | false | Keep gun direction fixed while body rotates |
-| `adjustRadarForBodyTurn` | boolean | false | Keep radar direction fixed while body rotates |
-| `adjustRadarForGunTurn` | boolean | false | Keep radar direction fixed while gun rotates |
+| `adjustGunForBodyTurn` | boolean | false | The gun's motor compensates for the body's turn |
+| `adjustRadarForBodyTurn` | boolean | false | The radar's motor compensates for the body's turn, unless the radar follows a gun that already does |
+| `adjustRadarForGunTurn` | boolean | false | The radar's motor compensates for what the gun's motor turned |
 
 **Example:**
 ```
-// Bot turns right 10°, gun turns left 10° relative to body
+// The body turns 10°, and the gun's motor turns 10° against it
 // → Gun stays pointing same absolute direction
 adjustGunForBodyTurn = true
 turnRate = 10.0
-gunTurnRate = -10.0
+gunTurnRate = 0.0
 ```
 
 #### Scanning
@@ -321,7 +322,7 @@ sequenceDiagram
   "adjustRadarForBodyTurn": true
 }
 ```
-**Result:** Radar rotates 30° absolute (20° + 10° body compensation)
+**Result:** Radar rotates 20° absolute. The body carries it 10°, and its motor turns 10°
 
 ---
 
@@ -331,7 +332,7 @@ sequenceDiagram
 {
   "type": "bot-intent",
   "turnRate": 10.0,
-  "gunTurnRate": -10.0,
+  "gunTurnRate": 0.0,
   "adjustGunForBodyTurn": true,
   "firepower": 3.0
 }
@@ -482,7 +483,7 @@ onTeamMessageEvent(event) {
 const targetDirection = 90;
 const currentDirection = botState.gunDirection;
 const turnNeeded = normalizeAngle(targetDirection - currentDirection);
-intent.gunTurnRate = clamp(turnNeeded, -20, 20);
+intent.gunTurnRate = turnNeeded; // the server limits what the motor turns
 ```
 
 ---
@@ -497,7 +498,7 @@ intent.gunTurnRate = clamp(turnNeeded, -20, 20);
 ```json
 {
   "turnRate": 10,
-  "gunTurnRate": -10,
+  "gunTurnRate": 0,
   "adjustGunForBodyTurn": true
 }
 ```

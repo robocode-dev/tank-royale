@@ -446,6 +446,8 @@ class BotABC(BaseBotABC):
         the unit circle), while negative values indicate it is turning right
         (decreasing degrees of the unit circle).
 
+        Only the turn of the gun itself counts. What the body carries the gun does not.
+
         Returns:
             float: The remaining degrees for the gun to complete the turn.
                    - If `float('inf')`, the gun is turning left indefinitely.
@@ -548,6 +550,7 @@ class BotABC(BaseBotABC):
             - This applies to the current turn initiated by methods like
               `set_turn_radar_left()`, `set_turn_radar_right()`,
               `turn_radar_left()`, or `turn_radar_right()`.
+            - Only the turn of the radar itself counts. What the body and gun carry the radar does not.
         """
         raise NotImplementedError('radar_turn_remaining not implemented')
 
