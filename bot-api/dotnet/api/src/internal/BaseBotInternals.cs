@@ -76,6 +76,11 @@ sealed class BaseBotInternals
     private double? _savedGunTurnRate;
     private double? _savedRadarTurnRate;
 
+    // The settings in the last intent sent, which are those the server used for the turn that the next tick tells about
+    private volatile bool _sentAdjustGunForBodyTurn;
+    private volatile bool _sentAdjustRadarForBodyTurn;
+    private volatile bool _sentAdjustRadarForGunTurn;
+
     private readonly HashSet<Events.Condition> _conditions = new();
 
     private int _eventHandlingDisabledTurn;
@@ -462,12 +467,24 @@ sealed class BaseBotInternals
         }
     }
 
+    /// <summary>How much of the turn asked of the gun was made, with the settings the server used in that turn.</summary>
+    internal double GetRequestedGunTurn(double bodyTurn, double gunTurn) =>
+        IntentValidator.GetRequestedGunTurn(bodyTurn, gunTurn, _sentAdjustGunForBodyTurn);
+
+    /// <summary>How much of the turn asked of the radar was made, with the settings the server used in that turn.</summary>
+    internal double GetRequestedRadarTurn(double bodyTurn, double gunTurn, double radarTurn) =>
+        IntentValidator.GetRequestedRadarTurn(bodyTurn, gunTurn, radarTurn,
+            _sentAdjustGunForBodyTurn, _sentAdjustRadarForBodyTurn, _sentAdjustRadarForGunTurn);
+
     private void SendIntent()
     {
         lock (_threadControlMonitor)
         {
             RenderGraphicsToBotIntent();
             TransferStdOutToBotIntent();
+            _sentAdjustGunForBodyTurn = BotIntent.AdjustGunForBodyTurn == true;
+            _sentAdjustRadarForBodyTurn = BotIntent.AdjustRadarForBodyTurn == true;
+            _sentAdjustRadarForGunTurn = BotIntent.AdjustRadarForGunTurn == true;
             _socket.SendTextMessage(JsonConverter.ToJson(BotIntent));
             // Clear rescan after serialization — consumed by this intent
             if (BotIntent.Rescan == true)
@@ -661,7 +678,7 @@ sealed class BaseBotInternals
             // if the turn rate was modified during the turn
             if (BotIntent.GunTurnRate != null)
             {
-                return (double)BotIntent.GunTurnRate;
+                return Math.Clamp((double)BotIntent.GunTurnRate, -Constants.MaxGunTurnRate, Constants.MaxGunTurnRate);
             }
 
             return _tickEvent == null ? 0 : _tickEvent.BotState.GunTurnRate;
@@ -679,7 +696,7 @@ sealed class BaseBotInternals
             // if the turn rate was modified during the turn
             if (BotIntent.RadarTurnRate != null)
             {
-                return (double)BotIntent.RadarTurnRate;
+                return Math.Clamp((double)BotIntent.RadarTurnRate, -Constants.MaxRadarTurnRate, Constants.MaxRadarTurnRate);
             }
 
             return _tickEvent == null ? 0 : _tickEvent.BotState.RadarTurnRate;

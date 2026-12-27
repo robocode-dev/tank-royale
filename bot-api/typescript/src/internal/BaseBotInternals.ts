@@ -107,6 +107,11 @@ export class BaseBotInternals {
   private savedGunTurnRate: number | null = null;
   private savedRadarTurnRate: number | null = null;
 
+  // The settings in the last intent sent, which are those the server used for the turn that the next tick tells about
+  private sentAdjustGunForBodyTurn = false;
+  private sentAdjustRadarForBodyTurn = false;
+  private sentAdjustRadarForGunTurn = false;
+
   // Thread/worker state
   private running = false;
   private dispatchingFinalTurnEvents = false;
@@ -742,9 +747,29 @@ export class BaseBotInternals {
     }
   }
 
+  private rememberSentSettings(): void {
+    this.sentAdjustGunForBodyTurn = this.isAdjustGunForBodyTurn();
+    this.sentAdjustRadarForBodyTurn = this.isAdjustRadarForBodyTurn();
+    this.sentAdjustRadarForGunTurn = this.isAdjustRadarForGunTurn();
+  }
+
+  /** How much of the turn asked of the gun was made, with the settings the server used in that turn. */
+  getRequestedGunTurn(bodyTurn: number, gunTurn: number): number {
+    return IntentValidator.getRequestedGunTurn(bodyTurn, gunTurn, this.sentAdjustGunForBodyTurn);
+  }
+
+  /** How much of the turn asked of the radar was made, with the settings the server used in that turn. */
+  getRequestedRadarTurn(bodyTurn: number, gunTurn: number, radarTurn: number): number {
+    return IntentValidator.getRequestedRadarTurn(
+      bodyTurn, gunTurn, radarTurn,
+      this.sentAdjustGunForBodyTurn, this.sentAdjustRadarForBodyTurn, this.sentAdjustRadarForGunTurn,
+    );
+  }
+
   private sendIntentDirect(): void {
     if (this.wsHandler == null) return;
     this.renderGraphicsToIntent();
+    this.rememberSentSettings();
     const intent: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(this.intent)) {
       if (v != null) intent[k] = v;
@@ -759,6 +784,7 @@ export class BaseBotInternals {
   private sendIntentToMain(): void {
     if (this.workerParentPort == null) return;
     this.renderGraphicsToIntent();
+    this.rememberSentSettings();
     const intent: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(this.intent)) {
       if (v != null) intent[k] = v;
@@ -1095,14 +1121,18 @@ export class BaseBotInternals {
   getMaxTurnRate(): number { return this.maxTurnRate; }
   setMaxTurnRate(maxTurnRate: number): void { this.maxTurnRate = IntentValidator.validateMaxTurnRate(maxTurnRate); }
 
-  getGunTurnRate(): number { return this.intent.gunTurnRate ?? 0; }
+  getGunTurnRate(): number {
+    return MathUtil.clamp(this.intent.gunTurnRate ?? 0, -Constants.MAX_GUN_TURN_RATE, Constants.MAX_GUN_TURN_RATE);
+  }
   setGunTurnRate(gunTurnRate: number): void {
     this.intent.gunTurnRate = IntentValidator.validateGunTurnRate(gunTurnRate, this.maxGunTurnRate);
   }
   getMaxGunTurnRate(): number { return this.maxGunTurnRate; }
   setMaxGunTurnRate(maxGunTurnRate: number): void { this.maxGunTurnRate = IntentValidator.validateMaxGunTurnRate(maxGunTurnRate); }
 
-  getRadarTurnRate(): number { return this.intent.radarTurnRate ?? 0; }
+  getRadarTurnRate(): number {
+    return MathUtil.clamp(this.intent.radarTurnRate ?? 0, -Constants.MAX_RADAR_TURN_RATE, Constants.MAX_RADAR_TURN_RATE);
+  }
   setRadarTurnRate(radarTurnRate: number): void {
     this.intent.radarTurnRate = IntentValidator.validateRadarTurnRate(radarTurnRate, this.maxRadarTurnRate);
   }

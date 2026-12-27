@@ -42,8 +42,8 @@ class TestRemainingTurn(AbstractBotTest):
 
         bot = TurningBot(self.bot_info, self.server.server_url, independent)
         self._bots.append(bot)
-        self.server.reset_bot_intent_latch()
         self.start_async(bot)
+        self.assertTrue(self.server.await_bot_ready(5000))
         self.server.continue_bot_intent()
         self.await_bot_intent(5000)
 

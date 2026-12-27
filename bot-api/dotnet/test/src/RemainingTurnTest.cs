@@ -29,7 +29,8 @@ public class RemainingTurnTest : AbstractBotTest
             AdjustRadarForGunTurn = _independent;
             SetTurnGunLeft(45);
             SetTurnRadarLeft(100);
-            Go();
+            var direction = Direction;
+            while (IsRunning && Direction == direction) Go(); // the mocked server turns the bot one turn late
             Remaining.TrySetResult((GunTurnRemaining, RadarTurnRemaining));
         }
     }
@@ -51,7 +52,11 @@ public class RemainingTurnTest : AbstractBotTest
 
         Assert.That(Server.BotIntent.GunTurnRate, Is.EqualTo(30));
         Assert.That(Server.BotIntent.RadarTurnRate, Is.EqualTo(75));
-        Assert.That(bot.Remaining.Task.Wait(5000), Is.True);
+        Assert.That(AwaitCondition(() =>
+        {
+            Server.ContinueBotIntent();
+            return bot.Remaining.Task.IsCompleted;
+        }, 5000), Is.True);
         Assert.That(bot.Remaining.Task.Result.Gun, Is.EqualTo(gun).Within(1e-6));
         Assert.That(bot.Remaining.Task.Result.Radar, Is.EqualTo(radar).Within(1e-6));
     }

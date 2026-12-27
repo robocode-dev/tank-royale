@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test;
 import test_utils.MockedServer;
 
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -36,7 +35,8 @@ class RemainingTurnTest extends AbstractBotTest {
             setAdjustRadarForGunTurn(independent);
             setTurnGunLeft(45);
             setTurnRadarLeft(100);
-            go();
+            double direction = getDirection();
+            while (isRunning() && getDirection() == direction) go(); // the mocked server turns the bot one turn late
             remaining.complete(new double[]{getGunTurnRemaining(), getRadarTurnRemaining()});
         }
     }
@@ -55,7 +55,11 @@ class RemainingTurnTest extends AbstractBotTest {
 
         assertThat(server.getBotIntent().getGunTurnRate()).isEqualTo(30);
         assertThat(server.getBotIntent().getRadarTurnRate()).isEqualTo(75);
-        return bot.remaining.get(5, TimeUnit.SECONDS);
+        assertThat(awaitCondition(() -> {
+            server.continueBotIntent();
+            return bot.remaining.isDone();
+        }, 5000)).isTrue();
+        return bot.remaining.get();
     }
 
     @Test
