@@ -57,6 +57,9 @@ const GAME_NOT_RUNNING_MSG = "Game is not running. Make sure onGameStarted() eve
 const TICK_NOT_AVAILABLE_MSG = "Game is not running or tick has not occurred yet. Make sure onTick() event handler has been called first";
 const NOT_CONNECTED_TO_SERVER_MSG = "Not connected to a game server. Make sure onConnected() event handler has been called first";
 
+type SentAdjustments = Pick<SchemaBotIntent, "adjustGunForBodyTurn" | "adjustRadarForBodyTurn" | "adjustRadarForGunTurn">;
+type SentSettings = { gunForBody: boolean; radarForBody: boolean; radarForGun: boolean };
+
 /**
  * Full internal implementation for BaseBot.
  * Manages WebSocket connection, event dispatching, bot intent, and worker thread synchronization.
@@ -107,10 +110,9 @@ export class BaseBotInternals {
   private savedGunTurnRate: number | null = null;
   private savedRadarTurnRate: number | null = null;
 
-  // The settings in the last intent sent, which are those the server used for the turn that the next tick tells about
-  private sentAdjustGunForBodyTurn = false;
-  private sentAdjustRadarForBodyTurn = false;
-  private sentAdjustRadarForGunTurn = false;
+  // The settings in the last intent sent before the tick arrived, which the turn in that tick was made with. The main
+  // thread keeps them and passes them on with each tick, because the worker can send an intent before it takes a tick.
+  private sentSettings: SentSettings = { gunForBody: false, radarForBody: false, radarForGun: false };
 
   // Thread/worker state
   private running = false;
@@ -274,11 +276,7 @@ export class BaseBotInternals {
     this.mainPort = port1;
 
     // Listen on port1 for intent messages from Worker
-    port1.on("message", (msg: any) => {
-      if (msg.type === "intent" && this.wsHandler != null) {
-        this.wsHandler.sendBotIntent(msg.intent);
-      }
-    });
+    port1.on("message", (msg: any) => this.handleWorkerMessage(msg));
 
     // Spawn the Worker (re-running the same script with workerData.isWorker=true)
     const worker = new wt.Worker(process.argv[1], {
@@ -296,6 +294,13 @@ export class BaseBotInternals {
 
     // Connect WebSocket on main thread
     this.connect();
+  }
+
+  private handleWorkerMessage(msg: any): void {
+    if (msg.type === "intent" && this.wsHandler != null) {
+      this.rememberSentSettings(msg.intent);
+      this.wsHandler.sendBotIntent(msg.intent);
+    }
   }
 
   private startAsWorker(wt: any): void {
@@ -453,7 +458,7 @@ export class BaseBotInternals {
 
   private handleTick(msg: import("../protocol/schema.js").TickEventForBot): void {
     if (this.mainPort != null) {
-      this.forwardToWorker("tick", msg);
+      this.forwardToWorker("tick", { tick: msg, sentSettings: this.sentSettings });
     } else {
       this.processTick(msg);
     }
@@ -563,7 +568,8 @@ export class BaseBotInternals {
         this.processRoundEnded(msg.data);
         break;
       case "tick":
-        this.processTick(msg.data);
+        this.sentSettings = msg.data.sentSettings;
+        this.processTick(msg.data.tick);
         break;
       case "skippedTurn":
         {
@@ -747,29 +753,31 @@ export class BaseBotInternals {
     }
   }
 
-  private rememberSentSettings(): void {
-    this.sentAdjustGunForBodyTurn = this.isAdjustGunForBodyTurn();
-    this.sentAdjustRadarForBodyTurn = this.isAdjustRadarForBodyTurn();
-    this.sentAdjustRadarForGunTurn = this.isAdjustRadarForGunTurn();
+  private rememberSentSettings(intent: SentAdjustments): void {
+    this.sentSettings = {
+      gunForBody: intent.adjustGunForBodyTurn === true,
+      radarForBody: intent.adjustRadarForBodyTurn === true,
+      radarForGun: intent.adjustRadarForGunTurn === true,
+    };
   }
 
   /** How much of the turn asked of the gun was made, with the settings the server used in that turn. */
   getRequestedGunTurn(bodyTurn: number, gunTurn: number): number {
-    return IntentValidator.getRequestedGunTurn(bodyTurn, gunTurn, this.sentAdjustGunForBodyTurn);
+    return IntentValidator.getRequestedGunTurn(bodyTurn, gunTurn, this.sentSettings.gunForBody);
   }
 
   /** How much of the turn asked of the radar was made, with the settings the server used in that turn. */
   getRequestedRadarTurn(bodyTurn: number, gunTurn: number, radarTurn: number): number {
     return IntentValidator.getRequestedRadarTurn(
       bodyTurn, gunTurn, radarTurn,
-      this.sentAdjustGunForBodyTurn, this.sentAdjustRadarForBodyTurn, this.sentAdjustRadarForGunTurn,
+      this.sentSettings.gunForBody, this.sentSettings.radarForBody, this.sentSettings.radarForGun,
     );
   }
 
   private sendIntentDirect(): void {
     if (this.wsHandler == null) return;
     this.renderGraphicsToIntent();
-    this.rememberSentSettings();
+    this.rememberSentSettings(this.intent);
     const intent: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(this.intent)) {
       if (v != null) intent[k] = v;
@@ -784,7 +792,6 @@ export class BaseBotInternals {
   private sendIntentToMain(): void {
     if (this.workerParentPort == null) return;
     this.renderGraphicsToIntent();
-    this.rememberSentSettings();
     const intent: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(this.intent)) {
       if (v != null) intent[k] = v;

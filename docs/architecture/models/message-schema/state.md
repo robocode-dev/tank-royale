@@ -224,8 +224,8 @@ classDiagram
 | `radarSweep` | number | 0-360 | Radar sweep angle this turn |
 | `speed` | number | -8 to +8 | Current speed (units/turn) |
 | `turnRate` | number | -10 to +10 | Body turn rate (degrees/turn) |
-| `gunTurnRate` | number | -20 to +20 | Gun turn rate (degrees/turn) |
-| `radarTurnRate` | number | -45 to +45 | Radar turn rate (degrees/turn) |
+| `gunTurnRate` | number | -20 to +20 | What the gun's own motor turned, including compensation for the body (degrees/turn) |
+| `radarTurnRate` | number | -45 to +45 | What the radar's own motor turned, including compensation for the body and gun (degrees/turn) |
 | `gunHeat` | number | ≥ 0 | Gun cooling (0 = can fire) |
 | `enemyCount` | integer | ≥ 0 | Enemies alive in round |
 | `bodyColor` | [Color](../../../../schema/schemas/color.schema.yaml) | - | Body color |

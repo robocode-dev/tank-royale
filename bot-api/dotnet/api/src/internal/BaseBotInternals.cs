@@ -76,7 +76,7 @@ sealed class BaseBotInternals
     private double? _savedGunTurnRate;
     private double? _savedRadarTurnRate;
 
-    // The settings in the last intent sent, which are those the server used for the turn that the next tick tells about
+    // The settings in the last intent sent before the tick arrives, which the turn in that tick was made with
     private volatile bool _sentAdjustGunForBodyTurn;
     private volatile bool _sentAdjustRadarForBodyTurn;
     private volatile bool _sentAdjustRadarForGunTurn;

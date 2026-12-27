@@ -107,7 +107,7 @@ class BaseBotInternals:
         self.saved_turn_rate: Optional[float] = None
         self.saved_gun_turn_rate: Optional[float] = None
         self.saved_radar_turn_rate: Optional[float] = None
-        # The settings in the last intent sent, which are those the server used for the turn the next tick tells about
+        # The settings in the last intent sent before the tick arrives, which the turn in that tick was made with
         self._sent_adjust_gun_for_body_turn: bool = False
         self._sent_adjust_radar_for_body_turn: bool = False
         self._sent_adjust_radar_for_gun_turn: bool = False

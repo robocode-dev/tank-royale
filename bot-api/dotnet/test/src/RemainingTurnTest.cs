@@ -35,6 +35,48 @@ public class RemainingTurnTest : AbstractBotTest
         }
     }
 
+    /// <summary>
+    /// Changes the settings after its first turn, and is so late that the next turn is over before it sends them.
+    /// </summary>
+    private class LateBot : Bot
+    {
+        public readonly TaskCompletionSource Late = new();
+        public readonly TaskCompletionSource<(double Gun, double Radar)> Remaining = new();
+
+        public LateBot(Uri serverUrl) : base(BotInfo, serverUrl) { }
+
+        public override void Run()
+        {
+            SetTurnGunLeft(45);
+            SetTurnRadarLeft(100);
+            Go();
+            AdjustGunForBodyTurn = true;
+            AdjustRadarForBodyTurn = true;
+            AdjustRadarForGunTurn = true;
+            Late.TrySetResult();
+            while (IsRunning && (GunTurnRemaining == 45 || RadarTurnRemaining == 100)) System.Threading.Thread.Sleep(1);
+            Remaining.TrySetResult((GunTurnRemaining, RadarTurnRemaining));
+        }
+    }
+
+    [Test]
+    public void LateBotCountsWithTheSettingsItSentForTheTurn()
+    {
+        Server.SetTurnIncrement(10);
+        Server.SetGunTurnIncrement(30);
+        Server.SetRadarTurnIncrement(75);
+
+        var bot = new LateBot(Server.ServerUrl);
+        StartAsync(bot);
+        Server.ContinueBotIntent();
+        Assert.That(bot.Late.Task.Wait(5000), Is.True);
+        Server.SetBotStateAndAwaitTick();
+
+        Assert.That(bot.Remaining.Task.Wait(5000), Is.True);
+        Assert.That(bot.Remaining.Task.Result.Gun, Is.EqualTo(25).Within(1e-6));
+        Assert.That(bot.Remaining.Task.Result.Radar, Is.EqualTo(55).Within(1e-6));
+    }
+
     [TestCase(false, 25, 55, Description = "What the body and gun carry does not count as turning")]
     [TestCase(true, 15, 25, Description = "The whole turn of independent parts counts")]
     public void RemainingAfterOneTurn(bool independent, double gun, double radar)

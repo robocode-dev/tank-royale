@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import test_utils.MockedServer;
 
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -65,6 +66,44 @@ class RemainingTurnTest extends AbstractBotTest {
     @Test
     void what_the_body_and_gun_carry_does_not_count_as_turning() throws Exception {
         assertThat(remainingAfterOneTurn(false)).containsExactly(new double[]{25, 55}, within(1e-6));
+    }
+
+    /** Changes the settings after its first turn, and is so late that the next turn is over before it sends them. */
+    private static class LateBot extends Bot {
+        final CompletableFuture<Void> late = new CompletableFuture<>();
+        final CompletableFuture<double[]> remaining = new CompletableFuture<>();
+
+        LateBot() {
+            super(botInfo, MockedServer.getServerUrl());
+        }
+
+        @Override
+        public void run() {
+            setTurnGunLeft(45);
+            setTurnRadarLeft(100);
+            go();
+            setAdjustGunForBodyTurn(true);
+            setAdjustRadarForBodyTurn(true);
+            setAdjustRadarForGunTurn(true);
+            late.complete(null);
+            while (isRunning() && (getGunTurnRemaining() == 45 || getRadarTurnRemaining() == 100)) Thread.onSpinWait();
+            remaining.complete(new double[]{getGunTurnRemaining(), getRadarTurnRemaining()});
+        }
+    }
+
+    @Test
+    void a_late_bot_counts_with_the_settings_it_sent_for_the_turn() throws Exception {
+        server.setTurnIncrement(10);
+        server.setGunTurnIncrement(30);
+        server.setRadarTurnIncrement(75);
+
+        var bot = new LateBot();
+        startAsync(bot);
+        server.continueBotIntent();
+        bot.late.get(5, TimeUnit.SECONDS);
+        server.setBotStateAndAwaitTick((Double) null, null, null, null, null, null);
+
+        assertThat(bot.remaining.get(5, TimeUnit.SECONDS)).containsExactly(new double[]{25, 55}, within(1e-6));
     }
 
     @Test

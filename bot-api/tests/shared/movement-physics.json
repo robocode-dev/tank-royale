@@ -77,7 +77,7 @@
     {
       "id": "TR-API-CMD-004-gun-carried-only",
       "description": "a gun that is only carried has turned nothing itself",
-      "type": "positive",
+      "type": "negative",
       "method": "getRequestedGunTurn",
       "args": [10.0, 10.0, false],
       "expected": { "returns": 0.0 }
@@ -85,7 +85,7 @@
     {
       "id": "TR-API-CMD-004-gun-carried-against",
       "description": "a gun that is carried against its own turn has turned more than its direction shows",
-      "type": "positive",
+      "type": "negative",
       "method": "getRequestedGunTurn",
       "args": [-10.0, 10.0, false],
       "expected": { "returns": 20.0 }
