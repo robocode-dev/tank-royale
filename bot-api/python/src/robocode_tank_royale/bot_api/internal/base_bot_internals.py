@@ -739,7 +739,7 @@ class BaseBotInternals:
             return False  # cannot fire yet
 
         self.bot_intent.firepower = firepower
-        return True
+        return firepower > 0  # 0 replaces an earlier firepower, but asks for no shot
 
     def get_gun_heat(self) -> float:
         tick = self.current_tick_or_null

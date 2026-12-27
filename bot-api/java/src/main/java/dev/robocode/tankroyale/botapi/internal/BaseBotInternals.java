@@ -639,7 +639,7 @@ public final class BaseBotInternals {
             return false; // cannot fire yet
         }
         botIntent.setFirepower(firepower);
-        return true;
+        return firepower > 0; // 0 replaces an earlier firepower, but asks for no shot
     }
 
     public double getGunHeat() {

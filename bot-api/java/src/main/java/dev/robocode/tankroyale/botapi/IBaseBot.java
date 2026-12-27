@@ -534,8 +534,8 @@ public interface IBaseBot {
      * <p>If this property is set multiple times, the last value set before go() counts.
      *
      * @param firepower is the new firepower
-     * @return {@code true} if the cannon can fire, i.e. if there is no gun heat and the bot has the energy for
-     * the firepower; {@code false} otherwise.
+     * @return {@code true} only if the bot can spend energy on the shot, i.e. if the firepower is above 0, there is
+     * no gun heat, and the bot has the energy for the firepower; {@code false} otherwise.
      * @see #onBulletFired
      * @see #getFirepower
      * @see #getGunHeat

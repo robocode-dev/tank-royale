@@ -181,8 +181,8 @@ export interface IBaseBot {
   setMaxSpeed(maxSpeed: number): void;
 
   /**
-   * Sets the gun to fire with the given firepower. Returns true if the gun can fire, i.e. if there is no
-   * gun heat and the bot has the energy for the firepower, and false otherwise.
+   * Sets the gun to fire with the given firepower. Returns true only if the bot can spend energy on the
+   * shot, i.e. if the firepower is above 0, there is no gun heat, and the bot has the energy for the firepower.
    *
    * A firepower above MAX_FIREPOWER counts as MAX_FIREPOWER, and one between 0 and MIN_FIREPOWER counts as
    * MIN_FIREPOWER. This holds for the bullet, the energy it costs and the gun heat. The gun does not fire

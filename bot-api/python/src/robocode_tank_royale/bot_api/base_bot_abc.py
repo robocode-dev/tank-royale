@@ -713,8 +713,8 @@ class BaseBotABC(ABC):
             firepower (float): The new firepower.
 
         Returns:
-            bool: True if the cannon can fire (i.e., if there is no gun heat and the bot has the energy for
-                the firepower), False otherwise.
+            bool: True only if the bot can spend energy on the shot (i.e., if the firepower is above 0, there
+                is no gun heat, and the bot has the energy for the firepower), False otherwise.
 
         See Also:
             - `on_bullet_fired()`

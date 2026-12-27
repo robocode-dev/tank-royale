@@ -40,6 +40,7 @@ Feature: firing the gun — the limits of the firepower and the time to the next
     When it calls setFire in the Java, .NET, Python or TypeScript Bot API
     Then a firepower above 3 SHALL be sent as 3, and one above 0 and below 0.1 as 0.1
     And a firepower of 0 or below SHALL be sent as 0, which asks for no shot
-    And setFire SHALL return true when the bot has the energy for the limited firepower
+    And setFire SHALL return true only when the bot can spend energy on the shot
+    And setFire SHALL return false when the firepower is 0 or below
     And setFire SHALL return false and ask for no shot when the bot has less energy than the limited firepower
 ```

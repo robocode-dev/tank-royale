@@ -469,8 +469,8 @@ public interface IBaseBot
     /// If this property is set multiple times, the last value set before <see cref="Go"/> counts.
     /// </summary>
     /// <param name="firepower">The new firepower.</param>
-    /// <returns><c>true</c> if the cannon can fire, i.e. if there is no gun heat and the bot has the energy
-    /// for the firepower; <c>false</c> otherwise.</returns>
+    /// <returns><c>true</c> only if the bot can spend energy on the shot, i.e. if the firepower is above 0,
+    /// there is no gun heat, and the bot has the energy for the firepower; <c>false</c> otherwise.</returns>
     /// <seealso cref="OnBulletFired"/>
     /// <seealso cref="Firepower"/>
     /// <seealso cref="GunHeat"/>

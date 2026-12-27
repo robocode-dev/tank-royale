@@ -17,6 +17,7 @@
 - Server and Bot API (Java, .NET, Python, TypeScript):
   - A firepower above 3 now counts as 3 for everything. A bot that called `setFire(98)` paid 98 energy for a bullet of power 3, and did not fire at all when it had less than 98 energy. The TypeScript Bot API refused such a value.
   - A firepower above 0 and below 0.1 now counts as 0.1, as in Classic Robocode. The gun did not fire, although `setFire` returned `true` in Java, .NET and Python. A firepower of 0 still means that the bot does not fire.
+  - `setFire` now returns `true` only if the bot can spend energy on the shot. It also returned `true` for a firepower of 0 or less.
 
 - Server:
   - A bot with exactly the energy a shot costs can now fire, as in Classic Robocode and as `setFire` answered. It then has 0 energy and is disabled at once, until its bullet hits and gives it energy again.

@@ -1133,7 +1133,7 @@ export class BaseBotInternals {
     if ((this.tickEvent?.botState.energy ?? 0) < firepower ||
         (this.tickEvent?.botState.gunHeat ?? 0) > 0) return false; // cannot fire yet
     this.intent.firepower = firepower;
-    return true;
+    return firepower > 0; // 0 replaces an earlier firepower, but asks for no shot
   }
   getFirepower(): number { return this.intent.firepower ?? 0; }
 
