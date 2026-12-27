@@ -5,7 +5,7 @@ import {gzipSync} from 'node:zlib';
 import {afterEach, beforeEach, expect, it, vi} from 'vitest';
 import {WebSocket} from 'ws';
 import type {Happening} from '../src/battle.js';
-import {bot, ended, killed, recorded, SETUP, started, TestServer, tick} from './server.js';
+import {bot, ended, killed, recorded, SETUP, scan, started, TestServer, tick, wall} from './server.js';
 
 const shown = vi.hoisted(() => ({pictures: 0, positions: [] as number[], heard: [] as string[], silenced: 0, has3d: true, hasSound: true}));
 
@@ -567,6 +567,12 @@ it('WEB-009: Positive: a page that rests plays a dropped recording with sound, a
   await until(() => expect(shown.heard).toEqual(['death']));
 });
 
+const goTo = (index: number) => {
+  const timeline = document.getElementById('timeline') as HTMLInputElement;
+  timeline.value = String(index);
+  timeline.dispatchEvent(new Event('input'));
+  timeline.dispatchEvent(new Event('change'));
+};
 const consoleRows = () => [...document.querySelectorAll('.console .lines > div')].map(({textContent}) => textContent);
 const openConsole = (name: string) => document.querySelector<HTMLElement>(`.open-console[aria-label="Console of ${name}"]`)!.click();
 const writes = (stdOut: string) => ({botStates: [bot(1, {stdOut}), bot(2)]});
@@ -601,16 +607,74 @@ it('WEB-018: Positive: the console of a bot in a recording follows the turn that
   press(' ');
   await until(() => expect(document.querySelector('.open-console[aria-label="Console of Corners"]')).not.toBeNull());
   openConsole('Corners');
-  const goTo = (index: number) => {
-    const timeline = document.getElementById('timeline') as HTMLInputElement;
-    timeline.value = String(index);
-    timeline.dispatchEvent(new Event('input'));
-    timeline.dispatchEvent(new Event('change'));
-  };
   goTo(250);
   await until(() => expect(consoleRows()).toEqual(['Round 1', '100line 100', '200line 200']));
   goTo(198);
   await until(() => expect(consoleRows()).toEqual(['Round 1', '100line 100']));
   press('ArrowRight');
   await until(() => expect(consoleRows()).toEqual(['Round 1', '100line 100', '200line 200']));
+});
+
+const chooseTab = (name: string) =>
+  [...document.querySelectorAll<HTMLElement>('.tabs button')].find(({textContent}) => textContent === name)!.click();
+const eventRows = () => [...document.querySelectorAll('details.event summary')].map(({textContent}) => textContent);
+const propertyOf = (name: string) =>
+  [...document.querySelectorAll('.properties tr')].find(row => row.firstElementChild!.textContent === name)?.lastElementChild!.textContent;
+
+it('WEB-021: Positive: the events of a bot in a live battle are those since the page was opened', async () => {
+  await open();
+  await until(() => expect(server.openConnections).toBe(1));
+  server.send(tick(7, {events: [wall(7, 1)]}));
+  await until(() => expect(text('turn')).toBe('TURN 7'));
+  server.send(tick(8, {events: [scan(8, 1, 2)]}));
+  await until(() => expect(text('turn')).toBe('TURN 8'));
+  openConsole('Bot 1');
+  chooseTab('Events');
+  await until(() => expect(eventRows()).toEqual(['7BotHitWallEvent', '8ScannedBotEvent2 (Bot 2 1.0) · energy 87.7 · x 10 · y 20.3']));
+  server.send(started(), tick(1, {events: [wall(1, 1)]}));
+  await until(() => expect(document.querySelector('.open-console[aria-label="Console of Corners"]')).not.toBeNull());
+  await until(() => expect(eventRows()).toEqual(['1BotHitWallEvent']));
+});
+
+it('WEB-022: Positive: the properties of a bot in a live battle are those of the turn that is shown', async () => {
+  await open();
+  await until(() => expect(server.openConnections).toBe(1));
+  server.send(tick(7));
+  await until(() => expect(text('turn')).toBe('TURN 7'));
+  openConsole('Bot 1');
+  chooseTab('Properties');
+  await until(() => expect(propertyOf('turn')).toBe('7'));
+  server.send(tick(8, {botStates: [bot(1, {energy: 55.5}), bot(2)]}));
+  await until(() => expect([propertyOf('turn'), propertyOf('energy')]).toEqual(['8', '55.5']));
+});
+
+/** Plays a recording, stops it and opens the console of a bot that loses energy and hits the wall every 100 turns. */
+async function openRecordedConsole(tab: string) {
+  await open();
+  drop(fileOf(recorded(started(), ...Array.from({length: 300}, (_, index) => tick(index + 1, {
+    botStates: [bot(1, {energy: 400 - index}), bot(2)], events: (index + 1) % 100 ? [] : [wall(index + 1, 1)],
+  })), ended)));
+  await until(() => expect(isVisible('playback')).toBe(true));
+  press(' ');
+  await until(() => expect(document.querySelector('.open-console[aria-label="Console of Corners"]')).not.toBeNull());
+  openConsole('Corners');
+  chooseTab(tab);
+}
+
+it('WEB-021: Positive: the events of a bot in a recording follow the turn that is shown', async () => {
+  await openRecordedConsole('Events');
+  goTo(250);
+  await until(() => expect(eventRows()).toEqual(['100BotHitWallEvent', '200BotHitWallEvent']));
+  goTo(198);
+  await until(() => expect(eventRows()).toEqual(['100BotHitWallEvent']));
+  press('ArrowRight');
+  await until(() => expect(eventRows()).toEqual(['100BotHitWallEvent', '200BotHitWallEvent']));
+});
+
+it('WEB-022: Positive: the properties of a bot in a recording follow the turn that is shown', async () => {
+  await openRecordedConsole('Properties');
+  goTo(198);
+  await until(() => expect([propertyOf('turn'), propertyOf('energy')]).toEqual(['199', '202']));
+  press('ArrowRight');
+  await until(() => expect([propertyOf('turn'), propertyOf('energy')]).toEqual(['200', '201']));
 });

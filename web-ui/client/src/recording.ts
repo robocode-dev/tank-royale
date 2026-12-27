@@ -1,4 +1,5 @@
 import {Battle, type BattleMemory, TURNS_KEPT} from './battle.js';
+import {BattleLog} from './battle-log.js';
 import {BotTexts} from './bot-texts.js';
 import type {GameEndedEvent, ServerMessage, TickEvent} from './protocol.js';
 
@@ -63,6 +64,8 @@ export class Recording {
   readonly losses: Loss[] = [];
   /** What the bots have written. The moments are turns counted from the beginning of the recording. */
   readonly texts = new BotTexts();
+  /** The events and properties of the bots, at the same moments. */
+  readonly log = new BattleLog(index => this.tick(index));
   /** The results, unless the battle was stopped. */
   end?: GameEndedEvent;
   private readonly entries: Entry[] = [];
@@ -151,6 +154,7 @@ export class Recording {
         round.last = index;
         this.entries.push({turn: message.turnNumber, round: this.rounds.length - 1, bytes: bytes()});
         battle.receive(message);
+        this.log.add(message, index, isNewRound, battle.names);
         if ((index - round.first) % TURNS_BETWEEN_MEMORIES === 0) this.memories.push({index, memory: battle.remember()});
         const names = message.events.flatMap(event =>
           event.type === 'BotDeathEvent' ? battle.names.get(event.victimId)?.name ?? `#${event.victimId}` : []);

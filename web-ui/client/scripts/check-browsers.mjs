@@ -104,6 +104,32 @@ async function tryBrowser(name) {
     await page.keyboard.press('End');
     await page.waitForTimeout(400);
     check('the End key leads to the newest line', await isAtEnd() && await newest() !== read);
+    const choose = (name, nth = 0) => page.locator('.console').nth(nth).locator('.tabs button', {hasText: name}).click();
+    await choose('Events');
+    await page.waitForFunction(() => document.querySelectorAll('details.event').length > 5);
+    const events = page.locator('.listing:not([hidden]) .lines');
+    await events.locator('details').last().locator('summary').click();
+    await page.waitForTimeout(200);
+    const place = () => events.evaluate(list => {
+      const opened = list.querySelector('details[open]');
+      return opened?.querySelector('dl') && opened.getBoundingClientRect().top;
+    });
+    const openedAt = await place();
+    await page.waitForTimeout(1200);
+    check('an event that is opened stays open and in place', openedAt && await place() === openedAt);
+    await picture('events');
+    await page.keyboard.press('End');
+    const turnOf = () => events.locator('details').last().locator('.at').textContent();
+    const last = await turnOf();
+    await page.waitForFunction(before => [...document.querySelectorAll('details.event .at')].at(-1).textContent !== before, last);
+    check('the End key leads to the newest event', true);
+    await choose('Properties');
+    const turnShown = () => page.textContent('.properties tr:nth-child(4) td');
+    const turnThen = await turnShown();
+    await page.waitForTimeout(400);
+    check('the properties follow the battle', Number(await turnShown()) !== Number(turnThen));
+    await picture('properties');
+    await choose('Console');
     await page.click('.bot >> nth=0');
     await page.click('[data-camera=follow]');
     await page.waitForTimeout(1500);
@@ -166,10 +192,25 @@ async function tryBrowser(name) {
     await page.keyboard.press('ArrowRight');
     await page.waitForTimeout(200);
     check('an arrow key steps', await turn() === stopped + 1);
-    const ends = await page.evaluate(() => [...document.querySelectorAll('.lines')].map(({lastElementChild}) => lastElementChild.textContent));
+    const ends = await page.evaluate(() => [...document.querySelectorAll('.listing:not([hidden]) .lines')].map(({lastElementChild}) => lastElementChild.textContent));
     check('the consoles are at the turn that is shown', ends.length === 3 && ends.some(end => end.includes('line 9'))
       && ends.every(end => end.includes(`turn ${stopped + 1} line 9`) || end.endsWith('destroyed')));
+    for (const nth of [0, 1, 2]) {
+      await choose('Events', nth);
+      await page.locator('.console').nth(nth).locator('.kinds button').last().click(); // every turn, which is the most there can be
+    }
+    await page.waitForTimeout(300);
+    check('the events are those until the turn that is shown', await page.evaluate(turn =>
+      [...document.querySelectorAll('details.event:last-child .at')].every(({textContent}) => Number(textContent) <= turn), stopped + 1));
     await picture('recording');
+    await page.mouse.move(x + width * (stopped / turns), y + height / 2);
+    await page.mouse.down();
+    await page.evaluate(() => { window.pictureGaps = []; });
+    await page.mouse.move(x + width * 0.1, y + height / 2, {steps: 60});
+    await page.mouse.move(x + width * 0.9, y + height / 2, {steps: 60});
+    const gaps = await page.evaluate(() => window.pictureGaps.slice(1));
+    await page.mouse.up();
+    console.log(`         at most ${Math.max(...gaps).toFixed(0)} ms with three lists of events, and ${(1000 * gaps.length / gaps.reduce((sum, gap) => sum + gap, 0)).toFixed(0)} pictures per second`);
     await page.click('#to-desktop');
     await page.waitForSelector('#cover', {state: 'hidden'});
     check('the page shows the live battle again', desktop.isPageShowing() && await page.textContent('#mode') === 'LIVE');

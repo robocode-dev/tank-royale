@@ -60,7 +60,8 @@ export type BattleEvent =
   | {type: 'BulletHitWallEvent'; bullet: BulletState}
   | {type: 'BotHitWallEvent'; victimId: number}
   | {type: 'BotHitBotEvent'; botId: number; victimId: number}
-  | {type: 'BotDeathEvent'; victimId: number};
+  | {type: 'BotDeathEvent'; victimId: number}
+  | {type: 'ScannedBotEvent'; scannedByBotId: number; scannedBotId: number};
 
 export interface TickEvent {
   type: 'TickEventForObserver';

@@ -42,7 +42,7 @@ sounds. Everything else in the GUI works as usual, so you still start, pause and
 Browsers play no sound until you have clicked somewhere on the page.
 :::
 
-### Reading what a bot writes
+### The console of a bot
 
 Click on the button to the right of a bot in the standing to open its console beside the battle:
 
@@ -56,10 +56,23 @@ The console shows what the bot writes to its standard output and its error outpu
 can have three consoles open at once. The newest text is kept in view until you scroll up to read. Scroll back to the
 end, or click on the text and press **End**, to follow it again.
 
-The page only has what the bots have written since you opened it. Open the bot console in the GUI to see earlier text.
+The **Events** tab has one line for each event that concerns the bot. Click on a line to see all the fields of the event,
+and click on it again to close it. The buttons above the list decide which kinds of events you see. The event that comes
+every turn is hidden until you click on **Every turn**.
 
-The page can also [play recorded battles](gui-recording-and-replay.md#replaying-in-the-browser). It cannot show the
-properties and events of a bot or debug graphics yet. Use the GUI for those.
+<ThemeImage
+  dark-src="/images/gui/dark/browser-console-events.png"
+  light-src="/images/gui/light/browser-console-events.png"
+  alt="The events and the properties of two bots beside the battle in the browser"
+/>
+
+The **Properties** tab shows the energy, position, speed and other values of the bot in the turn you see. When the bot has
+been destroyed, its last values stay there.
+
+The page only has what has happened since you opened it. Open the bot console in the GUI to see earlier text and events.
+
+The page can also [play recorded battles](gui-recording-and-replay.md#replaying-in-the-browser). It cannot show
+debug graphics yet. Use the GUI for those.
 
 ## Battle results
 

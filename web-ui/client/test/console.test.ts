@@ -1,19 +1,24 @@
 // @vitest-environment jsdom
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {BotTexts} from '../src/bot-texts.js';
-import {Consoles, MAX_CHARACTERS, MAX_LINES, NEWEST_LINES} from '../src/consoles.js';
+import {BattleLog} from '../src/battle-log.js';
+import {Consoles, MAX_CHARACTERS} from '../src/consoles.js';
+import {MAX_LINES, NEWEST_LINES} from '../src/listing.js';
+import type {TickEvent} from '../src/protocol.js';
 import {LANGUAGES} from '../src/texts.js';
-import {bot, killed, tick} from './server.js';
+import {bot, bullet, killed, scan, tick, wall} from './server.js';
 
 const LINE = 20;
 let place: HTMLElement;
 let consoles: Consoles;
 let texts: BotTexts;
+let log: BattleLog;
+let ticks: Map<number, TickEvent>;
 let messages: string[];
 let now = 0;
 
-const show = (moment: number, from = texts) => consoles.show(from, moment, new Map(), now += 1000);
-const lines = (index = 0) => place.querySelectorAll('.lines')[index] as HTMLElement;
+const show = (moment: number, from = texts) => consoles.show({texts: from, log}, moment, new Map(), now += 1000);
+const lines = (index = 0) => place.children[index]!.querySelector('.lines') as HTMLElement;
 const rows = (index = 0) => [...lines(index).children].map(row => [...row.children].map(part => part.textContent).join('|'));
 const press = (text: string, index = 0) =>
   [...place.children[index]!.querySelectorAll('button')].find(button => button.textContent === text)!.click();
@@ -39,6 +44,8 @@ beforeEach(() => {
   place = document.querySelector('aside')!;
   messages = [];
   texts = new BotTexts(MAX_CHARACTERS);
+  ticks = new Map();
+  log = new BattleLog(moment => ticks.get(moment));
   consoles = new Consoles(place, LANGUAGES.en!, message => messages.push(message));
 });
 
@@ -221,5 +228,190 @@ describe('the console', () => {
     scrollTo(100 * LINE);
     show(50);
     expect(rows().at(-1)).toBe('50|line 50');
+  });
+});
+
+const names = new Map([[1, {name: 'Corners', version: '1.0'}], [2, {name: 'Walls', version: '2.0'}]]);
+
+/** Plays a turn. Bot 1 is the one whose console is open. */
+function play(moment: number, more: Partial<TickEvent> = {}) {
+  const turn = tick(moment, more);
+  ticks.set(moment, turn);
+  texts.add(turn, moment, moment === 1);
+  log.add(turn, moment, moment === 1, names);
+}
+
+const list = () => place.querySelectorAll('.lines')[1] as HTMLElement;
+const eventRows = () => [...list().children].map(row =>
+  row.matches('details') ? [...row.querySelector('summary')!.children].map(part => part.textContent).join('|') : row.textContent);
+const openEvent = (index: number) => list().querySelectorAll('summary')[index]!.click();
+
+describe('the events of a bot', () => {
+  function measureEvents() {
+    const element = list();
+    const height = () => [...element.children].reduce((sum, row) => sum + ((row as HTMLDetailsElement).open ? 8 : 1), 0) * LINE;
+    Object.defineProperties(element, {scrollHeight: {get: height}, clientHeight: {value: 10 * LINE}});
+  }
+  const scrollEvents = (top: number) => {
+    list().scrollTop = top;
+    list().dispatchEvent(new Event('scroll'));
+  };
+
+  it('WEB-020: Positive: each event is one line with its most important values, and a click shows all its fields', () => {
+    consoles.toggle(1, 'Corners');
+    play(1);
+    play(2, {bulletStates: [bullet(5)], events: [scan(2, 1, 2), scan(2, 2, 1)]});
+    show(2);
+    press('Events');
+    expect(eventRows()).toEqual(['Round 1', '2|ScannedBotEvent|2 (Walls 2.0) · energy 87.7 · x 10 · y 20.3']);
+    expect(list().querySelector('dl')).toBeNull();
+    openEvent(0);
+    expect([...list().querySelectorAll('dl > div')].map(row => [...row.children].map(({textContent}) => textContent).join(': '))).toEqual([
+      'scannedBotId: 2 (Walls 2.0)', 'energy: 87.65', 'x: 10', 'y: 20.25', 'direction: 30', 'speed: 4']);
+    openEvent(0);
+    expect(list().querySelector('details')!.open).toBe(false);
+  });
+
+  it('WEB-020: Positive: kinds of events can be hidden, and the one that comes every turn is hidden at first', () => {
+    consoles.toggle(1, 'Corners');
+    play(1, {events: [wall(1, 1), scan(1, 1, 2)]});
+    show(1);
+    press('Events');
+    const kind = (name: string) => [...place.querySelectorAll<HTMLElement>('.kinds button')].find(({textContent}) => textContent === name)!;
+    expect([...place.querySelectorAll('.kinds [aria-pressed=false]')].map(({textContent}) => textContent)).toEqual(['Every turn']);
+    kind('Scans').click();
+    expect(eventRows()).toEqual(['Round 1', '1|BotHitWallEvent|']);
+    kind('Every turn').click();
+    expect(eventRows()).toEqual(['Round 1', '1|TickEvent|round 1', '1|BotHitWallEvent|']);
+    kind('Every turn').click();
+    kind('Collisions').click();
+    expect(eventRows()).toEqual(['Round 1']);
+    const empty = list().previousElementSibling as HTMLElement;
+    expect([empty.hidden, empty.textContent]).toEqual([false, 'No events of these kinds yet.']);
+    press('Clear');
+    kind('Scans').click();
+    expect(eventRows()).toEqual([]);
+  });
+
+  it('WEB-020: Negative: a name from a recording does not become a part of the page', () => {
+    names.set(2, {name: '<img src=x>', version: ''});
+    consoles.toggle(1, 'Corners');
+    play(1, {events: [scan(1, 1, 2)]});
+    show(1);
+    press('Events');
+    openEvent(0);
+    names.set(2, {name: 'Walls', version: '2.0'});
+    expect(eventRows()[1]).toContain('2 (<img src=x>)');
+    expect(place.querySelector('img')).toBeNull();
+  });
+
+  it('WEB-020: Positive: the events are copied with all their fields', async () => {
+    const written: string[] = [];
+    vi.stubGlobal('navigator', {clipboard: {writeText: async (text: string) => void written.push(text)}});
+    const shot = Object.assign({type: 'BulletFiredEvent' as const, bullet: bullet(5)}, {turnNumber: 1});
+    consoles.toggle(1, 'Corners');
+    play(1, {events: [shot]});
+    show(1);
+    press('Events');
+    press('Copy');
+    await vi.waitFor(() => expect(written).toEqual([
+      'Round 1\n1 BulletFiredEvent\n  bullet: \n    bulletId: 5\n    power: 1\n    x: 300\n    y: 300\n    direction: 0\n    color: not set\n']));
+    vi.unstubAllGlobals();
+  });
+
+  it('WEB-021: Positive: an opened event stays open and in place until the viewer goes to the end', async () => {
+    consoles.toggle(1, 'Corners');
+    for (let turn = 1; turn <= 300; turn++) play(turn, {events: [wall(turn, 1)]});
+    show(200);
+    press('Events');
+    measureEvents();
+    expect(eventRows().length).toBe(NEWEST_LINES);
+    scrollEvents(1e6);
+    openEvent(NEWEST_LINES - 1);
+    await new Promise(resolve => setTimeout(resolve)); // the page is told a little later that it was opened
+    const {scrollTop} = list();
+    show(250);
+    expect([eventRows().at(-1), list().scrollTop]).toEqual(['200|BotHitWallEvent|', scrollTop]);
+    list().dispatchEvent(new KeyboardEvent('keydown', {key: 'End'}));
+    show(251);
+    expect(eventRows().at(-1)).toBe('251|BotHitWallEvent|');
+    expect([...list().querySelectorAll('details')].filter(({open}) => open).length).toBe(1);
+  });
+
+  it('WEB-021: Positive: an opened event stays open when the viewer steps back', async () => {
+    consoles.toggle(1, 'Corners');
+    for (let turn = 1; turn <= 20; turn++) play(turn, {events: [wall(turn, 1)]});
+    show(20);
+    press('Events');
+    openEvent(4);
+    await new Promise(resolve => setTimeout(resolve));
+    show(19);
+    show(6);
+    expect(eventRows().at(-1)).toBe('6|BotHitWallEvent|');
+    expect(list().querySelector('details[open] .at')!.textContent).toBe('5');
+    show(4);
+    show(8);
+    expect(list().querySelector('details[open]')).toBeNull();
+    expect(eventRows().length).toBe(9);
+  });
+
+  it('WEB-021: Positive: the events are those until the moment shown, also after a jump in either direction', () => {
+    consoles.toggle(1, 'Corners');
+    for (let turn = 1; turn <= 400; turn++) play(turn, {events: turn % 10 ? [] : [wall(turn, 1)]});
+    show(1);
+    press('Events');
+    for (const moment of [25, 24, 400, 9, 10, 155, 154, 1, 399]) {
+      show(moment);
+      expect(eventRows(), `moment ${moment}`).toEqual(['Round 1',
+        ...Array.from({length: Math.floor(moment / 10)}, (_, index) => `${index * 10 + 10}|BotHitWallEvent|`)]);
+    }
+  });
+
+  it('WEB-021: Positive: a tab is up to date when it is chosen, and the other keeps its place', () => {
+    consoles.toggle(1, 'Corners');
+    measure();
+    for (let turn = 1; turn <= 400; turn++) play(turn, {botStates: [bot(1, {stdOut: `line ${turn}`}), bot(2)], events: [wall(turn, 1)]});
+    show(300);
+    scrollTo(100 * LINE);
+    const {scrollTop} = lines();
+    press('Events');
+    show(400);
+    expect(eventRows().at(-1)).toBe('400|BotHitWallEvent|');
+    lines().scrollTop = 0; // a hidden list loses its place
+    lines().dispatchEvent(new Event('scroll'));
+    press('Console');
+    expect([lines().scrollTop, rows().at(-1)]).toEqual([scrollTop, '300|line 300']);
+  });
+});
+
+describe('the properties of a bot', () => {
+  const property = (name: string) => [...place.querySelectorAll('tr')].find(row => row.firstElementChild!.textContent === name)!.lastElementChild!;
+
+  it('WEB-022: Positive: they are those of the moment shown, and the last ones when the bot is destroyed', () => {
+    consoles.toggle(1, 'Corners');
+    play(1, {botStates: [bot(1, {energy: 90, bodyColor: '#FF0000', stdOut: '\x1b[31mhi'}), bot(2)]});
+    play(2, {botStates: [bot(1, {energy: 80.5}), bot(2)]});
+    play(3, {botStates: [bot(2)], events: [killed(1, 3)]});
+    show(1);
+    press('Properties');
+    const values = () => ['turn', 'energy', 'body color', 'standard output'].map(name => property(name).textContent);
+    expect(values()).toEqual(['1', '90', '#FF0000', 'hi']);
+    expect(property('body color').querySelector('i')!.style.background).toBe('rgb(255, 0, 0)');
+    const destroyed = place.querySelector<HTMLElement>('.properties p')!;
+    expect(destroyed.hidden).toBe(true);
+    show(3);
+    expect(values()).toEqual(['2', '80.5', 'not set', 'not set']);
+    expect([destroyed.hidden, destroyed.textContent]).toEqual([false, 'The bot was destroyed']);
+    show(1);
+    expect(values()).toEqual(['1', '90', '#FF0000', 'hi']);
+    expect([...place.querySelectorAll<HTMLElement>('.row + .row > button')].map(({hidden}) => hidden)).toEqual([true, true]);
+  });
+
+  it('WEB-022: Negative: something from a recording that is not a color is only shown as text', () => {
+    consoles.toggle(1, 'Corners');
+    play(1, {botStates: [bot(1, {bodyColor: 'url(//example.com/x)', gunColor: '<img src=x>'})]});
+    show(1);
+    press('Properties');
+    expect([property('body color').innerHTML, property('gun color').innerHTML]).toEqual(['url(//example.com/x)', '&lt;img src=x&gt;']);
   });
 });

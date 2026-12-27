@@ -1,5 +1,6 @@
 import {ansi} from '../../../lib/look/src/main/resources/bot-console.json';
 import {Battle, DEFAULT_COLORS} from './battle.js';
+import {LiveLog} from './battle-log.js';
 import {BotTexts} from './bot-texts.js';
 import {Connection, type ConnectionState, type ServerAddress} from './connection.js';
 import {Consoles, MAX_CHARACTERS} from './consoles.js';
@@ -55,8 +56,10 @@ const battle = new Battle();
 /** The recording that is shown instead of it. */
 let playback: Playback | undefined;
 const shownBattle = () => playback?.battle ?? battle;
-/** What the bots in the live battle have written since the page was opened. */
-const liveTexts = new BotTexts(MAX_CHARACTERS);
+/** Enough for about 2,000 turns with 20 bots that write a lot, and for many more with few. */
+const MAX_LOG_CHARACTERS = 50_000_000;
+/** What the bots in the live battle have written and met since the page was opened. */
+const live = {texts: new BotTexts(MAX_CHARACTERS), log: new LiveLog(MAX_LOG_CHARACTERS)};
 const playhead = new Playhead();
 const sound = new Sound(() => updateSound());
 let connection: Connection | undefined;
@@ -152,11 +155,15 @@ function hasToWait(message: ServerMessage) {
 const liveMoment = (turn: number) => battle.roundKey * 10_000_000 + turn;
 
 function receive(message: ServerMessage) {
-  if (message.type === 'GameStartedEventForObserver') liveTexts.clear();
+  if (message.type === 'GameStartedEventForObserver') {
+    live.texts.clear();
+    live.log.clear();
+  }
   const isNewRound = message.type === 'TickEventForObserver' && battle.isNewRound(message);
   battle.receive(message);
   if (message.type === 'TickEventForObserver') {
-    liveTexts.add(message, liveMoment(message.turnNumber), isNewRound);
+    live.texts.add(message, liveMoment(message.turnNumber), isNewRound);
+    live.log.add(message, liveMoment(message.turnNumber), isNewRound, battle.names);
     // The Swing client shows the battle until this page is able to.
     if (view && !hasTakenOver) {
       hasTakenOver = true;
@@ -708,8 +715,8 @@ function drawPicture(now: number) {
   drawLabels(shown);
   playSounds(shown, position);
   keepUp(now, gap);
-  if (playback) consoles.show(playback.recording.texts, Math.floor(playback.position), shown.colors, now);
-  else consoles.show(liveTexts, liveMoment(Math.floor(position)), shown.colors, now);
+  if (playback) consoles.show(playback.recording, Math.floor(playback.position), shown.colors, now);
+  else consoles.show(live, liveMoment(Math.floor(position)), shown.colors, now);
 
   find('turn').textContent = format(texts.turn, Math.floor(position));
   if (now - lastStanding > 200) {

@@ -1,3 +1,4 @@
+import {countUntil} from './moments.js';
 import type {TickEvent} from './protocol.js';
 
 /** Something a bot's console shows. */
@@ -37,13 +38,7 @@ export class BotText {
 
   /** The number of notes until and with a moment. */
   countUntil(moment: number) {
-    let [low, high] = [0, this.notes.length];
-    while (low < high) {
-      const middle = (low + high) >> 1;
-      if (this.notes[middle]!.moment <= moment) low = middle + 1;
-      else high = middle;
-    }
-    return low;
+    return countUntil(this.notes.length, index => this.notes[index]!.moment, moment);
   }
 }
 

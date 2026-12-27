@@ -65,5 +65,16 @@
   "copy": "Copiar",
   "clear": "Borrar",
   "copied": "Se ha copiado el texto.",
-  "consoleReplaced": "La consola de {0} se ha cerrado porque puede haber tres abiertas a la vez."
+  "consoleReplaced": "La consola de {0} se ha cerrado porque puede haber tres abiertas a la vez.",
+  "tabConsole": "Consola",
+  "tabProperties": "Propiedades",
+  "tabEvents": "Eventos",
+  "eventsEmpty": "Todavía no hay eventos de estos tipos.",
+  "eventsShown": "Eventos que se muestran",
+  "eventsScans": "Escaneos",
+  "eventsBullets": "Balas",
+  "eventsCollisions": "Colisiones",
+  "eventsDeaths": "Destruidos",
+  "eventsTurns": "Cada turno",
+  "notSet": "sin definir"
 }

@@ -2263,6 +2263,9 @@ events:
     - {id: WEB-020, kind: numeric, state: reserved, prefix: WEB, component: "20"}
     - {id: WEB-021, kind: numeric, state: reserved, prefix: WEB, component: "21"}
     - {id: WEB-022, kind: numeric, state: reserved, prefix: WEB, component: "22"}
+    - {id: WEB-020, kind: numeric, state: live, prefix: WEB, component: "20"}
+    - {id: WEB-021, kind: numeric, state: live, prefix: WEB, component: "21"}
+    - {id: WEB-022, kind: numeric, state: live, prefix: WEB, component: "22"}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}

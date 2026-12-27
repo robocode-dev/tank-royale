@@ -65,5 +65,16 @@
   "copy": "Kopiér",
   "clear": "Ryd",
   "copied": "Teksten er kopieret.",
-  "consoleReplaced": "Konsollen for {0} blev lukket, fordi tre kan være åbne på én gang."
+  "consoleReplaced": "Konsollen for {0} blev lukket, fordi tre kan være åbne på én gang.",
+  "tabConsole": "Konsol",
+  "tabProperties": "Egenskaber",
+  "tabEvents": "Hændelser",
+  "eventsEmpty": "Ingen hændelser af disse slags endnu.",
+  "eventsShown": "Hændelser, der vises",
+  "eventsScans": "Scanninger",
+  "eventsBullets": "Kugler",
+  "eventsCollisions": "Sammenstød",
+  "eventsDeaths": "Ødelagt",
+  "eventsTurns": "Hver tur",
+  "notSet": "ikke sat"
 }

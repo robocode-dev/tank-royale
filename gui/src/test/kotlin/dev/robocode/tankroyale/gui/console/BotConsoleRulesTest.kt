@@ -7,13 +7,25 @@ import dev.robocode.tankroyale.client.model.BulletFiredEvent
 import dev.robocode.tankroyale.client.model.BulletHitBotEvent
 import dev.robocode.tankroyale.client.model.BulletState
 import dev.robocode.tankroyale.client.model.Event
+import dev.robocode.tankroyale.client.model.Message
+import dev.robocode.tankroyale.client.model.MessageConstants
 import dev.robocode.tankroyale.client.model.ScannedBotEvent
 import dev.robocode.tankroyale.client.model.TickEvent
+import io.kotest.assertions.withClue
 import io.kotest.core.Tag
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import java.io.File
 
 class BotConsoleRulesTest : FunSpec({
 
@@ -89,6 +101,28 @@ class BotConsoleRulesTest : FunSpec({
         eventsFor(1, tick).single().summary shouldBe "round 3"
     }
 
+    test("GBC-009: Positive: the examples shared with the web client are shown as given").config(tags = setOf(Tag("GBC-009"))) {
+        val examples = Json.parseToJsonElement(File("../lib/look/src/test/resources/bot-events.json").readText()).jsonArray
+        examples.size shouldBeGreaterThan 8
+        for (example in examples.map { it.jsonObject }) withClue(example["about"]) {
+            val botId = example.getValue("botId").jsonPrimitive.int
+            val tick = MessageConstants.json.decodeFromJsonElement(Message.serializer(), example.getValue("tick")) as TickEvent
+            val events = eventsFor(botId, tick)
+            val expected = example.getValue("events").jsonArray.map { it.jsonObject }
+
+            events.map { it.name to it.summary } shouldContainExactly
+                    expected.map { it.getValue("name").jsonPrimitive.content to it.getValue("summary").jsonPrimitive.content }
+            events.zip(expected).forEach { (event, wanted) ->
+                wanted["fields"]?.let { event.fields shouldContainExactly fieldsIn(it.jsonArray) }
+            }
+            example["properties"]?.jsonObject?.let { properties ->
+                BotConsoleRules.propertyNames shouldContainExactly properties.keys.toList()
+                BotConsoleRules.propertyValues(tick, tick.botStates.first { it.id == botId }) shouldContainExactly
+                        properties.values.map { it.jsonPrimitive.contentOrNull }
+            }
+        }
+    }
+
     test("every property has its value, and a value that is not set stays empty").config(tags = setOf(Tag("Unit"))) {
         val state = botState(1)
         val values = BotConsoleRules.propertyNames.zip(BotConsoleRules.propertyValues(tick(), state)).toMap()
@@ -103,6 +137,13 @@ class BotConsoleRulesTest : FunSpec({
 })
 
 private const val TURN = 42
+
+/** Each field is a list with its name and its value, which is a text or a list of fields. */
+private fun fieldsIn(fields: JsonArray): List<BotConsoleField> = fields.map { field ->
+    val (name, value) = field.jsonArray
+    if (value is JsonArray) BotConsoleField(name.jsonPrimitive.content, fields = fieldsIn(value))
+    else BotConsoleField(name.jsonPrimitive.content, value.jsonPrimitive.contentOrNull)
+}
 
 private fun tick(
     bots: Set<BotState> = setOf(botState(1), botState(2)),

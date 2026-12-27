@@ -172,6 +172,35 @@ Feature: web client — watch live and recorded battles in the browser
     Test-type: Human
     Given a battle where bots write a lot
     When the player has consoles open and watches the battle
-    Then the text SHALL be easy to read and follow
+    Then the text, the events and the properties SHALL be easy to read and follow
     And the battle SHALL still move smoothly and SHALL NOT be covered
+
+  @WEB-020
+  Scenario: See the events of a bot
+    Test-type: Integration
+    Given the console of a bot is open
+    When the player chooses to see the events
+    Then the page SHALL show one line for each event that concerns the bot, with the turn, the name of the event as the bot sees it and its most important values, by the same rules as in the Swing client
+    And all the fields of an event SHALL be shown below its line when the player clicks on it, until the player clicks on it again
+    And the player SHALL be able to hide kinds of events, and the event that comes every turn SHALL be hidden at first
+    And the player SHALL be able to copy the events with all their fields, and to clear them
+    And names and values SHALL NOT become a part of the page in any other way than as text and colors
+
+  @WEB-021
+  Scenario: Follow the events of a bot
+    Test-type: Integration
+    Given the page shows the events of a bot
+    When another turn is shown, in a live battle or in a recording
+    Then the events SHALL be those until and with that turn, and nothing from later turns
+    And the newest event SHALL be kept in view while the player is at the end of the list
+    And an event the player has opened SHALL stay open and in place until the player goes to the end of the list, or back before the event
+    And the turns that are kept of a live battle SHALL have a limit, and the oldest SHALL be removed first
+
+  @WEB-022
+  Scenario: See the properties of a bot
+    Test-type: Integration
+    Given the console of a bot is open
+    When the player chooses to see the properties
+    Then the page SHALL show the same properties as the Swing client, with their values in the turn that is shown
+    And a bot that is destroyed SHALL be shown with its last values, and the page SHALL say that it was destroyed
 ```

@@ -40,7 +40,8 @@ tasks {
         inputs.dir("test")
         inputs.dir("texts")
         inputs.dir(rootProject.file("schema/schemas"))
-        inputs.files(consoleRules, rootProject.file("lib/look/src/test/resources/terminal-text.json"))
+        inputs.files(consoleRules)
+        inputs.dir(rootProject.file("lib/look/src/test/resources"))
         outputs.upToDateWhen { true }
     }
 

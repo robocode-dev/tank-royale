@@ -148,6 +148,15 @@ main { display: grid; grid-template: minmax(0, 1fr) auto / auto minmax(0, 1fr) a
 .console button { min-height: 28px; padding: 3px 9px; }
 .console p { padding: 0 4px; }
 
+.console .row + .row { flex-wrap: wrap; }
+.tabs { display: flex; flex: 1; gap: 3px; }
+.tabs button { border-color: transparent; }
+.tabs button[aria-pressed=false] { background: none; }
+.kinds { display: flex; flex-wrap: wrap; gap: 4px; }
+.console .kinds button { min-height: 26px; padding: 1px 8px; border-radius: 13px; background: none; color: var(--muted); font-size: 13px; }
+.console .kinds button[aria-pressed=true] { border-color: var(--accent); background: var(--hover); color: var(--text); }
+
+.listing { display: flex; flex: 1; flex-direction: column; gap: 7px; min-height: 0; }
 .lines {
   flex: 1;
   min-height: 0;
@@ -164,6 +173,32 @@ main { display: grid; grid-template: minmax(0, 1fr) auto / auto minmax(0, 1fr) a
 
 .lines > div { display: grid; grid-template-columns: 44px minmax(0, 1fr); min-height: 20px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .lines .at { color: var(--terminal-6); user-select: none; }
+/* The browser only lays out the events that can be seen. */
+.event { content-visibility: auto; contain-intrinsic-size: auto 20px; }
+.event summary { display: grid; grid-template-columns: 36px auto minmax(0, 1fr); gap: 0 8px; min-height: 20px; cursor: pointer; list-style: none; }
+.event summary::-webkit-details-marker { display: none; }
+.event summary:hover { background: var(--raised); }
+.event summary:focus-visible { outline-offset: -2px; }
+.event summary b { color: var(--terminal-6); }
+.event.bullets summary b { color: var(--terminal-3); }
+.event.collisions summary b { color: var(--terminal-13); }
+.event.deaths summary b { color: var(--terminal-9); }
+.event.turns summary b { color: var(--muted); }
+.event summary > :last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.event dl { margin: 0 0 4px 44px; }
+.event dl dl { margin: 0 0 0 14px; }
+.event dl div { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 9px; }
+.event dl div:has(dl) { display: block; }
+.event dt { color: var(--terminal-2); }
+.event dd { margin: 0; overflow-wrap: anywhere; }
+.sample { display: inline-block; width: 12px; height: 12px; margin-right: 7px; border: 1px solid var(--line); border-radius: 3px; vertical-align: -1px; }
+
+.properties { flex: 1; min-height: 0; padding: 4px 12px; overflow: hidden auto; border: 1px solid var(--line); border-radius: 7px; background: var(--field); }
+.properties p { padding: 5px 0; color: var(--terminal-9); }
+.properties th, .properties td { padding: 3px 8px 3px 0; }
+.properties th { width: 42%; font-size: 14px; text-align: left; vertical-align: top; }
+.properties td { font: 13px/20px ui-monospace, Consolas, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.properties tr:last-child > * { border-bottom: 0; }
 .lines .error { color: var(--terminal-9); }
 .lines .round, .lines .begin, .lines .destroyed { color: var(--terminal-10); }
 

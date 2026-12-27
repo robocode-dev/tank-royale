@@ -65,5 +65,16 @@
   "copy": "Copia",
   "clear": "Esborra",
   "copied": "S'ha copiat el text.",
-  "consoleReplaced": "La consola de {0} s'ha tancat perquè n'hi pot haver tres d'obertes alhora."
+  "consoleReplaced": "La consola de {0} s'ha tancat perquè n'hi pot haver tres d'obertes alhora.",
+  "tabConsole": "Consola",
+  "tabProperties": "Propietats",
+  "tabEvents": "Esdeveniments",
+  "eventsEmpty": "Encara no hi ha esdeveniments d'aquests tipus.",
+  "eventsShown": "Esdeveniments que es mostren",
+  "eventsScans": "Escanejos",
+  "eventsBullets": "Bales",
+  "eventsCollisions": "Col·lisions",
+  "eventsDeaths": "Destruïts",
+  "eventsTurns": "Cada torn",
+  "notSet": "sense definir"
 }

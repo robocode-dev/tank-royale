@@ -17,10 +17,10 @@ The maintainer approved the content of the proposal in conversation on 2026-12-2
 - [x] Find the text up to any turn of a recording (WEB-018).
 - [x] Build the panel and the buttons in the standing, with texts in all languages (WEB-016, WEB-017).
 - [x] Extend the check in real browsers with the console, and run it on Windows and Ubuntu.
-- [ ] Add the criteria WEB-020 to WEB-022.
-- [ ] Read events and properties by the shared rules, tested with the same examples as in the Swing client (WEB-020, WEB-022).
-- [ ] Find the events until any turn, live with a limit and in a recording (WEB-021).
-- [ ] Build the tabs, with texts in all languages (WEB-020, WEB-021, WEB-022).
-- [ ] Measure and check the tabs in real browsers on Windows and Ubuntu.
+- [x] Add the criteria WEB-020 to WEB-022.
+- [x] Read events and properties by the shared rules, tested with the same examples as in the Swing client (WEB-020, WEB-022).
+- [x] Find the events until any turn, live with a limit and in a recording (WEB-021).
+- [x] Build the tabs, with texts in all languages (WEB-020, WEB-021, WEB-022).
+- [x] Measure and check the tabs in real browsers on Windows and Ubuntu.
 - [ ] Try it with the real jar, and let the maintainer try it (WEB-019).
-- [ ] Update the capability, the plan's status, the website and the changelog.
+- [x] Update the capability, the plan's status, the website and the changelog.
