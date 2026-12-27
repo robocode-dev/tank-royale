@@ -1965,6 +1965,11 @@ claims:
       state: reserved
       prefix: GUN
       component: "1"
+    - id: GUN-002
+      kind: numeric
+      state: reserved
+      prefix: GUN
+      component: "2"
     - id: HIST-001
       kind: numeric
       state: reserved
@@ -5526,6 +5531,11 @@ high-water:
       state: reserved
       prefix: GTD
       component: "3"
+    - id: GUN-001
+      kind: numeric
+      state: reserved
+      prefix: GUN
+      component: "1"
     - id: HIST-001
       kind: numeric
       state: reserved
