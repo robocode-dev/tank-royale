@@ -1820,6 +1820,11 @@ claims:
       state: reserved
       prefix: CH
       component: "154"
+    - id: CH-155
+      kind: numeric
+      state: reserved
+      prefix: CH
+      component: "155"
     - id: CRB-001
       kind: numeric
       state: reserved
@@ -5761,11 +5766,11 @@ high-water:
       state: reserved
       prefix: M
       component: "59"
-    - id: MOVE-006
+    - id: MOVE-007
       kind: numeric
       state: reserved
       prefix: MOVE
-      component: "6"
+      component: "7"
     - id: OQ-009
       kind: numeric
       state: reserved
