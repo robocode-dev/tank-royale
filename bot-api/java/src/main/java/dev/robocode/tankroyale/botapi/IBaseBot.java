@@ -241,7 +241,7 @@ public interface IBaseBot {
      * been cooled down. The gun is cooled down when the gun heat is zero.
      *
      * <p>When the gun has fired the gun heat is set to 1 + (firepower / 5) and will be cooled down by
-     * the gun cooling rate.
+     * the gun cooling rate in every turn, also the turn it is fired in.
      *
      * @return The current gun heat.
      * @see #getGunCoolingRate
@@ -506,7 +506,8 @@ public interface IBaseBot {
      *
      * <p>Firepower is the amount of energy your bot will spend on firing the gun. This means that the
      * bot will lose power on firing the gun where the energy loss is equal to the firepower. You
-     * cannot spend more energy than available from your bot.
+     * cannot spend more energy than available from your bot. A bot that spends all its energy is disabled until a
+     * bullet hit gives it energy again.
      *
      * <p>The gun heat must be zero before the gun can fire.
      *
@@ -1346,7 +1347,7 @@ public interface IBaseBot {
     double calcBulletSpeed(double firepower);
 
     /**
-     * Calculates gun heat after having fired the gun.
+     * Calculates the gun heat produced by firing the gun, before the gun cools in the same turn.
      *
      * @param firepower is the firepower used when firing the gun.
      * @return The gun heat produced when firing the gun with the given firepower.

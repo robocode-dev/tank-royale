@@ -353,7 +353,7 @@ class BaseBotABC(ABC):
         When the gun is fired it gets heated and will not be able to fire before it has
         been cooled down. The gun is cooled down when the gun heat is zero.
         When the gun has fired the gun heat is set to 1 + (firepower / 5) and will be cooled down by
-        the gun cooling rate.
+        the gun cooling rate in every turn, also the turn it is fired in.
 
         Returns:
             float: The current gun heat.
@@ -682,7 +682,8 @@ class BaseBotABC(ABC):
 
         Firepower is the amount of energy your bot will spend on firing the gun. This means that the
         bot will lose power on firing the gun, where the energy loss is equal to the firepower. You
-        cannot spend more energy than is available from your bot.
+        cannot spend more energy than is available from your bot. A bot that spends all its energy is
+        disabled until a bullet hit gives it energy again.
 
         The gun heat must be zero before the gun can fire.
 
@@ -1486,7 +1487,7 @@ class BaseBotABC(ABC):
     @abstractmethod
     def calc_gun_heat(self, firepower: float) -> float:
         """
-        Calculates gun heat after having fired the gun.
+        Calculates the gun heat produced by firing the gun, before the gun cools in the same turn.
 
         Args:
             firepower (float): The firepower used when firing the gun.

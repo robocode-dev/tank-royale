@@ -377,11 +377,10 @@ Already handled in steps 8-9. Verify angles are normalized.
 ```java
 for (Bot bot : bots) {
     Intent intent = intents.get(bot);
-    if (bot.gunHeat == 0 && intent.firepower > 0) {
-        // The limited firepower counts for the bullet, its cost and the gun heat
-        double firepower = clamp(intent.firepower, 0.1, 3.0);
-        if (bot.energy <= firepower) continue;
+    // The limited firepower counts for the bullet, its cost and the gun heat
+    double firepower = clamp(intent.firepower, 0.1, 3.0);
 
+    if (bot.gunHeat == 0 && intent.firepower > 0 && bot.energy >= firepower) {
         // Create bullet
         Bullet bullet = new Bullet();
         bullet.ownerBotId = bot.id;
@@ -397,11 +396,15 @@ for (Bot bot : bots) {
 
         // Cost energy
         bot.energy -= firepower;
+        bot.gunHeat = 1 + (firepower / 5);
         bot.bulletsFired++;
 
         // Fire event
         fireEvent(new BulletFiredEvent(bullet));
     }
+
+    // Every gun cools once per turn, also in the turn it is fired
+    bot.gunHeat = max(0, bot.gunHeat - gunCoolingRate);
 }
 ```
 

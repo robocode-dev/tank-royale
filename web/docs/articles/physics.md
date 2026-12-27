@@ -77,6 +77,9 @@ from the bot's energy.
 A firepower above 3 counts as 3, and a firepower between 0 and 0.1 counts as 0.1. This holds for the bullet, the energy
 it costs, and the gun heat. A bot does not fire with a firepower of 0 or less.
 
+A bot cannot fire when it has less energy than the shot costs. A bot that spends all its energy on a shot is disabled at
+once, until one of its bullets hits and gives it energy again.
+
 ### Bullet damage
 
 Bullet damage depends on firepower. When a bullet hits a bot the damage is:

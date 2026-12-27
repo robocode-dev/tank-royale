@@ -120,7 +120,7 @@ export interface IBaseBot {
   /** The speed of the bot measured in units per turn. */
   getSpeed(): number;
 
-  /** The gun heat of the bot. The gun cannot fire when the gun heat is > 0. */
+  /** The gun heat of the bot. The gun cannot fire when the gun heat is > 0. It cools in every turn, also the turn it is fired in. */
   getGunHeat(): number;
 
   /** The current bullet states. */
@@ -187,6 +187,8 @@ export interface IBaseBot {
    * A firepower above MAX_FIREPOWER counts as MAX_FIREPOWER, and one between 0 and MIN_FIREPOWER counts as
    * MIN_FIREPOWER. This holds for the bullet, the energy it costs and the gun heat. The gun does not fire
    * with a firepower of 0 or less.
+   *
+   * A bot that spends all its energy is disabled until a bullet hit gives it energy again.
    */
   setFire(firepower: number): boolean;
 
@@ -330,7 +332,7 @@ export interface IBaseBot {
   /** Calculates the bullet speed for a given firepower. */
   calcBulletSpeed(firepower: number): number;
 
-  /** Calculates the gun heat for a given firepower. */
+  /** Calculates the gun heat produced by firing the gun, before the gun cools in the same turn. */
   calcGunHeat(firepower: number): number;
 
   /** Gets the event priority for a given event type name. */

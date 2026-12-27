@@ -57,7 +57,7 @@ class GunEngine(private val setup: GameSetup) {
         if (!(requestedFirepower > 0.0)) return null // also when it is not a number
 
         val firepower = requestedFirepower.coerceIn(MIN_FIREPOWER, MAX_FIREPOWER)
-        if (bot.energy <= firepower) return null
+        if (bot.energy < firepower) return null
 
         val previousBotState = botsCopies[bot.id]!!
         var fireDirection = bot.gunDirection

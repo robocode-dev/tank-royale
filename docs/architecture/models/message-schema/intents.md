@@ -160,7 +160,7 @@ The server accepts at most 64 packets and 128 logical payloads across the comple
 - Firepower > 3.0 = counts as 3.0
 - Firepower above 0 and below 0.1 = counts as 0.1
 - Firepower ≤ 0 = no shot fired
-- Bot must have more energy than the limited firepower
+- Bot must have energy ≥ the limited firepower. A bot that spends all its energy is disabled in the same turn
 - The limited firepower is used for the bullet, the energy cost and the gun heat
 - Omitting field = don't fire
 
