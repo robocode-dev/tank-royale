@@ -2337,6 +2337,9 @@ events:
     - {id: GSS-003, kind: numeric, state: live, prefix: GSS, component: "3"}
     - {id: CAP-031-criteria, kind: opaque, state: live}
     - {id: CAP-031-design, kind: opaque, state: live}
+    - {id: CH-152, kind: numeric, state: retired, prefix: CH, component: "152"}
+    - {id: CH-152-tasks, kind: opaque, state: retired}
+    - {id: CH-152-open-questions, kind: opaque, state: retired}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}
