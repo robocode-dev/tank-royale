@@ -5,7 +5,8 @@ import type { IBaseBot } from "../src/IBaseBot.js";
 import { BaseBotInternals } from "../src/internal/BaseBotInternals.js";
 
 /**
- * What is left of a move, and what a bot does while it is stopped and when it resumes (MOVE-002, MOVE-003, MOVE-004). The
+ * What is left of a move, which maximum counts, and what a bot does while it is stopped and when it resumes
+ * (MOVE-002, MOVE-003, MOVE-004, MOVE-006). The
  * Java, .NET and Python twins are StopAndMoveTest.java, StopAndMoveTest.cs and test_stop_and_move.py.
  */
 describe("TR-API-CMD-005: Moving, stopping and resuming", () => {
@@ -113,6 +114,64 @@ describe("TR-API-CMD-005: Moving, stopping and resuming", () => {
     takeTicks();
     turn(3);
     expectRemaining(47, 0, 0, 0);
+  });
+
+  it("Positive: the last maximum speed counts for a move", () => {
+    turn(0);
+    bot.setMaxSpeed(0);
+    bot.setForward(100);
+    bot.setMaxSpeed(8);
+    turn(1);
+    expectSent(1, 0, 0, 0);
+    turn(2);
+    turn(3);
+    bot.setForward(100);
+    bot.setMaxSpeed(2);
+    turn(2);
+    expectSent(2, 0, 0, 0);
+    bot.setForward(Infinity);
+    bot.setMaxSpeed(5);
+    turn(3);
+    expectSent(5, 0, 0, 0);
+    bot.setMaxSpeed(2);
+    turn(2);
+    expectSent(2, 0, 0, 0);
+  });
+
+  it("Positive: the last maximums count for a target speed and turns", () => {
+    bot.setTargetSpeed(8);
+    bot.setTurnLeft(90);
+    bot.setTurnGunLeft(90);
+    bot.setTurnRadarLeft(90);
+    bot.setMaxSpeed(1);
+    bot.setMaxTurnRate(2);
+    bot.setMaxGunTurnRate(3);
+    bot.setMaxRadarTurnRate(4);
+    turn(0);
+    expectSent(1, 2, 3, 4);
+    bot.setTargetSpeed(-8);
+    bot.setTurnRate(-10);
+    bot.setGunTurnRate(-20);
+    bot.setRadarTurnRate(-45);
+    bot.setMaxSpeed(5);
+    bot.setMaxTurnRate(6);
+    bot.setMaxGunTurnRate(7);
+    bot.setMaxRadarTurnRate(8);
+    turn(0);
+    expectSent(-5, -6, -7, -8);
+  });
+
+  it("Negative: a new maximum does not start a stopped bot", () => {
+    bot.setTargetSpeed(8);
+    bot.setTurnRate(10);
+    bot.setStop();
+    bot.setMaxSpeed(5);
+    bot.setMaxTurnRate(6);
+    turn(0);
+    expectSent(0, 0, 0, 0);
+    bot.setResume();
+    turn(1);
+    expectSent(5, 6, 0, 0);
   });
 
   it("Positive: a stopped bot stays stopped", () => {

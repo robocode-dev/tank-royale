@@ -43,7 +43,8 @@ For advanced wall avoidance techniques including wall smoothing algorithms, see 
 
 When two bots collide:
 
-- Both bots take **0.6 damage** per turn while in contact
+- Both bots take **0.6 damage** for each bot that drives into the other (_ramming_)
+- If both bots ram, each of them takes 1.2 damage per turn
 - Both bots are typically stopped
 - **Exception**: If a bot is moving away from the collision point, it may continue moving
 
@@ -54,14 +55,14 @@ Bot-to-bot collision behavior:
 - Bots cannot pass through each other
 - If bots are perpendicular or approaching, both stop
 - If one bot is retreating from the contact point, it may continue
-- Collision damage accumulates each turn bots remain in contact
+- Collision damage accumulates each turn a bot keeps driving into the other
 
 ### Strategic Considerations
 
 **Ramming** can be an offensive tactic:
 
 - Useful when you have more energy than your opponent
-- Each collision inflicts 0.6 damage but costs you 0.6 energy too
+- Each time you ram, it inflicts 0.6 damage but costs you 0.6 energy too
 - See [Physics - Ramming](physics#ramming) for ramming damage calculations
 
 **Avoiding collisions** is often preferable:

@@ -9,7 +9,8 @@ using Robocode.TankRoyale.BotApi.Tests.Test_utils;
 namespace Robocode.TankRoyale.BotApi.Tests;
 
 /// <summary>
-/// What is left of a move, and what a bot does while it is stopped and when it resumes (MOVE-002, MOVE-003, MOVE-004). The
+/// What is left of a move, which maximum counts, and what a bot does while it is stopped and when it resumes
+/// (MOVE-002, MOVE-003, MOVE-004, MOVE-006). The
 /// Java and Python twins are StopAndMoveTest.java and test_stop_and_move.py, and the TypeScript twin is
 /// StopAndMove.test.ts.
 /// </summary>
@@ -153,6 +154,88 @@ public class StopAndMoveTest : AbstractBotTest
         LateTurn(2);
         Turn(3);
         AssertRemaining(47, 0, 0, 0);
+    }
+
+    [Test]
+    public void TheLastMaximumSpeedCountsForAMove()
+    {
+        Turn(0);
+        _bot.Step(() =>
+        {
+            _bot.MaxSpeed = 0;
+            _bot.SetForward(100);
+            _bot.MaxSpeed = 8;
+        });
+        Turn(1);
+        AssertSent(1, 0, 0, 0);
+        Turn(2);
+        Turn(3);
+        _bot.Step(() =>
+        {
+            _bot.SetForward(100);
+            _bot.MaxSpeed = 2;
+        });
+        Turn(2);
+        AssertSent(2, 0, 0, 0);
+        _bot.Step(() =>
+        {
+            _bot.SetForward(double.PositiveInfinity);
+            _bot.MaxSpeed = 5;
+        });
+        Turn(3);
+        AssertSent(5, 0, 0, 0);
+        _bot.Step(() => _bot.MaxSpeed = 2);
+        Turn(2);
+        AssertSent(2, 0, 0, 0);
+    }
+
+    [Test]
+    public void TheLastMaximumsCountForATargetSpeedAndTurns()
+    {
+        _bot.Step(() =>
+        {
+            _bot.TargetSpeed = 8;
+            _bot.SetTurnLeft(90);
+            _bot.SetTurnGunLeft(90);
+            _bot.SetTurnRadarLeft(90);
+            _bot.MaxSpeed = 1;
+            _bot.MaxTurnRate = 2;
+            _bot.MaxGunTurnRate = 3;
+            _bot.MaxRadarTurnRate = 4;
+        });
+        Turn(0);
+        AssertSent(1, 2, 3, 4);
+        _bot.Step(() =>
+        {
+            _bot.TargetSpeed = -8;
+            _bot.TurnRate = -10;
+            _bot.GunTurnRate = -20;
+            _bot.RadarTurnRate = -45;
+            _bot.MaxSpeed = 5;
+            _bot.MaxTurnRate = 6;
+            _bot.MaxGunTurnRate = 7;
+            _bot.MaxRadarTurnRate = 8;
+        });
+        Turn(0);
+        AssertSent(-5, -6, -7, -8);
+    }
+
+    [Test]
+    public void ANewMaximumDoesNotStartAStoppedBot()
+    {
+        _bot.Step(() =>
+        {
+            _bot.TargetSpeed = 8;
+            _bot.TurnRate = 10;
+            _bot.SetStop();
+            _bot.MaxSpeed = 5;
+            _bot.MaxTurnRate = 6;
+        });
+        Turn(0);
+        AssertSent(0, 0, 0, 0);
+        _bot.Step(_bot.SetResume);
+        Turn(1);
+        AssertSent(5, 6, 0, 0);
     }
 
     [Test]

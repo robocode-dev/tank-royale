@@ -143,8 +143,10 @@ public final class BotInternals implements IStopResumeListener {
         baseBotInternals.setTurnRate(current.turn.getRate());
         baseBotInternals.setGunTurnRate(current.gunTurn.getRate());
         baseBotInternals.setRadarTurnRate(current.radarTurn.getRate());
+        applyMove(current.move);
+    }
 
-        var move = current.move;
+    private void applyMove(Order move) {
         if (move.isContinuous()) {
             baseBotInternals.setTargetSpeed(move.getRate());
         } else if (Double.isInfinite(move.remaining)) {
@@ -318,6 +320,11 @@ public final class BotInternals implements IStopResumeListener {
     public void onResume() {
         orders = savedOrders;
         applyOrders();
+    }
+
+    /** The speed for a move over a distance depends on the maximum speed. */
+    public void onMaxSpeedChanged() {
+        applyMove(orders.move);
     }
 
     private void countMove(Order move) {

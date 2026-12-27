@@ -150,7 +150,10 @@ export class BotInternals implements IStopResumeListener {
     this.base.setTurnRate(turn.rate);
     this.base.setGunTurnRate(gunTurn.rate);
     this.base.setRadarTurnRate(radarTurn.rate);
+    this.applyMove(move);
+  }
 
+  private applyMove(move: Order): void {
     if (move.isContinuous) {
       this.base.setTargetSpeed(move.rate);
     } else if (!isFinite(move.remaining)) {
@@ -254,6 +257,11 @@ export class BotInternals implements IStopResumeListener {
   onResume(): void {
     this.orders = this.savedOrders;
     this.applyOrders();
+  }
+
+  /** The speed for a move over a distance depends on the maximum speed. */
+  onMaxSpeedChanged(): void {
+    this.applyMove(this.orders.move);
   }
 
   // ---------------------------------------------------------------------------

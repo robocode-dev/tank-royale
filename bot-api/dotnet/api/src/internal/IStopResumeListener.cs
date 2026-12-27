@@ -4,4 +4,5 @@ interface IStopResumeListener
 {
     void OnStop();
     void OnResume();
+    void OnMaxSpeedChanged();
 }

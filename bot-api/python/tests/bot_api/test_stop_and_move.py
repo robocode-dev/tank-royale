@@ -1,5 +1,6 @@
 """
-What is left of a move, and what a bot does while it is stopped and when it resumes (MOVE-002, MOVE-003, MOVE-004). The Java
+What is left of a move, which maximum counts, and what a bot does while it is stopped and when it resumes
+(MOVE-002, MOVE-003, MOVE-004, MOVE-006). The Java
 and .NET twins are StopAndMoveTest.java and StopAndMoveTest.cs, and the TypeScript twin is StopAndMove.test.ts.
 """
 import math
@@ -142,6 +143,72 @@ class TestStopAndMove(AbstractBotTest):
         self._late_turn(2)
         self._turn(3)
         self._assert_remaining(47, 0, 0, 0)
+
+    def test_the_last_maximum_speed_counts_for_a_move(self):
+        def move(max_speed_before: float, distance: float, max_speed: float) -> None:
+            self.bot.max_speed = max_speed_before
+            self.bot.set_forward(distance)
+            self.bot.max_speed = max_speed
+
+        self._turn(0)
+        self.bot.step(lambda: move(0, 100, 8))
+        self._turn(1)
+        self._assert_sent(1, 0, 0, 0)
+        self._turn(2)
+        self._turn(3)
+        self.bot.step(lambda: move(8, 100, 2))
+        self._turn(2)
+        self._assert_sent(2, 0, 0, 0)
+        self.bot.step(lambda: move(2, math.inf, 5))
+        self._turn(3)
+        self._assert_sent(5, 0, 0, 0)
+        self.bot.step(lambda: setattr(self.bot, "max_speed", 2))
+        self._turn(2)
+        self._assert_sent(2, 0, 0, 0)
+
+    def test_the_last_maximums_count_for_a_target_speed_and_turns(self):
+        def left() -> None:
+            self.bot.target_speed = 8
+            self.bot.set_turn_left(90)
+            self.bot.set_turn_gun_left(90)
+            self.bot.set_turn_radar_left(90)
+            self.bot.max_speed = 1
+            self.bot.max_turn_rate = 2
+            self.bot.max_gun_turn_rate = 3
+            self.bot.max_radar_turn_rate = 4
+
+        self.bot.step(left)
+        self._turn(0)
+        self._assert_sent(1, 2, 3, 4)
+
+        def right() -> None:
+            self.bot.target_speed = -8
+            self.bot.turn_rate = -10
+            self.bot.gun_turn_rate = -20
+            self.bot.radar_turn_rate = -45
+            self.bot.max_speed = 5
+            self.bot.max_turn_rate = 6
+            self.bot.max_gun_turn_rate = 7
+            self.bot.max_radar_turn_rate = 8
+
+        self.bot.step(right)
+        self._turn(0)
+        self._assert_sent(-5, -6, -7, -8)
+
+    def test_a_new_maximum_does_not_start_a_stopped_bot(self):
+        def stop() -> None:
+            self.bot.target_speed = 8
+            self.bot.turn_rate = 10
+            self.bot.set_stop()
+            self.bot.max_speed = 5
+            self.bot.max_turn_rate = 6
+
+        self.bot.step(stop)
+        self._turn(0)
+        self._assert_sent(0, 0, 0, 0)
+        self.bot.step(self.bot.set_resume)
+        self._turn(1)
+        self._assert_sent(5, 6, 0, 0)
 
     def test_a_stopped_bot_stays_stopped(self):
         self._move_and_turn()

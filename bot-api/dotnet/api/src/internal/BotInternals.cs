@@ -164,8 +164,11 @@ sealed class BotInternals : IStopResumeListener
         _baseBotInternals.TurnRate = orders.Turn.Rate;
         _baseBotInternals.GunTurnRate = orders.GunTurn.Rate;
         _baseBotInternals.RadarTurnRate = orders.RadarTurn.Rate;
+        ApplyMove(orders.Move);
+    }
 
-        var move = orders.Move;
+    private void ApplyMove(Order move)
+    {
         if (move.IsContinuous)
             _baseBotInternals.TargetSpeed = move.Rate;
         else if (IsInfinity(move.Remaining))
@@ -348,6 +351,9 @@ sealed class BotInternals : IStopResumeListener
         _orders = _savedOrders;
         ApplyOrders();
     }
+
+    /// <summary>The speed for a move over a distance depends on the maximum speed.</summary>
+    public void OnMaxSpeedChanged() => ApplyMove(_orders.Move);
 
     private void CountMove(Order move)
     {
