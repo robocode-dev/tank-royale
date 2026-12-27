@@ -161,7 +161,7 @@ This diagram shows the internal structure of the Server:
   - **GAME_RUNNING** — Battle in progress (game loop running)
   - **GAME_ENDED** — Battle finished, results computed
 - **Victory Conditions:**
-  - **Last bot standing:** Only one bot with energy > 0
+  - **Last bot standing:** Only one bot alive (energy ≥ 0)
   - **Maximum turns reached:** Highest energy wins
   - **Time limit exceeded:** Score-based winner
 - **Key Methods:**

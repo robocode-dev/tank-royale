@@ -128,15 +128,37 @@ class TurnProcessor(
         radarDirection = bot.radarDirection,
     )
 
-    /** Execute bot intents for all bots that are not disabled */
+    /** Execute bot intents for all bots that are not disabled. A disabled bot stands still. */
     private fun executeBotIntents(
         botsMap: Map<BotId, MutableBot>,
         botIntentsMap: Map<BotId, BotIntent>,
         turn: MutableTurn
     ) {
         botsMap.values.forEach { bot ->
-            if (bot.isEnabled) executeBotIntent(bot, botIntentsMap, turn)
+            if (bot.isEnabled) {
+                executeBotIntent(bot, botIntentsMap, turn)
+            } else {
+                standStill(bot)
+                botIntentsMap[bot.id]?.let { transferOutput(bot, it) }
+            }
         }
+    }
+
+    /** Clears the speed and the turn rates, so that they do not tell of a movement that has ended. */
+    private fun standStill(bot: MutableBot) {
+        bot.speed = 0.0
+        bot.turnRate = 0.0
+        bot.gunTurnRate = 0.0
+        bot.radarTurnRate = 0.0
+        bot.radarSpreadAngle = 0.0
+    }
+
+    /** Transfers one-shot std streams from the intent to the bot, then clears them. */
+    private fun transferOutput(bot: MutableBot, intent: BotIntent) {
+        bot.stdOut = intent.stdOut
+        bot.stdErr = intent.stdErr
+        intent.stdOut = null
+        intent.stdErr = null
     }
 
     /**
@@ -152,12 +174,7 @@ class TurnProcessor(
             updateBotColors(bot, this)
             updateDebugGraphics(bot, this)
 
-            // Transfer one-shot std streams from intent to bot, then clear
-            bot.stdOut = stdOut
-            bot.stdErr = stdErr
-            stdOut = null
-            stdErr = null
-
+            transferOutput(bot, this)
             processTeamMessages(bot, this, turn)
         }
     }

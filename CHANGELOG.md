@@ -20,6 +20,7 @@
 
 - Server:
   - A bot with exactly the energy a shot costs can now fire, as in Classic Robocode and as `setFire` answered. It then has 0 energy and is disabled at once, until its bullet hits and gives it energy again.
+  - A bot that is disabled while it moves is now reported with a speed and turn rates of 0. It stood still, but other bots still scanned it with its last speed, and its last console output was repeated every turn.
   - The gun now also cools down in the turn it is fired, as in Classic Robocode, so a bot can fire again one turn earlier. If your bot counts the turns between shots itself, read the gun heat instead.
 
 - GUI:

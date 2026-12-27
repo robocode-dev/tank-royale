@@ -19,7 +19,8 @@ Feature: firing the gun — the limits of the firepower and the time to the next
     And a firepower above 0 and below 0.1 SHALL count as 0.1
     And the limited firepower SHALL decide the bullet's power, the energy the shot costs and the gun heat
     And the bot SHALL fire when it has at least the energy of the limited firepower, also when it asked for more than it has
-    And a bot whose shot costs all its energy SHALL have 0 energy and be disabled in the same turn, until a bullet hit gives it energy again
+    And a bot whose shot costs all its energy SHALL have 0 energy, be disabled and stand still in the same turn, until a bullet hit gives it energy again
+    And the speed and turn rates of such a bot SHALL be 0
     And the bot SHALL NOT fire with less energy than the limited firepower
     And the bot SHALL NOT fire with a firepower of 0 or below, or without one
 

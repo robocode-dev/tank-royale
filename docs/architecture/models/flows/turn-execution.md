@@ -476,15 +476,11 @@ for (int i = 0; i < bots.size(); i++) {
 for (Bot bot : bots) {
     float movementCost = abs(bot.speed) * MOVEMENT_COST_FACTOR;
     bot.energy -= movementCost;
-
-    if (bot.energy < 0) {
-        bot.energy = 0;
-    }
 }
 
-// Check for deaths
+// Check for deaths. A bot with exactly 0 energy is alive, but disabled
 for (Bot bot : bots) {
-    if (bot.energy <= 0 && bot.status == RUNNING) {
+    if (bot.energy < 0 && bot.status == RUNNING) {
         bot.status = DEAD;
         fireEvent(new BotDeathEvent(bot));
     }
