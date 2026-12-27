@@ -14,7 +14,9 @@ The Bot APIs keep each order for a move or turn as one object with what is left 
 
 What was made counts for the orders that were sent, and these need not be the ones the bot has now. A bot that is late has given new orders before the tick for the old ones arrives. Each time an intent is sent, `BotInternals` therefore notes which orders it held. Stopping puts the orders aside and starts with new ones, and resuming takes them back. A tick that is late then counts for the right orders without knowing that the bot stopped. The TypeScript Bot API runs the bot in a worker that can send an intent before it takes the last tick. Its main thread, which has the connection, passes on with each tick the ID of the intent that was sent last before the tick arrived.
 
-An intent that is sent after the server ended the turn, but before its tick arrives, is taken for the one the server used. What was made in that turn then counts for the wrong orders.
+An intent that is sent after the server ended the turn, but before its tick arrives, is taken for the one the server used. What was made in that turn then counts for the wrong orders, and a collision ends the wrong move.
+
+In Java, .NET and Python a tick can arrive while the bot stops. The rates are then set again from the new orders, but an intent sent in that instant can still hold an old rate for one turn.
 
 A stopped bot asks for a target speed of 0, so it brakes and stays where it comes to a stand. This differs from `setForward(0)`, which asks for a place. A bot that drives past that place turns around and drives back to it, unless it reaches a speed of exactly 0 first. Classic Robocode treats a stop as `setAhead(0)`, so a robot that stops at an odd speed drives back to where it stopped.
 

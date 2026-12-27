@@ -270,6 +270,19 @@ class TestStopAndMove(AbstractBotTest):
         self._assert_sent(-1, 0, 0, 0)
         self._assert_remaining(-99, 0, 0, 0)
 
+    def test_a_wall_hit_does_not_end_a_target_speed(self):
+        def target_speed() -> None:
+            self.bot.target_speed = 5
+
+        self.bot.step(target_speed)
+        self._turn(1)
+        self.bot.step(self.bot.set_stop)
+        self._add_hit_wall()
+        self._late_turn(0)
+        self.bot.step(self.bot.set_resume)
+        self._turn(1)
+        self._assert_sent(5, 0, 0, 0)
+
     def _add_hit_wall(self) -> None:
         self.server.add_event(BotHitWallEvent(
             victim_id=self.server.my_id, turn_number=self.bot.turn_number + 1, type=Message.Type.BOT_HIT_WALL_EVENT))

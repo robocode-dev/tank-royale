@@ -324,6 +324,19 @@ public class StopAndMoveTest : AbstractBotTest
         AssertRemaining(-99, 0, 0, 0);
     }
 
+    [Test]
+    public void AWallHitDoesNotEndATargetSpeed()
+    {
+        _bot.Step(() => _bot.TargetSpeed = 5);
+        Turn(1);
+        _bot.Step(() => _bot.SetStop());
+        AddHitWall();
+        LateTurn(0);
+        _bot.Step(_bot.SetResume);
+        Turn(1);
+        AssertSent(5, 0, 0, 0);
+    }
+
     private void AddHitWall() => Server.AddEvent(new Schema.BotHitWallEvent
     {
         Type = "BotHitWallEvent", TurnNumber = _bot.TurnNumber + 1, VictimId = MockedServer.MyId

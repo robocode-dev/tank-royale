@@ -313,6 +313,18 @@ class StopAndMoveTest extends AbstractBotTest {
         assertRemaining(-99, 0, 0, 0);
     }
 
+    @Test
+    void a_wall_hit_does_not_end_a_target_speed() throws Exception {
+        bot.step(() -> bot.setTargetSpeed(5));
+        turn(1);
+        bot.step(bot::setStop);
+        server.setNextTickEvent(hitWall());
+        lateTurn(0, 0);
+        bot.step(bot::setResume);
+        turn(1);
+        assertSent(5, 0, 0, 0);
+    }
+
     private BotHitWallEvent hitWall() {
         var hitWall = new BotHitWallEvent();
         hitWall.setType(Message.Type.BOT_HIT_WALL_EVENT);

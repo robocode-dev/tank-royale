@@ -161,6 +161,17 @@ describe("TR-API-CMD-005: Moving, stopping and resuming", () => {
     expectRemaining(0, 35, 70, 155);
   });
 
+  it("Positive: a wall that the bot hits does not end a target speed", () => {
+    bot.setTargetSpeed(5);
+    turn(1);
+    bot.setStop();
+    tick(0, 0, 0, 0, [{ type: "BotHitWallEvent", turnNumber: 3, victimId: 1 }]);
+    takeTicks();
+    bot.setResume();
+    turn(1);
+    expectSent(5, 0, 0, 0);
+  });
+
   it("Negative: a bot rammed before the server knew of the stop ends the move for good", () => {
     moveAndTurn();
     bot.setStop();

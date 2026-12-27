@@ -44,7 +44,7 @@ Feature: moving, stopping and resuming — a bot moves as far as it asked for an
     Then it SHALL go on with the orders it had when it stopped, with what was left of them
     And a turn that the server made with those orders before it knew of the stop SHALL count
     And a turn that the server made with other orders SHALL NOT count
-    And a collision in a turn that the server made with those orders SHALL end their move
+    And a collision in a turn that the server made with those orders SHALL end a move over a distance, but not a target speed
     And if the bot stopped again without asking to overwrite, the orders from the first stop SHALL be the ones it goes on with
     And if it stopped again and asked to overwrite, the orders it had at that stop SHALL be the ones it goes on with
 ```
