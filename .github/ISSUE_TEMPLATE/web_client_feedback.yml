@@ -1,5 +1,5 @@
 name: Web view feedback
-description: Tell us what you think of watching battles in the browser, which is experimental. Your answers decide whether it is developed further.
+description: Tell us what you think of the experimental page that shows battles in the browser. Your answers help decide whether we develop it further.
 title: "[Web view] "
 labels:
   - web view feedback
@@ -9,7 +9,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thank you for trying battles in the browser! It takes a minute or two, and a short answer helps too.
+        Thank you for trying battles in the browser! The form takes a minute or two, and a short answer is fine.
 
         What you write here is public. **Never paste a server secret here.**
   - type: dropdown

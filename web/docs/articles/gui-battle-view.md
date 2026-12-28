@@ -82,7 +82,7 @@ This way of watching battles is new, and we want to know what you think of it be
 change or be removed in a later release. It only shows battles, so your bots, scores and recordings are the same whether
 you watch in the browser or in the GUI.
 
-It has been tried in Chrome and Firefox on Windows and Ubuntu, and in Edge on Windows. It has not been tried on macOS yet.
+We have tried it in Chrome and Firefox on Windows and Ubuntu, and in Edge on Windows. We have not tried it on macOS yet.
 
 ### Give feedback
 
