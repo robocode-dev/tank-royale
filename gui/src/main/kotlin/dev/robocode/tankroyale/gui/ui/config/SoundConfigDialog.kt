@@ -2,17 +2,13 @@ package dev.robocode.tankroyale.gui.ui.config
 
 import dev.robocode.tankroyale.common.event.Event
 import dev.robocode.tankroyale.gui.settings.ConfigSettings
-import dev.robocode.tankroyale.gui.settings.ConfigSettings.SOUNDS_DIR
 import dev.robocode.tankroyale.gui.ui.MainFrame
-import dev.robocode.tankroyale.gui.ui.Messages
 import dev.robocode.tankroyale.gui.ui.Strings
 import dev.robocode.tankroyale.gui.ui.components.RcDialog
 import dev.robocode.tankroyale.gui.ui.components.RcSlider
 import dev.robocode.tankroyale.gui.ui.extensions.JComponentExt.addCheckBox
 import dev.robocode.tankroyale.gui.ui.extensions.JComponentExt.addOkButton
 import dev.robocode.tankroyale.gui.ui.extensions.JComponentExt.setDefaultButton
-import dev.robocode.tankroyale.gui.ui.extensions.JComponentExt.showError
-import dev.robocode.tankroyale.gui.util.FileUtil
 import net.miginfocom.swing.MigLayout
 import javax.swing.BorderFactory
 import javax.swing.JButton
@@ -62,8 +58,6 @@ object SoundConfigPanel : JPanel(MigLayout("fill")) {
         addOkButton(onOk, "newline, span 2, alignx center, gaptop para, wrap").apply {
             setDefaultButton(this)
         }
-
-        showErrorIfSoundDirIsMissingOrEmpty()
     }
 
     private fun createLeftColumn(): JPanel {
@@ -120,11 +114,5 @@ object SoundConfigPanel : JPanel(MigLayout("fill")) {
             }
         }
         return panel
-    }
-
-    private fun showErrorIfSoundDirIsMissingOrEmpty() {
-        if (FileUtil.isMissingOrEmptyDir(SOUNDS_DIR)) {
-            showError(String.format(Messages.get("sounds_dir_missing"), SOUNDS_DIR))
-        }
     }
 }

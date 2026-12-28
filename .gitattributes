@@ -18,4 +18,5 @@
 *.jar binary
 *.class binary
 *.pdf binary
+*.wav binary
 /.clue/id-ledger.yaml merge=union

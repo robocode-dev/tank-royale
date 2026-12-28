@@ -101,6 +101,10 @@ All build commands are run from the repo root via the Gradle wrapper.
 
 The first build downloads Gradle and all dependencies automatically.
 
+### Sounds
+
+The sounds of a battle are in [`/sounds`](sounds/README.md), together with the Python script that makes them. The build packs them in the GUI jar but does not run the script, so commit new sound files together with a change of the script.
+
 ### GUI CLI and window tests
 
 The [GUI CLI](gui-cli/README.md) starts the desktop application with a temporary profile. The [window tests](gui-window-tests/README.md) use it to check the About dialog, run a short local battle, and download a Rumble bot and start and stop a contribution session against a local stand-in for GitHub. Run the commands below from the repository root.

@@ -1,15 +1,20 @@
-# Installing sounds
+# Sounds
 
-Installing sound files is optional, but it enables audio effects such as gunshots, explosions, and collisions.
+Battles have sound from the start, both in the GUI and when you [watch in the browser](gui-battle-view.md#watching-in-the-browser). You hear gunshots, bullets that hit, collisions and explosions. The sounds are built in, so you do not have to install anything.
 
-Download `sounds.zip` from the [sounds releases](https://github.com/robocode-dev/sounds/releases).
+## Turning the sound on or off
 
-## Installation
+Choose **Sound Options** under **Config** in the GUI. There you can turn all sounds on or off, turn each kind of sound on or off, and set the volume. The GUI remembers what you choose.
 
-1. Extract the `sounds` directory from the archive
-2. Copy the `sounds` directory into the same directory as `robocode-tankroyale-gui-x.y.z.jar`
+The page in the browser starts with the sound on or off, and with the volume, as you have set it in the GUI. If you change the sound on the page, it applies to that page only.
 
-The directory structure should look like this:
+## Using your own sounds
+
+You can replace one or more of the sounds in the GUI with your own [WAV] files:
+
+1. Create a folder named `sounds` in the folder you start the GUI from. With the JAR file, that is normally the folder with the JAR file.
+2. Put your WAV files in it, with the names below.
+3. Start the GUI again.
 
 ```
 [your tank royale directory]
@@ -20,24 +25,19 @@ The directory structure should look like this:
     ├── bullets_collision.wav
     ├── death.wav
     ├── gunshot.wav
-    ├── wall_collision.wav
-    └── ...
+    └── wall_collision.wav
 ```
 
-## After installation
+You only need the files you want to replace. The GUI plays the built-in sound for each file that is missing or that it cannot read.
 
-- sounds are enabled automatically when the `sounds/` directory is detected
-- you can enable or disable all sounds or individual sound effects from **Sound Options**
-- the GUI will use the installed files automatically
+The page in the browser always plays the built-in sounds.
 
-For the GUI dialog itself, see [Configuring the GUI](gui-configuration.md#sound-options).
+::: tip Did you install the sounds for an earlier version?
+The GUI still uses the files in your `sounds` folder. If they are the older sounds, delete the folder to hear the new ones.
+:::
 
-## Using your own sound files
+## Version 1.7.0 and older
 
-You can replace one or more sounds with your own [WAV] files:
-
-- keep the original filenames
-- use WAV format only
-- place the files in the same `sounds/` directory
+These versions have no sounds of their own. Download `sounds.zip` from the [sounds releases](https://github.com/robocode-dev/sounds/releases), and extract the `sounds` folder next to the JAR file as shown above.
 
 [WAV]: https://en.wikipedia.org/wiki/WAV "WAV file"

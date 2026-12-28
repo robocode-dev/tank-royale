@@ -38,7 +38,7 @@ The maintainer settled the look with a [clickable sketch](../../web-ui/sketch/RE
 - The web client has a dark and a light theme with the colours of the Swing client's themes, and green for the main button and for what is chosen. It follows the system until the viewer chooses a theme. The arena is dark in both themes, as in the Swing client, but neutral grey and not black, so that shadows and dark bots can be seen.
 - The battle indicator from the Swing client, designed by Jan Durovec, shows REC while the battle is recorded, LIVE or REPLAY, the round and the turn. LIVE is red while recording and otherwise blue.
 - The timeline of a recorded battle marks each turn where a bot was destroyed with a skull, also as in the Swing client. The skull that ends a round is brighter. A click on a skull goes to that turn.
-- The same six events have sound as in the Swing client, using the files from the [sounds repository](https://github.com/robocode-dev/sounds). The web client adds direction and distance, lets a more powerful bullet sound deeper, and has a switch and a volume control.
+- The same six events have sound as in the Swing client, using the same files from [`/sounds`](../../sounds/README.md). The web client adds direction and distance, lets a more powerful bullet sound deeper, and has a switch and a volume control.
 
 None of this changes the server or the protocol. Physics, hit areas and scores do not depend on the drawing.
 

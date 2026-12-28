@@ -23,6 +23,7 @@ The maintainer has asked for this, and for the sounds to live in this repository
 - **Their own sounds still win.** A WAV file in a `sounds/` folder next to the jar is used instead of the built-in one with the same name. Now one file is enough: the built-in sounds are used for the rest.
 - **One place to turn it off.** The page starts with the sound on or off, and at the volume, as the Swing client is set. When it is off there, the page does not ask for a click to hear the battle either. What the player changes on the page applies to that page only, and does not change the Swing client. A page opened without the Swing client starts with the sound on, as now.
 - **No more error message** about a missing folder in the sound options.
+- **A volume that means the same in both places.** This was found while building. The Swing client turned the sounds down by about 37 dB at its default volume of 50, so they could hardly be heard, while the page turns them down by 12 dB at 50. The Swing client now follows the page, so its sounds are louder than before at the same setting, except from about 92 and up, where they are at most 6 dB quieter.
 - The jar grows from about 26.6 to 27.4 MB.
 
 **Players who had no sound will hear it after the upgrade,** since the setting for sound is on by default. The changelog says so, and how to turn it off. The alternative is to leave it off until the player turns it on, but then most would never find out that there is sound.

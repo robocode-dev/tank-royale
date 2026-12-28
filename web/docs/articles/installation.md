@@ -7,7 +7,7 @@ Use the task-specific guides below:
 - [Installing Robocode](installing-robocode.md)
 - [Running the GUI](running-the-gui.md)
 - [Installing sample bots](installing-sample-bots.md)
-- [Installing sounds](installing-sounds.md)
+- [Sounds](installing-sounds.md)
 
 ## Requirements
 
@@ -26,6 +26,6 @@ For portable JAR usage, see [Running the GUI](running-the-gui.md).
 For downloading and configuring the sample bot packages, see
 [Installing sample bots](installing-sample-bots.md).
 
-## Installing Sound Files
+## Sounds
 
-For optional sound files and custom WAV replacements, see [Installing sounds](installing-sounds.md).
+The sounds are built in. For how to turn them off or use your own WAV files, see [Sounds](installing-sounds.md).

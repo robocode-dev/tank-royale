@@ -88,7 +88,7 @@ export class Sound {
   }
 
   private async load(context: AudioContext, kind: Kind) {
-    const response = await fetch(`sounds/${SOUNDS[kind].file}.mp3`);
+    const response = await fetch(`sounds/${SOUNDS[kind].file}.wav`);
     if (response.ok) this.files.set(kind, await context.decodeAudioData(await response.arrayBuffer()));
   }
 }

@@ -102,14 +102,6 @@ npm install @robocode.dev/tank-royale-bot-api
 
 **More info:** [robocode.dev/api](https://robocode.dev/api/) | [PyPI](https://pypi.org/project/robocode-tank-royale/{VERSION}) | [Maven Central](https://central.sonatype.com/artifact/dev.robocode.tankroyale/robocode-tankroyale-bot-api/{VERSION}) | [NuGet](https://www.nuget.org/packages/Robocode.TankRoyale.BotApi/{VERSION}) | [npm](https://www.npmjs.com/package/@robocode.dev/tank-royale-bot-api)
 
-## 🔊 Sound Effects
-
-Enhance your Robocode experience with sound effects!
-
-**Download & Installation:** [Sounds Repository](https://github.com/robocode-dev/sounds)
-
-Follow the repository instructions to install sounds in the correct location.
-
 ## 📚 Additional Resources
 
 - **Documentation:** [robocode.dev](https://robocode.dev/)

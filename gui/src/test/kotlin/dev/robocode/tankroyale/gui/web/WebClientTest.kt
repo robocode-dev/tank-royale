@@ -8,6 +8,7 @@ import dev.robocode.tankroyale.gui.client.ClientEvents
 import dev.robocode.tankroyale.gui.player.BattlePlayer
 import dev.robocode.tankroyale.gui.player.ReplayBattlePlayer
 import dev.robocode.tankroyale.gui.player.ReplayPosition
+import dev.robocode.tankroyale.gui.settings.ConfigSettings
 import dev.robocode.tankroyale.gui.settings.ServerSettings
 import dev.robocode.tankroyale.gui.ui.arena.ArenaPanel
 import dev.robocode.tankroyale.gui.ui.arena.BattleInBrowserPanel
@@ -106,6 +107,20 @@ class WebClientTest : FunSpec({
     test("WEB-026: Positive: the address of the page has the version for those who give feedback")
         .config(tags = setOf(Tag("WEB-026"))) {
             WebClient.pageUrl().substringBefore("#") shouldEndWith "&version=${Version.version}"
+        }
+
+    test("SND-004: Positive: the page is opened with the sound and the volume the Swing client is set to")
+        .config(tags = setOf(Tag("SND-004"))) {
+            val before = ConfigSettings.enableSounds to ConfigSettings.soundVolume
+            try {
+                WebClient.pageUrl() shouldContain "&sound=on&volume=50&" // as in a new installation
+                ConfigSettings.enableSounds = false
+                ConfigSettings.soundVolume = 35
+                WebClient.pageUrl() shouldContain "&sound=off&volume=35&"
+            } finally {
+                ConfigSettings.enableSounds = before.first
+                ConfigSettings.soundVolume = before.second
+            }
         }
 
     test("WEB-001: Positive: a server chosen in the settings reaches the page, and nothing in the settings is lost")
