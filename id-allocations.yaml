@@ -1880,6 +1880,11 @@ claims:
       state: reserved
       prefix: CH
       component: "162"
+    - id: CH-163
+      kind: numeric
+      state: reserved
+      prefix: CH
+      component: "163"
     - id: CRB-001
       kind: numeric
       state: reserved
@@ -5816,11 +5821,11 @@ high-water:
       state: reserved
       prefix: BAU
       component: "12"
-    - id: BFD-008
+    - id: BFD-009
       kind: numeric
       state: reserved
       prefix: BFD
-      component: "8"
+      component: "9"
     - id: BR-053
       kind: numeric
       state: reserved
