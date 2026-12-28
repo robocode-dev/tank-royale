@@ -701,6 +701,13 @@ public interface IBaseBot
     /// <summary>
     /// Returns the ids of all teammates.
     /// </summary>
+    /// <remarks>
+    /// The first bot in the list of team members is the team leader. It starts each round with 100 additional energy
+    /// points (200 in total, or 220 if it is a <see cref="Droid"/>). When the leader is destroyed, each teammate still in
+    /// the battle loses 30 energy points. A teammate with 30 energy points or less, droid or not, is not destroyed by
+    /// this. It is left with 0 and is disabled, and the next bullet that hits it destroys it. A team with only one bot in
+    /// the battle has no leader.
+    /// </remarks>
     /// <returns>The ids of all teammates if the bot is participating in a team or an empty collection if the bot is not
     /// in a team.</returns>
     /// <seealso cref="IsTeammate"/>

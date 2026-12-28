@@ -82,4 +82,12 @@ Feature: moving, stopping and resuming — a bot moves as far as it asked for an
     When the next round or game starts
     Then the first intent of that round SHALL NOT ask for them
     And if the bot extends BaseBot directly, the target speed and turn rates it asks for before its first turn SHALL count in the first turn, limited by the maximums
+
+  @MOVE-009
+  Scenario: Go on when the turn is counted
+    Test-type: Unit
+    Given a bot that extends Bot in the Java, .NET or Python Bot API waits for a turn, at the start of a round or in go()
+    When the tick of the turn arrives
+    Then the bot SHALL go on only when the Bot API has counted what was made in the turn
+    And the orders the bot gives at the start of run() SHALL count in the first turn
 ```

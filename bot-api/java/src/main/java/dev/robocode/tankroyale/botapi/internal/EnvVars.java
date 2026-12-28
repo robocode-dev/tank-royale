@@ -76,6 +76,10 @@ final class EnvVars {
      */
     private static final String TEAM_VERSION = "TEAM_VERSION";
     /**
+     * Name of the environment variable that is set to "true" if the bot is the leader of its team.
+     */
+    private static final String TEAM_LEADER = "TEAM_LEADER";
+    /**
      * Name of the environment variable that is set if the bot is being booted.
      */
     private static final String BOT_BOOTED = "BOT_BOOTED";
@@ -212,6 +216,13 @@ final class EnvVars {
      */
     static String getTeamVersion() {
         return System.getenv(TEAM_VERSION);
+    }
+
+    /**
+     * Checks if the bot is the leader of its team.
+     */
+    static boolean isTeamLeader() {
+        return "true".equalsIgnoreCase(System.getenv(TEAM_LEADER));
     }
 
     /**

@@ -30,6 +30,7 @@ import { WonRoundEvent } from "../events/WonRoundEvent.js";
 import { TeamMessageEvent } from "../events/TeamMessageEvent.js";
 import { TeamMessageBatch } from "../TeamMessageBatch.js";
 import { SkippedTurnEvent } from "../events/SkippedTurnEvent.js";
+import { fromJson } from "../json/JsonUtil.js";
 import { BotStateMapper } from "./BotStateMapper.js";
 import { BulletStateMapper } from "./BulletStateMapper.js";
 
@@ -99,7 +100,7 @@ export class EventMapper {
           }
           return new TeamMessageEvent(ev.turnNumber, new TeamMessageBatch(payload.messages.map((item) => JSON.parse(item.message!))), ev.senderId);
         }
-        return new TeamMessageEvent(ev.turnNumber, ev.message, ev.senderId);
+        return new TeamMessageEvent(ev.turnNumber, fromJson(ev.message), ev.senderId);
       }
       case MessageType.SkippedTurnEvent: {
         const ev = e as SchemaSkippedTurnEvent;

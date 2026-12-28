@@ -141,6 +141,7 @@ class BaseBotInternals:
         self.web_socket_handler: Optional[WebSocketHandler] = None
 
         self._next_turn_condition: threading.Condition = threading.Condition()
+        self._counted_turn_number: int = -1  # the last turn in the round that the bot may go on with
 
         # WebSocket background thread with async event loop
         self._ws_thread: Optional[threading.Thread] = None
@@ -215,6 +216,7 @@ class BaseBotInternals:
 
     def _reset_turn_state(self) -> None:
         self.tick_event = None
+        self._counted_turn_number = -1
         self.event_queue.clear()  # Clears conditions in self.conditions
         self.is_stopped = False
         self._drop_former_orders()
@@ -232,7 +234,8 @@ class BaseBotInternals:
     def _on_next_turn(self, event: TickEvent) -> None:
         """Handle next turn event - unblock waiting threads (matches Java's onNextTurn)"""
         with self._next_turn_condition:
-            # Unblock methods waiting for the next turn
+            # Unblock methods waiting for the next turn. BotInternals has counted the turn, as it has a higher priority.
+            self._counted_turn_number = event.turn_number
             self._next_turn_condition.notify_all()
 
     def _on_bullet_fired(self, event: BulletFiredEvent) -> None:
@@ -439,14 +442,14 @@ class BaseBotInternals:
         return self._is_running_atomic
 
     def _wait_until_first_tick_arrived(self, bot_thread: threading.Thread) -> None:
-        """Block the pre-warmed bot thread until the first tick of the round arrives.
+        """Block the pre-warmed bot thread until the first tick of the round has arrived and its turn is counted.
         The thread is started at round-started (before any tick), so it must wait here
-        before run() can safely read bot state.
+        before run() can safely read bot state and give orders, which are cleared at the first tick.
         Notified by _on_next_turn() (priority 100) after BotInternals._on_first_turn()
         (priority 110) has already captured initial directions via _clear_remaining().
         """
         with self._next_turn_condition:
-            while self.is_running() and self.thread is bot_thread and self.current_tick_or_null is None:
+            while self.is_running() and self.thread is bot_thread and self._counted_turn_number < 0:
                 self._next_turn_condition.wait()
         # NOTE: Do NOT dispatch events here. Events are dispatched in go() → dispatch_events()
         # which is called from the first blocking bot method (forward, turn_left, etc.) in run().
@@ -774,10 +777,8 @@ class BaseBotInternals:
 
         bot_thread = threading.current_thread()
         with self._next_turn_condition:
-            while self.is_running() and self.thread is bot_thread:
-                current_tick = self.current_tick_or_null
-                if current_tick is None or current_tick.turn_number != turn_number:
-                    break
+            # A new tick is there before its turn is counted
+            while self.is_running() and self.thread is bot_thread and self._counted_turn_number <= turn_number:
                 try:
                     # Use timeout to allow periodic check of is_running() flag
                     # This makes the bot thread interruptible for clean shutdown

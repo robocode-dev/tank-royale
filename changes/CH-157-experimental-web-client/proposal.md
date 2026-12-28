@@ -76,4 +76,6 @@ Three new criteria for the web client (CAP-027). No accepted criterion changes.
 
 ## Human evidence
 
-To be written before the digest: what the maintainer saw when they opened the page and the form.
+The maintainer opened the page from **Battle > Open in Browser (experimental)** in the GUI on 2026-12-28. In the first trial there was no sound until they changed the view, which led to the button **Click for sound**. They then tried the new version and were asked to check five things: the word for experimental on the page, the button for sound, that the link for feedback opens while the battle goes on, the command for feedback in the menu, and opening the page from the menu. They approved it.
+
+The form itself could not be tried. GitHub shows a form only when it is on the main branch, and until then the link opens an ordinary new issue. The maintainer opens the form once after the push, and the label it uses must be created on GitHub. The check of the form's file in this change is that a test compares its address and field with those the page and the Swing client use.

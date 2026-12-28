@@ -229,6 +229,7 @@ export interface BotHandshake extends Message {
   teamId?: number | null;
   teamName?: string | null;
   teamVersion?: string | null;
+  isTeamLeader?: boolean | null;
   isDroid?: boolean | null;
   secret?: string | null;
   debuggerAttached?: boolean | null;

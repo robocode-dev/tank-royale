@@ -21,12 +21,17 @@ import kotlin.io.path.exists
  *   Defaults to [BotEnvironment.setup].
  * @param findScript Locates the executable boot script for a bot directory.
  *   Defaults to [ScriptFinder.findScript].
+ * @param bootFromTemplate Starts a bot that has no script of its own.
+ *   Defaults to [TemplateBooter.boot].
+ * @param buildDotNetBot Builds the .NET bot in a folder and tells whether it went well.
+ *   Defaults to [DotNetBuilder.build].
  */
 internal class BotBooter(
     private val launchProcess: (String) -> ProcessBuilder = ProcessLauncher::createProcessBuilder,
     private val setupEnvironment: (MutableMap<String, String?>, BootEntry, Team?) -> Unit = BotEnvironment::setup,
     private val findScript: (Path) -> Path? = ScriptFinder::findScript,
-    private val templateBooter: TemplateBooter = TemplateBooter(setupEnvironment)
+    private val bootFromTemplate: (Path, BootEntry, Team?) -> Process? = TemplateBooter(setupEnvironment)::boot,
+    private val buildDotNetBot: (Path) -> Boolean = DotNetBuilder::build
 ) {
 
     private val teamId = AtomicLong(1)
@@ -81,10 +86,15 @@ internal class BotBooter(
     private fun bootTeam(bootDir: Path, team: Team, getBootEntry: (Path) -> BootEntry?): Map<Process, Path> {
         val result = HashMap<Process, Path>()
         try {
-            team.members.forEach { entry ->
-                // A member is named by its folder or by its bot's name and version, found the one way the whole engine does.
-                when (val match = TeamMembers.find(bootDir, entry) { dir -> memberIdentity(dir, getBootEntry) }) {
-                    is TeamMemberMatch.Found -> bootTeamMember(match.folder, team, getBootEntry, result)
+            // A member is named by its folder or by its bot's name and version, found the one way the whole engine does.
+            val matches = team.members.map { TeamMembers.find(bootDir, it) { dir -> memberIdentity(dir, getBootEntry) } }
+            val unbuilt = buildSharedBots(matches.filterIsInstance<TeamMemberMatch.Found>().map { it.folder }, getBootEntry)
+
+            matches.forEachIndexed { index, match ->
+                when (match) {
+                    is TeamMemberMatch.Found -> if (match.folder !in unbuilt) {
+                        bootTeamMember(match.folder, team.copy(isLeader = index == 0), getBootEntry, result)
+                    }
                     else -> Log.error(TeamMembers.problem(bootDir, match).orEmpty(), bootDir)
                 }
             }
@@ -92,6 +102,23 @@ internal class BotBooter(
             Log.error(ex, bootDir)
         }
         return result
+    }
+
+    /**
+     * Builds each .NET bot that is in the team more than once, before its copies are started. Every copy builds the bot
+     * itself when it starts, and copies that do so at the same time stop each other when the bot is not built yet.
+     * @return the folders of the bots that could not be built, whose copies cannot be started either.
+     */
+    private fun buildSharedBots(folders: List<Path>, getBootEntry: (Path) -> BootEntry?): Set<Path> =
+        folders.groupingBy { it }.eachCount().filterValues { it > 1 }.keys
+            .filter { isBuiltWhenStarted(it, getBootEntry) }
+            .filterNot(buildDotNetBot).toSet()
+
+    /** Whether the bot in [botDir] is a .NET project without a script of its own, which `dotnet run` builds. */
+    private fun isBuiltWhenStarted(botDir: Path, getBootEntry: (Path) -> BootEntry?): Boolean {
+        if (!botDir.resolve("${botDir.fileName}.csproj").exists() || findScript(botDir) != null) return false
+        val platform = getBootEntry(botDir)?.platform ?: PlatformDetector.detectPlatform(botDir) ?: return false
+        return TemplateManager.isDotNet(platform)
     }
 
     /** The name and version of the bot in [dir], read only when it has a bot file, so other folders cause no error. */
@@ -131,7 +158,7 @@ internal class BotBooter(
             if (scriptPath != null) {
                 createAndStartProcess(scriptPath, botDir, botEntry, team)
             } else {
-                templateBooter.boot(botDir, botEntry, team)
+                bootFromTemplate(botDir, botEntry, team)
             }
         } catch (ex: Exception) {
             Log.error(ex, botDir)

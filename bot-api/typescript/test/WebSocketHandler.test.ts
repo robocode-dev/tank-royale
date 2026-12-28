@@ -318,6 +318,19 @@ describe("Unit: BotHandshakeFactory.create()", () => {
     expect(handshake.teamVersion).toBe("1.0");
   });
 
+  describe("TEAM-003", () => {
+    it("Unit Positive: TR-API-TCK-027 the handshake of a team leader says so", () => {
+      const envVars = makeEnvVars({ TEAM_LEADER: "true" });
+      expect(BotHandshakeFactory.create("s", makeBotInfo(), false, undefined, envVars).isTeamLeader).toBe(true);
+    });
+
+    it("Unit Negative: TR-API-TCK-027 the handshake of any other bot leaves it out", () => {
+      for (const envVars of [makeEnvVars(), makeEnvVars({ TEAM_LEADER: "false" })]) {
+        expect(BotHandshakeFactory.create("s", makeBotInfo(), false, undefined, envVars)).not.toHaveProperty("isTeamLeader");
+      }
+    });
+  });
+
   it("debuggerAttached is false when ROBOCODE_DEBUG is not set", () => {
     const envVars = makeEnvVars();
     const handshake = BotHandshakeFactory.create("s", makeBotInfo(), false, undefined, envVars);

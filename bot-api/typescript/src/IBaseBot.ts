@@ -279,7 +279,15 @@ export interface IBaseBot {
   /** Returns whether the bot is stopped. */
   isStopped(): boolean;
 
-  /** Returns the set of teammate bot IDs. */
+  /**
+   * Returns the set of teammate bot IDs.
+   *
+   * The first bot in the list of team members is the team leader. It starts each round with 100 additional energy
+   * points (200 in total, or 220 if it is a droid). When the leader is destroyed, each teammate still in the battle
+   * loses 30 energy points. A teammate with 30 energy points or less, droid or not, is not destroyed by this. It is
+   * left with 0 and is disabled, and the next bullet that hits it destroys it. A team with only one bot in the battle
+   * has no leader.
+   */
   getTeammateIds(): ReadonlySet<number>;
 
   /**
@@ -292,7 +300,8 @@ export interface IBaseBot {
   isTeammate(botId: number): boolean;
 
   /**
-   * Broadcasts a compact JSON message to all teammates for delivery on the next turn.
+   * Broadcasts a message to all teammates for delivery on the next turn. It can be anything that can be written as JSON,
+   * such as a text or an object, and arrives as {@link TeamMessageEvent.message} with the same content.
    * A turn accepts at most 64 packets and 128 logical payloads, counting batch entries. Each packet is at most 48 KiB
    * UTF-8 and the compact array is at most 256 KiB. A batch arrives as one ordered event on the next turn. All
    * recipients must support batch version 1. Throws without enqueueing the packet when any limit is exceeded.
@@ -304,7 +313,8 @@ export interface IBaseBot {
   broadcastTeamMessageBatch(messages: readonly unknown[]): void;
 
   /**
-   * Sends a compact JSON message to a teammate for delivery on the next turn.
+   * Sends a message to a teammate for delivery on the next turn. It can be anything that can be written as JSON, such as
+   * a text or an object, and arrives as {@link TeamMessageEvent.message} with the same content.
    * A turn accepts at most 64 packets and 128 logical payloads, counting batch entries. Each packet is at most 48 KiB
    * UTF-8 and the compact array is at most 256 KiB. A batch arrives as one ordered event on the next turn. All
    * recipients must support batch version 1. Throws without enqueueing the packet when any limit is exceeded.

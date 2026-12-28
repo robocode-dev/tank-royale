@@ -30,6 +30,9 @@ interface BotColors {
 type TeamMessage = BotPoint | BotColors;
 
 class MyFirstDroid extends Bot implements Droid {
+    // Tells the server that this bot is a droid
+    readonly isDroid = true;
+
     static main() {
         new MyFirstDroid().start();
     }
@@ -43,12 +46,12 @@ class MyFirstDroid extends Bot implements Droid {
 
     // Called when a team message is received, which will be sent from MyFirstLeader
     override onTeamMessage(e: TeamMessageEvent) {
-        const message = JSON.parse(e.message) as TeamMessage;
+        const message = e.message as TeamMessage;
         if (message.type === "BotPoint") {
             // ------------------------------------------------------
             // Message is a point towards a target
             // ------------------------------------------------------
-            this.turnRight(this.bearingTo(message.x, message.y));
+            this.turnGunLeft(this.gunBearingTo(message.x, message.y));
             this.fire(3);
         } else if (message.type === "BotColors") {
             // ------------------------------------------------------

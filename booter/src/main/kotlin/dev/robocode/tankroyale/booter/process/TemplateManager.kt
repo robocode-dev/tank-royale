@@ -13,7 +13,7 @@ object TemplateManager {
 
         val templateName = when {
             key.contains("jvm") || key.contains("java") || key.contains("kotlin") -> "jvm.boot"
-            key.contains("dotnet") || key.contains(".net") || key.contains("csharp") || key.contains("c#") -> "dotnet.boot"
+            isDotNet(key) -> "dotnet.boot"
             key.contains("python") -> "python.boot"
             else -> return null
         }
@@ -23,6 +23,12 @@ object TemplateManager {
             templates[key] = templateContent
         }
         return templateContent
+    }
+
+    /** Whether a bot of this [platform] is started with the .NET template. */
+    fun isDotNet(platform: String): Boolean {
+        val key = platform.lowercase(Locale.ROOT)
+        return listOf("dotnet", ".net", "csharp", "c#").any { it in key }
     }
 
     private fun loadTemplateFromResources(fileName: String): String? {

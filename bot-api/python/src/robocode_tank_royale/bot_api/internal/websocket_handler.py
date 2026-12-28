@@ -196,13 +196,13 @@ class WebSocketHandler:
             tick_event_for_bot, self.base_bot
         )
 
+        # Queue the events before the bot can see the tick, or it could look for them too early (Java parity)
+        self.event_queue.add_events_from_tick(mapped_tick_event)
+
         self.base_bot_internals.tick_event = mapped_tick_event
         self.base_bot_internals.add_turn_made(
             tick_event_for_bot.gun_turn_made, tick_event_for_bot.radar_turn_made
         )
-
-        # Stage events from this tick into the event queue (Java parity)
-        self.event_queue.add_events_from_tick(mapped_tick_event)
 
         # mapped_tick_event.events should still be iterable
         for event in mapped_tick_event.events:

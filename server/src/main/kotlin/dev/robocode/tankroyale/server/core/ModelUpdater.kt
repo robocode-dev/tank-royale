@@ -30,6 +30,8 @@ class ModelUpdater(
     droidFlags: Map<BotId, Boolean /* isDroid */>,
     /** Whether initial position overrides from bots are enabled */
     initialPositionEnabled: Boolean,
+    /** Ids of the team leaders */
+    teamLeaderIds: Set<BotId> = emptySet(),
 ) {
     /** Score tracking */
     private val scoreTracker = ScoreTracker(participantIds)
@@ -65,7 +67,9 @@ class ModelUpdater(
 
     /** Components */
     private val collisionDetector = CollisionDetector(setup, participantIds)
-    private val botInitializer = BotInitializer(setup, participantIds, initialPositions, droidFlags, initialPositionEnabled)
+    private val botInitializer = BotInitializer(
+        setup, participantIds, initialPositions, droidFlags, initialPositionEnabled, teamLeaderIds
+    )
     private val gunEngine = GunEngine(setup)
 
     private val turnProcessor = TurnProcessor(
@@ -74,7 +78,8 @@ class ModelUpdater(
         collisionDetector,
         scoreTracker,
         scoreCalculator,
-        participantIds
+        participantIds,
+        teamLeaderIds
     )
 
     /** The accumulated results ordered with higher total scores first */

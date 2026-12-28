@@ -11,6 +11,7 @@ class BotInitializer(
     private val initialPositions: Map<BotId, InitialPosition>,
     private val droidFlags: Map<BotId, Boolean>,
     private val initialPositionEnabled: Boolean,
+    private val teamLeaderIds: Set<BotId> = emptySet(),
 ) {
 
     private val random = Random()
@@ -21,7 +22,8 @@ class BotInitializer(
             val botId = teamOrBotId.botId
 
             val isDroid = droidFlags[botId] ?: false
-            val energy = if (isDroid) INITIAL_DROID_ENERGY else INITIAL_BOT_ENERGY
+            val energy = (if (isDroid) INITIAL_DROID_ENERGY else INITIAL_BOT_ENERGY) +
+                    (if (botId in teamLeaderIds) TEAM_LEADER_EXTRA_ENERGY else 0.0)
 
             val randomPosition = randomBotPosition(occupiedCells)
             val position = adjustForInitialPosition(botId, randomPosition)

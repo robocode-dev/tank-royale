@@ -164,6 +164,18 @@ The output names the jar under test (`GUI under test: ...`); it must be `gui/bui
 - If the command **fails**: print `"❌ ERROR: The released GUI jar failed the window tests. See gui-window-tests/build/window-test-diagnostics-release/ and the test report."` and **STOP**.
 - If no graphical display is available, do not skip it silently: tell the maintainer, who runs it on a desktop or accepts the release without it.
 
+### 1.9 — Build and play the C# sample bots
+
+The build only writes the files of the C# sample bots. Users compile them when they start a bot, so a bot that cannot be built is not found by the steps above (the C# sample bots of 1.7.0 could not be built, because their project files asked for older packages than the Bot API needs). Build them as they are packaged, with the Bot API of this release, and play a round with them:
+```
+./gradlew :sample-bots:csharp:verifySampleBots
+```
+
+This has to pass before anything is published: a version on NuGet cannot be replaced, and the sample bots are packaged after it. The same check runs on GitHub for every push to `main`.
+
+- If the command **succeeds**: print `"✅ C# sample bots verified: all are built, start and play a round"`.
+- If the command **fails**: print `"❌ ERROR: The C# sample bots cannot be built or started. See the output above and sample-bots/csharp/build/verify/."` and **STOP**.
+
 ---
 
 ## Phase 2 — Validate Credentials

@@ -59,6 +59,9 @@ static class EnvVars
     /// <summary>Name of environment variable for bot team name.</summary>
     private const string TeamVersion = "TEAM_VERSION";
 
+    /// <summary>Name of environment variable that is set to "true" if the bot is the leader of its team.</summary>
+    private const string TeamLeader = "TEAM_LEADER";
+
     /// <summary>Name of environment variable that set if the bot is being booted.</summary>
     private const string BotBooted = "BOT_BOOTED";
     
@@ -220,6 +223,15 @@ static class EnvVars
     internal static string GetTeamVersion()
     {
         return Environment.GetEnvironmentVariable(TeamVersion);
+    }
+
+    /// <summary>
+    /// Checks if the bot is the leader of its team.
+    /// </summary>
+    /// <returns><c>true</c> if the bot is the team leader; <c>false</c> otherwise.</returns>
+    internal static bool IsTeamLeader()
+    {
+        return "true".Equals(Environment.GetEnvironmentVariable(TeamLeader), StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>

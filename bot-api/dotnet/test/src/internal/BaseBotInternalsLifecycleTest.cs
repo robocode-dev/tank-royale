@@ -168,6 +168,7 @@ public class BaseBotInternalsLifecycleTest
         var tick = new TickEvent(1, 1, null, new List<BulletState>(), new List<BotEvent>());
         SetTickEvent(internals, tick);
         internals.AddEventsFromTick(tick);
+        internals.InternalEventHandlers.OnNextTurn.Publish(tick); // the turn is counted, so Run() may start
 
         // Run() blowing up must not cost the bot its final-turn events.
         internals.StartThread(DispatchProxy.Create<IBot, ExplodingBotProxy>());
