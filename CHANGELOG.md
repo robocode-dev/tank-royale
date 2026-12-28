@@ -61,7 +61,7 @@
   - An event that waits for a handler is now handled as soon as that handler ends, as in Classic Robocode. If the event came during a blocking call in the handler, it used to wait for the bot's next blocking call, and your `run()` method could continue before the event was handled.
 
 - Bot API (Java, .NET, Python):
-  - The orders a bot gives at the start of `run()` are no longer lost now and then. The bot could start before the Bot API was done with the first turn, which then cleared the orders, so a `setForward(100)` that was called once was never carried out. After `go()` the bot could also read what was left before the turn.
+  - The orders a bot gives at the start of `run()` are no longer lost now and then. The bot could start before the Bot API was done with the first turn, which then cleared the orders, so a `setForward(100)` that was called once was never carried out. After `go()` the bot could also read what was left before the turn. In Python, a bot that was late could also miss the events of a new turn until its next `go()`.
   - A connection error now stops the bot and lets it handle the last events. The `run()` method went on, and the process of a .NET or Python bot could stay behind.
   - A blocking call that waits until the bot has moved or turned, such as `forward(100)`, now returns at once in `onRoundStarted`, as `go()` does. It used to go on forever, so the bot never played the round and flooded the server with intents.
 

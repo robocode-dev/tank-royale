@@ -17,6 +17,7 @@ A bot can lose the orders it gives at the start of `run()`. A test that sometime
 ## What changes
 
 - The bot's thread waits until the Bot API has counted the turn. This is so before `run()` starts and when `go()` returns, in the Java, .NET and Python Bot APIs.
+- In Python the events of a tick are queued before the tick is stored, as in Java. A bot that asked for its events in between missed those of the new turn until its next `go()`.
 
 ## What does not change
 

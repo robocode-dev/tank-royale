@@ -61,3 +61,21 @@ class TestTurnCounted(AbstractBotTest):
 
     def test_the_turn_is_counted_when_go_returns(self):
         self._assert_radar_turn_is_kept(2)
+
+    def test_the_events_of_a_turn_are_queued_before_the_bot_can_see_its_tick(self):
+        """Java and .NET do it in this order too. Otherwise a bot that looks in between gets the events a turn late."""
+        bot = RadarBot(self.bot_info, self.server.server_url)
+        self._bots.append(bot)
+        internals = bot._internals
+        queued = []
+        add_events_from_tick = internals.event_queue.add_events_from_tick
+
+        def add(tick) -> None:
+            queued.append((tick.turn_number, internals.current_tick_or_null))
+            add_events_from_tick(tick)
+
+        internals.event_queue.add_events_from_tick = add
+        self.start_async(bot)
+        self.assertTrue(self.server.await_bot_ready(5000))
+        self.assertTrue(self.await_condition(lambda: len(queued) > 0, 5000))
+        self.assertEqual((1, None), queued[0])

@@ -245,6 +245,9 @@ class TestProtocolConformance(AbstractBotTest):
             type=Message.Type.BOT_DEATH_EVENT,
         ))
         self.server.set_bot_state_and_await_tick()
+        # A bot that dies while it is sending its intent has lost the round before it can handle the events of the
+        # turn. It gets them when the round ends.
+        self.server.send_raw(_build_round_ended_json(1, 3))
 
         self.assertTrue(latch.wait(3.0), "on_death should be called")
 
