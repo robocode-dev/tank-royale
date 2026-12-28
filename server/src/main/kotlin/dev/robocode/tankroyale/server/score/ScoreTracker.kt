@@ -59,13 +59,14 @@ class ScoreTracker(private val participantIds: Set<ParticipantId>) {
     }
 
     /**
-     * Registers a bullet hit.
+     * Registers a bullet hit. A hit on a teammate gives no points.
      * @param offenderId is the id of the bot hitting a victim by a bullet.
      * @param victimId is the id of the victim bot that got hit by the bullet.
      * @param damage is the damage dealt.
      * @param kill is `true` if the bot got killed by the bullet; `false` otherwise.
      */
     fun registerBulletHit(offenderId: ParticipantId, victimId: ParticipantId, damage: Double, kill: Boolean) {
+        if (areTeammates(offenderId, victimId)) return
         getScoreAndDamage(offenderId)?.apply {
             addBulletDamage(victimId, damage)
             if (kill) {
@@ -75,12 +76,13 @@ class ScoreTracker(private val participantIds: Set<ParticipantId>) {
     }
 
     /**
-     * Registers a ram hit.
+     * Registers a ram hit. Ramming a teammate gives no points.
      * @param offenderId is the id of the bot ramming a victim.
      * @param victimId is the id of the victim bot that got rammed.
      * @param kill is `true` if the bot got killed by the ramming; `false` otherwise.
      */
     fun registerRamHit(offenderId: ParticipantId, victimId: ParticipantId, kill: Boolean) {
+        if (areTeammates(offenderId, victimId)) return
         getScoreAndDamage(offenderId)?.apply {
             incrementRamHit(victimId)
             if (kill) {
@@ -120,8 +122,11 @@ class ScoreTracker(private val participantIds: Set<ParticipantId>) {
         aliveParticipants.forEach { scoreAndDamages[it]?.addLastSurvivorCount(opponentCount) }
     }
 
+    private fun areTeammates(a: ParticipantId, b: ParticipantId) = a.scoringGroup() == b.scoringGroup()
+
     private fun getScoreAndDamage(participantId: ParticipantId): ScoreAndDamage? =
-        scoreAndDamages[participantId]}
+        scoreAndDamages[participantId]
+}
 
 private sealed interface ScoringGroup {
     data class Team(val teamId: TeamId) : ScoringGroup
