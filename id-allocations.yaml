@@ -5430,6 +5430,26 @@ claims:
       state: reserved
       prefix: TCS
       component: "9"
+    - id: TEAM-001
+      kind: numeric
+      state: reserved
+      prefix: TEAM
+      component: "1"
+    - id: TEAM-002
+      kind: numeric
+      state: reserved
+      prefix: TEAM
+      component: "2"
+    - id: TEAM-003
+      kind: numeric
+      state: reserved
+      prefix: TEAM
+      component: "3"
+    - id: TEAM-004
+      kind: numeric
+      state: reserved
+      prefix: TEAM
+      component: "4"
     - id: TFS-001
       kind: numeric
       state: reserved
@@ -5756,11 +5776,11 @@ claims:
       prefix: WEB
       component: "28"
 high-water:
-    - id: ADR-068
+    - id: ADR-069
       kind: numeric
       state: reserved
       prefix: ADR
-      component: "68"
+      component: "69"
     - id: AN-030
       kind: numeric
       state: reserved
