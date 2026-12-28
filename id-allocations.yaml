@@ -1890,6 +1890,11 @@ claims:
       state: reserved
       prefix: CH
       component: "164"
+    - id: CH-165
+      kind: numeric
+      state: reserved
+      prefix: CH
+      component: "165"
     - id: CRB-001
       kind: numeric
       state: reserved
@@ -6026,11 +6031,11 @@ high-water:
       state: reserved
       prefix: RPR
       component: "1"
-    - id: SCR-002
+    - id: SCR-003
       kind: numeric
       state: reserved
       prefix: SCR
-      component: "2"
+      component: "3"
     - id: SND-005
       kind: numeric
       state: reserved
