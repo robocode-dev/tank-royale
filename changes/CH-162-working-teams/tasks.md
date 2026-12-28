@@ -17,4 +17,4 @@ Implementation starts when the maintainer has approved the content of the propos
 - [x] The check of the C# sample bots starts a team that is not built
 - [x] Documentation: Bot API, website, changelog
 - [x] MyFirstTeam against itself in TypeScript and C#
-- [ ] Digest
+- [x] Digest
