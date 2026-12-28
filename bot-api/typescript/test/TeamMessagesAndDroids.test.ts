@@ -88,6 +88,8 @@ describe("TBA-141", () => {
 
   it("Unit Negative: text that is not JSON, which a bot in another language can send, is kept and the turn goes on", () => {
     expect(arrive('{"x":NaN}', "Point")).toBe('{"x":NaN}');
+    const batch = { messages: [{ message: "NaN", messageType: "double" }, { message: "7", messageType: "int" }] };
+    expect((arrive(JSON.stringify(batch), "team-message-batch-v1") as TeamMessageBatch).messages).toEqual(["NaN", 7]);
   });
 
   it("Unit Positive: the messages of a batch arrive as they were sent", async () => {

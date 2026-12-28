@@ -47,7 +47,10 @@ export class EventMapper {
     );
   }
 
-  /** The message as it was sent. Text that is not JSON is kept as it is, so that one message cannot cost the whole turn. */
+  /**
+   * The message as it was sent. Text that is not JSON, and `null`, which an event cannot hold, are kept as text, so
+   * that one message cannot cost the whole turn.
+   */
   private static readTeamMessage(json: string): unknown {
     try {
       return fromJson<unknown>(json) ?? json;
@@ -107,7 +110,7 @@ export class EventMapper {
           if (!Array.isArray(payload.messages) || payload.messages.length === 0 || payload.messages.some((item) => typeof item.message !== "string" || typeof item.messageType !== "string")) {
             throw new Error("Invalid team message batch payload");
           }
-          return new TeamMessageEvent(ev.turnNumber, new TeamMessageBatch(payload.messages.map((item) => JSON.parse(item.message!))), ev.senderId);
+          return new TeamMessageEvent(ev.turnNumber, new TeamMessageBatch(payload.messages.map((item) => EventMapper.readTeamMessage(item.message!))), ev.senderId);
         }
         return new TeamMessageEvent(ev.turnNumber, EventMapper.readTeamMessage(ev.message), ev.senderId);
       }
