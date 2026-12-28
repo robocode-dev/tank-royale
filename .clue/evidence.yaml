@@ -5217,7 +5217,7 @@
         },
         {
           "path": "server/src/test/kotlin/score/ScoringCompatibilityTest.kt",
-          "sha256": "0eb4b83cdbc45d61efee775e039d250fde4ed35a4b7d1c03b13cc4282d863ed5"
+          "sha256": "4c37a92523271db7c4056ec63c6bc052efce9d6097c4526bf4b3a8ce8021e285"
         }
       ],
       "references": [
@@ -5295,6 +5295,41 @@
           "id": "SCR-003",
           "path": "server/src/test/kotlin/score/ScoringCompatibilityTest.kt",
           "subject": "ScoringCompatibilityTest.testSCR003_UnitPositive_givesPointsForHittingAndDestroyingEnemies",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "SCR-004",
+          "path": "server/src/test/kotlin/score/ScoringCompatibilityTest.kt",
+          "subject": "ScoringCompatibilityTest.testSCR004_UnitNegative_killBonusLeavesOutOtherTeamsAndOtherVictims",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "SCR-004",
+          "path": "server/src/test/kotlin/score/ScoringCompatibilityTest.kt",
+          "subject": "ScoringCompatibilityTest.testSCR004_UnitNegative_killBonusOfABotWithoutATeamCountsItsOwnDamage",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "SCR-004",
+          "path": "server/src/test/kotlin/score/ScoringCompatibilityTest.kt",
+          "subject": "ScoringCompatibilityTest.testSCR004_UnitPositive_bulletKillBonusCountsTheWholeTeamsDamage",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "SCR-004",
+          "path": "server/src/test/kotlin/score/ScoringCompatibilityTest.kt",
+          "subject": "ScoringCompatibilityTest.testSCR004_UnitPositive_killBonusCountsDamageByADestroyedTeammate",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "SCR-004",
+          "path": "server/src/test/kotlin/score/ScoringCompatibilityTest.kt",
+          "subject": "ScoringCompatibilityTest.testSCR004_UnitPositive_ramKillBonusCountsTheWholeTeamsDamage",
           "type": "Unit",
           "direction": "positive"
         }

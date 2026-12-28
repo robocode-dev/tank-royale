@@ -8,27 +8,33 @@ class BotResults:
     """Rank/placement of the bot, where 1 means 1st place, 4 means 4th place etc."""
 
     survival: float
-    """Accumulated survival score. Every bot still alive scores 50 points every time another bot is defeated."""
+    """Accumulated survival score. Every bot still alive scores 50 points every time a bot on another team is defeated.
+    A bot without a team counts as a team of its own.
+    """
 
     last_survivor_bonus: float
-    """Last survivor score. The last bot alive scores 10 points or each bot that has been defeated."""
+    """Last survivor score. When only one team is left, each of its bots still alive scores 10 points for every bot on
+    the other teams.
+    """
 
     bullet_damage: float
-    """Bullet damage score. A bot scores 1 point for each point of damage they do to other bots."""
+    """Bullet damage score. A bot scores 1 point for each point of damage it does to enemy bots. Hitting a teammate
+    gives no points.
+    """
 
     bullet_kill_bonus: float
-    """Bullet kill-bonus. When a bot kills another bot, it scores an additional 20% points of the total damage it did
-    to that bot.
+    """Bullet kill-bonus. When a bot kills an enemy bot with a bullet, it scores an additional 20% of all the damage it
+    and its teammates did to that bot.
     """
 
     ram_damage: float
-    """Ram damage score. Bots score 2 points for each point of damage inflicted by ramming an enemy bot. Ramming is the
-    act deliberately driving forward (not backward) and hitting another bot.
+    """Ram damage score. A bot scores 2 points for each point of damage it does by ramming enemy bots. Ramming is the
+    act of deliberately driving into another bot. Ramming a teammate gives no points.
     """
 
     ram_kill_bonus: float
-    """Ram kill-bonus. When a bot kills another bot due to ramming, it scores an additional 30% of the total ramming
-    damage it did to that bot.
+    """Ram kill-bonus. When a bot kills an enemy bot by ramming it, it scores an additional 30% of all the damage it and
+    its teammates did to that bot.
     """
 
     total_score: float

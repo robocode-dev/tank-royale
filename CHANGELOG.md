@@ -2,6 +2,8 @@
 
 You can now hear battles without installing sounds, watch them in 3D in your browser, and use a server with an encrypted connection. Teams have a leader, as in Classic Robocode. Bots also move, turn and fire as in Classic Robocode in many cases where they did not, so check the list below if you have tuned your bot.
 
+Why follow Classic Robocode? Robots written for it can run in Tank Royale through the [Robocode API bridge](https://github.com/robocode-dev/robocode-api-bridge), and they only play as they were made to if points, teams and turns work the same way. So we have corrected scoring and several other rules to match. The numbers in the physics of Tank Royale have not changed: top speed, acceleration, braking, turn rates, gun heat, bullet speed and damage are the same as before, and bots are still round when something hits them. What changed is how the server applies them, for example that a bot turns before it moves.
+
 ### 🔍 Check your bot
 
 These corrections can change how your bot plays:
@@ -55,6 +57,7 @@ We found many of these bugs, and the differences under **Check your bot**, by ru
   - A round with teams no longer ends while bots on more than one team can still fight.
   - `getEnemyCount()` no longer counts a bot's living teammates as enemies once the bot itself is destroyed.
   - A bot no longer gets points for hitting, ramming or destroying a teammate.
+  - The bonus for destroying an enemy counts the damage the whole team has done to it, and not only what the bot itself did.
   - The gun and radar turn rates in a bot's state are what they turned themselves. The radar no longer makes up for the body twice when it follows an independent gun.
   - A bot that is disabled while it moves is reported with a speed and turn rates of 0, and its last console output is no longer repeated.
 

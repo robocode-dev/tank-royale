@@ -10,7 +10,7 @@ Bots score 1 point for each point of damage they do to enemies.
 
 ### Bullet Damage Bonus
 
-When a bot kills an enemy, it scores an additional 20% of all the damage it did to that enemy.
+When a bot kills an enemy, it scores an additional 20% of all the damage it did to that enemy. In a team battle, the damage its teammates did to that enemy in the round counts too, also from teammates that have since died. Only the bot that kills the enemy gets the bonus.
 
 ### Survival Score
 
@@ -26,7 +26,7 @@ Bots score 2 points for each point of damage they cause by ramming enemies.
 
 ### Ram Damage Bonus
 
-When a bot kills an enemy by ramming, it scores an additional 30% of all the damage it did to that enemy.
+When a bot kills an enemy by ramming, it scores an additional 30% of all the damage it did to that enemy. The damage of its teammates counts here too.
 
 ### Total score
 

@@ -193,6 +193,78 @@ class ScoringCompatibilityTest {
         assertEquals(17.2, tracker.calculateScore(bot1).totalScore, 1e-9)
     }
 
+    @Test
+    @Tag("SCR-004")
+    @Tag("Unit")
+    @Tag("Positive")
+    fun testSCR004_UnitPositive_bulletKillBonusCountsTheWholeTeamsDamage() {
+        val tracker = ScoreTracker(participants)
+
+        tracker.registerBulletHit(teamA2, teamB1, 60.0, false)
+        tracker.registerRamHit(teamA2, teamB1, false)
+        tracker.registerBulletHit(teamA1, teamB1, 40.0, true)
+
+        assertEquals(20.12, tracker.calculateScore(teamA1).bulletKillBonus, 1e-9)
+        assertEquals(0.0, tracker.calculateScore(teamA2).bulletKillBonus, 0.0)
+    }
+
+    @Test
+    @Tag("SCR-004")
+    @Tag("Unit")
+    @Tag("Positive")
+    fun testSCR004_UnitPositive_ramKillBonusCountsTheWholeTeamsDamage() {
+        val tracker = ScoreTracker(participants)
+
+        tracker.registerBulletHit(teamA2, teamB1, 50.0, false)
+        tracker.registerRamHit(teamA1, teamB1, true)
+
+        assertEquals(15.18, tracker.calculateScore(teamA1).ramKillBonus, 1e-9)
+        assertEquals(0.0, tracker.calculateScore(teamA2).ramKillBonus, 0.0)
+    }
+
+    @Test
+    @Tag("SCR-004")
+    @Tag("Unit")
+    @Tag("Positive")
+    fun testSCR004_UnitPositive_killBonusCountsDamageByADestroyedTeammate() {
+        val tracker = ScoreTracker(participants)
+
+        tracker.registerBulletHit(teamA2, teamB1, 60.0, false)
+        tracker.registerDeaths(setOf(teamA2))
+        tracker.registerBulletHit(teamA1, teamB1, 40.0, true)
+
+        assertEquals(20.0, tracker.calculateScore(teamA1).bulletKillBonus, 1e-9)
+    }
+
+    @Test
+    @Tag("SCR-004")
+    @Tag("Unit")
+    @Tag("Negative")
+    fun testSCR004_UnitNegative_killBonusLeavesOutOtherTeamsAndOtherVictims() {
+        val teamC = ParticipantId(BotId(5), TeamId(30))
+        val tracker = ScoreTracker(participants + teamC)
+
+        tracker.registerBulletHit(teamC, teamB1, 30.0, false)
+        tracker.registerBulletHit(teamA2, teamB2, 20.0, false)
+        tracker.registerBulletHit(teamA1, teamB1, 40.0, true)
+
+        assertEquals(8.0, tracker.calculateScore(teamA1).bulletKillBonus, 1e-9)
+    }
+
+    @Test
+    @Tag("SCR-004")
+    @Tag("Unit")
+    @Tag("Negative")
+    fun testSCR004_UnitNegative_killBonusOfABotWithoutATeamCountsItsOwnDamage() {
+        val (bot1, bot2, bot3) = (1..3).map { ParticipantId(BotId(it)) }
+        val tracker = ScoreTracker(setOf(bot1, bot2, bot3))
+
+        tracker.registerBulletHit(bot2, bot3, 60.0, false)
+        tracker.registerBulletHit(bot1, bot3, 40.0, true)
+
+        assertEquals(8.0, tracker.calculateScore(bot1).bulletKillBonus, 1e-9)
+    }
+
     private fun participant(id: Int, teamId: Int, teamName: String) = Participant().apply {
         this.id = id
         this.teamId = teamId

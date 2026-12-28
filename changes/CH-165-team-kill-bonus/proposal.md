@@ -20,10 +20,12 @@ Nothing changes for a bot without a team. The points for the damage itself, surv
 
 The scoring article and the descriptions of the results in the four Bot APIs speak of the damage the bot did. They are corrected. They also say that points are given for damage to "other bots", although hitting a teammate gives none, so they now say enemies.
 
+The maintainer also asked for the changelog to explain why scoring and other rules now follow Classic: robots written for Classic must work in Tank Royale. It says too that the numbers in the physics are the same as in 1.7.0, which a comparison of the server's rules with that release confirms.
+
 ## How it is checked
 
 - Unit tests of both bonuses with damage from a teammate, a destroyed teammate and an opponent, and of a bot without a team.
-- The tests of the server, and the documentation builds of the Bot APIs' own tests where only comments change.
+- All tests of the server. Only comments change in the Bot APIs, so they are compiled, and their tests are not affected.
 
 ## What could go wrong
 

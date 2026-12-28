@@ -37,4 +37,14 @@ Feature: battle scoring — Classic-compatible team scoring
     When a bot hits or destroys another bot with a bullet or by ramming it
     Then the bot SHALL get points for the damage, and a bonus for destroying the other bot, when that bot is on another team
     And the bot SHALL get neither when the other bot is its teammate
+
+  @SCR-004
+  Scenario: Count the whole team's damage in the bonus for destroying an enemy
+    Test-type: Unit
+    Given a battle has bots assigned to teams, with unteamed bots treated as individual teams
+    When a bot destroys a bot on another team
+    Then it SHALL get 20% of the damage its team has done to that bot in the round when it did so with a bullet, and 30% when it did so by ramming
+    And that damage SHALL include both bullets and ramming, and what destroyed teammates have done
+    And it SHALL NOT include damage done by other teams, or damage done to other bots
+    And the bot's teammates SHALL NOT get a bonus for it
 ```
