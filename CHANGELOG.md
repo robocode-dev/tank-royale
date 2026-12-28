@@ -98,6 +98,13 @@
   - MyFirstDroid now turns towards the enemy its leader has found. It turned the wrong way, so most of its shots missed and battles with MyFirstTeam took very long. It also turns only its gun now, as in Classic Robocode, and no longer its whole body. If you made your own droid from it, use `turnGunLeft(gunBearingTo(x, y))` instead of `turnRight(bearingTo(x, y))`.
   - MyFirstLeader now turns perpendicular to a bullet that hits it. It turned the wrong way. The guides for a first bot in Java and .NET had the same mistake, so use `turnRight(90 - bearing)` instead of `turnLeft` if you followed one of them.
 
+- Bot API (TypeScript):
+  - A bot can now be a droid. `implements Droid` had no effect when the bot ran, so a droid joined with 100 energy and a radar. A droid must now also have the line `readonly isDroid = true;`, and the compiler tells you if it is missing.
+  - A team message now arrives as it was sent, as in the other Bot APIs. A text arrived with an extra layer of JSON, and an object as text, so the droids of MyFirstTeam never fired. You can now send an object as it is and use `e.message` directly. If your bot calls `JSON.parse(e.message)` on an object a teammate sent, or calls `JSON.parse` twice, remove one `JSON.parse`.
+
+- Booter:
+  - A team with several copies of the same .NET bot, such as MyFirstTeam, now starts the first time. The copies built the bot at the same time and stopped each other, so the team only started at the second try.
+
 - Sample bots (C#):
   - The C# sample bots can be built and started again. In 1.7.0 the build stopped with error `NU1605`, because their project files asked for older versions of packages than the Bot API needs. If your own project file has the same lines, keep only the reference to `Robocode.TankRoyale.BotApi`.
 

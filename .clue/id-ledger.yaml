@@ -2427,6 +2427,9 @@ events:
     - {id: TBA-140, kind: numeric, state: reserved, prefix: TBA, component: "140"}
     - {id: TBA-141, kind: numeric, state: reserved, prefix: TBA, component: "141"}
     - {id: BFD-009, kind: numeric, state: reserved, prefix: BFD, component: "9"}
+    - {id: TBA-140, kind: numeric, state: live, prefix: TBA, component: "140"}
+    - {id: TBA-141, kind: numeric, state: live, prefix: TBA, component: "141"}
+    - {id: BFD-009, kind: numeric, state: live, prefix: BFD, component: "9"}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}

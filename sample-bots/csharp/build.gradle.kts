@@ -182,6 +182,9 @@ tasks {
                 throw GradleException("These C# sample bots cannot be built: ${failed.joinToString { it.name }}")
             }
 
+            // The booter builds a bot that a team has several copies of, so the team starts from files that are not built.
+            delete(botsDir.resolve("MyFirstDroid/bin"), botsDir.resolve("MyFirstDroid/obj"))
+
             val battleLog = verifyDir.resolve("battle.log")
             val played = run(verifyDir, battleLog, 5, java, "-cp", runnerJar.path, battle.path, botsDir.path)
             logger.lifecycle(battleLog.readText())
