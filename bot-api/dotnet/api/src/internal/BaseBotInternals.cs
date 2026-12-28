@@ -432,9 +432,10 @@ sealed class BaseBotInternals
         {
             _socket.Connect();
         }
-        catch (Exception)
+        catch (Exception e)
         {
-            throw new BotException($"Could not connect to web socket for URL: {serverUri}");
+            throw new BotException(
+                $"Could not connect to web socket for URL: {serverUri} ({e.GetBaseException().Message})", e);
         }
     }
 

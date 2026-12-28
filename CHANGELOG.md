@@ -64,6 +64,9 @@
   - A connection error now stops the bot and lets it handle the last events. The `run()` method went on, and the process of a .NET or Python bot could stay behind.
   - A blocking call that waits until the bot has moved or turned, such as `forward(100)`, now returns at once in `onRoundStarted`, as `go()` does. It used to go on forever, so the bot never played the round and flooded the server with intents.
 
+- Bot API (Java, .NET, Python):
+  - The message about a failed connection now includes the reason, such as a certificate that is not trusted.
+
 - Bot API (Java, Python):
   - A blocking call such as `go()` in `onRoundEnded`, `onGameEnded` or `onDisconnected` no longer stops the bot from receiving messages. The bot stood still for the rest of the battle, and after `onDisconnected` its process never ended. The call now ends the handler and nothing else.
   - A new game on the same connection no longer starts with the last turn of the previous game, as in the .NET Bot API.
@@ -76,6 +79,11 @@
   - A blocking call in a handler for one of a round's last events, such as `onWonRound`, no longer costs the bot the other last events. They are now handled as in the other Bot APIs.
   - A blocking call in `onRoundEnded`, `onGameEnded` or `onDisconnected` no longer costs the bot the round's last events, such as `onWonRound`.
   - The bot's process now ends when the connection is lost.
+  - A bot started from the command line now reads its JSON file. It connected but never joined, because it had no name, version or authors. Bots started by the GUI were not affected. If the file cannot be used, the bot now says why.
+  - The package can now be loaded with `require`. It stopped with a syntax error.
+  - A bot now writes when it is connected, disconnected or has a connection error, as in the other Bot APIs, unless it overrides the handler. It wrote nothing, not even when its name was missing.
+  - A bot that cannot connect now ends with an error code. It stayed behind without a word.
+  - `onDisconnected` now gets the status code and the reason, such as a wrong secret. They were always missing. It is now also called when the connection ends after a battle.
   - `onRoundStarted` is now called before the bot's `run()` in the round. It was called when `run()` had ended.
   - `clearEvents()` no longer removes the bot's custom events.
 
