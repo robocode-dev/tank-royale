@@ -1,4 +1,7 @@
 {
+  "experimental": "Experimental",
+  "experimentalHelp": "Esta forma de ver las batallas es nueva y puede cambiar. Dinos qué te parece.",
+  "giveFeedback": "Enviar comentarios",
   "standing": "Clasificación",
   "left": "Quedan {0}",
   "view": "Vista",

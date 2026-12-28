@@ -25,7 +25,7 @@ Read `VERSION` and the latest stable release tag. If that version is already rel
 1. Write the new number to `VERSION` (one line).
 2. Run `./gradlew :bot-api:typescript:syncVersion`, which stamps `bot-api/typescript/package.json` and `src/version.ts`.
 3. Set both `"version"` lines at the top of `bot-api/typescript/package-lock.json`, and the `npm install ...@X.Y.Z` line of `bot-api/typescript/README.md`.
-4. Replace the old number in the jar names of `DEVELOPMENT.md` and in the `e.g.` examples of `.github/ISSUE_TEMPLATE/bug_report.yml` and `rumble_feedback.yml`.
+4. Replace the old number in the jar names of `DEVELOPMENT.md` and in the `e.g.` examples of `.github/ISSUE_TEMPLATE/bug_report.yml`, `rumble_feedback.yml` and `web_client_feedback.yml`.
 5. Make the top entry of `CHANGELOG.md` `## [X.Y.Z] - YYYY-MM-DD - Short release title` (today's date, not `Unreleased`). Group related entries under one component heading with sub-points rather than repeating a prefix such as `Rumble:`.
 6. Delete build outputs of the old version (see 1.2a), run the checks of Phase 1, regenerate the evidence export (`python .clue/evidence/aggregate.py .clue/evidence/producers.json` after the tests of the producers' modules) and run `clue validate`.
 7. After the push, wait until the workflows of that commit (Clue, Lint Docs, Deploy Docs, Automatic Dependency Submission) are green (1.2b).

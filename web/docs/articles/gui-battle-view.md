@@ -20,7 +20,7 @@ When a battle begins, the GUI switches to the battle arena:
 
 ## Watching in the browser
 
-Choose **Battle > Open in Browser** to watch the live battle in 3D in your web browser:
+Choose **Battle > Open in Browser (experimental)** to watch the live battle in 3D in your web browser:
 
 <ThemeImage
   dark-src="/images/gui/dark/battle-in-browser.png"
@@ -75,6 +75,23 @@ events.
 
 The page can also [play recorded battles](gui-recording-and-replay.md#replaying-in-the-browser). It cannot show
 debug graphics yet. Use the GUI for those.
+
+### What experimental means
+
+This way of watching battles is new, and we want to know what you think of it before we decide how to go on. The page can
+change or be removed in a later release. It only shows battles, so your bots, scores and recordings are the same whether
+you watch in the browser or in the GUI.
+
+It has been tried in Chrome and Firefox on Windows and Ubuntu, and in Edge on Windows. It has not been tried on macOS yet.
+
+### Give feedback
+
+Tell us where you prefer to watch battles, and what you miss or what did not work. Click on **Give feedback** on the page,
+or choose **Help > Feedback > Web View Feedback...** in the GUI. Both open the same form on GitHub, and it takes a minute
+or two to fill in.
+
+The form is public, and you need a GitHub account to send it. The link fills in your version of Tank Royale and nothing
+else. Tank Royale does not count or send anything by itself.
 
 ## Battle results
 

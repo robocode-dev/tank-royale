@@ -140,6 +140,36 @@ afterEach(async () => {
   await server.stop();
 });
 
+describe('the page is experimental', () => {
+  const feedback = () => document.getElementById('feedback') as HTMLAnchorElement;
+
+  it('WEB-026: Positive: it says so and links to the form with the version, also when no battle is shown', async () => {
+    await open({url: server.url, secret: 'the-secret'}, '?lang=en&version=1.8.0');
+    await until(() => expect(text('cover-title')).toBe('No battle is running'));
+    expect(text('experimental')).toBe('Experimental');
+    expect(document.getElementById('experimental')!.title).toContain('can change');
+    expect(text('feedback')).toBe('Give feedback');
+    expect(feedback().href)
+      .toBe('https://github.com/robocode-dev/tank-royale/issues/new?template=web_client_feedback.yml&version=1.8.0');
+    expect([feedback().target, feedback().rel]).toEqual(['_blank', 'noopener noreferrer']);
+  });
+
+  it('WEB-026: Negative: the link has nothing about the server or the bots of a battle', async () => {
+    await open({url: server.url, secret: 'the-secret'}, '?lang=en&version=1.8.0');
+    await until(() => expect(text('cover-title')).toBe('No battle is running'));
+    server.send(tick(1), tick(2));
+    await until(() => expect(text('turn')).toBe('TURN 2'));
+    expect([...new URL(feedback().href).searchParams.keys()]).toEqual(['template', 'version']);
+    expect(feedback().href).not.toMatch(/localhost|the-secret|key/);
+    expect(isVisible('experimental')).toBe(true);
+  });
+
+  it('WEB-026: Positive: the link works when the version is not known', async () => {
+    await open(undefined, '?lang=en');
+    expect(feedback().href).toBe('https://github.com/robocode-dev/tank-royale/issues/new?template=web_client_feedback.yml');
+  });
+});
+
 describe('a server with an encrypted connection', () => {
   const certificate = makeCertificate();
 

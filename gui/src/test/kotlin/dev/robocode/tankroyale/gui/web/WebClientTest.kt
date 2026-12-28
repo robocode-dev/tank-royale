@@ -1,6 +1,7 @@
 package dev.robocode.tankroyale.gui.web
 
 import dev.robocode.tankroyale.common.util.UserDataDirectory
+import dev.robocode.tankroyale.common.util.Version
 import dev.robocode.tankroyale.gui.audio.SoundActions
 import dev.robocode.tankroyale.gui.client.Client
 import dev.robocode.tankroyale.gui.client.ClientEvents
@@ -12,6 +13,7 @@ import dev.robocode.tankroyale.gui.ui.arena.ArenaPanel
 import dev.robocode.tankroyale.gui.ui.arena.BattleInBrowserPanel
 import dev.robocode.tankroyale.gui.ui.arena.BattlePanel
 import dev.robocode.tankroyale.gui.ui.control.ControlPanel
+import dev.robocode.tankroyale.gui.ui.menu.Menu
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventHandlers
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers
 import dev.robocode.tankroyale.gui.ui.replay.ReplayDropHandler
@@ -23,6 +25,7 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldEndWith
 import kotlinx.coroutines.delay
 import java.awt.EventQueue
 import java.awt.datatransfer.DataFlavor
@@ -30,6 +33,7 @@ import java.awt.datatransfer.Transferable
 import java.io.File
 import java.nio.file.Files
 import javax.swing.JButton
+import javax.swing.JMenu
 import javax.swing.JMenuItem
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -64,6 +68,44 @@ class WebClientTest : FunSpec({
             TestPage(opened.single()).use {
                 it.server shouldBe mapOf("url" to "ws://localhost:7999", "secret" to "from-the-settings")
             }
+        }
+
+    test("WEB-027: Positive: the menus mark the page as experimental and open the form for feedback about it")
+        .config(tags = setOf(Tag("WEB-027"))) {
+            fun items(menu: JMenu): List<JMenuItem> =
+                menu.menuComponents.filterIsInstance<JMenuItem>().flatMap { if (it is JMenu) items(it) else listOf(it) }
+
+            val opened = mutableListOf<String>()
+            val browse = WebClient.browse
+            WebClient.browse = opened::add
+            try {
+                EventQueue.invokeAndWait {
+                    val items = (0 until Menu.menuCount).flatMap { items(Menu.getMenu(it)) }
+                    items.single { it.name == "item.open_in_browser" }.text shouldContain
+                            Regex("experimental|eksperimentel", RegexOption.IGNORE_CASE)
+                    items.single { it.name == "item.web_view_feedback" }.doClick()
+                }
+            } finally {
+                WebClient.browse = browse
+            }
+            opened.single() shouldBe "https://github.com/robocode-dev/tank-royale/issues/new" +
+                    "?template=web_client_feedback.yml&version=${Version.version}"
+        }
+
+    test("WEB-027: Positive: the command that opens the page is marked in every language, and the form is in the repository")
+        .config(tags = setOf(Tag("WEB-027"))) {
+            listOf("", "_da", "_es", "_ca").forEach { language ->
+                val texts = File("src/main/resources/Menu$language.properties").readLines()
+                texts.single { it.startsWith("item.open_in_browser") } shouldContain
+                        Regex("experimental|eksperimentel", RegexOption.IGNORE_CASE)
+            }
+            // The addresses the page and the GUI open have the name of this file and of its field for the version.
+            File("../.github/ISSUE_TEMPLATE/web_client_feedback.yml").readText() shouldContain "id: version"
+        }
+
+    test("WEB-026: Positive: the address of the page has the version for those who give feedback")
+        .config(tags = setOf(Tag("WEB-026"))) {
+            WebClient.pageUrl().substringBefore("#") shouldEndWith "&version=${Version.version}"
         }
 
     test("WEB-001: Positive: a server chosen in the settings reaches the page, and nothing in the settings is lost")

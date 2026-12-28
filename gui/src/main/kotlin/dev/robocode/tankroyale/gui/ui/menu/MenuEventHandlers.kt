@@ -140,6 +140,9 @@ object MenuEventHandlers {
             onSuggestFeature.on(this) {
                 Browser.browse(SUGGEST_FEATURE_URL)
             }
+            onWebViewFeedback.on(this) {
+                WebClient.giveFeedback()
+            }
             onAbout.on(this) {
                 AboutBox.isVisible = true
             }

@@ -1,4 +1,7 @@
 {
+  "experimental": "Experimental",
+  "experimentalHelp": "This way of watching battles is new and can change. Tell us what you think of it.",
+  "giveFeedback": "Give feedback",
   "standing": "Standing",
   "left": "{0} left",
   "view": "View",

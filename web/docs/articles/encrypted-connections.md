@@ -117,7 +117,7 @@ Open the server options in the GUI, choose the remote server, and add its addres
 wss://tankroyale.example.org
 ```
 
-You can leave out the port when it is 443. **Test** tells you whether the GUI can reach the server. The page you open with **Open in Browser** uses the same address and secret.
+You can leave out the port when it is 443. **Test** tells you whether the GUI can reach the server. The page you open with **Open in Browser (experimental)** uses the same address and secret.
 
 ### Bots
 

@@ -11,6 +11,7 @@ import type {ServerMessage} from './protocol.js';
 import {Recording, UnreadableRecording} from './recording.js';
 import {type Camera, View} from './scene/view.js';
 import {Sound} from './sound.js';
+import {feedbackPage} from './feedback.js';
 import {Standing} from './standing.js';
 import {tankIcon} from './tank-icon.js';
 import {chooseLanguage, format, LANGUAGES, type TextKey} from './texts.js';
@@ -28,6 +29,8 @@ document.querySelectorAll<HTMLElement>('[data-text]').forEach(element => {
 document.querySelectorAll<HTMLElement>('[data-label]').forEach(element => {
   element.setAttribute('aria-label', texts[element.dataset.label as TextKey]);
 });
+find('experimental').title = texts.experimentalHelp;
+find<HTMLAnchorElement>('feedback').href = feedbackPage(location.search);
 document.querySelector('.brand svg')!.innerHTML = tankIcon(DEFAULT_COLORS);
 
 const themeChoice = find<HTMLSelectElement>('theme');

@@ -1,5 +1,6 @@
 package dev.robocode.tankroyale.gui.web
 
+import dev.robocode.tankroyale.common.util.Version
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
 import dev.robocode.tankroyale.gui.player.ReplayPosition
@@ -80,8 +81,8 @@ class WebClientServer(
         http.start()
     }
 
-    /** The address to open in a browser. The key is after the `#`, which a browser never sends to a server. */
-    fun pageUrl(language: String) = "http://$host/?lang=$language#$key"
+    /** The address to open in a browser. The page passes the version on to those who give feedback. The key is after the `#`, which a browser never sends to a server. */
+    fun pageUrl(language: String) = "http://$host/?lang=$language&version=${Version.version}#$key"
 
     /** A page shows the battle. */
     val isPageShowing: Boolean get() = synchronized(lock) { showing != null }

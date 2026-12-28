@@ -1,4 +1,7 @@
 {
+  "experimental": "Experimental",
+  "experimentalHelp": "Aquesta manera de veure les batalles és nova i pot canviar. Digues-nos què et sembla.",
+  "giveFeedback": "Envia comentaris",
   "standing": "Classificació",
   "left": "En queden {0}",
   "view": "Vista",

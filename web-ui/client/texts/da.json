@@ -1,4 +1,7 @@
 {
+  "experimental": "Eksperimentel",
+  "experimentalHelp": "Denne måde at se kampe på er ny og kan blive ændret. Fortæl os, hvad du synes.",
+  "giveFeedback": "Giv feedback",
   "standing": "Stilling",
   "left": "{0} tilbage",
   "view": "Visning",
