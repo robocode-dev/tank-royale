@@ -48,7 +48,7 @@ class MyFirstDroid extends Bot implements Droid {
             // ------------------------------------------------------
             // Message is a point towards a target
             // ------------------------------------------------------
-            this.turnRight(this.bearingTo(message.x, message.y));
+            this.turnGunLeft(this.gunBearingTo(message.x, message.y));
             this.fire(3);
         } else if (message.type === "BotColors") {
             // ------------------------------------------------------

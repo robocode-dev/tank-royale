@@ -102,4 +102,5 @@ Writing guidelines: be specific (technical detail, not concepts); show your work
 - [ADR-066 — The web client renders battles in 3D with Three.js](ADR-066-web-battle-view-renders-in-3d.md) · `verified` — The Swing client shows a battle in one 2D view from above.
 - [ADR-067 — A local service owns battles for the browser and the command line](ADR-067-local-service-owns-battles-for-browser-and-command-line.md) · `inferred` — A browser cannot start a server or bot programs, search bot folders or save recordings on the player's machine.
 - [ADR-068 — The gun and radar turn with their own motors, also where Classic Robocode differs](ADR-068-gun-and-radar-turn-with-their-own-motors.md) · `inferred` — The body carries the gun, and the gun carries the radar.
+- [ADR-069 — The booter names the team leader, and the bot tells the server](ADR-069-booter-names-the-team-leader.md) · `inferred` — In Classic Robocode the first robot in a team's list of members is the team leader, which has more energy and costs the team energy when it dies.
 <!-- clue:index:end -->

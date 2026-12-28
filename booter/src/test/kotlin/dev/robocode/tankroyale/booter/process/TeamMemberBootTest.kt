@@ -23,9 +23,9 @@ class TeamMemberBootTest {
     private val java = File(System.getProperty("java.home"), "bin/java").absolutePath
 
     /** A booter whose "bot" is a Java process that ends at once, started from a script every bot folder is said to have. */
-    private fun booter() = BotBooter(
+    private fun booter(setupEnvironment: (MutableMap<String, String?>, BootEntry, Team?) -> Unit = { _, _, _ -> }) = BotBooter(
         launchProcess = { ProcessBuilder(java, "-version") },
-        setupEnvironment = { _, _, _ -> },
+        setupEnvironment = setupEnvironment,
         findScript = { botDir -> botDir.resolve("start.sh") },
     )
 
@@ -51,6 +51,16 @@ class TeamMemberBootTest {
         val processes = booter().boot(team, ::entry)
         started += processes.keys
         return processes.values.map { it.fileName.toString() }.toSet()
+    }
+
+    /** The bots in the order they are started, with what the booter tells each of them about being the leader. */
+    private fun leaderMarks(bootDir: Path): List<Pair<String, String?>> {
+        val marks = mutableListOf<Pair<String, String?>>()
+        started += booter { env, entry, team ->
+            BotEnvironment.setup(env, entry, team)
+            marks += entry.name to env["TEAM_LEADER"]
+        }.boot(bootDir, ::entry).keys
+        return marks
     }
 
     @AfterEach
@@ -79,5 +89,28 @@ class TeamMemberBootTest {
         bot("Crazy")
 
         assertThat(boot(team(listOf("Corners 1.0.0", "Crazy 1.0.0", "Nobody 9.9")))).containsExactly("Crazy")
+    }
+
+    @Test
+    @Tag("TEAM-003")
+    @Tag("Unit")
+    @Tag("Positive")
+    fun testTEAM003_UnitPositive_onlyTheFirstMemberIsToldThatItIsTheLeader() {
+        bot("Corners")
+        bot("Crazy")
+
+        assertThat(leaderMarks(team(listOf("Crazy", "Corners", "Crazy"))))
+            .containsExactly("Crazy" to "true", "Corners" to null, "Crazy" to null)
+    }
+
+    @Test
+    @Tag("TEAM-003")
+    @Tag("Unit")
+    @Tag("Negative")
+    fun testTEAM003_UnitNegative_noOtherBotIsTheLeaderWhenTheFirstMemberIsMissingOrThereIsNoTeam() {
+        val corners = bot("Corners")
+
+        assertThat(leaderMarks(team(listOf("Nobody", "Corners")))).containsExactly("Corners" to null)
+        assertThat(leaderMarks(corners)).containsExactly("Corners" to null)
     }
 }

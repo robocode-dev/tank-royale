@@ -252,6 +252,9 @@ next to the team directory so that the booter is able to locate the bots.
 With the MyFirstTeam, the first listed member is MyFirstLeader, and then we have 4 more bots named MyFirstDroid.
 This means that the team contains 5 members in total.
 
+The order matters: the first member is the team leader. It starts with 100 extra energy, and when it is destroyed, each
+teammate still in the battle loses 30 energy. See [Team Strategies](team-strategies#the-team-leader).
+
 Note that most fields are the same as used for defining bots. But these fields are not used for teams:
 
 - `countryCodes`

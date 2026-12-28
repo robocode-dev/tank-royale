@@ -260,6 +260,7 @@ class GameServer(
         val participantIds = mutableSetOf<ParticipantId>()
         val initialPositions = mutableMapOf<BotId, InitialPosition>()
         val droidFlags = mutableMapOf<BotId, Boolean>()
+        val teamLeaderClaims = mutableSetOf<BotId>()
 
         participantRegistry.participants.forEach { conn ->
             val botId = participantRegistry.participantIds[conn]!!
@@ -269,6 +270,7 @@ class GameServer(
             participantIds += ParticipantId(botId, teamId)
             InitialPositionMapper.map(handshake.initialPosition)?.let { initialPositions[botId] = it }
             droidFlags[botId] = handshake.isDroid
+            if (handshake.isTeamLeader == true) teamLeaderClaims += botId
         }
 
         modelUpdater = ModelUpdater(
@@ -276,7 +278,8 @@ class GameServer(
             participantIds,
             initialPositions,
             droidFlags,
-            config.initialPositionEnabled
+            config.initialPositionEnabled,
+            findTeamLeaders(participantIds, teamLeaderClaims)
         )
     }
 

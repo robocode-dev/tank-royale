@@ -113,9 +113,9 @@ Feature: typescript-bot-api — TBD - created by archiving change add-typescript
     Then a `BotException` is thrown with message `"Missing environment variable: BOT_NAME"`
 
   @TBA-016
-  Scenario: EnvVars reads all 16 environment variable names
+  Scenario: EnvVars reads all 17 environment variable names
     When environment variables are configured
-    Then `EnvVars` supports exactly these names: `SERVER_URL`, `SERVER_SECRET`, `BOT_NAME`, `BOT_VERSION`, `BOT_AUTHORS`, `BOT_DESCRIPTION`, `BOT_HOMEPAGE`, `BOT_COUNTRY_CODES`, `BOT_GAME_TYPES`, `BOT_PLATFORM`, `BOT_PROG_LANG`, `BOT_INITIAL_POS`, `TEAM_ID`, `TEAM_NAME`, `TEAM_VERSION`, `BOT_BOOTED`
+    Then `EnvVars` supports exactly these names: `SERVER_URL`, `SERVER_SECRET`, `BOT_NAME`, `BOT_VERSION`, `BOT_AUTHORS`, `BOT_DESCRIPTION`, `BOT_HOMEPAGE`, `BOT_COUNTRY_CODES`, `BOT_GAME_TYPES`, `BOT_PLATFORM`, `BOT_PROG_LANG`, `BOT_INITIAL_POS`, `TEAM_ID`, `TEAM_NAME`, `TEAM_VERSION`, `TEAM_LEADER`, `BOT_BOOTED`
     # ---
 
   # Requirement: WebSocket Handler

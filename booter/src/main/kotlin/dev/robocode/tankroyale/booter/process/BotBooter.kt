@@ -81,10 +81,10 @@ internal class BotBooter(
     private fun bootTeam(bootDir: Path, team: Team, getBootEntry: (Path) -> BootEntry?): Map<Process, Path> {
         val result = HashMap<Process, Path>()
         try {
-            team.members.forEach { entry ->
+            team.members.forEachIndexed { index, entry ->
                 // A member is named by its folder or by its bot's name and version, found the one way the whole engine does.
                 when (val match = TeamMembers.find(bootDir, entry) { dir -> memberIdentity(dir, getBootEntry) }) {
-                    is TeamMemberMatch.Found -> bootTeamMember(match.folder, team, getBootEntry, result)
+                    is TeamMemberMatch.Found -> bootTeamMember(match.folder, team.copy(isLeader = index == 0), getBootEntry, result)
                     else -> Log.error(TeamMembers.problem(bootDir, match).orEmpty(), bootDir)
                 }
             }

@@ -77,7 +77,7 @@ public class MyFirstLeader : Bot
         double bulletBearing = CalcBearing(evt.Bullet.Direction);
 
         // Turn perpendicular to the bullet direction
-        TurnLeft(90 - bulletBearing);
+        TurnRight(90 - bulletBearing);
     }
 }
 

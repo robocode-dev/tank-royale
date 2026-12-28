@@ -43,29 +43,10 @@ private fun writeXml(out: OutputStream, botName: String, botApiVersion: String) 
                 element("LangVersion", "12.0")
             }
             element("ItemGroup") {
+                // The packages that the Bot API needs come with it. Naming them here with an older version stops the build.
                 element("PackageReference") {
                     attribute("Include", "Robocode.TankRoyale.BotApi")
                     attribute("Version", botApiVersion)
-                }
-                element("PackageReference") {
-                    attribute("Include", "JetBrains.Annotations")
-                    attribute("Version", "2025.2.4")
-                }
-                element("PackageReference") {
-                    attribute("Include", "Microsoft.Extensions.Configuration")
-                    attribute("Version", "10.0.0")
-                }
-                element("PackageReference") {
-                    attribute("Include", "Microsoft.Extensions.Configuration.Binder")
-                    attribute("Version", "10.0.0")
-                }
-                element("PackageReference") {
-                    attribute("Include", "Microsoft.Extensions.Configuration.Json")
-                    attribute("Version", "10.0.0")
-                }
-                element("PackageReference") {
-                    attribute("Include", "Newtonsoft.Json")
-                    attribute("Version", "13.0.4")
                 }
             }
         }
