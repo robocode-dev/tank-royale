@@ -26,7 +26,8 @@ import io.mockk.mockk
 import org.java_websocket.WebSocket
 
 class EnemyCountTest : FunSpec({
-    tags(Tag("PRO-020"), Tag("Integration"))
+    tags(Tag("PRO-020"))
+    tags(Tag("Integration"))
 
     /** Three bots on team 7, two on team 9, and one without a team. */
     val teams = mapOf("a1" to 7, "a2" to 7, "a3" to 7, "b1" to 9, "b2" to 9, "solo" to null)
@@ -43,6 +44,13 @@ class EnemyCountTest : FunSpec({
         sendTurn(teams, destroyed = setOf("a1")) shouldBe EnemyCounts(bots = counts, observer = counts)
     }
 
+    test("testPRO020_IntegrationNegative_doesNotCountThemInALaterTurnEither").config(tags = setOf(Tag("Negative"))) {
+        val counts = mapOf("a1" to 3, "a2" to 3, "a3" to 3, "b1" to 3, "b2" to 3, "solo" to 4)
+
+        // The destroyed bot has no events in this turn, so it is not sent the turn itself
+        sendTurn(teams, destroyed = setOf("a1"), justNow = false) shouldBe EnemyCounts(bots = counts - "a1", observer = counts)
+    }
+
     test("testPRO020_IntegrationNegative_doesNotCountADestroyedTeamOrBotWithoutATeam").config(tags = setOf(Tag("Negative"))) {
         val counts = mapOf("a1" to 0, "a2" to 0, "a3" to 0, "b1" to 3, "b2" to 3, "solo" to 3)
 
@@ -52,8 +60,11 @@ class EnemyCountTest : FunSpec({
 
 private data class EnemyCounts(val bots: Map<String, Int>, val observer: Map<String, Int>)
 
-/** Starts a battle and returns the numbers of enemies the server sends for a turn in which the given bots are destroyed. */
-private fun sendTurn(teams: Map<String, Int?>, destroyed: Set<String>): EnemyCounts {
+/**
+ * Starts a battle and returns the numbers of enemies the server sends for a turn when the given bots are destroyed,
+ * either in that turn or, if not [justNow], in an earlier one.
+ */
+private fun sendTurn(teams: Map<String, Int?>, destroyed: Set<String>, justNow: Boolean = true): EnemyCounts {
     val sockets = teams.keys.associateWith { mockk<WebSocket>(relaxed = true) }
     val connectionHandler = mockk<ConnectionHandler>(relaxed = true)
     every { connectionHandler.mapToBotSockets(any()) } returns sockets.values.toList()
@@ -115,7 +126,7 @@ private fun sendTurn(teams: Map<String, Int?>, destroyed: Set<String>): EnemyCou
         )
     }
     // A destroyed bot is only sent a turn that has events for it
-    deadIds.forEach { turn.addPublicBotEvent(BotDeathEvent(turn.turnNumber, it)) }
+    if (justNow) deadIds.forEach { turn.addPublicBotEvent(BotDeathEvent(turn.turnNumber, it)) }
     server.onNextTick(MutableRound(roundNumber = 1, turns = mutableListOf(turn)))
 
     return EnemyCounts(toBots, toObserver)
