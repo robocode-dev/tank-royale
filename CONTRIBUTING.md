@@ -3,6 +3,8 @@
 Thank you for your interest in contributing to Robocode Tank Royale. This guide explains how to get involved, what to
 expect, and how to make your contributions effective.
 
+Bug reports, ideas, small fixes and better documentation are always welcome. If you would like a new feature, describe it first and wait for an answer before you write any code. Large pull requests for features that have not been agreed on are closed. We do not add Bot APIs for more languages, but you can [make one beside this project](#contributing-a-bot-api).
+
 ### Motivation behind Robocode
 
 Robocode is a spare-time, non-profit project with these goals:
@@ -25,7 +27,7 @@ Why:
 - Documentation becomes harder when it must describe multiple behaviors side by side.
 
 Robocode should evolve, but breaking changes must be avoided. Focus on improvements that align with the expectations of
-most users. Significant additions are welcome as long as they remain backward compatible.
+most users. New features must remain backward compatible, and they start with [a description](#suggesting-a-feature).
 
 ## Roadmap
 
@@ -35,7 +37,7 @@ Note: There's no timeline or ETA. Robocode is a spare-time project, not a full-t
 
 ## Project documentation
 
-For background before contributing larger changes, see:
+For background on how the project is built and why, see:
 
 - [`docs/decisions/`](docs/decisions/) — Architecture Decision Records (the *why* behind major choices).
 - [`docs/architecture/`](docs/architecture/) — C4 views, message schemas, and protocol/event flows.
@@ -73,24 +75,46 @@ When a change adds or updates a runtime, framework, or build tool, run the affec
   - Before filing, search for existing issues.
   - Include clear steps to reproduce, expected vs. actual behavior, and relevant logs or error messages. Add
     environment details (OS, Java version, etc.) when useful.
-  - If you understand the cause, feel free to propose a fix in a [pull request].
+  - If you understand the cause, feel free to propose a small fix with a test in a [pull request].
 
-- **Feature requests**
-  - Start a discussion or issue describing the idea and motivation in detail.
-  - Expect healthy debate about acceptance and implementation details.
-  - Treat feature requests as wishes, not requirements. Good ideas are likely to be implemented; others may be
-    declined.
-  - No ETA is guaranteed. If you want it sooner, consider contributing a [pull request] and/or collaborating with
-    others.
+- **Ideas for features**
+  - Describe the feature first, see [Suggesting a feature](#suggesting-a-feature).
 
-- **Implementing a feature request**
-  - Confirm the feature is accepted or likely to be accepted; when in doubt, contact the [maintainer].
-  - Add or update documentation for new behavior.
-  - Provide tests where reasonable; manual testing is acceptable when automation isn’t practical.
-  - Changes to a [Bot API] are non-trivial: all official APIs (JVM, .NET, web, etc.) must stay in sync, not just one
-    platform.
+- **Trying things out**
+  - Try new features and tell us what works and what does not.
+
+## Suggesting a feature
+
+Please send a good description instead of a finished implementation. Then we can find out together whether the feature is right for Robocode before anybody spends time on building it.
+
+Search for existing requests first. Then open a [feature request], or start a [discussion] if the idea is still loose. We would like to know:
+
+- What are you trying to do, and what stands in the way today?
+- Who would it help? For example new players, experienced bot authors, teachers or people who run competitions.
+- What would the user see and do? Give an example, such as a sketch or a few lines of bot code. You do not need to describe how to program it.
+- Can it be done another way, or with what is there already?
+
+### What happens then
+
+The [maintainer] decides whether a feature becomes part of the project, and in what form. The answer can be yes, no or not now, or a suggestion to solve the problem in another way. The maintainer looks at these questions:
+
+- Does it fit the game and its [guiding principles](#guiding-principles)?
+- Is there a better or simpler way to get the same result?
+- Does it fit the architecture and the technology the project already uses?
+- Can it be tested well, and kept working for years by a very small team?
+- If it changes the [Bot API], can all the official Bot APIs get it?
+
+A good idea can still get a no. Every feature has to be maintained, tested and documented for as long as the project lives, and there are features the maintainer does not want to add. You are free to build it in a fork or a project of your own.
+
+### Who builds it
+
+The maintainer normally builds the features that get a yes, with written requirements and tests from the start. We cannot promise when. You can help by answering questions and trying the feature before it is released, and we will gladly mention you in the [changelog](CHANGELOG.md).
+
+If you would like to build all or part of it yourself, say so in the issue, and agree with the maintainer on what to build and how to split it before you start.
 
 ## Agent-assisted contributions
+
+AI tools are allowed, and they must follow [`AGENTS.md`](AGENTS.md). You are responsible for what they make.
 
 The docs corpus records the requirements and decisions for Tank Royale. Use Cliewen 0.34.0, the version used in CI. For a tracked change, commit the proposal before implementation and update the permanent docs before asking the maintainer to accept the reviewed commit locally. Follow the repository rules for publishing a change.
 
@@ -105,19 +129,27 @@ setup and the list of slash-command skills (`/release`, `/update-deps`,
 
 ## Regarding pull requests
 
-### Keep PRs buildable and testable
+### What you can send without asking
 
-Ensure the code compiles and the application can be run for review. Don’t break existing functionality.
+- A fix for a bug, with a test that fails without the fix.
+- Corrections and additions to the documentation.
+- Other small changes that do not change what the program does for its users.
 
-### Provide context
+Everything else needs a yes from the [maintainer] in an issue or a discussion first, including new features, changes in behavior, new dependencies and larger refactorings.
 
-Link to the related issue or discussion. Explain how to verify or test the change. Add code comments where decisions
-might be non-obvious. Use `TODO`/`FIXME` where appropriate.
+### What happens to large pull requests
 
-### Prefer small, focused PRs
+We close a large pull request that has not been agreed on without a full review, however good the code is. You are welcome to [describe the feature](#suggesting-a-feature) instead. Reviewing a large change takes a lot of time, and we want to be sure that the right thing is built.
 
-Avoid “big bang” changes. Don’t mix unrelated work (e.g., a bug fix plus multiple features). Submit separate PRs. For
-very large changes, coordinate with the [maintainer] before implementation.
+### What a pull request needs
+
+- Keep it small, with one purpose. Send separate pull requests for changes that have nothing to do with each other.
+- Make sure that the code compiles, the existing tests pass and the application can be run.
+- Add automated tests for what you change. If something can only be tried by hand, say why, and describe how you did it.
+- Update the documentation when the change affects it, and add code comments where a decision is not obvious.
+- Link to the issue or discussion, and explain how to check the change.
+- Make a change to one official [Bot API] in all of them. They [must behave the same](#11-semantic-equivalence-hard-requirement).
+- You may use AI tools, but they must follow the instructions in [`AGENTS.md`](AGENTS.md), and you must be able to explain every line you send. Some tools do not read that file by themselves, so check that yours does. See [Agent-assisted contributions](#agent-assisted-contributions).
 
 ## Regarding Bot APIs
 
@@ -126,7 +158,7 @@ very large changes, coordinate with the [maintainer] before implementation.
 **All official Bot APIs must be 1:1 semantically equivalent to the Java Bot API**, which is the reference
 implementation. This is a non-negotiable requirement for the following reasons:
 
-- **Maintainability**: Cross-platform code must stay familiar and consistent across Java, .NET, and Python.
+- **Maintainability**: Cross-platform code must stay familiar and consistent across Java, .NET, Python, and TypeScript.
 - **Testing**: Identical semantics allow test strategies and scenarios to be shared across platforms.
 - **Documentation**: API documentation can be written once and adapted, not rewritten from scratch.
 - **Learning**: Users moving between platforms should find the same concepts, methods, and behaviors.
@@ -164,42 +196,19 @@ repository. The official Bot APIs prioritize consistency and maintainability ove
 
 ### Contributing a Bot API
 
-There are two tiers, and which one applies is decided by the language, not by the quality of the implementation.
+We do not add Bot APIs for more languages. The official Bot APIs are Java, .NET, Python and TypeScript, and pull requests with another one are closed, however good it is.
 
-**Official Bot APIs** are the four in this repository: Java, C#, Python, and TypeScript. **This set is closed.** See
-[ADR-045](docs/decisions/ADR-045-official-bot-api-language-set.md) for the full decision. Reopening it requires all of:
+An official Bot API is work for as long as the project lives. Every change to the protocol or the Java Bot API has to be made and tested in all of them before it can be released, and each one also needs its own package, API reference, tutorial, sample bots and build jobs.
 
-1. **Audience reach.** The language sits in the top tier of general-purpose adoption, judged by
-   the [TIOBE index](https://www.tiobe.com/tiobe-index/). Java's place is Robocode heritage, not rank.
-2. **Runs from source.** A bot is runnable from its source without an author-built binary, as with `java Bot.java`,
-   `dotnet run bot.cs`, a Python module, or a TypeScript entry point.
-3. **Demonstrated parity.** Every acceptance criterion in [`bot-api/tests/TEST-REGISTRY.md`](bot-api/tests/TEST-REGISTRY.md)
-   passing on the new platform in both directions, including its own Tier-2 test harness.
+You are very welcome to make a Bot API for another language as a project of your own beside Robocode Tank Royale. We call these community Bot APIs. A community Bot API:
 
-Once adopted, an official Bot API becomes the responsibility of the current and future maintainers of this repository,
-like every existing official Bot API. The contributing author has no continuing maintenance obligation, and adoption
-does not require a language-specific co-maintainer.
+- lives in your own repository, not in a branch of this one, and you decide on its releases and documentation
+- can work like the Java Bot API or in a completely different way, for example async, reactive or functional
+- can be listed in the [API documentation](https://robocode.dev/api/apis.html) as maintained by the community, with the name of its maintainer and the schema version it is made for
 
-Why the bar is this high: an official Bot API is not a one-time contribution. Every protocol or reference-API change
-becomes an N-way change that cannot ship until the slowest platform lands, and each platform adds a package registry to
-the release gate, an API reference, a tutorial, a sample-bot set, and CI jobs. That cost is permanent and falls on the
-project, while the contribution that triggers it is complete at merge.
+Start a [discussion] to get yours listed.
 
-**Community Bot APIs** are the home for every other language, and they are genuinely welcome. A community Bot API:
-
-- lives in **your own repository**, under your ownership, release cadence, and documentation;
-- is **not** hosted as a branch of this repository, which would rot against `main` and imply a future adoption;
-- may be 1:1 with Java or may take a different paradigm entirely, such as async, reactive, or functional. That is your
-  call;
-- gets linked from the [API documentation](https://robocode-dev.github.io/tank-royale/api/apis.html) and labelled as
-  community-maintained, stating its maintainer and the schema version it targets.
-
-To get listed, open a discussion. Useful things to track in your own repository: the JSON schemas
-in [`schema/schemas`](schema/schemas) are the actual contract rather than the Java code, so if they do not change your
-API does not need to; and the booter starts a bot from a `.cmd`/`.bat` script on Windows or a `.sh` script elsewhere
-plus a JSON config file, so any language that can be started from a shell script works without changes here.
-
-Being in the community tier is not a judgement on your work. Implementation quality and 1:1 faithfulness are necessary but never sufficient for adoption, because what is being weighed is permanent maintenance and release coupling, not the merit of a contribution.
+Build it on the JSON schemas in [`schema/schemas`](schema/schemas), not on the Java code. The schemas are the contract with the server, so your Bot API only has to change when they do. The booter starts a bot from a `.cmd` or `.bat` script on Windows, or a `.sh` script elsewhere, together with a JSON config file. Any language that can be started from a shell script therefore works without changes here.
 
 ## Booters, GUIs, and servers
 
@@ -217,6 +226,10 @@ of it (e.g., controllers for scheduling, ranking, analytics) in a separate repos
 [LiteRumble]: https://literumble.appspot.com/
 
 [pull request]: https://github.com/robocode-dev/tank-royale/pulls
+
+[feature request]: https://github.com/robocode-dev/tank-royale/issues/new?template=feature_request.yml
+
+[discussion]: https://github.com/robocode-dev/tank-royale/discussions
 
 [Bot API]: https://robocode-dev.github.io/tank-royale/api/apis.html
 
