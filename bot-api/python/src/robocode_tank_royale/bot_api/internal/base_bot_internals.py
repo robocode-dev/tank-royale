@@ -566,7 +566,7 @@ class BaseBotInternals:
 
         except Exception as ex:
             raise BotException(
-                f"Could not create web socket for URL: {self.server_url}", ex
+                f"Could not create web socket for URL: {self.server_url} ({str(ex) or type(ex).__name__})", ex
             ) from ex
 
     def start(self) -> None:

@@ -173,6 +173,7 @@ A program started this way trusts only the certificates in that file. The bots a
 | The GUI says that it cannot connect | The proxy does not run, the firewall blocks its port, the port in the address is wrong, or the proxy does not pass WebSocket on. With nginx, check the `Upgrade` and `Connection` lines. An address with `wss://` must lead to the proxy, not directly to port 7654. |
 | **Test** finds the server, but the connection is closed at once | The secret is wrong. |
 | The connection is lost after a quiet minute | The proxy closes quiet connections. Give it a longer time limit, such as `proxy_read_timeout` in nginx. |
+| A bot says that the certificate is not trusted, is self-signed or has no valid certification path | The certificate comes from an authority that the bot's programming language does not know. See [Certificates from a private authority](#certificates-from-a-private-authority). |
 | A Python bot on a Mac says `CERTIFICATE_VERIFY_FAILED` | Python from python.org has no trusted certificates yet. Run `Install Certificates.command` in the folder of that Python under Applications. |
 
 There is no setting to ignore a certificate that is not trusted. It would let anyone on the way pretend to be your server.

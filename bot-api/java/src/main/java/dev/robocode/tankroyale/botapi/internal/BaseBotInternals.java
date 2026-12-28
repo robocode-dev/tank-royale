@@ -10,10 +10,12 @@ import dev.robocode.tankroyale.schema.Message;
 import dev.robocode.tankroyale.schema.ServerHandshake;
 import dev.robocode.tankroyale.schema.TeamMessage;
 
+import java.net.ConnectException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.http.HttpClient;
 import java.net.http.WebSocket;
+import java.nio.channels.UnresolvedAddressException;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -412,8 +414,26 @@ public final class BaseBotInternals {
             );
             socket = webSocketBuilder.buildAsync(serverUrl, webSocketHandler).join();
         } catch (Exception ex) {
-            throw new BotException("Could not create web socket for URL: " + serverUrl);
+            throw new BotException("Could not create web socket for URL: " + serverUrl + " (" + reasonOf(ex) + ")", ex);
         }
+    }
+
+    /**
+     * Gives the innermost reason that has a text, as that is the one that tells what went wrong.
+     */
+    private static String reasonOf(Throwable error) {
+        String reason = null;
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            if (cause instanceof ConnectException && cause.getMessage() == null) {
+                // Java gives no text for these
+                return cause.getCause() instanceof UnresolvedAddressException
+                        ? "the host name is unknown" : "the server does not answer";
+            }
+            if (cause.getMessage() != null) {
+                reason = cause.getMessage();
+            }
+        }
+        return reason != null ? reason : error.toString();
     }
 
     private static void sanitizeUrl(URI uri) {

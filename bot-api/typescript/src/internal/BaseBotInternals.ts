@@ -47,6 +47,17 @@ import { HitWallEvent } from "../events/HitWallEvent.js";
 import type { IBaseBot } from "../IBaseBot.js";
 import type { IBot } from "../IBot.js";
 
+/** Gives the reason of a connection error as text. */
+function describeConnectionError(error: unknown): string {
+  // Node.js gives one error for each address it tried, and no message for all of them together.
+  const errors = (error as { errors?: unknown } | null)?.errors;
+  if (Array.isArray(errors) && errors.length > 0) return errors.map(describeConnectionError).join(", ");
+  if (error instanceof Error) return error.message || error.name;
+  // A web browser gives an event without the reason.
+  if (typeof Event !== "undefined" && error instanceof Event) return "The connection failed. A web browser does not tell why";
+  return String(error);
+}
+
 /** Callback interface for stop/resume lifecycle events */
 export interface IStopResumeListener {
   onStop(): void;
@@ -82,7 +93,7 @@ type SentSettings = { gunForBody: boolean; radarForBody: boolean; radarForGun: b
  * - Worker thread: Runs bot.run() synchronously. Uses Atomics.wait() in go() to block between turns.
  */
 export class BaseBotInternals {
-  readonly botInfo: BotInfo;
+  private botInfo: BotInfo | (() => BotInfo);
   readonly serverUrl: string;
   readonly serverSecret: string | undefined;
   readonly eventQueue: EventQueue;
@@ -160,6 +171,7 @@ export class BaseBotInternals {
   private workerMode = false;          // true when running inside the Worker thread
   private roundStarter: () => void = () => {}; // starts the bot's run in a new round
   private handlingOutsideTurn = false; // Worker: a handler runs that has no turn to wait for
+  private isDisconnected = false;
   private keepRunningGame = true;      // Worker bootstrap loop exit flag
   private sharedBuffer: SharedArrayBuffer | null = null;
   private sharedView: Int32Array | null = null;
@@ -178,7 +190,7 @@ export class BaseBotInternals {
   // Console output capture (IDR-005) — installed only in the context that runs bot.run()
   private readonly consoleCapture = new ConsoleCapture();
 
-  constructor(baseBot: IBaseBot, botInfo: BotInfo, serverUrl: string | null, serverSecret: string | undefined) {
+  constructor(baseBot: IBaseBot, botInfo: BotInfo | (() => BotInfo), serverUrl: string | null, serverSecret: string | undefined) {
     this.baseBot = baseBot;
     this.botInfo = botInfo;
     this.envVars = new EnvVars(detectRuntime());
@@ -263,19 +275,28 @@ export class BaseBotInternals {
   start(): void {
     this._startAsync().catch((err) => {
       console.error("[BOT-API] Failed to start bot:", err);
+      detectRuntime().setExitCode?.(1);
     });
   }
 
   private async _startAsync(): Promise<void> {
-    await initNodeRuntime();
     const wt = await this._importWorkerThreads();
     if (wt != null && wt.workerData?.isWorker === true) {
       // We are inside the spawned Worker
       this.startAsWorker(wt);
     } else {
+      // Both before the Worker is started, which would wait forever if one of them fails
+      await initNodeRuntime();
+      this.readBotInfo();
       // We are on the main thread — spawn a Worker
       this.startAsMain(wt);
     }
+  }
+
+  /** Gives the details of the bot, which are only read the first time. */
+  private readBotInfo(): BotInfo {
+    if (typeof this.botInfo === "function") this.botInfo = this.botInfo();
+    return this.botInfo;
   }
 
   private startAsMain(wt: any | null): void {
@@ -337,6 +358,19 @@ export class BaseBotInternals {
     // The Worker doesn't run WebSocket — it receives forwarded messages from main.
     // Bootstrap loop: wait for game messages and process them.
     this.bootstrapWorker();
+    if (!this.isDisconnected) this.awaitDisconnection();
+  }
+
+  /**
+   * After its game a bot takes no more part, but is still told how its connection ends. The Worker is not blocked while it
+   * waits for that, so what the bot has written gets out.
+   */
+  private awaitDisconnection(): void {
+    this.workerPort.on("message", (msg: any) => {
+      if (msg.type !== "disconnected" && msg.type !== "connectionError") return;
+      this.processWorkerMessage(msg);
+      if (this.isDisconnected) this.workerPort.close(); // nothing else keeps the Worker, and with it the process, alive
+    });
   }
 
   // ---------------------------------------------------------------------------
@@ -349,7 +383,7 @@ export class BaseBotInternals {
       adapter,
       this.serverUrl,
       this.serverSecret,
-      this.botInfo,
+      this.readBotInfo(),
       this.envVars,
       {
         onConnected: () => this.handleConnected(),
@@ -365,7 +399,12 @@ export class BaseBotInternals {
         onSkippedTurn: (turnNumber) => this.handleSkippedTurn(turnNumber),
       },
     );
-    this.wsHandler.connect();
+    try {
+      this.wsHandler.connect();
+    } catch (err) {
+      this.handleConnectionError(err);
+      this.handleDisconnected(false);
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -404,6 +443,7 @@ export class BaseBotInternals {
   }
 
   private handleDisconnected(remote: boolean, code?: number, reason?: string): void {
+    if (!this.wsHandler?.isHandshakeSent()) detectRuntime().setExitCode?.(1); // the bot never got as far as joining
     if (this.mainPort != null) {
       this.forwardToWorker("disconnected", { serverUrl: this.serverUrl, remote, code, reason });
     } else {
@@ -420,13 +460,12 @@ export class BaseBotInternals {
   }
 
   private handleConnectionError(err: unknown): void {
+    const message = describeConnectionError(err);
     if (this.mainPort != null) {
-      this.forwardToWorker("connectionError", {
-        serverUrl: this.serverUrl,
-        message: err instanceof Error ? err.message : String(err),
-      });
+      this.forwardToWorker("connectionError", { serverUrl: this.serverUrl, message });
     } else {
-      const e = new ConnectionErrorEvent(this.serverUrl, err instanceof Error ? err : new Error(String(err)));
+      const error = err instanceof Error && err.message === message ? err : new Error(message);
+      const e = new ConnectionErrorEvent(this.serverUrl, error);
       this.publishOutsideTurn(this.botEventHandlers.onConnectionError, e);
     }
   }
@@ -553,6 +592,7 @@ export class BaseBotInternals {
         }
         break;
       case "disconnected":
+        this.isDisconnected = true;
         this.keepRunningGame = false;
         {
           const e = new DisconnectedEvent(msg.data.serverUrl, msg.data.remote, msg.data.code, msg.data.reason);

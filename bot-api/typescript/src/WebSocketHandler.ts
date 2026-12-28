@@ -46,6 +46,7 @@ export class WebSocketHandler {
 
   private socket: WebSocketLike | null = null;
   private serverHandshake: ServerHandshake | null = null;
+  private handshakeSent = false;
 
   constructor(
     adapter: RuntimeAdapter,
@@ -95,6 +96,11 @@ export class WebSocketHandler {
   /** Sends a {@link BotIntent} message to the server. */
   sendBotIntent(intent: BotIntent): void {
     this.send(intent);
+  }
+
+  /** Tells whether the bot has introduced itself to the server, which it can only do when it is connected. */
+  isHandshakeSent(): boolean {
+    return this.handshakeSent;
   }
 
   /** Returns the stored server handshake, or null if not yet received. */
@@ -155,6 +161,16 @@ export class WebSocketHandler {
     this.serverHandshake = msg;
     this.callbacks.onServerHandshake?.(msg);
 
+    try {
+      this.replyToServerHandshake(msg);
+    } catch (err) {
+      // Without its handshake the bot can never join, so there is nothing to stay connected for.
+      this.callbacks.onConnectionError?.(err);
+      this.disconnect();
+    }
+  }
+
+  private replyToServerHandshake(msg: ServerHandshake): void {
     this.verifyServerVersionCompatibility(msg.version);
 
     // Validate required bot info before sending the bot handshake
@@ -169,6 +185,7 @@ export class WebSocketHandler {
       this.envVars,
     );
     this.send(handshake);
+    this.handshakeSent = true;
   }
 
   private handleGameStarted(msg: GameStartedEventForBot): void {
