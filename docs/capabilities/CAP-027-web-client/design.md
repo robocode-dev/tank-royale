@@ -111,10 +111,12 @@ The texts are in one JSON file for each language in `web-ui/client/texts`, in th
 
 Browsers play no sound on a page before the player has clicked on it or pressed a key. While the sound is on and the browser holds it back, the page shows a button over the battle that asks for a click (WEB-028). A click anywhere on the page starts the sound, and the button goes away when the browser reports that the sound runs. It is also hidden behind the cover, when there is no battle to hear. The page does not try the sound before the first click, so it asks also in a browser that is set to allow it.
 
+The page starts with the sound setting of the Swing client, so it does not ask for a click either when the sound is off there. [Battle sounds](../CAP-032-battle-sounds/design.md) describes this, the files and how loud they are.
+
 ## Experimental, with a place for feedback
 
 The form is `.github/ISSUE_TEMPLATE/web_client_feedback.yml`, and its label keeps the answers together. The label must exist on GitHub, since a form does not create it. The Swing client puts its version in the address of the page, and the page puts it in the link to the form, where GitHub fills it in in the field with the id `version`. The page and the Swing client each have the address of the form, and tests on both sides compare it with the same text. Nothing is counted or sent by the program.
 
 ## Not the same as in the Swing client
 
-The setting for which colors to use on bots, the sound settings, debug graphics and the switches for debug graphics and breakpoints among a bot's properties are in the Swing client only.
+The setting for which colors to use on bots, the switches for each kind of sound, the player's own sounds, debug graphics and the switches for debug graphics and breakpoints among a bot's properties are in the Swing client only.

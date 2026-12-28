@@ -8,7 +8,7 @@ import {makeCertificate} from '../scripts/certificate.mjs';
 import type {Happening} from '../src/battle.js';
 import {bot, ended, killed, recorded, SETUP, scan, started, TestServer, tick, wall} from './server.js';
 
-const shown = vi.hoisted(() => ({pictures: 0, positions: [] as number[], heard: [] as string[], silenced: 0, has3d: true, hasSound: true}));
+const shown = vi.hoisted(() => ({pictures: 0, positions: [] as number[], heard: [] as string[], silenced: 0, has3d: true, hasSound: true, sound: {isOn: true, volume: -1}}));
 
 // The browser's 3D and sound are not there in a test, so these two only note what they are asked to do.
 vi.mock('../src/scene/view.js', () => ({
@@ -27,6 +27,9 @@ vi.mock('../src/scene/view.js', () => ({
 }));
 vi.mock('../src/sound.js', () => ({
   Sound: class {
+    isOn = true;
+    volume = -1;
+    constructor() { shown.sound = this; }
     get isReady() { return shown.hasSound; }
     start() { shown.hasSound = true; }
     silence() {
@@ -167,6 +170,40 @@ describe('the page is experimental', () => {
   it('WEB-026: Positive: the link works when the version is not known', async () => {
     await open(undefined, '?lang=en');
     expect(feedback().href).toBe('https://github.com/robocode-dev/tank-royale/issues/new?template=web_client_feedback.yml');
+  });
+});
+
+describe('the page starts with the sound as in the Swing client', () => {
+  const control = (id: string) => document.getElementById(id) as HTMLInputElement;
+
+  it('SND-004: Positive: it starts with the volume it is opened with, and a change stays on the page', async () => {
+    await open({url: server.url}, '?lang=en&sound=on&volume=35');
+    expect([control('sound').checked, control('volume').value]).toEqual([true, '35']);
+    expect([shown.sound.isOn, shown.sound.volume]).toEqual([true, 0.35]);
+    await until(() => expect(text('cover-title')).toBe('No battle is running'));
+    const told = () => [...desktop.shows, ...desktop.reached, desktop.sessions.length];
+    const before = told();
+    control('volume').value = '80';
+    control('volume').dispatchEvent(new Event('input'));
+    control('sound').click();
+    expect([shown.sound.isOn, shown.sound.volume]).toEqual([false, 0.8]);
+    await pause(300);
+    expect(told()).toEqual(before); // the Swing client hears nothing of it
+  });
+
+  it('SND-004: Negative: when the sound is off there, the page neither plays it nor asks for a click', async () => {
+    shown.hasSound = false;
+    await open({url: server.url}, '?lang=en&sound=off&volume=50');
+    await until(() => expect(text('cover-title')).toBe('No battle is running'));
+    server.send(tick(1), tick(2));
+    await until(() => expect(text('turn')).toBe('TURN 2'));
+    expect([control('sound').checked, shown.sound.isOn]).toEqual([false, false]);
+    expect(isVisible('sound-help')).toBe(false);
+  });
+
+  it.each(['', '?sound=loud&volume=loud'])('SND-004: Positive: the sound is on when the address says nothing about it: "%s"', async search => {
+    await open({url: server.url}, search);
+    expect([shown.sound.isOn, shown.sound.volume]).toEqual([true, 0.7]);
   });
 });
 

@@ -64,7 +64,8 @@ object WebClient {
     /** Opens the form for what players think of the page. The page has a link to the same form, in `feedback.ts`. */
     fun giveFeedback() = browse("$FEEDBACK_FORM&version=${Version.version}")
 
-    fun pageUrl() = server.value.pageUrl(ConfigSettings.language)
+    fun pageUrl() =
+        server.value.pageUrl(ConfigSettings.language, ConfigSettings.enableSounds, ConfigSettings.soundVolume)
 
     private fun serverAddress() = ServerAddress(ServerSettings.serverUrl(), ServerSettings.controllerSecret())
 

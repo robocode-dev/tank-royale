@@ -44,7 +44,7 @@ export default withMermaid(defineConfig({
           { text: 'Installing Robocode', link: '/articles/installing-robocode' },
           { text: 'Running the GUI', link: '/articles/running-the-gui' },
           { text: 'Installing Sample Bots', link: '/articles/installing-sample-bots' },
-          { text: 'Installing Sounds', link: '/articles/installing-sounds' },
+          { text: 'Sounds', link: '/articles/installing-sounds' },
         ]
       },
       {

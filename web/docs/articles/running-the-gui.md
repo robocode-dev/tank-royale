@@ -34,7 +34,7 @@ Why:
 
 - it keeps Robocode files together
 - it makes launcher scripts easier to manage
-- it gives you a predictable place for optional resources such as `sounds/`
+- it gives you a predictable place for optional files, such as a `sounds/` folder with your own sounds
 
 ### Example launcher script on Windows
 
@@ -59,5 +59,5 @@ chmod +x run-robocode.sh
 ## Next steps
 
 - [Installing sample bots](installing-sample-bots.md)
-- [Installing sounds](installing-sounds.md)
+- [Sounds](installing-sounds.md)
 - [The GUI](gui.md)

@@ -40,6 +40,7 @@ sounds. Everything else in the GUI works as usual, so you still start, pause and
 
 ::: tip No sound?
 Browsers play no sound until you have clicked somewhere on the page. Click on **Click for sound** above the battle, or anywhere else.
+If the page does not ask for a click, the sound is turned off. The page starts with the [sound and volume](installing-sounds.md) you have set in the GUI, and you can change them on the page.
 :::
 
 ### The console of a bot
