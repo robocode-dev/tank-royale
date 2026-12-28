@@ -5725,6 +5725,11 @@ claims:
       state: reserved
       prefix: WEB
       component: "27"
+    - id: WEB-028
+      kind: numeric
+      state: reserved
+      prefix: WEB
+      component: "28"
 high-water:
     - id: ADR-068
       kind: numeric
@@ -5851,11 +5856,11 @@ high-water:
       state: reserved
       prefix: PBA
       component: "13"
-    - id: PDR-021
+    - id: PDR-022
       kind: numeric
       state: reserved
       prefix: PDR
-      component: "21"
+      component: "22"
     - id: PRO-019
       kind: numeric
       state: reserved
