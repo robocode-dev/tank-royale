@@ -25,7 +25,7 @@ Classic counts the damage the whole team has done to an enemy when it gives the 
 ## How it is checked
 
 - Unit tests of the points for each of the four, against a teammate and against an enemy.
-- The bridge's team battle on both engines.
+- The bridge's team battle on both engines. Over ten rounds with a local build, each engine gave one of the two teams 120 points for bullet damage and 24 for destroying a bot, from bullets that missed the leader and hit an enemy, and the other team none. Neither gave points for ramming.
 
 ## What could go wrong
 

@@ -11,4 +11,4 @@ title: Tasks for giving no points for hitting a teammate
 - [x] Tests that fail on today's server
 - [x] No points for damage to, or destroying, a teammate
 - [x] The scoring article and the changelog
-- [ ] The team battle on both engines
+- [x] The team battle on both engines
