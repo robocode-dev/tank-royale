@@ -11,7 +11,7 @@ import threading
 import time
 import pytest
 
-from robocode_tank_royale.bot_api import Bot, BotException, BotInfo
+from robocode_tank_royale.bot_api import BaseBot, Bot, BotException, BotInfo
 from robocode_tank_royale.bot_api.events import (
     RoundStartedEvent,
     RoundEndedEvent,
@@ -232,12 +232,15 @@ class TestProtocolConformance(AbstractBotTest):
     def test_tck014_bot_death_event_self_triggers_on_death(self):
         latch = threading.Event()
 
-        class TckBot(Bot):
+        # A BaseBot has no thread that could be sending its intent when the bot dies
+        class TckBot(BaseBot):
             def on_death(self, event: DeathEvent):
                 latch.set()
 
         bot = TckBot(self.bot_info, self.server.server_url)
-        self.start_bot(bot)
+        self.start_async(bot)
+        self.assertTrue(self.server.await_bot_ready(2000))
+        self.await_tick(bot)
 
         self.server.add_event(SchemaBotDeathEvent(
             victim_id=self.server.my_id,
@@ -245,6 +248,8 @@ class TestProtocolConformance(AbstractBotTest):
             type=Message.Type.BOT_DEATH_EVENT,
         ))
         self.server.set_bot_state_and_await_tick()
+        self.assertTrue(self.await_condition(lambda: bot.turn_number == 2, 1000))
+        self.go_async(bot.go)
 
         self.assertTrue(latch.wait(3.0), "on_death should be called")
 

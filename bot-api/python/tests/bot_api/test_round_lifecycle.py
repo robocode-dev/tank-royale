@@ -77,6 +77,7 @@ def test_TR_API_TCK_020_unexpected_error_from_run_still_drains_final_turn_events
     tick = TickEvent(1, 1, None, [], [])
     internals.tick_event = tick
     internals.add_events_from_tick(tick)
+    internals.internal_event_handlers.on_next_turn.publish(tick)  # the turn is counted, so run() may start
 
     internals.start_thread(bot)
     deadline = time.monotonic() + 2.0

@@ -29,7 +29,9 @@ class BaseBotInternalsLifecycleTest {
     @Tag("TR-API-TCK-018")
     void stale_bot_thread_cannot_dispatch_after_next_round_takes_ownership() throws Exception {
         var internals = new BaseBotInternals(proxy(IBaseBot.class), botInfo(), null, null);
-        internals.setTickEvent(new TickEvent(1, 1, null, List.of(), List.of()));
+        var tick = new TickEvent(1, 1, null, List.of(), List.of());
+        internals.setTickEvent(tick);
+        internals.getInstantEventHandlers().onNextTurn.publish(tick); // the turn is counted, so run() may start
 
         var entered = new CountDownLatch(1);
         var release = new CountDownLatch(1);
@@ -182,6 +184,7 @@ class BaseBotInternalsLifecycleTest {
         var tick = new TickEvent(1, 1, null, List.of(), List.of());
         internals.setTickEvent(tick);
         internals.addEventsFromTick(tick);
+        internals.getInstantEventHandlers().onNextTurn.publish(tick); // the turn is counted, so run() may start
 
         // run() blowing up must not cost the bot its final-turn events.
         internals.startThread(botProxy((method, args) -> {

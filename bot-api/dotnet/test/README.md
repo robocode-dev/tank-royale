@@ -67,6 +67,7 @@ Commands (CMD)
 - [ ] TR-API-CMD-003 Radar/Scan commands
 - [x] TR-API-CMD-004 Remaining turn of the gun and radar
 - [x] TR-API-CMD-005 Moving, stopping and resuming
+- [x] TR-API-CMD-006 A bot goes on only when the turn is counted
 
 Events (EVT)
 
