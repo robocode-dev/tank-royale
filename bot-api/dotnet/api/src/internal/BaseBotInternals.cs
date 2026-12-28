@@ -214,7 +214,7 @@ sealed class BaseBotInternals
         }
         try
         {
-            // Block until the first tick arrives so Run() can safely access bot state
+            // Block until the first tick has arrived and its turn is counted so Run() can safely access bot state
             // (e.g. RadarDirection). By the time PulseAll() fires we are guaranteed
             // that BotInternals.OnFirstTurn() (priority 110) has already called
             // ClearRemaining(), capturing the initial directions from the tick state.
@@ -590,9 +590,9 @@ sealed class BaseBotInternals
         }
     }
 
-    // Blocks the pre-warmed bot thread until the first tick of the round arrives.
+    // Blocks the pre-warmed bot thread until the first tick of the round has arrived and its turn is counted.
     // The thread is started at round-started (before any tick), so it must wait here
-    // before Run() can safely read bot state (radar direction, etc.).
+    // before Run() can safely read bot state (radar direction, etc.) and give orders, which are cleared at the first tick.
     // PulseAll() is called by OnNextTurn() (priority 100) after BotInternals.OnFirstTurn()
     // (priority 110) has already captured the initial directions via ClearRemaining().
     private void WaitUntilFirstTickArrived()
