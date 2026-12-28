@@ -57,8 +57,8 @@ class MyFirstDroid(Bot, DroidABC):
             # Message is a point towards a target
             # ------------------------------------------------------
 
-            # Turn body to target and fire hard
-            self.turn_left(self.bearing_to(message.x, message.y))
+            # Turn the gun to the target and fire hard
+            self.turn_gun_left(self.gun_bearing_to(message.x, message.y))
             self.fire(3)
 
         elif isinstance(message, RobotColors):

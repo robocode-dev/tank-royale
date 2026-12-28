@@ -95,7 +95,7 @@
   - `clearEvents()` no longer removes the bot's custom events.
 
 - Sample bots (Java, C#, Python, TypeScript):
-  - MyFirstDroid now turns towards the enemy its leader has found. It turned the wrong way, so most of its shots missed and battles with MyFirstTeam took very long. If you made your own droid from it, use `turnLeft(bearingTo(x, y))` instead of `turnRight`.
+  - MyFirstDroid now turns towards the enemy its leader has found. It turned the wrong way, so most of its shots missed and battles with MyFirstTeam took very long. It also turns only its gun now, as in Classic Robocode, and no longer its whole body. If you made your own droid from it, use `turnGunLeft(gunBearingTo(x, y))` instead of `turnRight(bearingTo(x, y))`.
   - MyFirstLeader now turns perpendicular to a bullet that hits it. It turned the wrong way. The guides for a first bot in Java and .NET had the same mistake, so use `turnRight(90 - bearing)` instead of `turnLeft` if you followed one of them.
 
 - Sample bots (C#):

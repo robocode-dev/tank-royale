@@ -66,7 +66,7 @@ public override void OnTeamMessage(TeamMessageEvent evt)
     if (message is Point point)
     {
         // Handle point message
-        TurnLeft(BearingTo(point.X, point.Y));
+        TurnGunLeft(GunBearingTo(point.X, point.Y));
         Fire(3);
     }
     else if (message is RobotColors colors)
@@ -114,7 +114,7 @@ public override void OnTeamMessage(TeamMessageEvent evt)
     
     if (message is Point target)
     {
-        TurnLeft(BearingTo(target.X, target.Y));
+        TurnGunLeft(GunBearingTo(target.X, target.Y));
         Fire(3);
     }
     else if (message is RobotColors colors)

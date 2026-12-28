@@ -16,8 +16,8 @@ Both games played MyFirstTeam against MyFirstTeam on an 800x600 arena.
 
 | | Classic 1.11.1 | Tank Royale now | Tank Royale, droid corrected |
 |---|---|---|---|
-| Rounds measured | 8 | 10 | 10 |
-| One team left after, on average | about 650 turns | about 1,700 turns | about 1,000 turns |
+| Rounds measured | 200 | 10 | 10 |
+| One team left after, on average | about 780 turns | about 1,700 turns | about 1,000 turns |
 | Shots that hit in the first 400 turns | about 75% | about 17% | about 80% |
 
 - **The leader rules are missing.** Classic's code and version history say 200 energy for the leader, 220 when it is a droid, and 30 lost by each teammate when it dies. Another 50 rounds in Classic showed the same: the leader started with 200, and a teammate with less than 30 was left at 0 and still in the battle. Tank Royale starts every leader with 100 or 120, and its death costs the team nothing.
@@ -26,6 +26,19 @@ Both games played MyFirstTeam against MyFirstTeam on an 800x600 arena.
 - **The round does not end when the leader dies.** That holds for Classic too: a round ends when one team is left, and droids count as part of it. This stays as it is.
 - **The sample leader turns the wrong way too.** This was found during implementation. When a bullet hits MyFirstLeader, it should turn perpendicular to the bullet, but it ends up as much as 90 degrees from that. It is wrong in Java, C#, Python and TypeScript, and so are the guides for a first bot in Java and .NET. All are corrected with this change, and so is the TypeScript droid, which had the same mistake as the other three.
 - **The website says things that are not so:** that droids score double, that a team of droids alone cannot win, that a droid has a radar of 120 degrees, and that teammates cannot hurt each other. A droid has no radar, and 120 is its energy.
+
+- **The sample droid turns its body, not its gun.** Classic's droid turns the gun, which can turn twice as fast. The maintainer wants the two to work the same, so the droid now turns its gun in all four languages and in the guides.
+
+With the leader rules in place, the same battle was measured again with more rounds. The table shows the turns until one team is left. Classic lets a round go on for 150 turns after that, which are not counted.
+
+| | Classic 1.11.1 | Tank Royale, droid turns its body | Tank Royale, droid turns its gun |
+|---|---|---|---|
+| Rounds measured | 200 | 100 | 100 |
+| Average, with twice the standard error | 779 ± 92 | 734 ± 88 | 686 ± 80 |
+| Median | 555 | 594 | 545 |
+| Rounds over 1,500 turns | 12% | 9% | 8% |
+
+The differences are within the uncertainty. The first measurements had 8 and 10 rounds, too few to compare the two games: round lengths vary from under 300 to over 2,000 turns.
 
 ## The rules
 

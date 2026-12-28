@@ -41,8 +41,8 @@ public class MyFirstDroid extends Bot implements Droid {
             // Read the target point
             var target = (Point) message;
 
-            // Turn body to target, and the gun with it
-            turnLeft(bearingTo(target.x, target.y));
+            // Turn the gun to the target
+            turnGunLeft(gunBearingTo(target.x, target.y));
 
             // Fire hard!
             fire(3);

@@ -16,7 +16,7 @@ Implementation starts when the maintainer has approved the content of the propos
 - [x] Booter: mark the first member; it is the first in the list also when a member cannot be found
 - [x] Bot APIs: pass the mark on in Java, .NET, Python and TypeScript, with the same test in each
 - [x] Server: starting energy and the loss, with tests
-- [x] Sample droids in Java, C# and Python, and the two guides, turn the right way
+- [x] Sample droids in all four languages, and the two guides, turn the gun as in Classic Robocode, and the right way
 - [x] Documentation: Bot APIs, website, protocol, changelog
 - [x] Measure the battle again in both games
 - [ ] The maintainer's trial, `## Human evidence`, digest
