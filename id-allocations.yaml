@@ -740,6 +740,11 @@ claims:
       state: reserved
       prefix: BFD
       component: "8"
+    - id: BFD-009
+      kind: numeric
+      state: reserved
+      prefix: BFD
+      component: "9"
     - id: BR-001
       kind: numeric
       state: reserved
@@ -5986,11 +5991,11 @@ high-water:
       state: reserved
       prefix: TASKS
       component: "13"
-    - id: TBA-139
+    - id: TBA-141
       kind: numeric
       state: reserved
       prefix: TBA
-      component: "139"
+      component: "141"
     - id: TCS-009
       kind: numeric
       state: reserved
