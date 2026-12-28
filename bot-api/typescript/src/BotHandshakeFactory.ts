@@ -42,6 +42,7 @@ export class BotHandshakeFactory {
     if (teamName != null) handshake.teamName = teamName;
     const teamVersion = envVars.getTeamVersion();
     if (teamVersion != null) handshake.teamVersion = teamVersion;
+    if (envVars.isTeamLeader()) handshake.isTeamLeader = true; // sent for the leader only
     handshake.isDroid = isDroid;
     if (secret != null) handshake.secret = secret;
 

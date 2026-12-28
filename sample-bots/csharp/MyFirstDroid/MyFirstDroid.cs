@@ -45,8 +45,8 @@ public class MyFirstDroid : Bot, Droid
             // Read the target point
             var target = (Point) message;
 
-            // Turn gun to target
-            TurnRight(BearingTo(target.X, target.Y));
+            // Turn body to target, and the gun with it
+            TurnLeft(BearingTo(target.X, target.Y));
 
             // Fire hard!
             Fire(3);

@@ -76,10 +76,10 @@ energy. Droids only make sense to use in teams, when they have no scanner.
 ## Energy
 
 All bots start with an initial amount of energy of typically 100 energy points. (Note that Droids start with 120 energy
-points).
+points, and that the leader of a team starts with 100 extra).
 
-1. A bot _looses_ energy when being _hit_ by enemy bullets or _rammed_ by an enemy bot. <br>(Note that no energy is lots
-   if the bot is hit by a teammate, as friendly fire is not supported.)
+1. A bot _looses_ energy when being _hit_ by enemy bullets or _rammed_ by an enemy bot. <br>(Note that a bot
+   also loses energy when it is hit by a teammate.)
 2. A bot _spends_ energy when firing its cannon. But it can only spend energy if it has enough energy to fire the
    bullet.
 3. A bot _gains_ energy when one of its bullets hits an enemy bot.

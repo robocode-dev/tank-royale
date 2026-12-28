@@ -19,7 +19,8 @@ class TurnProcessor(
     private val collisionDetector: CollisionDetector,
     private val scoreTracker: ScoreTracker,
     private val scoreCalculator: ScoreCalculator,
-    private val participantIds: Set<ParticipantId>
+    private val participantIds: Set<ParticipantId>,
+    private val teamLeaderIds: Set<BotId> = emptySet(),
 ) {
     /**
      * Data class representing the outcome of a turn.
@@ -88,6 +89,8 @@ class TurnProcessor(
 
         val inactive = isInactive(currentInactivityCounter)
         currentInactivityCounter = applyInactivity(inactive, currentInactivityCounter, botsMap)
+
+        applyTeamLeaderDeaths(botsMap) // after all damage, and before bots without energy are found
 
         val disabledBotIds = detectDisabledBotIds(botsMap)
         applyDisabledBots(disabledBotIds, botIntentsMap)
@@ -198,6 +201,19 @@ class TurnProcessor(
             botsMap.values.forEach { it.applyDamage(INACTIVITY_DAMAGE) }
         }
         return newInactivityCounter
+    }
+
+    /**
+     * Apply: takes energy from the teammates of each team leader that was destroyed in this turn. The loss does not
+     * destroy a teammate, but can leave it with no energy. Destroyed bots are gone from the next turn, so a leader's
+     * death counts once.
+     */
+    private fun applyTeamLeaderDeaths(botsMap: Map<BotId, MutableBot>) {
+        teamLeaderIds.mapNotNull { botsMap[it] }.filter { it.isDead }.forEach { leader ->
+            leader.teammateIds.mapNotNull { botsMap[it] }.filter { it.isAlive }.forEach { teammate ->
+                teammate.applyDamage(minOf(TEAM_LEADER_DEATH_ENERGY_LOSS, teammate.energy))
+            }
+        }
     }
 
     /** Pure: returns the IDs of bots that are currently disabled (energy ≈ 0). */

@@ -230,6 +230,7 @@ classDiagram
         +string platform
         +string programmingLang
         +string initialPosition
+        +boolean isTeamLeader
         +string secret
         +string bootId
     }
@@ -274,6 +275,7 @@ classDiagram
 | `platform` | string | ❌ | 50 | Runtime platform (e.g., "JVM 17", ".NET 6") |
 | `programmingLang` | string | ❌ | 30 | Programming language |
 | `initialPosition` | string | ❌ | - | Requested starting position |
+| `isTeamLeader` | boolean | ❌ | - | Sent as `true` by the first member of a team, and left out by all other bots ([ADR-069](../../../decisions/ADR-069-booter-names-the-team-leader.md)) |
 | `secret` | string | ❌ | - | Server authentication token (if required) |
 | `bootId` | string | ❌ | - | Booter session ID (if launched by Booter) |
 

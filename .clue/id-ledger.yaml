@@ -2412,6 +2412,14 @@ events:
     - {id: TEAM-002, kind: numeric, state: reserved, prefix: TEAM, component: "2"}
     - {id: TEAM-003, kind: numeric, state: reserved, prefix: TEAM, component: "3"}
     - {id: TEAM-004, kind: numeric, state: reserved, prefix: TEAM, component: "4"}
+    - {id: CAP-033, kind: numeric, state: live, prefix: CAP, component: "33"}
+    - {id: CAP-033-criteria, kind: opaque, state: live}
+    - {id: CAP-033-design, kind: opaque, state: live}
+    - {id: ADR-069, kind: numeric, state: live, prefix: ADR, component: "69"}
+    - {id: TEAM-001, kind: numeric, state: live, prefix: TEAM, component: "1"}
+    - {id: TEAM-002, kind: numeric, state: live, prefix: TEAM, component: "2"}
+    - {id: TEAM-003, kind: numeric, state: live, prefix: TEAM, component: "3"}
+    - {id: TEAM-004, kind: numeric, state: live, prefix: TEAM, component: "4"}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}

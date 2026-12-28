@@ -452,7 +452,7 @@ public void onTeamMessage(TeamMessageEvent e) {
         var target = (Point) message;
 
         // Turn body to target
-        turnRight(bearingTo(target.x, target.y));
+        turnLeft(bearingTo(target.x, target.y));
 
         // Fire hard!
         fire(3);
@@ -482,7 +482,7 @@ public override void OnTeamMessage(TeamMessageEvent evt)
         // Message is a point towards a target
 
         // Turn body to target
-        TurnRight(BearingTo(target.X, target.Y));
+        TurnLeft(BearingTo(target.X, target.Y));
 
         // Fire hard!
         Fire(3);
@@ -509,7 +509,7 @@ async def on_team_message(self, e: TeamMessageEvent) -> None:
         # Message is a point towards a target
 
         # Turn body to target and fire hard
-        await self.turn_right(self.bearing_to(message.x, message.y))
+        await self.turn_left(self.bearing_to(message.x, message.y))
         await self.fire(3)
 
     elif isinstance(message, RobotColors):
@@ -529,7 +529,7 @@ override onTeamMessage(e: TeamMessageEvent) {
 
     if (message.type === "Point") {
         // Message is a point towards a target
-        this.turnRight(this.bearingTo(message.x, message.y));
+        this.turnLeft(this.bearingTo(message.x, message.y));
         this.fire(3);
 
     } else if (message.type === "RobotColors") {

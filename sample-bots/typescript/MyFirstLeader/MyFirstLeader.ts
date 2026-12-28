@@ -66,7 +66,7 @@ class MyFirstLeader extends Bot {
         // Calculate the bullet bearing
         const bulletBearing = this.calcBearing(e.bullet.direction);
         // Turn perpendicular to the bullet direction
-        this.turnLeft(90 - bulletBearing);
+        this.turnRight(90 - bulletBearing);
     }
 }
 

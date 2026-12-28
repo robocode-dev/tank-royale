@@ -58,7 +58,7 @@ class MyFirstDroid(Bot, DroidABC):
             # ------------------------------------------------------
 
             # Turn body to target and fire hard
-            self.turn_right(self.bearing_to(message.x, message.y))
+            self.turn_left(self.bearing_to(message.x, message.y))
             self.fire(3)
 
         elif isinstance(message, RobotColors):

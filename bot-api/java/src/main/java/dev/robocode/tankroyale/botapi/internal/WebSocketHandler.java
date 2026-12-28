@@ -70,6 +70,7 @@ final class WebSocketHandler implements WebSocket.Listener {
     @Override
     public void onOpen(WebSocket websocket) {
         this.socket = websocket; // To prevent null pointer exception
+        baseBotInternals.setSocket(websocket); // Before any message can start the bot
 
         publishOutsideTurn(botEventHandlers.onConnected, new ConnectedEvent(serverUrl));
         WebSocket.Listener.super.onOpen(websocket);

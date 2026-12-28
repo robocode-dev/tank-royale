@@ -24,6 +24,7 @@ export class EnvVars {
   static readonly TEAM_ID = "TEAM_ID";
   static readonly TEAM_NAME = "TEAM_NAME";
   static readonly TEAM_VERSION = "TEAM_VERSION";
+  static readonly TEAM_LEADER = "TEAM_LEADER";
   static readonly BOT_BOOTED = "BOT_BOOTED";
   static readonly ROBOCODE_DEBUG = "ROBOCODE_DEBUG";
 
@@ -128,6 +129,11 @@ export class EnvVars {
   /** Bot team version */
   getTeamVersion(): string | undefined {
     return this.adapter.getEnvVar(EnvVars.TEAM_VERSION);
+  }
+
+  /** Returns true if the bot is the leader of its team. */
+  isTeamLeader(): boolean {
+    return this.adapter.getEnvVar(EnvVars.TEAM_LEADER)?.toLowerCase() === "true";
   }
 
   /** Returns true if the bot is being booted (env var is set). */

@@ -53,6 +53,9 @@ class EnvVars:
     TeamVersion = "TEAM_VERSION"
     """Name of environment variable for bot team version."""
 
+    TeamLeader = "TEAM_LEADER"
+    """Name of environment variable that is set to "true" if the bot is the leader of its team."""
+
     BotBooted = "BOT_BOOTED"
     """Name of environment variable that set if the bot is being booted."""
 
@@ -236,6 +239,16 @@ class EnvVars:
             Optional[str]: The team version, or None if not set.
         """
         return os.getenv(EnvVars.TeamVersion)
+
+    @staticmethod
+    def is_team_leader() -> bool:
+        """
+        Checks if the bot is the leader of its team.
+
+        Returns:
+            bool: True if the bot is the team leader, False otherwise.
+        """
+        return os.getenv(EnvVars.TeamLeader, "").lower() == "true"
 
     @staticmethod
     def is_bot_booted() -> bool:

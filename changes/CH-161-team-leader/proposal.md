@@ -24,6 +24,7 @@ Both games played MyFirstTeam against MyFirstTeam on an 800x600 arena.
 - **The sample droid turns the wrong way.** `bearingTo` is positive to the left, but MyFirstDroid passes it to `turnRight`. It is wrong in Java, C# and Python, in the guide on team messages and in the .NET guide. Changing that one line gives the third column.
 - **What is left are rounds where both leaders are gone.** The droids then get no orders and stand still until inactivity wears them down. That was so in the four rounds of the third column that took more than 1,500 turns. The leader rules make this rarer, but cannot rule it out, in Classic either.
 - **The round does not end when the leader dies.** That holds for Classic too: a round ends when one team is left, and droids count as part of it. This stays as it is.
+- **The sample leader turns the wrong way too.** This was found during implementation. When a bullet hits MyFirstLeader, it should turn perpendicular to the bullet, but it ends up as much as 90 degrees from that. It is wrong in Java, C#, Python and TypeScript, and so are the guides for a first bot in Java and .NET. All are corrected with this change, and so is the TypeScript droid, which had the same mistake as the other three.
 - **The website says things that are not so:** that droids score double, that a team of droids alone cannot win, that a droid has a radar of 120 degrees, and that teammates cannot hurt each other. A droid has no radar, and 120 is its energy.
 
 ## The rules
@@ -45,6 +46,18 @@ The server learns of a team from its bots when they connect, in no fixed order, 
 ## Rumble
 
 The rules change results, in TwinDuel and team battles. The version number that tells the Rumble which rules a battle was played by has already gone up for 1.8.0 and is not released yet, so it does not have to go up again. The rankings start over once, as already planned.
+
+## Found and corrected along the way
+
+The tests of the Java Bot API failed twice on a computer that was fully loaded. The bot could get its first turn before the Bot API had stored the connection, and then failed in `go()`. The connection is now stored when it opens. This restores what the Bot API promises and changes no rule.
+
+The C# sample bots could not be built, so no C# team could be tried. Their project files named older versions of five packages than the Bot API needs, and the build stopped with error NU1605. The published sample bots of 1.7.0 have the same fault. The project files now name only the Bot API, which brings the packages it needs.
+
+## Not part of this change
+
+Teams of TypeScript bots do not work, and did not before. The TypeScript Bot API never tells the server that a bot is a droid, and a text sent as a team message arrives with an extra layer of JSON, so MyFirstDroid ignores its orders. The leader rules do work for them. The two faults need their own change, because the second one can change what existing bots receive.
+
+The first time a C# team with several copies of the same bot is started, the copies are built at the same time in one folder and can stop each other. The next start works. This is a fault in how the booter starts .NET bots, not in the leader rules, and needs its own change.
 
 ## How it is checked
 

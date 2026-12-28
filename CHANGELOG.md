@@ -17,6 +17,9 @@
   - The Console tab, the server log and the booter error log are much faster, which is most noticeable on slow computers and with bots that write a lot. The time it takes no longer grows with the amount of text kept. The view stays where you are reading while new text arrives, and follows the newest text again when you scroll to the bottom or press End.
   - A console now keeps the newest 100,000 characters by default instead of 10,000. If the GUI has already saved the old limit in your settings, it still applies until you change **Console max characters** in the GUI options.
 
+- Server, booter and Bot API (Java, .NET, Python, TypeScript):
+  - The first member of a team is now its leader, as in Classic Robocode. The leader starts each round with 100 extra energy (200, or 220 for a droid). When it is destroyed, each teammate still in the battle loses 30 energy. A teammate with 30 energy or less is not destroyed by this, but is left with 0 and is disabled. Check the order of `teamMembers` in your team's JSON file, because the first bot is the one to protect. Teams whose bots use an older Bot API have no leader. See [Team Strategies](https://robocode.dev/articles/team-strategies.html#the-team-leader).
+
 ### 🐞 Bug Fixes
 
 - Server and Bot API (Java, .NET, Python, TypeScript):
@@ -72,6 +75,9 @@
   - A blocking call such as `go()` in `onRoundEnded`, `onGameEnded` or `onDisconnected` no longer stops the bot from receiving messages. The bot stood still for the rest of the battle, and after `onDisconnected` its process never ended. The call now ends the handler and nothing else.
   - A new game on the same connection no longer starts with the last turn of the previous game, as in the .NET Bot API.
 
+- Bot API (Java):
+  - A bot no longer fails now and then in its first turn on a busy computer. The turn could come before the Bot API had stored the connection, so the first `go()` ended with a `NullPointerException`.
+
 - Bot API (Python):
   - A bot now calls `on_disconnected` and stops when the server closes the connection or the connection is cut off. It used to keep waiting, so its process never ended.
 
@@ -88,10 +94,17 @@
   - `onRoundStarted` is now called before the bot's `run()` in the round. It was called when `run()` had ended.
   - `clearEvents()` no longer removes the bot's custom events.
 
+- Sample bots (Java, C#, Python, TypeScript):
+  - MyFirstDroid now turns towards the enemy its leader has found. It turned the wrong way, so most of its shots missed and battles with MyFirstTeam took very long. If you made your own droid from it, use `turnLeft(bearingTo(x, y))` instead of `turnRight`.
+  - MyFirstLeader now turns perpendicular to a bullet that hits it. It turned the wrong way. The guides for a first bot in Java and .NET had the same mistake, so use `turnRight(90 - bearing)` instead of `turnLeft` if you followed one of them.
+
+- Sample bots (C#):
+  - The C# sample bots can be built and started again. In 1.7.0 the build stopped with error `NU1605`, because their project files asked for older versions of packages than the Bot API needs. If your own project file has the same lines, keep only the reference to `Robocode.TankRoyale.BotApi`.
+
 ### 🔧 Changes
 
 - Rumble:
-  - The bug fixes for firing, turning and moving can change battle outcomes, so they start a new behavior version. The Rumble keeps ranking on the previous behavior version until it moves to the new one, which will be announced before it happens. The rankings then start over.
+  - The new rules for team leaders and the bug fixes for firing, turning and moving can change battle outcomes, so they start a new behavior version. The Rumble keeps ranking on the previous behavior version until it moves to the new one, which will be announced before it happens. The rankings then start over.
 
 ## [1.7.0] - 2026-12-21 - A longer first turn for slow-starting bots
 

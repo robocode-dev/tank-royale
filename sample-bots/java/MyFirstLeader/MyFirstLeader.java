@@ -74,7 +74,7 @@ public class MyFirstLeader extends Bot {
         double bulletBearing = calcBearing(e.getBullet().getDirection());
 
         // Turn perpendicular to the bullet direction
-        turnLeft(90 - bulletBearing);
+        turnRight(90 - bulletBearing);
     }
 }
 

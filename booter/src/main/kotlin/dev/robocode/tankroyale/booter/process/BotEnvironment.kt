@@ -20,6 +20,7 @@ internal object BotEnvironment {
             envMap["TEAM_ID"] = it.id.toString()
             envMap["TEAM_NAME"] = it.name
             envMap["TEAM_VERSION"] = it.version
+            if (it.isLeader) envMap["TEAM_LEADER"] = "true"
         }
     }
 

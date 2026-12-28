@@ -84,7 +84,7 @@ class MyFirstLeader(Bot):
         # Calculate the bullet bearing
         bullet_bearing = self.calc_bearing(e.bullet.direction)
         # Turn perpendicular to the bullet direction
-        self.turn_left(90 - bullet_bearing)
+        self.turn_right(90 - bullet_bearing)
 
 
 def main() -> None:
