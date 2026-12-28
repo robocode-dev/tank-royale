@@ -2,6 +2,7 @@ import build.csproj.generateBotCsprojFile
 import java.nio.file.Files.*
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
+import java.util.concurrent.TimeUnit
 
 description = "Robocode Tank Royale sample bots for C#"
 
@@ -122,5 +123,69 @@ tasks {
 
     named("build") {
         dependsOn(prepareArchive)
+    }
+
+    // The build only writes the files of the C# bots; users compile them when they start a bot. This task compiles and
+    // plays them as users do, so that a bot that cannot be built or started is found before it is released.
+    register("verifySampleBots") {
+        group = "verification"
+        description = "Builds the packaged C# sample bots with the new Bot API and plays one round with them."
+        dependsOn(prepareArchive, ":runner:jar")
+
+        val verifyDir = layout.buildDirectory.dir("verify").get().asFile
+        val runnerJar = rootProject.file("runner/build/libs/robocode-tankroyale-runner-${project.version}.jar")
+        val battle = rootProject.file("sample-bots/verify/PlaySampleBots.java")
+        val java = File(System.getProperty("java.home"), "bin/java").path
+
+        doLast {
+            val botsDir = verifyDir.resolve("bots")
+            val packagesDir = verifyDir.resolve("packages")
+
+            // Start from the files that are packaged, without anything built earlier.
+            delete(botsDir)
+            copy {
+                from(archiveDir)
+                into(botsDir)
+                exclude("*/bin", "*/obj")
+            }
+            // Take the Bot API from this build. A copy of the same version may be on nuget.org or in a package cache.
+            delete(packagesDir.resolve("robocode.tankroyale.botapi"))
+            verifyDir.resolve("NuGet.Config").writeText(
+                """
+                <?xml version="1.0" encoding="utf-8"?>
+                <configuration>
+                  <packageSourceMapping>
+                    <packageSource key="local-lib"><package pattern="Robocode.TankRoyale.BotApi" /></packageSource>
+                    <packageSource key="nuget.org"><package pattern="*" /></packageSource>
+                  </packageSourceMapping>
+                </configuration>
+                """.trimIndent()
+            )
+
+            fun run(dir: File, log: File, minutes: Long, vararg command: String): Boolean {
+                val process = ProcessBuilder(*command).directory(dir).redirectErrorStream(true).redirectOutput(log)
+                    .apply { environment()["NUGET_PACKAGES"] = packagesDir.path }.start()
+                if (process.waitFor(minutes, TimeUnit.MINUTES)) return process.exitValue() == 0
+                process.descendants().forEach { it.destroyForcibly() }
+                process.destroyForcibly()
+                log.appendText("\nStopped after $minutes minutes.\n")
+                return false
+            }
+
+            val botDirs = botsDir.listFiles { dir -> dir.resolve("${dir.name}.csproj").exists() }!!.sorted()
+            if (botDirs.isEmpty()) throw GradleException("Found no C# sample bots to build in $botsDir")
+            val failed = botDirs.filterNot { dir ->
+                run(dir, verifyDir.resolve("${dir.name}.log"), 3, "dotnet", "build", "-c", "Release")
+            }
+            if (failed.isNotEmpty()) {
+                failed.forEach { logger.error(verifyDir.resolve("${it.name}.log").readText()) }
+                throw GradleException("These C# sample bots cannot be built: ${failed.joinToString { it.name }}")
+            }
+
+            val battleLog = verifyDir.resolve("battle.log")
+            val played = run(verifyDir, battleLog, 5, java, "-cp", runnerJar.path, battle.path, botsDir.path)
+            logger.lifecycle(battleLog.readText())
+            if (!played) throw GradleException("The C# sample bots were built, but could not play a round.")
+        }
     }
 }

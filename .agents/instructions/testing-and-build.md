@@ -123,3 +123,5 @@ python -m pytest tests/ --timeout=15
 
 Test with sample bots when making timing, state, user-visible API, or event handling changes.
 Run at least one bot per language; verify expected behavior and check console output for errors.
+
+The build does not compile the C# sample bots. Run `./gradlew :sample-bots:csharp:verifySampleBots` after changing them, the .NET Bot API or its packages. It builds them as they are packaged and plays one round with them, which takes about a minute. GitHub runs it for every push to `main`.
