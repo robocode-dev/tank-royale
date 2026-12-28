@@ -79,6 +79,10 @@ The first time a C# team with several copies of the same bot is started, the cop
 - The same battle as above in both games, with the numbers put side by side.
 - The maintainer plays two copies of MyFirstTeam in the GUI.
 
+## Human evidence
+
+The maintainer played two copies of MyFirstTeam against each other in the GUI on 2026-12-28, with the Java sample bots built from this change. They were asked to watch the energy at the start, whether the droids turn only the gun and mostly hit, and whether the droids of a team lose 30 energy each when their leader is destroyed. They answered that it works as expected.
+
 ## Documentation
 
 - **Bot APIs:** the documentation of droids and of teammates says who the leader is and what it means, in Java, .NET, Python and TypeScript.
