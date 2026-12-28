@@ -494,7 +494,7 @@ class GameServer(
         }
     }
 
-    private fun onNextTick(lastRound: MutableRound?) {
+    internal fun onNextTick(lastRound: MutableRound?) {
         lastRound?.apply {
             lastTurn?.apply {
                 lastTickTurnNumber = turnNumber
@@ -508,9 +508,9 @@ class GameServer(
                     checkForSkippedTurns(roundNumber, turnNumber)
                     botIntents.clear()
                 }
-                val aliveBotTeamIds = aliveBotToTeamIdMap()
-                sendTickToParticipants(roundNumber, this, aliveBotTeamIds)
-                broadcastGameTickToObservers(roundNumber, this, aliveBotTeamIds)
+                val enemyCounts = countEnemies()
+                sendTickToParticipants(roundNumber, this, enemyCounts)
+                broadcastGameTickToObservers(roundNumber, this, enemyCounts)
 
                 if (roundEnded) {
                     log.debug("Round ended: $roundNumber")
@@ -574,40 +574,32 @@ class GameServer(
         })
     }
 
-    private fun sendTickToParticipants(roundNumber: Int, turn: ITurn, aliveBotTeamIds: Map<BotId, Int>) {
+    private fun sendTickToParticipants(roundNumber: Int, turn: ITurn, enemyCounts: Map<BotId, Int>) {
         val updater = modelUpdater ?: return
 
         for (conn in participantRegistry.participants) {
             val participantId = participantRegistry.participantIds[conn] ?: continue
             if (updater.isAlive(participantId) == false && turn.getEvents(participantId).isEmpty()) continue
 
-            val teamId = aliveBotTeamIds[participantId]
-            val enemyCount = aliveBotTeamIds.filterValues { it != teamId }.count()
-
+            val enemyCount = enemyCounts[participantId] ?: 0
             val event = TurnToTickEventForBotMapper.map(roundNumber, turn, participantId, enemyCount) ?: continue
             TurnTimingDiagnostics.record("tick-dispatch", participantId, roundNumber, turn.turnNumber)
             broadcaster.send(conn, event)
         }
     }
 
-    private fun aliveBotToTeamIdMap(updater: ModelUpdater? = modelUpdater): Map<BotId, Int> {
-        val currentUpdater = updater ?: return emptyMap()
-        return participantRegistry.participantMap.filterKeys { botId -> currentUpdater.isAlive(botId) == true }.mapValues { (botId, participant) ->
-            participant.teamId ?: -botId.value
-        }
+    /** Returns the number of living bots outside each bot's own team, also for a bot that is destroyed. */
+    private fun countEnemies(): Map<BotId, Int> {
+        val updater = modelUpdater ?: return emptyMap()
+        val teamIds = participantRegistry.participantMap.mapValues { (botId, participant) -> participant.teamId ?: -botId.value }
+        val livingTeamIds = teamIds.filterKeys { updater.isAlive(it) }.values
+        return teamIds.mapValues { (_, teamId) -> livingTeamIds.count { it != teamId } }
     }
 
-    private fun broadcastGameTickToObservers(roundNumber: Int, turn: ITurn, aliveBotTeamIds: Map<BotId, Int>) {
-        val enemyCountMap = HashMap<BotId, Int /* enemyCount */>()
-
-        participantRegistry.participantMap.keys.forEach { botId ->
-            val teamId = aliveBotTeamIds[botId]
-            enemyCountMap[botId] = aliveBotTeamIds.filterValues { it != teamId }.count()
-        }
-
+    private fun broadcastGameTickToObservers(roundNumber: Int, turn: ITurn, enemyCounts: Map<BotId, Int>) {
         broadcaster.broadcastToObserverAndControllers(
             TurnToTickEventForObserverMapper
-                .map(roundNumber, turn, participantRegistry.participantMap, enemyCountMap, participantRegistry.debugGraphicsEnableMap)
+                .map(roundNumber, turn, participantRegistry.participantMap, enemyCounts, participantRegistry.debugGraphicsEnableMap)
         )
     }
 

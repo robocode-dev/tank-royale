@@ -227,7 +227,7 @@ classDiagram
 | `gunTurnRate` | number | -20 to +20 | What the gun's own motor turned, including compensation for the body (degrees/turn) |
 | `radarTurnRate` | number | -45 to +45 | What the radar's own motor turned, including compensation for the body and gun (degrees/turn) |
 | `gunHeat` | number | ≥ 0 | Gun cooling (0 = can fire) |
-| `enemyCount` | integer | ≥ 0 | Enemies alive in round |
+| `enemyCount` | integer | ≥ 0 | Living bots outside the bot's own team, also when the bot itself is destroyed |
 | `bodyColor` | [Color](../../../../schema/schemas/color.schema.yaml) | - | Body color |
 | `turretColor` | [Color](../../../../schema/schemas/color.schema.yaml) | - | Turret color |
 | `radarColor` | [Color](../../../../schema/schemas/color.schema.yaml) | - | Radar color |
