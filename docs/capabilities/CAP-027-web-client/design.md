@@ -111,7 +111,7 @@ The texts are in one JSON file for each language in `web-ui/client/texts`, in th
 
 Browsers play no sound on a page before the player has clicked on it or pressed a key. While the sound is on and the browser holds it back, the page shows a button over the battle that asks for a click (WEB-028). A click anywhere on the page starts the sound, and the button goes away when the browser reports that the sound runs. It is also hidden behind the cover, when there is no battle to hear. The page does not try the sound before the first click, so it asks also in a browser that is set to allow it.
 
-The Swing client puts its sound setting and volume in the address of the page, and the page starts with them. When the sound is off there, the page does not ask for a click either. A change on the page is not sent back. The jar has the sound files once, in `web-client/sounds`, where the Swing client reads them too.
+The Swing client puts its sound setting and volume in the address of the page, and the page starts with them. When the sound is off there, the page does not ask for a click either. A change on the page is not sent back. Turning the view around does not make the sound quieter. Only beside a followed bot does distance count, and only down to half the loudness of the whole battle. The jar has the sound files once, in `web-client/sounds`, where the Swing client reads them too.
 
 ## Experimental, with a place for feedback
 
