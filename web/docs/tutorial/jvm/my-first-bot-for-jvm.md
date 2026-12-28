@@ -143,7 +143,7 @@ public void onHitByBullet(HitByBulletEvent e) {
     double bearing = calcBearing(e.getBullet().getDirection());
 
     // Turn 90 degrees to the bullet direction based on the bearing
-    turnLeft(90 - bearing);
+    turnRight(90 - bearing);
 }
 ```
 
@@ -189,7 +189,7 @@ public class MyFirstBot extends Bot {
         double bearing = calcBearing(e.getBullet().getDirection());
 
         // Turn 90 degrees to the bullet direction based on the bearing
-        turnLeft(90 - bearing);
+        turnRight(90 - bearing);
     }
 }
 ```

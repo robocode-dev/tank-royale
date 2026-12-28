@@ -18,6 +18,12 @@ const val INITIAL_BOT_ENERGY = 100.0
 /** Initial droid bot energy level */
 const val INITIAL_DROID_ENERGY = 120.0
 
+/** Extra initial energy of a team leader, also when it is a droid */
+const val TEAM_LEADER_EXTRA_ENERGY = 100.0
+
+/** Energy that each teammate loses when the team leader is destroyed */
+const val TEAM_LEADER_DEATH_ENERGY_LOSS = 30.0
+
 /** Initial gun heat */
 const val INITIAL_GUN_HEAT = 3.0
 

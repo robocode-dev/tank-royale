@@ -31,6 +31,7 @@ static class BotHandshakeFactory
             TeamId = EnvVars.GetTeamId(),
             TeamName = EnvVars.GetTeamName(),
             TeamVersion = EnvVars.GetTeamVersion(),
+            IsTeamLeader = EnvVars.IsTeamLeader() ? true : null, // sent for the leader only
             IsDroid = isDroid,
             Secret = serverSecret,
             TeamMessageBatchVersion = 1,

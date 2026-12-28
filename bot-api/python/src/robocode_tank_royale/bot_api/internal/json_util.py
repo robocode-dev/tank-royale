@@ -38,8 +38,10 @@ class MessageEncoder(json.JSONEncoder):
             return o.to_hex_color()
         if hasattr(o, "__dict__"):
             fields = {k: v for k, v in o.__dict__.items() if not k.startswith("_")}
-            if isinstance(o, schema.BotHandshake) and o.team_member_name is None:
-                fields.pop("team_member_name", None)
+            if isinstance(o, schema.BotHandshake):
+                for optional in ("team_member_name", "is_team_leader"):
+                    if fields.get(optional) is None:
+                        fields.pop(optional, None)
             return {to_camel_case(k): v for k, v in fields.items()}
         return super().default(o)
 

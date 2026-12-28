@@ -17,4 +17,6 @@ A recording that is played in the Swing client moves to the page in the same way
 
 The player can open the consoles of up to three bots beside the battle. Each one shows what the bot writes, the events that concern it and its properties, in a live battle from when the page last connected to the server and in a recording up to the turn that is shown.
 
+The web client is experimental, which the page and the Swing client's menu say. Both have a link to a form on GitHub where players tell which client they prefer and what they miss. The page can change or be removed until the maintainer has decided from the answers whether to go on.
+
 The web client cannot yet show a bot's debug graphics, and it cannot control a live battle. The [plan](../../plans/P-009-web-first-battles.md) says what comes next.

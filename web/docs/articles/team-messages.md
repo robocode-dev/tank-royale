@@ -223,8 +223,9 @@ type TeamMessage = Point | RobotColors;
 > **Python Note:** In Python, you must use the `@team_message_type` decorator to register message classes for automatic
 > serialization and deserialization. The decorator enables typed team messages that work like Java and C#.
 
-> **TypeScript Note:** In TypeScript, team messages are plain JSON objects. Use `JSON.stringify()` when sending and
-> `JSON.parse()` when receiving. A discriminated union with a `type` field is the recommended pattern for handling
+> **TypeScript Note:** In TypeScript, team messages are plain objects. Send the object itself, and read it from `e.message`,
+> which has the same content. A text also arrives as the text you sent, so a message sent with `JSON.stringify()` is read
+> with `JSON.parse()`. A discriminated union with a `type` field is the recommended pattern for handling
 > multiple message types.
 
 ## The Leader Bot: Sending Messages
@@ -362,7 +363,7 @@ override run() {
     this.setBulletColor(Color.YELLOW);
 
     // Send RobotColors object to every member in the team
-    this.broadcastTeamMessage(JSON.stringify(colors));
+    this.broadcastTeamMessage(colors);
 
     // Set radar to turn forever and start moving
     this.setTurnRadarLeft(Number.POSITIVE_INFINITY);
@@ -424,7 +425,7 @@ override onScannedBot(e: ScannedBotEvent) {
     }
     // Send enemy position to teammates
     const point: Point = { type: "Point", x: e.x, y: e.y };
-    this.broadcastTeamMessage(JSON.stringify(point));
+    this.broadcastTeamMessage(point);
 }
 ```
 
@@ -451,8 +452,8 @@ public void onTeamMessage(TeamMessageEvent e) {
         // Message is a point towards a target
         var target = (Point) message;
 
-        // Turn body to target
-        turnRight(bearingTo(target.x, target.y));
+        // Turn the gun to the target
+        turnGunLeft(gunBearingTo(target.x, target.y));
 
         // Fire hard!
         fire(3);
@@ -481,8 +482,8 @@ public override void OnTeamMessage(TeamMessageEvent evt)
     {
         // Message is a point towards a target
 
-        // Turn body to target
-        TurnRight(BearingTo(target.X, target.Y));
+        // Turn the gun to the target
+        TurnGunLeft(GunBearingTo(target.X, target.Y));
 
         // Fire hard!
         Fire(3);
@@ -508,8 +509,8 @@ async def on_team_message(self, e: TeamMessageEvent) -> None:
     if isinstance(message, Point):
         # Message is a point towards a target
 
-        # Turn body to target and fire hard
-        await self.turn_right(self.bearing_to(message.x, message.y))
+        # Turn the gun to the target and fire hard
+        await self.turn_gun_left(self.gun_bearing_to(message.x, message.y))
         await self.fire(3)
 
     elif isinstance(message, RobotColors):
@@ -525,11 +526,11 @@ async def on_team_message(self, e: TeamMessageEvent) -> None:
 
 ```typescript [TypeScript]
 override onTeamMessage(e: TeamMessageEvent) {
-    const message = JSON.parse(e.message) as TeamMessage;
+    const message = e.message as TeamMessage;
 
     if (message.type === "Point") {
         // Message is a point towards a target
-        this.turnRight(this.bearingTo(message.x, message.y));
+        this.turnGunLeft(this.gunBearingTo(message.x, message.y));
         this.fire(3);
 
     } else if (message.type === "RobotColors") {
@@ -652,6 +653,9 @@ class MyFirstDroid(Bot, DroidABC):
 
 ```typescript [TypeScript]
 class MyFirstDroid extends Bot implements Droid {
+    // Without this line the bot is not a droid
+    readonly isDroid = true;
+
     // ... bot implementation
 }
 ```

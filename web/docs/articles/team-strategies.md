@@ -11,12 +11,22 @@ Teams typically consist of 2-5 bots:
 **Standard roles:**
 - **Leader** - Coordinates team strategy, tracks all enemies
 - **Soldier** - General-purpose combat bot
-- **Droid** - Specialized bot with reduced radar (cannot win alone)
+- **Droid** - Specialized bot with more energy, but no radar
 
 **Droid special properties:**
-- Droids score 2× points for their team
-- Droids cannot win battles (team needs at least one non-droid alive)
-- Droids often have limited radar range (120° instead of 360°)
+- A droid starts with 120 energy instead of 100
+- A droid has no radar, so it depends on teammates to tell it where the enemies are
+- A droid scores like any other bot, and a team can win with only droids left
+
+### The Team Leader
+
+The first bot in the `teamMembers` list of the [team file](booter) is the team leader. The other roles above are up to you, but this one is part of the game rules:
+
+- The leader starts each round with 100 extra energy: 200 in total, or 220 if it is a droid.
+- When the leader is destroyed, each teammate still in the battle loses 30 energy. A teammate with 30 energy or less, droid or not, is not destroyed by this. It is left with 0 energy and is disabled: it cannot move or fire, and the next bullet that hits it destroys it.
+- The round goes on until only one team is left, so the team can still win without its leader. If every bot left is disabled and no bullet is in the air, the round ends, and nobody gets last-survivor points.
+
+Put the bot you want to protect first in the list. This is often the one with the radar, since droids get no more orders when it is gone. A team with only one bot in the battle has no leader.
 
 ### Team Messages
 
@@ -123,7 +133,7 @@ if (getEnergy() < 20) {
 ```
 
 **Sacrifice plays:**
-- Droid can sacrifice itself to damage enemy (2× scoring bonus)
+- A droid can sacrifice itself to damage an enemy, but keep the leader out of it
 - Low-energy bot can ram to benefit team
 
 ## Advanced Team Strategies
@@ -177,7 +187,7 @@ Team scoring differs from 1v1:
 - Damage dealt by any team member
 - Each living bot earns 50 survival points for every bot defeated on another team; teammate deaths do not earn survival points
 - When one team remains, each living member earns 10 last-survivor points per opposing bot
-- Droid bonuses (droids score 2× points)
+- Nobody scores for the energy a team loses when its leader is destroyed
 
 **Winning strategy:**
 - Maximize total team score

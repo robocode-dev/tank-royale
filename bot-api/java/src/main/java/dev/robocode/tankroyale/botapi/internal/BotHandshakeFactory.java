@@ -35,6 +35,7 @@ final class BotHandshakeFactory {
         handshake.setTeamId(EnvVars.getTeamId());
         handshake.setTeamName(EnvVars.getTeamName());
         handshake.setTeamVersion(EnvVars.getTeamVersion());
+        handshake.setIsTeamLeader(EnvVars.isTeamLeader() ? true : null); // sent for the leader only
         handshake.setIsDroid(isDroid);
         handshake.setSecret(secret);
         

@@ -48,6 +48,7 @@ markers = [
       "TR_API_TCK_026: Blocking call in the handler for the start of a round",
       "PRO_011: BotInfo teamMemberName handshake behavior",
       "PRO_011a: BotInfo omits unset teamMemberName",
+      "TEAM_003: The leader of a team is known by the handshake",
       "PRO_012: Team name lookup behavior",
       "RCV_003: A failed connection tells the address and the reason",
       "PRO_012a: Team name lookup returns no value for absent ids",

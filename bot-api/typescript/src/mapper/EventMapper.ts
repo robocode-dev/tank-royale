@@ -30,6 +30,7 @@ import { WonRoundEvent } from "../events/WonRoundEvent.js";
 import { TeamMessageEvent } from "../events/TeamMessageEvent.js";
 import { TeamMessageBatch } from "../TeamMessageBatch.js";
 import { SkippedTurnEvent } from "../events/SkippedTurnEvent.js";
+import { fromJson } from "../json/JsonUtil.js";
 import { BotStateMapper } from "./BotStateMapper.js";
 import { BulletStateMapper } from "./BulletStateMapper.js";
 
@@ -44,6 +45,18 @@ export class EventMapper {
       BulletStateMapper.mapCollection(tick.bulletStates),
       events,
     );
+  }
+
+  /**
+   * The message as it was sent. Text that is not JSON, and `null`, which an event cannot hold, are kept as text, so
+   * that one message cannot cost the whole turn.
+   */
+  private static readTeamMessage(json: string): unknown {
+    try {
+      return fromJson<unknown>(json) ?? json;
+    } catch {
+      return json;
+    }
   }
 
   private static mapEvent(e: SchemaTickEvent, myBotId: number): BotEvent | null {
@@ -97,9 +110,9 @@ export class EventMapper {
           if (!Array.isArray(payload.messages) || payload.messages.length === 0 || payload.messages.some((item) => typeof item.message !== "string" || typeof item.messageType !== "string")) {
             throw new Error("Invalid team message batch payload");
           }
-          return new TeamMessageEvent(ev.turnNumber, new TeamMessageBatch(payload.messages.map((item) => JSON.parse(item.message!))), ev.senderId);
+          return new TeamMessageEvent(ev.turnNumber, new TeamMessageBatch(payload.messages.map((item) => EventMapper.readTeamMessage(item.message!))), ev.senderId);
         }
-        return new TeamMessageEvent(ev.turnNumber, ev.message, ev.senderId);
+        return new TeamMessageEvent(ev.turnNumber, EventMapper.readTeamMessage(ev.message), ev.senderId);
       }
       case MessageType.SkippedTurnEvent: {
         const ev = e as SchemaSkippedTurnEvent;

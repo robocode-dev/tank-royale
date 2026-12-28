@@ -101,4 +101,4 @@ For version, runtime, and support information shown in the About dialog, see
 
 ## Help and feedback
 
-The **Help** menu opens these pages. **Help > Feedback** has **Report a Problem...** and **Suggest a New Feature...**, which open the matching form on GitHub.
+The **Help** menu opens these pages. **Help > Feedback** has **Report a Problem...**, **Suggest a New Feature...** and **Web View Feedback...**, which open the matching form on GitHub. The last one is about [watching battles in the browser](gui-battle-view.md#watching-in-the-browser).

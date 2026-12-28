@@ -37,7 +37,7 @@ class MyFirstLeader extends Bot {
         this.setBulletColor(Color.YELLOW);
 
         // Send BotColors object to every member in the team
-        this.broadcastTeamMessage(JSON.stringify(colors));
+        this.broadcastTeamMessage(colors);
 
         // Set the radar to turn left forever
         this.setTurnRadarLeft(Number.POSITIVE_INFINITY);
@@ -58,7 +58,7 @@ class MyFirstLeader extends Bot {
         }
         // Send enemy position to teammates
         const point = {type: "BotPoint" as const, x: e.x, y: e.y};
-        this.broadcastTeamMessage(JSON.stringify(point));
+        this.broadcastTeamMessage(point);
     }
 
     // Called when we have been hit by a bullet -> turn perpendicular to the bullet direction
@@ -66,7 +66,7 @@ class MyFirstLeader extends Bot {
         // Calculate the bullet bearing
         const bulletBearing = this.calcBearing(e.bullet.direction);
         // Turn perpendicular to the bullet direction
-        this.turnLeft(90 - bulletBearing);
+        this.turnRight(90 - bulletBearing);
     }
 }
 

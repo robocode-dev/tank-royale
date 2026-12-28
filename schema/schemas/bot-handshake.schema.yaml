@@ -74,6 +74,11 @@ properties:
     type: string
     minLength: 1
     maxLength: 20
+  isTeamLeader:
+    description: >
+      Flag specifying if the bot is the leader of its team, i.e. the first of the team's members. Omitted for all other
+      bots. The leader starts with 100 extra energy, and its teammates lose energy when it is destroyed.
+    type: boolean
   isDroid:
     description: Flag specifying if the bot is a Droid (team bot with 120 energy, but no scanner)
     type: boolean

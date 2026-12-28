@@ -81,6 +81,10 @@ async function tryBrowser(name) {
   try {
     const encrypted = Promise.all([tryEncrypted(browser, true), tryEncrypted(browser, false)]);
     await page.goto(desktop.address);
+    // Playwright counts as a player who clicks as soon as it runs something on the page, so it only waits here.
+    await page.waitForTimeout(3000);
+    check('a button asks for a click to hear the battle', await page.isVisible('#sound-help'));
+    await picture('silent');
     await page.waitForFunction(() => document.querySelectorAll('.bot').length > 1, null, {timeout: 15000});
     await encrypted;
     check('the page takes over the battle', desktop.isPageShowing());
@@ -229,6 +233,7 @@ async function tryBrowser(name) {
     await page.waitForSelector('#cover', {state: 'hidden'});
     check('the page shows the live battle again', desktop.isPageShowing() && await page.textContent('#mode') === 'LIVE');
     // Another battle may have begun in the meantime, and then the consoles are closed.
+    await page.waitForTimeout(500);
     if (await page.isHidden('#consoles')) await page.click('.open-console >> nth=0');
     await page.setViewportSize({width: 420, height: 800});
     await page.waitForTimeout(500);
@@ -272,4 +277,9 @@ async function tryEncrypted(browser, isTrusted) {
 }
 
 for (const browser of browsers) await tryBrowser(browser);
+// On Windows the battle gets no chance to stop its server and bots when this script just ends.
+await new Promise(resolve => {
+  battle.on('exit', resolve);
+  battle.disconnect();
+});
 process.exit(failures ? 1 : 0);

@@ -30,6 +30,7 @@ class BotHandshakeFactory:
             team_id=EnvVars.get_team_id(),  # type: ignore
             team_name=EnvVars.get_team_name(),  # type: ignore
             team_version=EnvVars.get_team_version(),  # type: ignore
+            is_team_leader=True if EnvVars.is_team_leader() else None,  # type: ignore  # sent for the leader only
             is_droid=is_droid,
             secret=secret,
         )

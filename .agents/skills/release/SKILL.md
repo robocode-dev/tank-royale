@@ -25,7 +25,7 @@ Read `VERSION` and the latest stable release tag. If that version is already rel
 1. Write the new number to `VERSION` (one line).
 2. Run `./gradlew :bot-api:typescript:syncVersion`, which stamps `bot-api/typescript/package.json` and `src/version.ts`.
 3. Set both `"version"` lines at the top of `bot-api/typescript/package-lock.json`, and the `npm install ...@X.Y.Z` line of `bot-api/typescript/README.md`.
-4. Replace the old number in the jar names of `DEVELOPMENT.md` and in the `e.g.` examples of `.github/ISSUE_TEMPLATE/bug_report.yml` and `rumble_feedback.yml`.
+4. Replace the old number in the jar names of `DEVELOPMENT.md` and in the `e.g.` examples of `.github/ISSUE_TEMPLATE/bug_report.yml`, `rumble_feedback.yml` and `web_client_feedback.yml`.
 5. Make the top entry of `CHANGELOG.md` `## [X.Y.Z] - YYYY-MM-DD - Short release title` (today's date, not `Unreleased`). Group related entries under one component heading with sub-points rather than repeating a prefix such as `Rumble:`.
 6. Delete build outputs of the old version (see 1.2a), run the checks of Phase 1, regenerate the evidence export (`python .clue/evidence/aggregate.py .clue/evidence/producers.json` after the tests of the producers' modules) and run `clue validate`.
 7. After the push, wait until the workflows of that commit (Clue, Lint Docs, Deploy Docs, Automatic Dependency Submission) are green (1.2b).
@@ -163,6 +163,18 @@ The output names the jar under test (`GUI under test: ...`); it must be `gui/bui
 - If the command **succeeds**: print `"✅ Released GUI jar verified: window opens, bots boot and a battle runs"`.
 - If the command **fails**: print `"❌ ERROR: The released GUI jar failed the window tests. See gui-window-tests/build/window-test-diagnostics-release/ and the test report."` and **STOP**.
 - If no graphical display is available, do not skip it silently: tell the maintainer, who runs it on a desktop or accepts the release without it.
+
+### 1.9 — Build and play the C# sample bots
+
+The build only writes the files of the C# sample bots. Users compile them when they start a bot, so a bot that cannot be built is not found by the steps above (the C# sample bots of 1.7.0 could not be built, because their project files asked for older packages than the Bot API needs). Build them as they are packaged, with the Bot API of this release, and play a round with them:
+```
+./gradlew :sample-bots:csharp:verifySampleBots
+```
+
+This has to pass before anything is published: a version on NuGet cannot be replaced, and the sample bots are packaged after it. The same check runs on GitHub for every push to `main`.
+
+- If the command **succeeds**: print `"✅ C# sample bots verified: all are built, start and play a round"`.
+- If the command **fails**: print `"❌ ERROR: The C# sample bots cannot be built or started. See the output above and sample-bots/csharp/build/verify/."` and **STOP**.
 
 ---
 

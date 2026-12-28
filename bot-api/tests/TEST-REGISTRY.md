@@ -80,6 +80,7 @@ This applies to all tiers and all categories (VAL, CMD, TCK, BOT, UTL, GFX).
 | TR-API-TCK-024 | BotHandshake preserves optional full teamMemberName and omits it when unset | 2 | ✅ | ✅ | ✅ | ✅ |
 | TR-API-TCK-025 | A blocking call that has no turn left to wait for ends its handler and nothing else (EVH-004) | 2 | ✅ | ✅ | ✅ | ✅ |
 | TR-API-TCK-026 | The handler for the start of a round runs before the bot's run, and a blocking call in it returns (EVH-005) | 2 | ✅ | ✅ | ✅ | ✅ |
+| TR-API-TCK-027 | BotHandshake says that the bot is the team leader, and leaves it out for other bots (TEAM-003) | 1 | ✅ | ✅ | ✅ | ✅ |
 
 ## EVT — Events
 

@@ -49,7 +49,7 @@ public final class BaseBotInternals {
 
     private final URI serverUrl;
     private final String serverSecret;
-    private WebSocket socket;
+    private volatile WebSocket socket; // set by the thread that receives messages, and used by the bot thread
     private ServerHandshake serverHandshake;
     private final CountDownLatch closedLatch = new CountDownLatch(1);
 
@@ -407,6 +407,11 @@ public final class BaseBotInternals {
         }
     }
 
+    /** Stores the connection when it opens. The first turn can come before {@link #connect()} is done. */
+    void setSocket(WebSocket socket) {
+        this.socket = socket;
+    }
+
     private void connect() {
         sanitizeUrl(serverUrl);
         try {
@@ -422,7 +427,7 @@ public final class BaseBotInternals {
                     internalEventHandlers,
                     closedLatch
             );
-            socket = webSocketBuilder.buildAsync(serverUrl, webSocketHandler).join();
+            webSocketBuilder.buildAsync(serverUrl, webSocketHandler).join();
         } catch (Exception ex) {
             throw new BotException("Could not create web socket for URL: " + serverUrl + " (" + reasonOf(ex) + ")", ex);
         }

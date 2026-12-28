@@ -143,7 +143,7 @@ the bot perpendicular to the bullet direction:
         double bearing = CalcBearing(evt.Bullet.Direction);
 
         // Turn 90 degrees to the bullet direction based on the bearing
-        TurnLeft(90 - bearing);
+        TurnRight(90 - bearing);
     }
 ```
 
@@ -191,7 +191,7 @@ public class MyFirstBot : Bot
         double bearing = CalcBearing(evt.Bullet.Direction);
 
         // Turn 90 degrees to the bullet direction based on the bearing
-        TurnLeft(90 - bearing);
+        TurnRight(90 - bearing);
     }
 }
 ```
