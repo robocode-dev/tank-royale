@@ -51,6 +51,7 @@ This applies to all tiers and all categories (VAL, CMD, TCK, BOT, UTL, GFX).
 | TR-API-CMD-003 | Radar commands (rescan, adjust) | 2 | ✅ | ✅ | ✅ | ✅ |
 | TR-API-CMD-004 | The remaining turn of the gun and radar is counted down by what the server tells was made (TURN-004) | 1 | ✅ | ✅ | ✅ | ✅ |
 | TR-API-CMD-005 | The remaining distance is counted as it is made, a stopped bot stands still until it resumes, the last maximum counts, and a round starts without old orders (MOVE-002, MOVE-003, MOVE-004, MOVE-006, MOVE-008) | 1 | ✅ | ✅ | ✅ | ✅ |
+| TR-API-CMD-006 | A bot goes on only when the turn is counted (MOVE-009) | 1 | ✅ | ✅ | ✅ | N/A |
 
 ## TCK — Protocol Conformance
 

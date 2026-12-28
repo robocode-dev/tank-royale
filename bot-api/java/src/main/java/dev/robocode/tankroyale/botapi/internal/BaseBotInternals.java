@@ -74,6 +74,7 @@ public final class BaseBotInternals {
     private final Set<Condition> conditions = new CopyOnWriteArraySet<>();
 
     private final Object nextTurnMonitor = new Object();
+    private volatile int countedTurnNumber = -1; // the last turn in the round that the bot may go on with
 
     private static final long THREAD_JOIN_TIMEOUT_MILLIS = 1000;
 
@@ -369,6 +370,7 @@ public final class BaseBotInternals {
 
     private void resetTurnState() {
         tickEvent = null;
+        countedTurnNumber = -1;
         eventQueue.clear();
         isStopped = false;
         dropFormerOrders();
@@ -386,7 +388,8 @@ public final class BaseBotInternals {
 
     private void onNextTurn(TickEvent e) {
         synchronized (nextTurnMonitor) {
-            // Unblock methods waiting for the next turn
+            // Unblock methods waiting for the next turn. BotInternals has counted the turn, as it has a higher priority.
+            countedTurnNumber = e.getTurnNumber();
             nextTurnMonitor.notifyAll();
         }
     }
@@ -551,7 +554,7 @@ public final class BaseBotInternals {
 
         synchronized (nextTurnMonitor) {
             while (isRunning() &&
-                    turnNumber == getCurrentTickOrThrow().getTurnNumber() &&
+                    countedTurnNumber <= turnNumber && // a new tick is there before its turn is counted
                     Thread.currentThread() == thread &&
                     !Thread.currentThread().isInterrupted()
             ) {
@@ -564,14 +567,14 @@ public final class BaseBotInternals {
         }
     }
 
-    // Blocks the pre-warmed bot thread until the first tick of the round arrives.
+    // Blocks the pre-warmed bot thread until the first tick of the round has arrived and its turn is counted.
     // The thread is started at round-started (before any tick), so it must wait here
-    // before run() can safely read bot state (radar direction, etc.).
+    // before run() can safely read bot state (radar direction, etc.) and give orders, which are cleared at the first tick.
     // notifyAll() is called by onNextTurn() (priority 100) after BotInternals.onFirstTurn()
     // (priority 110) has already captured the initial directions via clearRemaining().
     private void waitUntilFirstTickArrived() {
         synchronized (nextTurnMonitor) {
-            while (isRunning() && Thread.currentThread() == thread && getCurrentTickOrNull() == null) {
+            while (isRunning() && Thread.currentThread() == thread && countedTurnNumber < 0) {
                 try {
                     nextTurnMonitor.wait();
                 } catch (InterruptedException ex) {

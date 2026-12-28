@@ -52,6 +52,7 @@ sealed class BaseBotInternals
     private const int ThreadJoinTimeoutMillis = 1000;
 
     private readonly object _nextTurnMonitor = new();
+    private volatile int _countedTurnNumber = -1; // the last turn in the round that the bot may go on with
     private readonly object _threadControlMonitor = new();
 
     private volatile Thread _thread;
@@ -384,6 +385,7 @@ sealed class BaseBotInternals
     private void OnRoundStarted(E.RoundStartedEvent e)
     {
         _tickEvent = null;
+        _countedTurnNumber = -1;
         _eventQueue.Clear();
         IsStopped = false;
         DropFormerOrders();
@@ -404,7 +406,8 @@ sealed class BaseBotInternals
     {
         lock (_nextTurnMonitor)
         {
-            // Unblock methods waiting for the next turn
+            // Unblock methods waiting for the next turn. BotInternals has counted the turn, as it has a higher priority.
+            _countedTurnNumber = e.TurnNumber;
             Monitor.PulseAll(_nextTurnMonitor);
         }
     }
@@ -570,7 +573,7 @@ sealed class BaseBotInternals
         {
             while (
                 IsRunning &&
-                turnNumber == CurrentTickOrThrow.TurnNumber &&
+                _countedTurnNumber <= turnNumber && // a new tick is there before its turn is counted
                 Thread.CurrentThread == _thread
             )
             {
@@ -596,7 +599,7 @@ sealed class BaseBotInternals
     {
         lock (_nextTurnMonitor)
         {
-            while (IsRunning && Thread.CurrentThread == _thread && CurrentTickOrNull == null)
+            while (IsRunning && Thread.CurrentThread == _thread && _countedTurnNumber < 0)
             {
                 Monitor.Wait(_nextTurnMonitor);
             }
@@ -1135,6 +1138,7 @@ sealed class BaseBotInternals
 
         StopThread();
         _tickEvent = null;
+        _countedTurnNumber = -1;
         _eventQueue.Clear();
         IsStopped = false;
         DropFormerOrders();
