@@ -35,7 +35,7 @@
   - `forward(100)` now moves the bot 100 units, as in Classic Robocode. It moved 101, and `getDistanceRemaining()` was one turn ahead of the bot all the way.
 
 - Server:
-  - A round with teams no longer ends as a draw while bots on more than one team can still fight. It ended when each team had one bot without energy and no bullet was in the air.
+  - A round with teams no longer ends while bots on more than one team can still fight. It ended when each team had one bot without energy and no bullet was in the air.
   - A bot now brakes by at most 2 units per turn, as documented and as in Classic Robocode. With a target speed of 0 it went from full speed to standing still in one turn, and with a target speed in the other direction from 8 to 3. From full speed a bot now moves another 12 units before it stands still.
   - A bot now turns before it moves, as in Classic Robocode. It moved in its old direction and turned afterwards, so its path was one turn behind. The speed your bot reads now limits how much it can turn. Before, it was the speed after the move, so a bot that started from a standstill turned 9.25° instead of 10°. If your bot predicts its own path, turn first and then move.
   - Two bots that drive into each other now lose 1.2 energy each per turn instead of 0.6, as in Classic Robocode, because both are ramming. If only one bot rams, both lose 0.6 as before. Bots that touch each other without ramming lose nothing.
@@ -101,7 +101,7 @@
   - MyFirstLeader now turns perpendicular to a bullet that hits it. It turned the wrong way. The guides for a first bot in Java and .NET had the same mistake, so use `turnRight(90 - bearing)` instead of `turnLeft` if you followed one of them.
 
 - Bot API (TypeScript):
-  - A bot can now be a droid. `implements Droid` had no effect when the bot ran, so a droid joined with 100 energy and a radar. A droid must now also have the line `readonly isDroid = true;`, and the compiler tells you if it is missing.
+  - A bot can now be a droid. `implements Droid` had no effect when the bot ran, so a droid joined with 100 energy and a radar. A droid must now also have the line `readonly isDroid = true;`. The TypeScript compiler tells you if it is missing, but a tool that runs the code without checking types, such as `tsx`, does not.
   - A team message now arrives as it was sent, as in the other Bot APIs. A text arrived with an extra layer of JSON, and an object as text, so the droids of MyFirstTeam never fired. You can now send an object as it is and use `e.message` directly. If your bot calls `JSON.parse(e.message)` on an object a teammate sent, or calls `JSON.parse` twice, remove one `JSON.parse`.
 
 - Booter:

@@ -44,6 +44,16 @@ describe("TBA-140", () => {
   });
 });
 
+/** What a bot gets when this text and type arrive in its tick. */
+function arrive(message: string, messageType: string): unknown {
+  const tick = {
+    type: MessageType.TickEventForBot, turnNumber: 2, roundNumber: 1, bulletStates: [],
+    botState: { energy: 100 },
+    events: [{ type: MessageType.TeamMessageEvent, turnNumber: 2, message, messageType, senderId: 1 }],
+  } as unknown as TickEventForBot;
+  return (EventMapper.map(tick, 2).events[0] as TeamMessageEvent).message;
+}
+
 /** What a teammate gets when a bot sends the message: it is taken from the intent and put into the teammate's tick. */
 async function deliver(send: (bot: BaseBot) => void): Promise<unknown> {
   class Sender extends BaseBot {
@@ -59,12 +69,7 @@ async function deliver(send: (bot: BaseBot) => void): Promise<unknown> {
   server.sendTick(1);
   await server.awaitBotIntent(5000);
   const sent = (server.getBotIntent()!.teamMessages as TeamMessage[])[0]!;
-  const tick = {
-    type: MessageType.TickEventForBot, turnNumber: 2, roundNumber: 1, bulletStates: [],
-    botState: { energy: 100 },
-    events: [{ type: MessageType.TeamMessageEvent, turnNumber: 2, message: sent.message, messageType: sent.messageType, senderId: 1 }],
-  } as unknown as TickEventForBot;
-  return (EventMapper.map(tick, 2).events[0] as TeamMessageEvent).message;
+  return arrive(sent.message, sent.messageType);
 }
 
 describe("TBA-141", () => {
@@ -79,6 +84,10 @@ describe("TBA-141", () => {
     ["a list", ["left", 3, point]],
   ])("Unit Positive: %s arrives as it was sent", async (_name, message) => {
     expect(await deliver((bot) => bot.broadcastTeamMessage(message))).toEqual(message);
+  });
+
+  it("Unit Negative: text that is not JSON, which a bot in another language can send, is kept and the turn goes on", () => {
+    expect(arrive('{"x":NaN}', "Point")).toBe('{"x":NaN}');
   });
 
   it("Unit Positive: the messages of a batch arrive as they were sent", async () => {

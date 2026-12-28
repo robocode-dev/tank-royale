@@ -14,7 +14,7 @@
  * {@link IBaseBot.getTeammateIds}.
  *
  * A droid must have the property `isDroid`, because `implements Droid` is only seen by the compiler. Without it the bot
- * joins as an ordinary bot:
+ * joins as an ordinary bot. The compiler reports it, but tools that run the code without checking types do not:
  *
  * ```typescript
  * class MyDroid extends Bot implements Droid {
