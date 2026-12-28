@@ -2430,6 +2430,9 @@ events:
     - {id: TBA-140, kind: numeric, state: live, prefix: TBA, component: "140"}
     - {id: TBA-141, kind: numeric, state: live, prefix: TBA, component: "141"}
     - {id: BFD-009, kind: numeric, state: live, prefix: BFD, component: "9"}
+    - {id: CH-161, kind: numeric, state: retired, prefix: CH, component: "161"}
+    - {id: CH-161-tasks, kind: opaque, state: retired}
+    - {id: CH-161-open-questions, kind: opaque, state: retired}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}
