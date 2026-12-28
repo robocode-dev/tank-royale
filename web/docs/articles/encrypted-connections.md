@@ -79,33 +79,33 @@ The `map` block goes in the `http` section, beside the `server` block. `proxy_re
 
 If the proxy serves other things as well, you can give the server a path of its own, such as `wss://example.org/tankroyale`. The server accepts any path, so the proxy does not have to remove it. In Caddy, write `handle /tankroyale* { ... }` around `reverse_proxy`. In nginx, write `location /tankroyale`.
 
-## At a school or university
+## In an organization or at a competition
 
-A class can share one server, so that the bots of all students meet in the same battles. These points often come up:
+Companies, clubs, schools, universities and other organizations can share one server, so that everybody's bots meet in the same battles. A competition can run the same way.
 
-- **Who gets which secret.** Give the students the *bot secret* only. Their bots can then join, but the students cannot start or stop battles. Keep the *controller secret* for the teacher, who runs the battles in the GUI and shows them on a big screen. At present nobody can be allowed to watch without also being able to control. The teacher can record battles and share the recordings, which students can play in their own GUI.
-- **Where the bots run.** Each student's bot runs on the student's own computer and connects out to the server, usually on port 443. That works from most networks, and no port has to be opened on the students' computers. The server never runs the students' code.
-- **The certificate.** Ask the IT department first. Many schools already have certificates for their own domain and can give you a name such as `tankroyale.example.edu`. If you get the certificate and its key as files, tell Caddy to use them. The certificate file must also have the certificates of the authority in between, if there are any:
+- **Who gets which secret.** Give the players the *bot secret* only. Their bots can then join, but the players cannot start or stop battles. Keep the *controller secret* for the organizer, such as a teacher or whoever runs the competition. The organizer runs the battles in the GUI and can show them on a big screen. You cannot yet let somebody watch without also letting them control the battles. The organizer can record battles and share the recordings, which players can play in their own GUI.
+- **Where the bots run.** Each player's bot runs on the player's own computer and connects out to the server, usually on port 443. That works from most networks, and no port has to be opened on the players' computers. The server never runs the players' code.
+- **The certificate.** If you have an IT department, ask there first. Many organizations already have certificates for their own domain and can give you a name such as `tankroyale.example.org`. If you get the certificate and its key as files, tell Caddy to use them. The certificate file must also have the certificates of the authority in between, if there are any:
 
 ```
-tankroyale.example.edu {
+tankroyale.example.org {
 	tls /path/to/certificate.pem /path/to/key.pem
 	reverse_proxy localhost:7654
 }
 ```
 
-- **A server that only the school's own network can reach.** Let's Encrypt can still give you a certificate if the name belongs to a public domain, but you have to prove that you own the domain with a [DNS record](https://letsencrypt.org/docs/challenge-types/#dns-01-challenge) instead of a visit to the server.
-- **A certificate from the school's own authority.** Computers managed by the school often trust it already, but Java and Node.js do not. See [Certificates from a private authority](#certificates-from-a-private-authority). A certificate from a public authority saves the students that work. Only Python on a Mac needs one step, which is described there.
-- **A small class in one room** can do without encryption on a network you trust. Start the server with secrets, and use `ws://` with the machine's name or address and port 7654.
+- **A server that only your own network can reach.** Let's Encrypt can still give you a certificate if the name belongs to a public domain, but you have to prove that you own the domain with a [DNS record](https://letsencrypt.org/docs/challenge-types/#dns-01-challenge) instead of a visit to the server.
+- **A certificate from the organization's own authority.** Computers managed by the organization often trust it already, but Java and Node.js do not. See [Certificates from a private authority](#certificates-from-a-private-authority). A certificate from a public authority saves the players that work. Only Python on a Mac needs one step, which is described there.
+- **A small group in one room** can do without encryption on a network you trust. Start the server with secrets, and use `ws://` with the machine's name or address and port 7654.
 
-What to give the students:
+What to give the players:
 
 ```bash
-export SERVER_URL=wss://tankroyale.example.edu
+export SERVER_URL=wss://tankroyale.example.org
 export SERVER_SECRET=<bot secret>
 ```
 
-In the Windows command prompt, write `set` instead of `export`. Then the student starts the bot as described in [Debugging](debug.md).
+In the Windows command prompt, write `set` instead of `export`. Then the player starts the bot as described in [Debugging](debug.md).
 
 ## Connecting
 
@@ -145,7 +145,7 @@ Caddy keeps the certificate of its own authority as `pki/authorities/local/root.
 
 ## Certificates from a private authority
 
-This is for certificates that a school, a company or your own Caddy has signed. Certificates from a public authority, such as Let's Encrypt, need none of it, with one exception: Python from [python.org](https://www.python.org/) on a Mac trusts no certificates at all until you have run `Install Certificates.command` in its folder under Applications once. In the examples, `root.crt` is the certificate of the authority.
+This is for certificates that an organization or your own Caddy has signed. Certificates from a public authority, such as Let's Encrypt, need none of it, with one exception: Python from [python.org](https://www.python.org/) on a Mac trusts no certificates at all until you have run `Install Certificates.command` in its folder under Applications once. In the examples, `root.crt` is the certificate of the authority.
 
 | Program | What it trusts | How to add the authority |
 |---|---|---|

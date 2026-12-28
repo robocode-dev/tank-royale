@@ -1,120 +1,109 @@
 ## [Unreleased]
 
+You can now hear battles without installing sounds, watch them in 3D in your browser, and use a server with an encrypted connection. Teams have a leader, as in Classic Robocode. Bots also move, turn and fire as in Classic Robocode in many cases where they did not, so check the list below if you have tuned your bot.
+
+### 🔍 Check your bot
+
+These corrections can change how your bot plays:
+
+- A bot turns before it moves. It used to turn afterwards, so its path was one turn behind. If your bot predicts its own path, turn first and then move. The speed your bot reads is the one that limits how much it can turn.
+- A bot brakes by at most 2 units per turn, also when it changes direction. From full speed it moves another 12 units before it stands still.
+- The gun cools down in the turn it is fired, so a bot can fire one turn earlier. If your bot counts the turns between shots, read the gun heat instead.
+- An independent gun or radar uses some of what it can turn to make up for the parts below it. When the body turns 10° one way, the gun can turn 30° the same way but only 10° the other way. It was 20° both ways. A bot built with an older Bot API can turn slower against the body, but not faster with it. See [Physics](https://robocode.dev/articles/physics.html).
+- Two bots that drive into each other lose 1.2 energy each per turn instead of 0.6. If only one of them rams, both lose 0.6 as before. Bots that touch without ramming lose nothing.
+- An event handler that has called `setInterruptible(true)`, or `rescan()` in `onScannedBot`, now restarts when another event of the same priority comes. The code after a blocking call in it can be skipped.
+- The first member of a team is its leader. It starts with 100 extra energy (200, or 220 for a droid). When it is destroyed, each teammate still in the battle loses 30 energy. A teammate with 30 or less is left with 0 and is disabled, but not destroyed. Check the order of `teamMembers` in your team's JSON file, because the first bot is the one to protect. Teams whose bots use an older Bot API have no leader. See [Team Strategies](https://robocode.dev/articles/team-strategies.html#the-team-leader).
+- A droid written in TypeScript must have the line `readonly isDroid = true;` beside `implements Droid`.
+- A team message in TypeScript arrives as it was sent. If your bot calls `JSON.parse(e.message)` on an object a teammate sent, or calls `JSON.parse` twice, remove one `JSON.parse`.
+- If you made a droid from MyFirstDroid, use `turnGunLeft(gunBearingTo(x, y))` instead of `turnRight(bearingTo(x, y))`, which turned it the wrong way. If you followed the guide for a first bot in Java or .NET, use `turnRight(90 - bearing)` instead of `turnLeft` to get away from a bullet that hits you.
+
 ### ✨ Features
 
 - GUI:
-  - **Open in Browser (experimental)** in the Battle menu shows the live battle in 3D in your web browser, from above, from the side or from behind a bot. The GUI does not draw the battle or play its sounds in the meantime, and takes over again when you close the page or click **Show the battle here**. Debug graphics are still shown only in the GUI.
-  - The page in the browser also plays recorded battles. Click **Open Recording** or drop the file on the page. A recording you play in the GUI can also be shown there with **Open in Browser**. It goes on from the same turn, and back in the GUI when you close the page. You can pause, step one turn forward or back, change the speed and drag the timeline to any turn.
-  - The page in the browser has a console for each bot, with what it writes, its events and its properties. Click the console button beside a bot in the standing. You can have three consoles open at once, also in recorded battles, where they follow the turn you are at. On the Events tab you can choose which kinds of events to see.
-  - Watching in the browser is experimental, so the page can change or be removed in a later release. Please tell us whether you prefer the browser or the GUI, and what you miss. Click **Give feedback** on the page, or choose **Web View Feedback...** under **Help > Feedback**. See [Watching in the browser](https://robocode.dev/articles/gui-battle-view.html#watching-in-the-browser) for what it can do.
-  - You can now drop a recording on the GUI's window to play it there.
-  - #106: You can now use a remote server with an encrypted connection (`wss://`), in the GUI and in the browser. The port can be left out when it is 443, and the address can have a path. The GUI tells you when the server's certificate is not trusted. See [Encrypted connections](https://robocode.dev/articles/encrypted-connections.html) for how to set up such a server.
-  - The Server Options now show the secrets of the local server when they are turned on. You can show them, copy them to give them to others, and renew both if the wrong person has seen one.
+  - Battles have sound without any files to install. **After the upgrade you hear it even if you had no sound before.** You can turn it off and set the volume under **Config > Sound Options**. Your own WAV files in a `sounds` folder are still used, so delete the folder if you want to hear the new sounds instead of the older ones. See [Sounds](https://robocode.dev/articles/installing-sounds.html).
+  - **Open in Browser (experimental)** in the Battle menu shows live and recorded battles in 3D in your web browser, with a console, events and properties for each bot. The GUI does not draw the battle in the meantime. The page can change or be removed in a later release. Please tell us what you think of it with **Give feedback** on the page or **Help > Feedback > Web View Feedback...**. See [Watching in the browser](https://robocode.dev/articles/gui-battle-view.html#watching-in-the-browser).
+  - #106: You can use a remote server with an encrypted connection (`wss://`). See [Encrypted connections](https://robocode.dev/articles/encrypted-connections.html) for how to set up such a server.
+  - The Server Options show the secrets of the local server, so you can copy or renew them.
+  - You can drop a recording on the GUI's window to play it.
+
+- Server, booter and Bot API (Java, .NET, Python, TypeScript):
+  - Teams have a leader, as described under **Check your bot**.
 
 ### 🚀 Improvements
 
 - GUI:
-  - The Events tab of a bot's console now shows each event on one line with its most important values. Click on the line, or use the arrow keys, to see all its fields. The list no longer jumps to the bottom while you read. **Copy to clipboard** still copies every event with all its fields. The tab now keeps the newest 10,000 events, and the setting for the largest number of characters in a console no longer applies to it.
-  - The Console tab, the server log and the booter error log are much faster, which is most noticeable on slow computers and with bots that write a lot. The time it takes no longer grows with the amount of text kept. The view stays where you are reading while new text arrives, and follows the newest text again when you scroll to the bottom or press End.
-  - A console now keeps the newest 100,000 characters by default instead of 10,000. If the GUI has already saved the old limit in your settings, it still applies until you change **Console max characters** in the GUI options.
+  - The Events tab of a bot's console shows each event on one line. Click on it to see all its fields. The tab keeps the newest 10,000 events, and the limit on characters no longer applies to it.
+  - The consoles and logs are much faster, and they stay where you are reading while new text arrives.
+  - A console keeps the newest 100,000 characters by default instead of 10,000. If your settings already have the old limit, change **Console max characters** in the GUI options.
 
-- Server, booter and Bot API (Java, .NET, Python, TypeScript):
-  - The first member of a team is now its leader, as in Classic Robocode. The leader starts each round with 100 extra energy (200, or 220 for a droid). When it is destroyed, each teammate still in the battle loses 30 energy. A teammate with 30 energy or less is not destroyed by this, but is left with 0 and is disabled. Check the order of `teamMembers` in your team's JSON file, because the first bot is the one to protect. Teams whose bots use an older Bot API have no leader. See [Team Strategies](https://robocode.dev/articles/team-strategies.html#the-team-leader).
+- Bot API (Java, .NET, Python):
+  - The message about a failed connection includes the reason, such as a certificate that is not trusted.
 
 ### 🐞 Bug Fixes
 
+We found many of these bugs, and the differences under **Check your bot**, by running robots from [LiteRumble](https://literumble.appspot.com/) in Tank Royale with the [Robocode API bridge](https://github.com/robocode-dev/robocode-api-bridge) and comparing their battles with Classic Robocode. Most of the bugs were in Tank Royale and are fixed here. A few were in Classic Robocode and are fixed in [version 1.14.0 of it](https://github.com/robo-code/robocode/blob/main/versions.md).
+
 - Server and Bot API (Java, .NET, Python, TypeScript):
-  - A firepower above 3 now counts as 3 for everything. A bot that called `setFire(98)` paid 98 energy for a bullet of power 3, and did not fire at all when it had less than 98 energy. The TypeScript Bot API refused such a value.
-  - A firepower above 0 and below 0.1 now counts as 0.1, as in Classic Robocode. The gun did not fire, although `setFire` returned `true` in Java, .NET and Python. A firepower of 0 still means that the bot does not fire.
-  - `setFire` now returns `true` only if the bot can spend energy on the shot. In Java, .NET and Python it also returned `true` for a firepower of 0 or less. In TypeScript, `setFire(0)` now cancels an earlier `setFire` of the same turn, as in the other Bot APIs.
-  - The remaining turn of the gun and radar no longer counts down when the body carries them. If the body turned while `setTurnGunLeft(45)` was running, the gun stopped too early. The same applies to the radar, which both the body and the gun carry.
-  - A stopped bot now brakes and then stands still until it resumes. After `setStop()` or `stop()` it stood still for one turn only and then went on with its old move and turns. While it is stopped, the remaining distance and turns are 0, and a new order such as `setForward(50)` is carried out. When it resumes, it goes on with what was left when it stopped.
-  - A new maximum speed or maximum turn rate now counts for what the bot has already asked for, also in the same turn, as documented and as in Classic Robocode. A bot that called `setMaxSpeed(0)`, `setForward(100)` and `setMaxSpeed(8)` every turn never moved.
-  - A bot that extends `BaseBot` directly no longer starts a round with the speed and turn rates it had at the end of the round before. What it asks for in its constructor, `onGameStarted` or `onRoundStarted` still counts in the first turn.
-  - A shot that a bot asked for but did not get before a round ended is no longer fired in the next round.
-  - `forward(100)` now moves the bot 100 units, as in Classic Robocode. It moved 101, and `getDistanceRemaining()` was one turn ahead of the bot all the way.
+  - A firepower above 3 counts as 3 and costs no more than that, and one between 0 and 0.1 counts as 0.1. `setFire` returns `true` only if the bot can spend the energy, and a bot with exactly enough energy can fire. It is then disabled until its bullet hits. In TypeScript, `setFire(0)` cancels an earlier `setFire` of the same turn.
+  - A stopped bot stands still until it resumes, and then goes on with what was left. It used to stand still for one turn only.
+  - A new maximum speed or turn rate also counts for what the bot has already asked for.
+  - The remaining turn of the gun and radar no longer counts down when the body carries them, so they do not stop too early.
+  - `forward(100)` moves the bot 100 units instead of 101.
+  - A bot that extends `BaseBot` directly no longer starts a round with the speed and turn rates from the round before, and a shot that was not fired before a round ended is not fired in the next one.
 
 - Server:
-  - A round with teams no longer ends while bots on more than one team can still fight. It ended when each team had one bot without energy and no bullet was in the air.
-  - A bot now brakes by at most 2 units per turn, as documented and as in Classic Robocode. With a target speed of 0 it went from full speed to standing still in one turn, and with a target speed in the other direction from 8 to 3. From full speed a bot now moves another 12 units before it stands still.
-  - A bot now turns before it moves, as in Classic Robocode. It moved in its old direction and turned afterwards, so its path was one turn behind. The speed your bot reads now limits how much it can turn. Before, it was the speed after the move, so a bot that started from a standstill turned 9.25° instead of 10°. If your bot predicts its own path, turn first and then move.
+  - A round with teams no longer ends while bots on more than one team can still fight.
   - `getEnemyCount()` no longer counts a bot's living teammates as enemies once the bot itself is destroyed.
-  - Two bots that drive into each other now lose 1.2 energy each per turn instead of 0.6, as in Classic Robocode, because both are ramming. If only one bot rams, both lose 0.6 as before. Bots that touch each other without ramming lose nothing.
-  - Making the gun or radar independent of the parts below now uses some of what it can turn, as the Bot API documentation says and as in Classic Robocode. When the body turns 10° one way, an independent gun at full speed turns 30° the same way, but only 10° the other way. It was 20° both ways. Bots built with an older Bot API can turn slower against the body, but not faster with it. See [Physics](https://robocode.dev/articles/physics.html) for how the body, gun and radar carry each other.
-  - The radar no longer turns against the body when the gun and radar are both independent of the body and the radar follows the gun. This was copied from Classic Robocode, where the radar makes up for the body twice.
-  - The server now tells a bot how much of the turn it asked its gun and radar for was made, and the Bot APIs use it for the remaining turn. Older Bot APIs and servers still work together with newer ones.
-  - The gun and radar turn rates in a bot's state are now what the gun and radar turned themselves, including what they turned to stay independent.
-  - A bot with exactly the energy a shot costs can now fire, as in Classic Robocode and as `setFire` answered. It then has 0 energy and is disabled at once, until its bullet hits and gives it energy again.
-  - A bot that is disabled while it moves is now reported with a speed and turn rates of 0. It stood still, but other bots still scanned it with its last speed, and its last console output was repeated every turn.
-  - The gun now also cools down in the turn it is fired, as in Classic Robocode, so a bot can fire again one turn earlier. If your bot counts the turns between shots itself, read the gun heat instead.
+  - The gun and radar turn rates in a bot's state are what they turned themselves. The radar no longer makes up for the body twice when it follows an independent gun.
+  - A bot that is disabled while it moves is reported with a speed and turn rates of 0, and its last console output is no longer repeated.
 
 - GUI:
-  - Links and **Open in Browser** now also work on Linux systems where Java cannot open a browser itself. If no browser can be opened on your system, the GUI shows the address, so you can copy it.
-  - A remote server added without a port, such as `ws://hostname`, is now used with its secrets. The GUI sent an empty secret, so the server did not let it in.
-  - A remote server you edit in the Server Options now keeps its place in the list and stays selected. Another server could be selected instead.
-  - The address you type for a remote server can now be read in the dark theme. It was light text on a light green or red background.
-  - The port of the local server can now be above 32767. Such a port was saved as a negative number, and the server could not start.
-  - **Cancel** in the Server Options now undoes the changes you made there. They were kept.
-  - The GUI asks about restarting the local server only when you have changed something that concerns it. It also asked when you had changed the list of remote servers.
-  - Messages from a remote server are no longer handled twice after the connection was closed and made again.
-  - The bot directories in the New Battle window are shown from the left again when the paths fit in the list. They were always moved to the right.
-  - Text in a bot's console that sets several styles at once, such as bold and a color, now gets all of them. Only the first one was used.
-  - A color or style that a bot does not reset no longer continues in what the console shows for the next turns.
+  - Links also work on Linux systems where Java cannot open a browser. If no browser can be opened, the GUI shows the address.
+  - A remote server without a port in its address is used with its secrets, and messages from a remote server are not handled twice after you connect again.
+  - In the Server Options, **Cancel** undoes your changes, the server you edit stays selected, the address can be read in the dark theme, and the port of the local server can be above 32767. The GUI asks about a restart only when it is needed.
+  - The bot directories in the New Battle window are shown from the left when they fit.
+  - A bot's console shows text with several styles at once correctly, and a color or style no longer continues into the next turns.
 
 - Bot API (Java, .NET, Python, TypeScript):
-  - An event handler that has called `setInterruptible(true)` now restarts when another event of the same priority occurs, as documented and as in Classic Robocode. The handler almost always ran to its end instead. If your bot makes a handler interruptible, the code after a blocking call in it can now be skipped.
-  - `rescan()` in `onScannedBot` now restarts the handler when the bot is scanned again. Called anywhere else, it no longer makes the next `onScannedBot` interruptible.
-  - An event that waits for a handler is now handled as soon as that handler ends, as in Classic Robocode. If the event came during a blocking call in the handler, it used to wait for the bot's next blocking call, and your `run()` method could continue before the event was handled.
+  - An event that waits for a handler is handled as soon as that handler ends.
+  - `rescan()` called outside `onScannedBot` no longer makes the next `onScannedBot` interruptible.
 
 - Bot API (Java, .NET, Python):
-  - The orders a bot gives at the start of `run()` are no longer lost now and then. The bot could start before the Bot API was done with the first turn, which then cleared the orders, so a `setForward(100)` that was called once was never carried out. After `go()` the bot could also read what was left before the turn. In Python, a bot that was late could also miss the events of a new turn until its next `go()`.
-  - A connection error now stops the bot and lets it handle the last events. The `run()` method went on, and the process of a .NET or Python bot could stay behind.
-  - A blocking call that waits until the bot has moved or turned, such as `forward(100)`, now returns at once in `onRoundStarted`, as `go()` does. It used to go on forever, so the bot never played the round and flooded the server with intents.
-
-- Bot API (Java, .NET, Python):
-  - The message about a failed connection now includes the reason, such as a certificate that is not trusted.
+  - The orders a bot gives at the start of `run()` are no longer lost now and then.
+  - A connection error stops the bot, so its process does not stay behind.
+  - A blocking call such as `forward(100)` in `onRoundStarted` returns at once. The bot used to hang and flood the server.
 
 - Bot API (Java, Python):
-  - A blocking call such as `go()` in `onRoundEnded`, `onGameEnded` or `onDisconnected` no longer stops the bot from receiving messages. The bot stood still for the rest of the battle, and after `onDisconnected` its process never ended. The call now ends the handler and nothing else.
-  - A new game on the same connection no longer starts with the last turn of the previous game, as in the .NET Bot API.
+  - A blocking call in `onRoundEnded`, `onGameEnded` or `onDisconnected` no longer stops the bot for the rest of the battle.
+  - A new game on the same connection no longer starts with the last turn of the previous one.
 
 - Bot API (Java):
-  - A bot no longer fails now and then in its first turn on a busy computer. The turn could come before the Bot API had stored the connection, so the first `go()` ended with a `NullPointerException`.
+  - A bot no longer fails now and then with a `NullPointerException` in its first turn on a busy computer.
 
 - Bot API (Python):
-  - A bot now calls `on_disconnected` and stops when the server closes the connection or the connection is cut off. It used to keep waiting, so its process never ended.
+  - A bot calls `on_disconnected` and stops when the connection is lost.
 
 - Bot API (TypeScript):
-  - An event no longer starts a handler inside a running handler of the same or a higher priority. It waits until that handler has ended, as in the other Bot APIs.
-  - A blocking call in a handler for one of a round's last events, such as `onWonRound`, no longer costs the bot the other last events. They are now handled as in the other Bot APIs.
-  - A blocking call in `onRoundEnded`, `onGameEnded` or `onDisconnected` no longer costs the bot the round's last events, such as `onWonRound`.
-  - The bot's process now ends when the connection is lost.
-  - A bot started from the command line now reads its JSON file. It connected but never joined, because it had no name, version or authors. Bots started by the GUI were not affected. If the file cannot be used, the bot now says why.
-  - The package can now be loaded with `require`. It stopped with a syntax error.
-  - A bot now writes when it is connected, disconnected or has a connection error, as in the other Bot APIs, unless it overrides the handler. It wrote nothing, not even when its name was missing.
-  - A bot that cannot connect now ends with an error code. It stayed behind without a word.
-  - `onDisconnected` now gets the status code and the reason, such as a wrong secret. They were always missing. It is now also called when the connection ends after a battle.
-  - `onRoundStarted` is now called before the bot's `run()` in the round. It was called when `run()` had ended.
+  - Droids and team messages work, so MyFirstTeam does too. A droid used to join as an ordinary bot, and its leader's messages could not be read.
+  - A bot started from the command line reads its JSON file. It never joined a battle before.
+  - A bot writes when it is connected, disconnected or cannot connect. It ends when the connection is lost, with an error code if it could not connect. `onDisconnected` gets the status code and the reason.
+  - Events are handled in the same order as in the other Bot APIs. A handler is not interrupted by an event of the same or a lower priority, blocking calls no longer cost the bot the last events of a round, and `onRoundStarted` is called before `run()`.
+  - The package can be loaded with `require`.
   - `clearEvents()` no longer removes the bot's custom events.
 
-- Sample bots (Java, C#, Python, TypeScript):
-  - MyFirstDroid now turns towards the enemy its leader has found. It turned the wrong way, so most of its shots missed and battles with MyFirstTeam took very long. It also turns only its gun now, as in Classic Robocode, and no longer its whole body. If you made your own droid from it, use `turnGunLeft(gunBearingTo(x, y))` instead of `turnRight(bearingTo(x, y))`.
-  - MyFirstLeader now turns perpendicular to a bullet that hits it. It turned the wrong way. The guides for a first bot in Java and .NET had the same mistake, so use `turnRight(90 - bearing)` instead of `turnLeft` if you followed one of them.
-
-- Bot API (TypeScript):
-  - A bot can now be a droid. `implements Droid` had no effect when the bot ran, so a droid joined with 100 energy and a radar. A droid must now also have the line `readonly isDroid = true;`. The TypeScript compiler tells you if it is missing, but a tool that runs the code without checking types, such as `tsx`, does not.
-  - A team message now arrives as it was sent, as in the other Bot APIs. A text arrived with an extra layer of JSON, and an object as text, so the droids of MyFirstTeam never fired. You can now send an object as it is and use `e.message` directly. If your bot calls `JSON.parse(e.message)` on an object a teammate sent, or calls `JSON.parse` twice, remove one `JSON.parse`.
-
 - Booter:
-  - A team with several copies of the same .NET bot, such as MyFirstTeam, now starts the first time. The copies built the bot at the same time and stopped each other, so the team only started at the second try.
+  - A team with several copies of the same .NET bot starts the first time.
+
+- Sample bots (Java, C#, Python, TypeScript):
+  - MyFirstDroid turns its gun towards the enemy its leader has found, and MyFirstLeader turns perpendicular to a bullet that hits it. Both turned the wrong way.
 
 - Sample bots (C#):
-  - The C# sample bots can be built and started again. In 1.7.0 the build stopped with error `NU1605`, because their project files asked for older versions of packages than the Bot API needs. If your own project file has the same lines, keep only the reference to `Robocode.TankRoyale.BotApi`.
+  - The C# sample bots can be built and started again. The build of those from 1.7.0 stops with error `NU1605`. If your own project file has the same extra package references, keep only the one to `Robocode.TankRoyale.BotApi`.
 
 ### 🔧 Changes
 
 - Rumble:
-  - The new rules for team leaders and the bug fixes for firing, turning and moving can change battle outcomes, so they start a new behavior version. The Rumble keeps ranking on the previous behavior version until it moves to the new one, which will be announced before it happens. The rankings then start over.
+  - The corrections above can change who wins, so they start a new behavior version. The Rumble keeps ranking on the previous one until it moves, which will be announced before it happens. The rankings then start over.
 
 ## [1.7.0] - 2026-12-21 - A longer first turn for slow-starting bots
 

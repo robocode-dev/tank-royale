@@ -40,4 +40,5 @@ Each capability folder holds `README.md` (what and why), `criteria.md` (acceptan
 - [CAP-030 — Moving, stopping and resuming](CAP-030-moving-stopping-and-resuming/README.md) · `draft`
 - [CAP-031 — Secrets of the local server](CAP-031-local-server-secrets/README.md) · `draft`
 - [CAP-033 — Team leader](CAP-033-team-leader/README.md) · `draft`
+- [CAP-032 — Battle sounds](CAP-032-battle-sounds/README.md) · `draft`
 <!-- clue:index:end -->

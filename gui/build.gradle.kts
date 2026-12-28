@@ -165,7 +165,7 @@ tasks {
         rename(".*", "robocode-tank-royale-bot-api-typescript.tgz")
     }
 
-    val copyWebClient by registering(Copy::class) {
+    val copyWebClient by registering(Sync::class) {
         dependsOn(":web-ui:client:npmBuild")
 
         from(project(":web-ui:client").file("dist"))
@@ -260,6 +260,13 @@ tasks {
                     "robocode-tank-royale-bot-api-python.whl", "robocode-tank-royale-bot-api-typescript.tgz",
                     "web-client/index.html", "web-client/app.js",
                 ).forEach { if (zip.getEntry(it) == null) throw GradleException("The GUI jar does not carry $it.") }
+
+                val sounds = listOf("gunshot", "bullet_hit", "bullets_collision", "wall_collision", "bots_collision", "death")
+                    .map { "web-client/sounds/$it.wav" }
+                val carried = zip.entries().toList().map { it.name }.filter { Regex(".*\\.(wav|mp3)").matches(it) }
+                if (carried.sorted() != sounds.sorted()) {
+                    throw GradleException("The GUI jar must carry each sound once, and has $carried.")
+                }
             }
         }
     }

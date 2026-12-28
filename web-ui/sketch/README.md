@@ -59,6 +59,6 @@ The checks click through the sketch in Microsoft Edge and Google Chrome. Set `BR
 | `scene.js` | The 3D battle view |
 | `bench.js` | The benchmark page |
 | `console.js` | Reads the description of what a bot's console contains |
-| `sound.js`, `../sounds/` | Playback, and MP3 copies of version 1.1.0 of the [sounds](https://github.com/robocode-dev/sounds) |
+| `sound.js` | Playback of the [sounds](../../sounds/README.md) |
 | `data.b64` | The recorded battle, compressed. `prep.mjs` makes it from a recording. |
 | `licenses/` | Licences of Three.js and the Saira fonts, which are included in the HTML file |

@@ -138,7 +138,7 @@ The **Sound Options** dialog controls the game audio:
   alt="Sound Options"
 />
 
-For installing the optional sound files, see [Installing sounds](installing-sounds.md).
+The sounds are built in and turned on from the start. To use your own sounds instead, see [Sounds](installing-sounds.md).
 
 ## About box
 

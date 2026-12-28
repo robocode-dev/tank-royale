@@ -42,4 +42,4 @@ Bots can be written in any language that speaks the [protocol](https://github.co
 
 **These are maintained beside official Tank Royale, not by it.** Each is owned by its author, who decides its release cadence, documentation, and support. They are listed here so they can be found, not as an extension of the official APIs: they carry no guarantee of being 1:1 with the Java reference, and questions about them belong with their maintainers.
 
-If you maintain a community Bot API and would like it listed here, open a discussion. See the [Contributing Guide](https://github.com/robocode-dev/tank-royale/blob/main/CONTRIBUTING.md#contributing-a-bot-api) for what a listing states and what it would take for a language to join the official set.
+If you maintain a community Bot API and would like it listed here, open a discussion. See the [Contributing Guide](https://github.com/robocode-dev/tank-royale/blob/main/CONTRIBUTING.md#contributing-a-bot-api) for what a listing states. We do not add more languages to the official Bot APIs.

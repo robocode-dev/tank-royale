@@ -26,7 +26,7 @@ tasks {
         inputs.dir("src")
         inputs.dir("test")
         inputs.dir("texts")
-        inputs.dir("../sounds")
+        inputs.dir(rootProject.file("sounds"))
         inputs.file(consoleRules)
         outputs.dir("dist")
     }

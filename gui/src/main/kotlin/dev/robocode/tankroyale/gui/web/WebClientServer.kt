@@ -81,8 +81,12 @@ class WebClientServer(
         http.start()
     }
 
-    /** The address to open in a browser. The page passes the version on to those who give feedback. The key is after the `#`, which a browser never sends to a server. */
-    fun pageUrl(language: String) = "http://$host/?lang=$language&version=${Version.version}#$key"
+    /**
+     * The address to open in a browser. The page starts with the language and the sound given here, and passes the version
+     * on to those who give feedback. The key is after the `#`, which a browser never sends to a server.
+     */
+    fun pageUrl(language: String, isSoundOn: Boolean, volume: Int) =
+        "http://$host/?lang=$language&sound=${if (isSoundOn) "on" else "off"}&volume=$volume&version=${Version.version}#$key"
 
     /** A page shows the battle. */
     val isPageShowing: Boolean get() = synchronized(lock) { showing != null }
@@ -259,7 +263,7 @@ class WebClientServer(
         val SAFE_PATH = Regex("(/\\w[\\w.-]*)+")
         val CONTENT_TYPES = mapOf(
             "html" to "text/html; charset=utf-8", "js" to "text/javascript; charset=utf-8", "css" to "text/css; charset=utf-8",
-            "woff2" to "font/woff2", "mp3" to "audio/mpeg", "txt" to "text/plain; charset=utf-8",
+            "woff2" to "font/woff2", "wav" to "audio/wav", "txt" to "text/plain; charset=utf-8",
         )
 
         fun message(type: String, content: JsonObjectBuilder.() -> Unit) = buildJsonObject {

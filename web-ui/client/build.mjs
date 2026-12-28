@@ -1,5 +1,5 @@
 // Builds the web client to static files in `dist`, which are packed in the GUI jar.
-import {copyFileSync, cpSync, mkdirSync, rmSync, statSync} from 'node:fs';
+import {copyFileSync, mkdirSync, readdirSync, rmSync, statSync} from 'node:fs';
 import {build} from 'esbuild';
 
 rmSync('dist', {recursive: true, force: true});
@@ -18,7 +18,10 @@ const result = await build({
   metafile: true,
 });
 copyFileSync('src/index.html', 'dist/index.html');
-cpSync('../sounds', 'dist/sounds', {recursive: true});
+mkdirSync('dist/sounds');
+for (const file of readdirSync('../../sounds')) {
+  if (file.endsWith('.wav')) copyFileSync(`../../sounds/${file}`, `dist/sounds/${file}`);
+}
 copyFileSync('node_modules/three/LICENSE', 'dist/licenses/three.txt');
 copyFileSync('node_modules/@fontsource-variable/saira/LICENSE', 'dist/licenses/saira.txt');
 

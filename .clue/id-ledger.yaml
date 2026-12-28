@@ -2408,6 +2408,10 @@ events:
     - {id: CH-158, kind: numeric, state: retired, prefix: CH, component: "158"}
     - {id: CH-158-tasks, kind: opaque, state: retired}
     - {id: CH-158-open-questions, kind: opaque, state: retired}
+    - {id: CH-160, kind: numeric, state: live, prefix: CH, component: "160"}
+    - {id: CH-160-tasks, kind: opaque, state: live}
+    - {id: CH-160-open-questions, kind: opaque, state: live}
+    - {id: CAP-032, kind: numeric, state: reserved, prefix: CAP, component: "32"}
     - {id: CH-161, kind: numeric, state: reserved, prefix: CH, component: "161"}
     - {id: CH-161, kind: numeric, state: live, prefix: CH, component: "161"}
     - {id: CH-161-tasks, kind: opaque, state: live}
@@ -2459,6 +2463,29 @@ events:
     - {id: CH-163, kind: numeric, state: retired, prefix: CH, component: "163"}
     - {id: CH-163-tasks, kind: opaque, state: retired}
     - {id: CH-163-open-questions, kind: opaque, state: retired}
+    - {id: SND-001, kind: numeric, state: reserved, prefix: SND, component: "1"}
+    - {id: SND-002, kind: numeric, state: reserved, prefix: SND, component: "2"}
+    - {id: SND-003, kind: numeric, state: reserved, prefix: SND, component: "3"}
+    - {id: SND-004, kind: numeric, state: reserved, prefix: SND, component: "4"}
+    - {id: SND-005, kind: numeric, state: reserved, prefix: SND, component: "5"}
+    - {id: CAP-032, kind: numeric, state: live, prefix: CAP, component: "32"}
+    - {id: CAP-032-criteria, kind: opaque, state: live}
+    - {id: CAP-032-design, kind: opaque, state: live}
+    - {id: SND-001, kind: numeric, state: live, prefix: SND, component: "1"}
+    - {id: SND-002, kind: numeric, state: live, prefix: SND, component: "2"}
+    - {id: SND-003, kind: numeric, state: live, prefix: SND, component: "3"}
+    - {id: SND-004, kind: numeric, state: live, prefix: SND, component: "4"}
+    - {id: SND-005, kind: numeric, state: live, prefix: SND, component: "5"}
+    - {id: CH-160, kind: numeric, state: retired, prefix: CH, component: "160"}
+    - {id: CH-160-tasks, kind: opaque, state: retired}
+    - {id: CH-160-open-questions, kind: opaque, state: retired}
+    - {id: CH-159, kind: numeric, state: live, prefix: CH, component: "159"}
+    - {id: CH-159-tasks, kind: opaque, state: live}
+    - {id: CH-159-open-questions, kind: opaque, state: live}
+    - {id: PDR-022, kind: numeric, state: live, prefix: PDR, component: "22"}
+    - {id: CH-159, kind: numeric, state: retired, prefix: CH, component: "159"}
+    - {id: CH-159-tasks, kind: opaque, state: retired}
+    - {id: CH-159-open-questions, kind: opaque, state: retired}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}

@@ -3,6 +3,10 @@ description: Suggest an idea for Tank Royale, outside the Rumble. For the Rumble
 assignees:
   - flemming-n-larsen
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Please describe the feature here before you write any code. The maintainer decides whether it fits the project and how it should work. The [Contributing Guide](https://github.com/robocode-dev/tank-royale/blob/main/CONTRIBUTING.md#suggesting-a-feature) says what happens next.
   - type: textarea
     id: problem
     attributes:
@@ -14,8 +18,14 @@ body:
     id: solution
     attributes:
       label: What would you like to happen?
+      description: Describe what the user sees and does, with an example. You do not need to describe how to program it.
     validations:
       required: true
+  - type: input
+    id: audience
+    attributes:
+      label: Who would it help?
+      placeholder: e.g. new players, bot authors, teachers, people who run competitions
   - type: textarea
     id: alternatives
     attributes:

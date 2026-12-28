@@ -636,6 +636,10 @@ showShadows.addEventListener('change', () => {
   view?.setShadows(showShadows.checked);
   find('notice').hidden = true;
 });
+// The page starts with the sound as in the Swing client, which has put it in the address. Changes here stay here.
+const start = new URLSearchParams(location.search);
+soundOn.checked = start.get('sound') !== 'off';
+if (/^\d+$/.test(start.get('volume') ?? '')) volume.value = start.get('volume')!;
 soundOn.addEventListener('change', () => updateSound());
 volume.addEventListener('input', () => updateSound());
 find('toggle-standing').addEventListener('click', event => {
@@ -753,5 +757,6 @@ function drawPicture(now: number) {
   tellReached(now, 250);
 }
 
+updateSound();
 updateCover();
 requestAnimationFrame(drawPicture);

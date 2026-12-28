@@ -2,46 +2,59 @@ package dev.robocode.tankroyale.gui.audio
 
 import dev.robocode.tankroyale.gui.settings.ConfigSettings
 import java.io.BufferedInputStream
-import java.io.ByteArrayInputStream
 import java.io.File
+import java.io.InputStream
+import javax.sound.sampled.AudioFormat
+import javax.sound.sampled.AudioFormat.Encoding.PCM_SIGNED
 import javax.sound.sampled.AudioSystem
 import javax.sound.sampled.FloatControl
 import javax.sound.sampled.LineEvent
+import kotlin.math.log10
 
-class Sound(private val audioData: ByteArray) {
+/** A sound that has been read completely, so that only a loudspeaker is needed to play it. */
+class Sound private constructor(val format: AudioFormat, val samples: ByteArray) {
 
     companion object {
-        private const val MIN_VOLUME = 0
-        private const val MAX_VOLUME = 100
+        /** The sounds are in the jar once, where the page in the browser gets them too. */
+        private const val BUILT_IN = "/web-client/sounds"
 
-        fun fromFile(filename: String): Sound {
-            val bytes = try {
-                File(filename).readBytes()
-            } catch (_: Exception) {
-                // Fall back to empty on any read error to preserve existing behavior
-                ByteArray(0)
+        /** The player's own file in the [folder] if it is there and can be read, and otherwise the built-in sound. */
+        fun load(name: String, folder: File = File(ConfigSettings.SOUNDS_DIR)): Sound? =
+            File(folder, name).takeIf { it.isFile }?.let { read { it.inputStream() } }
+                ?: read { Sound::class.java.getResourceAsStream("$BUILT_IN/$name") }
+
+        private fun read(open: () -> InputStream?): Sound? = try {
+            open()?.use { file ->
+                AudioSystem.getAudioInputStream(BufferedInputStream(file)).use { audio ->
+                    if (audio.format.channels > 2) return null // Java reads it, but cannot play it on most computers
+                    // Every computer with sound can play 16 bits, which is not so for all that a WAV file can have.
+                    val format = audio.format.run {
+                        AudioFormat(PCM_SIGNED, sampleRate, 16, channels, channels * 2, sampleRate, false)
+                    }
+                    val samples = AudioSystem.getAudioInputStream(format, audio).use { it.readBytes() }
+                    val length = samples.size - samples.size % format.frameSize // the file may have been cut off
+                    if (length == 0) null else Sound(format, samples.copyOf(length))
+                }
             }
-            return Sound(bytes)
+        } catch (_: Exception) {
+            null // it is not a sound that Java can read
         }
+
+        /**
+         * The share of a sound that is left at a volume from 0 to 100. It is a quarter at 50, as on the page in the browser,
+         * so that a number means the same in both.
+         */
+        internal fun share(volume: Int): Float = (volume.coerceIn(0, 100) / 100f).let { it * it }
     }
 
-    fun play() {
-        if (audioData.isEmpty()) return
-
+    /** Plays it at the volume the player has set. A [loudness] below 1 makes it quieter than that. */
+    fun play(loudness: Float) {
         try {
-            val inputStream = BufferedInputStream(ByteArrayInputStream(audioData))
-            val audioStream = AudioSystem.getAudioInputStream(inputStream)
             AudioSystem.getClip().apply {
-                addLineListener {
-                    if (it.type == LineEvent.Type.STOP) {
-                        close()
-                        audioStream.close()
-                    }
-                }
-                open(audioStream)
+                addLineListener { if (it.type == LineEvent.Type.STOP) close() }
+                open(format, samples, 0, samples.size)
                 try {
-                    val volume = ConfigSettings.soundVolume.coerceIn(MIN_VOLUME, MAX_VOLUME) / 100f
-                    applyVolume(volume)
+                    turnDownTo(share(ConfigSettings.soundVolume) * loudness)
                 } catch (_: Exception) {
                     // Ignore if volume control is not supported or fails
                 }
@@ -52,21 +65,16 @@ class Sound(private val audioData: ByteArray) {
         }
     }
 
-    private fun javax.sound.sampled.Clip.applyVolume(vol: Float) {
+    private fun javax.sound.sampled.Clip.turnDownTo(share: Float) {
         when {
             isControlSupported(FloatControl.Type.MASTER_GAIN) -> {
-                val ctrl = getControl(FloatControl.Type.MASTER_GAIN) as FloatControl
-                ctrl.setNormalizedValue(vol)
+                val control = getControl(FloatControl.Type.MASTER_GAIN) as FloatControl
+                control.value = (20 * log10(share)).coerceIn(control.minimum, control.maximum)
             }
             isControlSupported(FloatControl.Type.VOLUME) -> {
-                val ctrl = getControl(FloatControl.Type.VOLUME) as FloatControl
-                ctrl.setNormalizedValue(vol)
+                val control = getControl(FloatControl.Type.VOLUME) as FloatControl
+                control.value = control.minimum + (control.maximum - control.minimum) * share
             }
         }
-    }
-
-    private fun FloatControl.setNormalizedValue(vol: Float) {
-        val clamped = vol.coerceIn(0f, 1f)
-        value = minimum + (maximum - minimum) * clamped
     }
 }

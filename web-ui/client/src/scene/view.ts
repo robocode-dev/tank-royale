@@ -3,6 +3,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import type {Battle, Bot, Bullet, Turn} from '../battle.js';
 import {createArena} from './arena.js';
 import {Effects} from './effects.js';
+import {loudnessAt} from './hearing.js';
 import {between, RADIANS, turnBetween} from './maths.js';
 import {Tanks} from './tanks.js';
 
@@ -181,7 +182,7 @@ export class View {
     const side = (at.z < 1 ? at.x : -at.x) * 0.8;
     return {
       pan: Math.max(-0.8, Math.min(0.8, side)),
-      volume: this.camera === 'top' || this.camera === 'side' ? 0.8 : Math.max(0.12, Math.min(1, 190 / distance)),
+      volume: loudnessAt(distance, this.camera),
     };
   }
 
