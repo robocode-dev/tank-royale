@@ -72,3 +72,9 @@ Write each component once per section, as a list item that ends with a colon, an
 - Bot API entries are grouped by the exact set of languages they apply to, in the order Java, .NET, Python, TypeScript. Put the group with the most languages first.
 - When you add an entry, look for its component in the section first and add the sub-point there.
 - Leave published releases as they are.
+
+### Large releases
+
+When a release changes how bots play in many ways, collect everything a bot author may have to act on in a section `### 🔍 Check your bot`, right after the summary and before the features. It is a plain list without components, with one item for each change and what to do about it. Do not repeat these items in the other sections. Refer to the section from there when a reader needs it.
+
+Keep the other sections short in such a release: say what works now, and leave out how each fault showed itself. The history in Git has the longer text. The maintainer reads the shortened text before it replaces the longer one.
