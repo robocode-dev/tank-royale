@@ -427,9 +427,9 @@ class TurnProcessor(
             if (bullets.size > 0) {
                 false
             } else {
-                // When no bullets or functioning bots remain, the round ends immediately as a draw to speed things up
-                val disabledCount = getBotsOrTeams(botsMap, MutableBot::isDisabled).distinctBy { it.id }.count()
-                disabledCount == aliveCount
+                // When no bullets or functioning bots remain, the round ends immediately as a draw to speed things up.
+                // A team can go on as long as one of its bots is not disabled.
+                botsMap.values.none { it.isEnabled }
             }
         }
     }

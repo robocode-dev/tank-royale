@@ -24,7 +24,8 @@ The first bot in the `teamMembers` list of the [team file](booter) is the team l
 
 - The leader starts each round with 100 extra energy: 200 in total, or 220 if it is a droid.
 - When the leader is destroyed, each teammate still in the battle loses 30 energy. A teammate with 30 energy or less, droid or not, is not destroyed by this. It is left with 0 energy and is disabled: it cannot move or fire, and the next bullet that hits it destroys it.
-- The round goes on until only one team is left, so the team can still win without its leader.
+- The round goes on until only one team is left, so the team can still win without its leader. If every bot left is
+  disabled and no bullet is in the air, the round ends as a draw.
 
 Put the bot you want to protect first in the list. This is often the one with the radar, since droids get no more orders when it is gone. A team with only one bot in the battle has no leader.
 

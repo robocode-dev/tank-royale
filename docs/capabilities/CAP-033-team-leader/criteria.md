@@ -27,7 +27,7 @@ Feature: team leader — a team that protects its first member is rewarded, as i
     Then each of those teammates SHALL lose 30 energy in the same turn, and only once
     And a teammate with 30 energy or less SHALL be left with 0, disabled but not destroyed
     And no bot SHALL score for the energy that is lost
-    And the round SHALL go on as long as bots of more than one team are left
+    And the round SHALL go on as long as bots of more than one team are left, unless all of them are disabled and no bullet is in the air
 
   @TEAM-003
   Scenario: Know who the leader is
