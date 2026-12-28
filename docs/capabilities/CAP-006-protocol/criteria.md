@@ -218,4 +218,12 @@ Feature: protocol — WebSocket protocol
     Given a bot sets a colour for its body, turret, radar, bullets, scan arc, tracks or gun
     When the Bot API puts the colour in the bot intent
     Then the intent SHALL hold the text `#RRGGBB` with two hexadecimal digits per component and no transparency
+
+  @PRO-020
+  Scenario: The number of enemies counts the living bots outside the bot's own team
+    Test-type: Integration
+    Given a battle has bots assigned to teams, with unteamed bots treated as individual teams
+    When the Server sends a turn to a bot or an observer
+    Then the `enemyCount` of each bot SHALL be the number of living bots that are not the bot itself and not on its team
+    And this SHALL also hold for a bot that is destroyed, in the turn it is destroyed and in later turns of the round
 ```
