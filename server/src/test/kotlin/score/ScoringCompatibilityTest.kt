@@ -134,6 +134,65 @@ class ScoringCompatibilityTest {
         }
     }
 
+    @Test
+    @Tag("SCR-003")
+    @Tag("Unit")
+    @Tag("Negative")
+    fun testSCR003_UnitNegative_givesNoPointsForBulletsThatHitATeammate() {
+        val tracker = ScoreTracker(participants)
+
+        tracker.registerBulletHit(teamA1, teamA2, 16.0, false)
+        tracker.registerBulletHit(teamA1, teamA2, 4.0, true)
+
+        assertEquals(0.0, tracker.calculateScore(teamA1).totalScore, 0.0)
+    }
+
+    @Test
+    @Tag("SCR-003")
+    @Tag("Unit")
+    @Tag("Negative")
+    fun testSCR003_UnitNegative_givesNoPointsForRammingATeammate() {
+        val tracker = ScoreTracker(participants)
+
+        tracker.registerRamHit(teamA1, teamA2, false)
+        tracker.registerRamHit(teamA1, teamA2, true)
+
+        assertEquals(0.0, tracker.calculateScore(teamA1).totalScore, 0.0)
+    }
+
+    @Test
+    @Tag("SCR-003")
+    @Tag("Unit")
+    @Tag("Positive")
+    fun testSCR003_UnitPositive_givesPointsForHittingAndDestroyingEnemies() {
+        val tracker = ScoreTracker(participants)
+
+        tracker.registerBulletHit(teamA1, teamA2, 16.0, true)
+        tracker.registerBulletHit(teamA1, teamB1, 10.0, true)
+        tracker.registerRamHit(teamA1, teamB2, true)
+
+        val score = tracker.calculateScore(teamA1)
+        assertEquals(10.0, score.bulletDamageScore, 1e-9)
+        assertEquals(2.0, score.bulletKillBonus, 1e-9)
+        assertEquals(1.2, score.ramDamageScore, 1e-9)
+        assertEquals(0.18, score.ramKillBonus, 1e-9)
+    }
+
+    @Test
+    @Tag("SCR-003")
+    @Tag("Unit")
+    @Tag("Positive")
+    fun testSCR003_UnitPositive_botsWithoutATeamAreEnemies() {
+        val bot1 = ParticipantId(BotId(1))
+        val bot2 = ParticipantId(BotId(2))
+        val tracker = ScoreTracker(setOf(bot1, bot2))
+
+        tracker.registerBulletHit(bot1, bot2, 16.0, false)
+        tracker.registerRamHit(bot1, bot2, false)
+
+        assertEquals(17.2, tracker.calculateScore(bot1).totalScore, 1e-9)
+    }
+
     private fun participant(id: Int, teamId: Int, teamName: String) = Participant().apply {
         this.id = id
         this.teamId = teamId

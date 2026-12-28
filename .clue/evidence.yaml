@@ -5217,7 +5217,7 @@
         },
         {
           "path": "server/src/test/kotlin/score/ScoringCompatibilityTest.kt",
-          "sha256": "0b0036907cc3c25a40d74ce4b488ebbc15d8a2083200002de20f8efb654ac434"
+          "sha256": "0eb4b83cdbc45d61efee775e039d250fde4ed35a4b7d1c03b13cc4282d863ed5"
         }
       ],
       "references": [
@@ -5267,6 +5267,34 @@
           "id": "SCR-002",
           "path": "server/src/test/kotlin/score/ScoringCompatibilityTest.kt",
           "subject": "ScoringCompatibilityTest.testSCR002_UnitPositive_countsUnteamedOpponentWithNegativeTeamIdCollision",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "SCR-003",
+          "path": "server/src/test/kotlin/score/ScoringCompatibilityTest.kt",
+          "subject": "ScoringCompatibilityTest.testSCR003_UnitNegative_givesNoPointsForBulletsThatHitATeammate",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "SCR-003",
+          "path": "server/src/test/kotlin/score/ScoringCompatibilityTest.kt",
+          "subject": "ScoringCompatibilityTest.testSCR003_UnitNegative_givesNoPointsForRammingATeammate",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "SCR-003",
+          "path": "server/src/test/kotlin/score/ScoringCompatibilityTest.kt",
+          "subject": "ScoringCompatibilityTest.testSCR003_UnitPositive_botsWithoutATeamAreEnemies",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "SCR-003",
+          "path": "server/src/test/kotlin/score/ScoringCompatibilityTest.kt",
+          "subject": "ScoringCompatibilityTest.testSCR003_UnitPositive_givesPointsForHittingAndDestroyingEnemies",
           "type": "Unit",
           "direction": "positive"
         }

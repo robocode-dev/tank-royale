@@ -54,6 +54,7 @@ We found many of these bugs, and the differences under **Check your bot**, by ru
 - Server:
   - A round with teams no longer ends while bots on more than one team can still fight.
   - `getEnemyCount()` no longer counts a bot's living teammates as enemies once the bot itself is destroyed.
+  - A bot no longer gets points for hitting, ramming or destroying a teammate.
   - The gun and radar turn rates in a bot's state are what they turned themselves. The radar no longer makes up for the body twice when it follows an independent gun.
   - A bot that is disabled while it moves is reported with a speed and turn rates of 0, and its last console output is no longer repeated.
 

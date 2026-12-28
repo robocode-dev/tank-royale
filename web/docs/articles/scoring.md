@@ -2,6 +2,8 @@
 
 ## Calculation scores
 
+In a team battle, only bots on other teams are enemies. A bot scores nothing for hitting, ramming or destroying a teammate.
+
 ### Bullet Damage
 
 Bots score 1 point for each point of damage they do to enemies.

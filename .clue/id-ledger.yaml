@@ -2486,6 +2486,15 @@ events:
     - {id: CH-159, kind: numeric, state: retired, prefix: CH, component: "159"}
     - {id: CH-159-tasks, kind: opaque, state: retired}
     - {id: CH-159-open-questions, kind: opaque, state: retired}
+    - {id: CH-164, kind: numeric, state: reserved, prefix: CH, component: "164"}
+    - {id: SCR-003, kind: numeric, state: reserved, prefix: SCR, component: "3"}
+    - {id: CH-164, kind: numeric, state: live, prefix: CH, component: "164"}
+    - {id: SCR-003, kind: numeric, state: live, prefix: SCR, component: "3"}
+    - {id: CH-164-tasks, kind: opaque, state: live}
+    - {id: CH-164-open-questions, kind: opaque, state: live}
+    - {id: CH-164, kind: numeric, state: retired, prefix: CH, component: "164"}
+    - {id: CH-164-tasks, kind: opaque, state: retired}
+    - {id: CH-164-open-questions, kind: opaque, state: retired}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}

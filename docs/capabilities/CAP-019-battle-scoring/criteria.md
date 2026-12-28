@@ -8,7 +8,7 @@ ac-prefix: SCR
 ---
 
 ```gherkin
-Feature: battle scoring — Classic-compatible team survival scoring
+Feature: battle scoring — Classic-compatible team scoring
 
   @SCR-001
   Scenario: Award survival points once for each newly defeated opponent
@@ -29,4 +29,12 @@ Feature: battle scoring — Classic-compatible team survival scoring
     And the last-survivor award SHALL be applied no more than once in the round
     And results for a team SHALL equal the sum of its members' individual scores
     And a draw SHALL award no last-survivor points
+
+  @SCR-003
+  Scenario: Give no points for hitting a teammate
+    Test-type: Unit
+    Given a battle has bots assigned to teams, with unteamed bots treated as individual teams
+    When a bot hits or destroys another bot with a bullet or by ramming it
+    Then the bot SHALL get points for the damage, and a bonus for destroying the other bot, when that bot is on another team
+    And the bot SHALL get neither when the other bot is its teammate
 ```
