@@ -2440,6 +2440,11 @@ claims:
       state: reserved
       prefix: MOVE
       component: "8"
+    - id: MOVE-009
+      kind: numeric
+      state: reserved
+      prefix: MOVE
+      component: "9"
     - id: OQ-001
       kind: numeric
       state: reserved
@@ -5751,11 +5756,11 @@ high-water:
       state: reserved
       prefix: CAP
       component: "31"
-    - id: CH-157
+    - id: CH-158
       kind: numeric
       state: reserved
       prefix: CH
-      component: "157"
+      component: "158"
     - id: CRB-006
       kind: numeric
       state: reserved
