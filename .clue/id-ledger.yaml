@@ -2442,6 +2442,9 @@ events:
     - {id: CH-162, kind: numeric, state: retired, prefix: CH, component: "162"}
     - {id: CH-162-tasks, kind: opaque, state: retired}
     - {id: CH-162-open-questions, kind: opaque, state: retired}
+    - {id: CH-157, kind: numeric, state: retired, prefix: CH, component: "157"}
+    - {id: CH-157-tasks, kind: opaque, state: retired}
+    - {id: CH-157-open-questions, kind: opaque, state: retired}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}
