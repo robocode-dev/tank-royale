@@ -13,6 +13,7 @@ Implementation starts when the maintainer has approved the content of the propos
 - [ ] Add `/sounds` with the files and the script, and check that the script makes the same files
 - [ ] Use them on the page and in the sketch, and remove the MP3 copies
 - [ ] Use them in the Swing client, with the player's own files first, and remove the error message in all languages
+- [ ] Let the page start with the sound and volume of the Swing client
 - [ ] Let the build check the finished jar, and add the tests
 - [ ] Update the website, the release notes template, the README, the development guide and the changelog
 - [ ] Let the maintainer listen

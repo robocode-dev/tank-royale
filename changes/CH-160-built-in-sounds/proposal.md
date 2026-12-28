@@ -21,6 +21,7 @@ The maintainer has asked for this, and for the sounds to live in this repository
 
 - **Sound from the start,** in the Swing client and on the page, with the jar and with every installer, because the installers contain the jar.
 - **Their own sounds still win.** A WAV file in a `sounds/` folder next to the jar is used instead of the built-in one with the same name. Now one file is enough: the built-in sounds are used for the rest.
+- **One place to turn it off.** The page starts with the sound on or off, and at the volume, as the Swing client is set. When it is off there, the page does not ask for a click to hear the battle either. What the player changes on the page applies to that page only, and does not change the Swing client. A page opened without the Swing client starts with the sound on, as now.
 - **No more error message** about a missing folder in the sound options.
 - The jar grows from about 26.6 to 27.4 MB.
 
@@ -66,7 +67,8 @@ A new capability, **Battle sounds** (CAP-032), since no accepted one covers the 
 - **SND-001, integration:** the Swing client has a sound for each of the six events without any files beside the jar.
 - **SND-002, integration:** a WAV file of the player's own replaces the built-in one with the same name, and a missing or unreadable one is replaced by the built-in.
 - **SND-003, integration:** the finished jar has the six sounds once, and the page plays them from there.
-- **SND-004, human:** with a new installation, the battle is heard in the Swing client and on the page, at a volume that is comfortable.
+- **SND-004, integration:** the page starts with the sound on or off and at the volume the Swing client is set to, and a change on the page leaves the Swing client's settings alone.
+- **SND-005, human:** with a new installation, the battle is heard in the Swing client and on the page, at a volume that is comfortable.
 
 No accepted criterion changes. The change is plan-less.
 
@@ -77,6 +79,8 @@ It is built when the experimental web client is on `main`, because both change t
 ## Not part of this change
 
 - The player's own sounds on the page. The page uses the built-in ones.
+- Letting a change of the sound on the page change the Swing client. Many only want to quiet the battle they are watching. The feedback on the experimental page can show whether anybody misses it.
+- The Swing client's switches for each kind of sound, on the page.
 - New sounds, or other sounds than the six.
 - Another place for the player's own sounds.
 
