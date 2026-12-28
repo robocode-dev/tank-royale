@@ -10,9 +10,9 @@ title: Tasks for contributions from outside
 
 Implementation starts when the maintainer has approved the content of the proposal.
 
-- [ ] Add the section to `AGENTS.md`, and point to it from the critical rules about `clue` and about pushing
-- [ ] Split the part about agents in `CONTRIBUTING.md`, and link to the section
-- [ ] Record the decision, and limit the sentence about publishing in the human integration constraint
-- [ ] Bring `.github/copilot-instructions.md` and the pull request template in line
-- [ ] Try the text with an agent that has not seen this work, in the role of an outsider
+- [x] Add the section to `AGENTS.md`, and point to it from the critical rules about `clue` and about pushing
+- [x] Split the part about agents in `CONTRIBUTING.md`, and link to the section
+- [x] Record the decision, and limit the sentence about publishing in the human integration constraint
+- [x] Bring `.github/copilot-instructions.md` and the pull request template in line
+- [x] Try the text with an agent that has not seen this work, in the role of an outsider
 - [ ] Digest, verify and hand over

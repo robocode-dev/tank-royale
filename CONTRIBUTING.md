@@ -135,7 +135,7 @@ setup and the list of slash-command skills (`/release`, `/update-deps`,
 
 - A fix for a bug, with a test that fails without the fix.
 - Corrections and additions to the documentation.
-- Other small changes that do not change what the program does for its users.
+- Other small changes that add nothing new for users.
 
 Everything else needs a yes from the [maintainer] in an issue or a discussion first, including new features, changes in behavior, new dependencies and larger refactorings.
 
