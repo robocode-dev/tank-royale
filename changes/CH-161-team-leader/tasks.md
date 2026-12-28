@@ -19,4 +19,4 @@ Implementation starts when the maintainer has approved the content of the propos
 - [x] Sample droids in all four languages, and the two guides, turn the gun as in Classic Robocode, and the right way
 - [x] Documentation: Bot APIs, website, protocol, changelog
 - [x] Measure the battle again in both games
-- [ ] The maintainer's trial, `## Human evidence`, digest
+- [x] The maintainer's trial, `## Human evidence`, digest
