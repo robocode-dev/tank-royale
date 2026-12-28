@@ -1,4 +1,4 @@
-<!-- Fixes with a test and better documentation are welcome. New features, changes in behavior and other large changes need a yes from the maintainer in an issue or a discussion first. Large pull requests that have not been agreed on are closed. AI tools must follow AGENTS.md. See CONTRIBUTING.md. -->
+<!-- Fixes with a test and better documentation are welcome. New features, changes in behavior and other large changes need a yes from the maintainer in an issue or a discussion first. Large pull requests that have not been agreed on are closed. AI tools must follow AGENTS.md, which has a section for contributions from outside. See CONTRIBUTING.md. -->
 
 ## Summary
 

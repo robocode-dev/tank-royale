@@ -114,7 +114,9 @@ If you would like to build all or part of it yourself, say so in the issue, and 
 
 ## Agent-assisted contributions
 
-AI tools are allowed, and they must follow [`AGENTS.md`](AGENTS.md). You are responsible for what they make.
+AI tools are allowed, and they must follow [`AGENTS.md`](AGENTS.md). You are responsible for what they make. If you are not the maintainer, the section [Contributions from outside](AGENTS.md#contributions-from-outside) applies to you. Your tool may push to your own fork and open a pull request when you ask it to, and you do not need to install Cliewen.
+
+### For the maintainer's agents
 
 The docs corpus records the requirements and decisions for Tank Royale. Use Cliewen 0.34.0, the version used in CI. For a tracked change, commit the proposal before implementation and update the permanent docs before asking the maintainer to accept the reviewed commit locally. Follow the repository rules for publishing a change.
 
