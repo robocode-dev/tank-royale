@@ -170,6 +170,33 @@ describe('the page is experimental', () => {
   });
 });
 
+describe('the browser keeps the sound off until the player has touched the page', () => {
+  const untouched = async () => {
+    shown.hasSound = false;
+    await open({url: server.url}, '?lang=en');
+    await until(() => expect(text('cover-title')).toBe('No battle is running'));
+  };
+
+  it('WEB-028: Positive: a button over the battle asks for a click, and goes away when there is sound', async () => {
+    await untouched();
+    server.send(tick(1), tick(2));
+    await until(() => expect(isVisible('sound-help')).toBe(true));
+    expect(text('sound-help').trim()).toBe('Click for sound');
+    expect(document.getElementById('sound-help')!.closest('.view')).not.toBeNull();
+    shown.hasSound = true;
+    await until(() => expect(isVisible('sound-help')).toBe(false));
+  });
+
+  it('WEB-028: Negative: nothing asks for a click when no battle is shown or the player has turned the sound off', async () => {
+    await untouched();
+    expect(isVisible('sound-help')).toBe(false);
+    server.send(tick(1), tick(2));
+    await until(() => expect(isVisible('sound-help')).toBe(true));
+    document.getElementById('sound')!.click();
+    expect(isVisible('sound-help')).toBe(false);
+  });
+});
+
 describe('a server with an encrypted connection', () => {
   const certificate = makeCertificate();
 

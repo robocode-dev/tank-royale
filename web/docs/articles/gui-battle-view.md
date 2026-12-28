@@ -39,7 +39,7 @@ sounds. Everything else in the GUI works as usual, so you still start, pause and
 **Show the battle here** in the GUI, or close the page, to get the battle back.
 
 ::: tip No sound?
-Browsers play no sound until you have clicked somewhere on the page.
+Browsers play no sound until you have clicked somewhere on the page. Click on **Click for sound** above the battle, or anywhere else.
 :::
 
 ### The console of a bot

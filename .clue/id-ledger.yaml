@@ -2395,6 +2395,7 @@ events:
     - {id: CH-157-open-questions, kind: opaque, state: live}
     - {id: WEB-026, kind: numeric, state: live, prefix: WEB, component: "26"}
     - {id: WEB-027, kind: numeric, state: live, prefix: WEB, component: "27"}
+    - {id: WEB-028, kind: numeric, state: live, prefix: WEB, component: "28"}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}

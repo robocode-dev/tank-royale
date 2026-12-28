@@ -253,6 +253,22 @@ main { display: grid; grid-template: minmax(0, 1fr) auto / auto minmax(0, 1fr) a
 .options[open] summary { margin-bottom: 6px; }
 .options label { display: flex; align-items: center; gap: 9px; }
 
+.sound-help {
+  position: absolute;
+  z-index: 3;
+  top: 62px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: #202127e6;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.sound-help[hidden] { display: none; }
+.sound-help svg { width: 20px; height: 16px; fill: currentColor; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.sound-help path { fill-opacity: 0; }
+
 .notice {
   position: absolute;
   z-index: 4;

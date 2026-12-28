@@ -28,6 +28,8 @@ A player who opens a battle in the browser can see that this way of watching is 
 
 Experimental means that the page can change or be removed in a later release. It does not mean that battles can go wrong: the page only shows them, and bots, scores and recordings are the same.
 
+**Added after the maintainer's first trial:** the page was silent until the maintainer changed the view. Browsers allow no sound before the player has clicked or pressed a key, and the page said so only in small grey text at the bottom. A button over the battle, **Click for sound**, says it instead and goes away when there is sound.
+
 ## What is sent
 
 Nothing, until the player sends the form. The link fills in the version of Tank Royale, and nothing else. It has no address of a server, no secret and no names of bots. The program counts nothing and reports nothing by itself. The form is public and needs a GitHub account, and the website says so.
@@ -59,10 +61,12 @@ This change does not release anything. It makes the next ordinary release the ex
 
 ## What changes in the accepted requirements
 
-Two new criteria for the web client (CAP-027). No accepted criterion changes.
+Three new criteria for the web client (CAP-027). No accepted criterion changes.
 
 - **WEB-026, integration:** the page says that it is experimental, also when no battle is shown, and has a link to the form. The link opens in a new tab, so that the battle goes on, and its address has the version of Tank Royale but no address of a server, secret or bot name.
 - **WEB-027, integration:** the Swing client marks the command that opens the page as experimental, and has a command for feedback about it that opens the same form.
+
+- **WEB-028, integration:** when the browser keeps the sound off because the player has not touched the page, a button over the battle asks for a click. It goes away when there is sound, when the player turns the sound off and when no battle is shown.
 
 ## Not part of this change
 
