@@ -14,7 +14,7 @@ The six files are in [`/sounds`](../../../sounds/README.md) with the script that
 
 ## Loading in the Swing client
 
-`Sound.load` looks for the player's file in `sounds/` in the folder the program is started from, and uses the built-in one when that file is missing, is empty or has something else than sound in it. All sounds are read and converted to 16 bits when the program starts. A file with 8, 24 or 32 bits therefore works on computers whose sound card cannot play it directly, and a file Java cannot read is found before the battle and not during it.
+`Sound.load` looks for the player's file in `sounds/` in the folder the program is started from, and uses the built-in one when that file is missing, is empty or has something else than sound in it. The same goes for a file with more than two channels, which Java can read but most computers cannot play that way. All sounds are read and converted to 16 bits when the program starts. A file with 8, 24 or 32 bits therefore works on computers whose sound card cannot play it directly, and a file Java cannot read is found before the battle and not during it.
 
 ## Equally loud in both clients
 

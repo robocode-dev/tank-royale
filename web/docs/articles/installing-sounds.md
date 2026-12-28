@@ -28,7 +28,7 @@ You can replace one or more of the sounds in the GUI with your own [WAV] files:
     └── wall_collision.wav
 ```
 
-You only need the files you want to replace. The GUI plays the built-in sound for each file that is missing or that it cannot read.
+You only need the files you want to replace. The GUI plays the built-in sound for each file that is missing or that it cannot read. Your files must be in mono or stereo.
 
 The page in the browser always plays the built-in sounds.
 

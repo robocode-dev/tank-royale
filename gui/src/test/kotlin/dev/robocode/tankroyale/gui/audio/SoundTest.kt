@@ -9,6 +9,7 @@ import io.kotest.matchers.collections.shouldContainOnlyNulls
 import io.kotest.matchers.collections.shouldNotContainNull
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import java.io.ByteArrayInputStream
 import java.io.File
 import javax.sound.sampled.AudioFileFormat
@@ -22,6 +23,9 @@ class SoundTest : FunSpec({
     val names = listOf(
         "gunshot.wav", "bullet_hit.wav", "bullets_collision.wav", "wall_collision.wav", "bots_collision.wav", "death.wav",
     )
+
+    /** The page has the same rules for how loud a sound is, written in another language. */
+    val pageCode = File("../web-ui/client/src/sound.ts").readText()
 
     fun File.writeSound(format: AudioFormat, frames: Int) = AudioSystem.write(
         AudioInputStream(ByteArrayInputStream(ByteArray(frames * format.frameSize) { it.toByte() }), format, frames.toLong()),
@@ -52,21 +56,23 @@ class SoundTest : FunSpec({
                 ConfigSettings::enableGunshotSound, ConfigSettings::enableBulletHitSound, ConfigSettings::enableBulletCollisionSound,
                 ConfigSettings::enableWallCollisionSound, ConfigSettings::enableBotCollisionSound, ConfigSettings::enableDeathExplosionSound,
             )
+            val before = switches.map { it.get() }
             try {
                 switches.forEach { it.set(false) }
                 events.map(SoundActions::kindOf).shouldContainOnlyNulls()
             } finally {
-                switches.forEach { it.set(true) }
+                switches.zip(before).forEach { (switch, wasOn) -> switch.set(wasOn) }
             }
         }
 
         test("SND-001: Positive: a volume is as loud as on the page, and 0 is silent") {
             listOf(100, 50, 0).map(Sound::share) shouldBe listOf(1f, 0.25f, 0f)
+            pageCode shouldContain "gain.value = this.volume ** 2"
         }
 
         test("SND-001: Positive: each sound is as loud, and comes as often, as on the page") {
             val page = Regex("""\{file: '(\w+)', level: ([\d.]+), gap: ([\d.]+)}""")
-                .findAll(File("../web-ui/client/src/sound.ts").readText())
+                .findAll(pageCode)
                 .associate { it.groupValues[1] to (it.groupValues[2].toFloat() to (it.groupValues[3].toFloat() * 1000).roundToInt()) }
             SoundActions.Kind.values().associate { it.file to (it.level to it.gapMillis) } shouldBe page
         }
@@ -76,6 +82,8 @@ class SoundTest : FunSpec({
                 SoundActions.loudnessOf(BulletFiredEvent(1, BulletState(1, 1, power, 0.0, 0.0, 0.0)), SoundActions.Kind.GUNSHOT)
             loudness(3.0) shouldBe (0.8f * 0.42f plusOrMinus 0.001f)
             loudness(0.0) shouldBe (0.8f * 0.42f * 0.55f plusOrMinus 0.001f)
+            pageCode shouldContain "0.55 + 0.45 * power" // where the power is a share of the largest
+            pageCode shouldContain "happening.power / 3"
         }
 
         test("SND-001: Negative: the same sound is not played twice at once") {
@@ -102,13 +110,14 @@ class SoundTest : FunSpec({
             Sound.load("death.wav", folder)!!.run { format.sampleSizeInBits to samples.size } shouldBe (16 to 400)
         }
 
-        test("SND-002: Negative: a file that is empty or no sound is replaced by the built-in") {
+        test("SND-002: Negative: a file that is empty, no sound or has too many channels is replaced by the built-in") {
             val folder = tempdir()
             File(folder, "gunshot.wav").writeText("This is not a sound, whatever its name says.")
             File(folder, "bullet_hit.wav").createNewFile()
             File(folder, "wall_collision.wav").mkdir()
             File(folder, "death.wav").writeSound(AudioFormat(44100f, 16, 2, true, false), 0)
-            for (name in listOf("gunshot.wav", "bullet_hit.wav", "wall_collision.wav", "death.wav")) {
+            File(folder, "bots_collision.wav").writeSound(AudioFormat(44100f, 16, 6, true, false), 100)
+            for (name in listOf("bots_collision.wav", "gunshot.wav", "bullet_hit.wav", "wall_collision.wav", "death.wav")) {
                 Sound.load(name, folder)!!.samples.contentEquals(Sound.load(name)!!.samples) shouldBe true
             }
         }

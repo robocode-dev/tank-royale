@@ -26,6 +26,7 @@ class Sound private constructor(val format: AudioFormat, val samples: ByteArray)
         private fun read(open: () -> InputStream?): Sound? = try {
             open()?.use { file ->
                 AudioSystem.getAudioInputStream(BufferedInputStream(file)).use { audio ->
+                    if (audio.format.channels > 2) return null // Java reads it, but cannot play it on most computers
                     // Every computer with sound can play 16 bits, which is not so for all that a WAV file can have.
                     val format = audio.format.run {
                         AudioFormat(PCM_SIGNED, sampleRate, 16, channels, channels * 2, sampleRate, false)
