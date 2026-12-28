@@ -145,7 +145,7 @@ internal class ProcessManager(private val bootMaker: BotBooter = BotBooter()) {
         val pid = process.pid()
         println("$pid;${botDir.absolutePathString()}")
         processes[pid] = process
-        // A bot process that ends by itself, such as one whose build fails, is reported, so a caller waiting for it to
+        // A bot process that ends by itself, such as one that fails when it starts, is reported, so a caller waiting for it to
         // connect need not wait for its whole limit. One that this booter stops is reported as stopped instead.
         process.onExit().thenAccept {
             // The process stays known, so a later stop of it is answered with `stopped` as before.

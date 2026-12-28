@@ -633,9 +633,6 @@ that your bot is a droid with the special characteristics (more energy, no radar
 
 ```java [Java]
 public class MyFirstDroid extends Bot implements Droid {
-    // Without this line the bot is not a droid
-    readonly isDroid = true;
-
     // ... bot implementation
 }
 ```

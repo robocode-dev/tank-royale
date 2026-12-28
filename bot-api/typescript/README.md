@@ -103,7 +103,7 @@ The API closely mirrors the Java, .NET, and Python Bot APIs. Key classes and int
 | `BaseBot`                    | Low-level bot with event-driven control      |
 | `IBot`                       | Interface for `Bot`                          |
 | `IBaseBot`                   | Interface for `BaseBot`                      |
-| `Droid`                      | Marker interface for team droid bots         |
+| `Droid`                      | For a droid, which has more energy but no radar. It must have the line `readonly isDroid = true;` |
 | `BotInfo` / `BotInfoBuilder` | Bot metadata for handshake                   |
 | `Constants`                  | Game constants (max speed, rates, etc.)      |
 | `GameSetup`                  | Arena and game configuration                 |

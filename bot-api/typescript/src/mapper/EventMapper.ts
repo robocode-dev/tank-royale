@@ -47,6 +47,15 @@ export class EventMapper {
     );
   }
 
+  /** The message as it was sent. Text that is not JSON is kept as it is, so that one message cannot cost the whole turn. */
+  private static readTeamMessage(json: string): unknown {
+    try {
+      return fromJson<unknown>(json) ?? json;
+    } catch {
+      return json;
+    }
+  }
+
   private static mapEvent(e: SchemaTickEvent, myBotId: number): BotEvent | null {
     switch (e.type) {
       case MessageType.BotDeathEvent: {
@@ -100,7 +109,7 @@ export class EventMapper {
           }
           return new TeamMessageEvent(ev.turnNumber, new TeamMessageBatch(payload.messages.map((item) => JSON.parse(item.message!))), ev.senderId);
         }
-        return new TeamMessageEvent(ev.turnNumber, fromJson(ev.message), ev.senderId);
+        return new TeamMessageEvent(ev.turnNumber, EventMapper.readTeamMessage(ev.message), ev.senderId);
       }
       case MessageType.SkippedTurnEvent: {
         const ev = e as SchemaSkippedTurnEvent;
