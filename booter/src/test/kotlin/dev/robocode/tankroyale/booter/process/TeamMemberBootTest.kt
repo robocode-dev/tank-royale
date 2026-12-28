@@ -7,11 +7,13 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.PrintStream
 import java.nio.file.Files
 import java.nio.file.Path
 
-/** BFD-008: the booter starts a team's members whether the team names them by folder or by name and version. */
+/** BFD-008 and BFD-009: how the booter starts a team's members. */
 class TeamMemberBootTest {
 
     @TempDir
@@ -112,5 +114,65 @@ class TeamMemberBootTest {
 
         assertThat(leaderMarks(team(listOf("Nobody", "Corners")))).containsExactly("Corners" to null)
         assertThat(leaderMarks(corners)).containsExactly("Corners" to null)
+    }
+
+    /** What happens, in order, when a team is booted whose bots have no script: a bot is built or a copy is started. */
+    private fun bootWithoutScripts(team: Path, canBeBuilt: Boolean = true): List<String> {
+        val steps = mutableListOf<String>()
+        started += BotBooter(
+            findScript = { null },
+            bootFromTemplate = { botDir, _, _ -> steps += "start ${botDir.fileName}"; ProcessBuilder(java, "-version").start() },
+            buildDotNetBot = { botDir -> steps += "build ${botDir.fileName}"; canBeBuilt },
+        ).boot(team, ::entry).keys
+        return steps
+    }
+
+    private fun dotNetBot(folder: String) {
+        Files.writeString(bot(folder).resolve("$folder.csproj"), "<Project/>")
+    }
+
+    @Test
+    @Tag("BFD-009")
+    @Tag("Unit")
+    @Tag("Positive")
+    fun testBFD009_UnitPositive_aDotNetBotWithSeveralCopiesIsBuiltOnceBeforeAnyOfThemStarts() {
+        dotNetBot("Leader")
+        dotNetBot("Droid")
+
+        assertThat(bootWithoutScripts(team(listOf("Leader", "Droid", "Droid", "Droid"))))
+            .containsExactly("build Droid", "start Leader", "start Droid", "start Droid", "start Droid")
+    }
+
+    @Test
+    @Tag("BFD-009")
+    @Tag("Unit")
+    @Tag("Negative")
+    fun testBFD009_UnitNegative_copiesOfABotThatCannotBeBuiltAreNotStartedAndOtherBotsAreNotBuilt() {
+        dotNetBot("Leader")
+        dotNetBot("Droid")
+        bot("Java").let { Files.writeString(it.resolve("Java.java"), "") }
+
+        assertThat(bootWithoutScripts(team(listOf("Leader", "Droid", "Droid", "Java", "Java")), canBeBuilt = false))
+            .containsExactly("build Droid", "start Leader", "start Java", "start Java")
+    }
+
+    @Test
+    @Tag("BFD-009")
+    @Tag("Unit")
+    @Tag("Negative")
+    fun testBFD009_UnitNegative_aFailedBuildIsLoggedWithWhatTheBuildWrote() {
+        val droid = bot("Droid")
+        val source = Files.writeString(dir.resolve("Broken.java"), "class Broken { missing }")
+        val log = ByteArrayOutputStream()
+        val err = System.err
+        System.setErr(PrintStream(log, true))
+        try {
+            assertThat(DotNetBuilder.build(droid, listOf(java, "-version"))).isTrue()
+            assertThat(DotNetBuilder.build(droid, listOf(java, source.toString()))).isFalse()
+            assertThat(DotNetBuilder.build(droid, listOf(dir.resolve("no-such-program").toString()))).isFalse()
+        } finally {
+            System.setErr(err)
+        }
+        assertThat(log.toString()).contains("could not be built", "Broken.java", "Droid", "no-such-program")
     }
 }

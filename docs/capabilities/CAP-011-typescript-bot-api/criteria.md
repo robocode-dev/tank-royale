@@ -1114,4 +1114,20 @@ Feature: typescript-bot-api — TBD - created by archiving change add-typescript
     Test-type: Integration
     When a bot is started and cannot connect, or has no details to join with
     Then its process ends by itself with an error code
+
+  @TBA-140
+  Scenario: A bot tells the server that it is a droid
+    Test-type: Unit
+    Given a bot that implements `Droid`, which requires the property `isDroid = true`
+    When it joins the server
+    Then its handshake says that it is a droid
+    When a bot without that property joins
+    Then its handshake says that it is not a droid
+
+  @TBA-141
+  Scenario: A team message arrives as it was sent
+    Test-type: Unit
+    When a bot sends a text, an object, a number or a list to a teammate, alone or in a batch
+    Then the message of the teammate's `TeamMessageEvent` has the same type and content
+    And a text that is itself JSON arrives as that text
 ```

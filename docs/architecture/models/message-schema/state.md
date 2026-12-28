@@ -215,7 +215,7 @@ classDiagram
 | Field | Type | Range | Description |
 |-------|------|-------|-------------|
 | `isDroid` | boolean | - | Droid bot (120 energy, no scanner) |
-| `energy` | number | 0 or more | Current energy/health. A bot starts with 100, a droid with 120, and a team leader with 100 more than that. Hits with bullets can raise it further |
+| `energy` | number | 0 or more | Current energy/health. A bot starts with 100, a droid with 120, and a team leader with 100 more than that. Hits with bullets can raise it further. It can be below 0 in the turn the bot is destroyed |
 | `x` | number | 0 to arenaWidth | X coordinate in arena |
 | `y` | number | 0 to arenaHeight | Y coordinate in arena |
 | `direction` | number | 0-360 | Body direction (degrees, 0=north) |

@@ -1,0 +1,46 @@
+# Builds the C# sample bots as they are packaged, with the Bot API from the same commit, and plays one round with them.
+# The normal build only writes their files, so a bot that cannot be compiled or started is not found by it.
+name: Sample bots test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # A newer push to the same pull request replaces a run that is still going; runs on main always finish.
+  group: sample-bots-test-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  csharp:
+    name: C# sample bots
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            11
+            17
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Build the C# sample bots and play a round
+        run: ./gradlew :sample-bots:csharp:verifySampleBots -x :bot-api:dotnet:test --console=plain
+      - name: Keep the logs of a failed run
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: csharp-sample-bots-logs
+          path: sample-bots/csharp/build/verify/*.log
+          if-no-files-found: ignore

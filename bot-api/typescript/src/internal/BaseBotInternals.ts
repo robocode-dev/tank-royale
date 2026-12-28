@@ -405,6 +405,8 @@ export class BaseBotInternals {
         onTick: (msg) => this.handleTick(msg),
         onSkippedTurn: (turnNumber) => this.handleSkippedTurn(turnNumber),
       },
+      // An interface leaves nothing behind when the bot runs, so a droid says it with a property.
+      (this.baseBot as { isDroid?: unknown }).isDroid === true,
     );
     try {
       this.wsHandler.connect();

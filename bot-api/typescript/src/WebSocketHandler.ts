@@ -43,6 +43,7 @@ export class WebSocketHandler {
   private readonly botInfo: BotInfo;
   private readonly envVars: EnvVars;
   private readonly callbacks: WebSocketHandlerCallbacks;
+  private readonly isDroid: boolean;
 
   private socket: WebSocketLike | null = null;
   private serverHandshake: ServerHandshake | null = null;
@@ -55,6 +56,7 @@ export class WebSocketHandler {
     botInfo: BotInfo,
     envVars: EnvVars,
     callbacks: WebSocketHandlerCallbacks,
+    isDroid = false,
   ) {
     this.adapter = adapter;
     this.serverUrl = serverUrl;
@@ -62,6 +64,7 @@ export class WebSocketHandler {
     this.botInfo = botInfo;
     this.envVars = envVars;
     this.callbacks = callbacks;
+    this.isDroid = isDroid;
   }
 
   /** Connects to the server WebSocket. */
@@ -176,11 +179,10 @@ export class WebSocketHandler {
     // Validate required bot info before sending the bot handshake
     this.validateBotInfo();
 
-    const isDroid = false; // Droid detection handled by caller via BotInfo/callbacks
     const handshake = BotHandshakeFactory.create(
       msg.sessionId,
       this.botInfo,
-      isDroid,
+      this.isDroid,
       this.serverSecret,
       this.envVars,
     );

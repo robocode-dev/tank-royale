@@ -77,4 +77,13 @@ Feature: booter-fallback-discovery — TBD - created by change support-bot-disco
     When the booter boots the team
     Then it SHALL start each member from the folder the shared rule finds
     And a member that no folder, or more than one folder, holds SHALL NOT be started and SHALL be logged with the reason, while the other members still start
+
+  @BFD-009
+  Scenario: The booter builds a .NET bot once when a team has several copies of it
+    Test-type: Unit
+    Given a team with several members that are the same .NET bot, which has no script of its own
+    When the booter boots the team
+    Then it SHALL build that bot once, before it starts any of the copies
+    And if the build fails, the copies SHALL NOT be started and what the build wrote SHALL be logged, while the other members still start
+    And a bot that is in the team only once SHALL be started without being built first
 ```
