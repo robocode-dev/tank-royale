@@ -65,9 +65,9 @@ All texts for users go through the same check for plain wording as the rest of 1
 
 A new capability, **Battle sounds** (CAP-032), since no accepted one covers the sounds of the Swing client. The criteria get the prefix `SND`:
 
-- **SND-001, integration:** the Swing client has a sound for each of the six events without any files beside the jar.
+- **SND-001, integration:** the Swing client has a sound for each of the six events without any files beside the jar, as loud as on the page.
 - **SND-002, integration:** a WAV file of the player's own replaces the built-in one with the same name, and a missing or unreadable one is replaced by the built-in.
-- **SND-003, integration:** the finished jar has the six sounds once, and the page plays them from there.
+- **SND-003, integration:** the finished jar has the six sounds once, and the page gets them from there.
 - **SND-004, integration:** the page starts with the sound on or off and at the volume the Swing client is set to, and a change on the page leaves the Swing client's settings alone.
 - **SND-005, human:** with a new installation, the battle is heard in the Swing client and on the page, at a volume that is comfortable.
 
@@ -87,4 +87,8 @@ It is built when the experimental web client is on `main`, because both change t
 
 ## Human evidence
 
-To be written before the digest: what the maintainer heard in the Swing client and on the page.
+On 2026-12-28 the maintainer listened to battles in the Swing client and on the page, started as a new installation with the default settings and no `sounds` folder (SND-005).
+
+- **First version** (`b0b4e0a99`): "Lydstyrken på web ui er bedre. Måske kan vi bruge den som udgangspunkt som default i Tank Royale?" The Swing client then got the levels of the page.
+- **Second version** (`6c5f79140`): "Lyden er svagere på web, selvom begge står til 50%?" The page turned the sound down after a click in the battle, which was corrected.
+- **Third version** (`140d37b2a`): asked whether both are equally loud now and whether the volume is comfortable, the maintainer answered "ja, de er lige kraftige nu", and asked for the change to be made ready for acceptance.

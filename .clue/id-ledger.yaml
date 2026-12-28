@@ -2450,6 +2450,19 @@ events:
     - {id: CH-157-tasks, kind: opaque, state: retired}
     - {id: CH-157-open-questions, kind: opaque, state: retired}
     - {id: WEB-028, kind: numeric, state: reserved, prefix: WEB, component: "28"}
+    - {id: SND-001, kind: numeric, state: reserved, prefix: SND, component: "1"}
+    - {id: SND-002, kind: numeric, state: reserved, prefix: SND, component: "2"}
+    - {id: SND-003, kind: numeric, state: reserved, prefix: SND, component: "3"}
+    - {id: SND-004, kind: numeric, state: reserved, prefix: SND, component: "4"}
+    - {id: SND-005, kind: numeric, state: reserved, prefix: SND, component: "5"}
+    - {id: CAP-032, kind: numeric, state: live, prefix: CAP, component: "32"}
+    - {id: CAP-032-criteria, kind: opaque, state: live}
+    - {id: CAP-032-design, kind: opaque, state: live}
+    - {id: SND-001, kind: numeric, state: live, prefix: SND, component: "1"}
+    - {id: SND-002, kind: numeric, state: live, prefix: SND, component: "2"}
+    - {id: SND-003, kind: numeric, state: live, prefix: SND, component: "3"}
+    - {id: SND-004, kind: numeric, state: live, prefix: SND, component: "4"}
+    - {id: SND-005, kind: numeric, state: live, prefix: SND, component: "5"}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}

@@ -16,6 +16,6 @@ Implementation starts when the maintainer has approved the content of the propos
 - [x] Let the page start with the sound and volume of the Swing client
 - [x] Let the build check the finished jar, and add the tests
 - [x] Update the website, the release notes template, the README, the development guide and the changelog
-- [ ] Let the maintainer listen
-- [ ] Add the capability and its criteria, update the decision about the 3D view, digest, verify and hand over
+- [x] Let the maintainer listen
+- [x] Add the capability and its criteria, update the decision about the 3D view, digest, verify and hand over
 - [ ] After the release, and only when the maintainer says so: point to Tank Royale in the README of the sounds repository, and archive it

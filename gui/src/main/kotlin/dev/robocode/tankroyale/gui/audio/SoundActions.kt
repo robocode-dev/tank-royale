@@ -36,6 +36,7 @@ object SoundActions {
     private const val MAX_POWER = 3f
 
     init {
+        Kind.values() // reads the sounds now, so the first of them in a battle does not wait for the files
         ClientEvents.onTickEvent.on(this) { tick -> if (isHeard) tick.events.forEach(::play) }
     }
 
