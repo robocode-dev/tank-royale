@@ -109,7 +109,7 @@ The texts are in one JSON file for each language in `web-ui/client/texts`, in th
 
 ## Sound needs a click
 
-Browsers play no sound on a page before the player has clicked on it or pressed a key. While the sound is on and the browser holds it back, the page shows a button over the battle that asks for a click (WEB-028). The browser says itself when sound is allowed, so the button also goes away when the player clicks somewhere else.
+Browsers play no sound on a page before the player has clicked on it or pressed a key. While the sound is on and the browser holds it back, the page shows a button over the battle that asks for a click (WEB-028). A click anywhere on the page starts the sound, and the button goes away when the browser reports that the sound runs. It is also hidden behind the cover, when there is no battle to hear. The page does not try the sound before the first click, so it asks also in a browser that is set to allow it.
 
 ## Experimental, with a place for feedback
 

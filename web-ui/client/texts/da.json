@@ -37,7 +37,7 @@
   "elsewhereHelp": "Den vises i vinduet med Tank Royale eller på en anden side.",
   "showHere": "Vis kampen her",
   "gone": "Tank Royale er lukket",
-  "goneHelp": "Vælg Åbn i browser i menuen Kamp i Tank Royale for at åbne siden igen.",
+  "goneHelp": "Vælg Åbn i browser (eksperimentel) i menuen Kamp i Tank Royale for at åbne siden igen.",
   "no3d": "Browseren kan ikke vise 3D",
   "no3dHelp": "Slå hardwareacceleration til i browserens indstillinger, og indlæs siden igen.",
   "wins": "{0} vinder",

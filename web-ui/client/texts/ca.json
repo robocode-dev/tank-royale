@@ -37,7 +37,7 @@
   "elsewhereHelp": "Es mostra a la finestra de Tank Royale o en una altra pàgina.",
   "showHere": "Mostra la batalla aquí",
   "gone": "Tank Royale s'ha tancat",
-  "goneHelp": "Tria Obre al navegador al menú Batalla de Tank Royale per tornar a obrir aquesta pàgina.",
+  "goneHelp": "Tria Obre al navegador (experimental) al menú Batalla de Tank Royale per tornar a obrir aquesta pàgina.",
   "no3d": "Aquest navegador no pot mostrar 3D",
   "no3dHelp": "Activa l'acceleració per maquinari a la configuració del navegador i torna a carregar la pàgina.",
   "wins": "Guanya {0}",

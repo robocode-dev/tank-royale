@@ -195,6 +195,25 @@ describe('the browser keeps the sound off until the player has touched the page'
     document.getElementById('sound')!.click();
     expect(isVisible('sound-help')).toBe(false);
   });
+
+  it('WEB-028: Negative: it stops asking when the battle is no longer shown', async () => {
+    await untouched();
+    server.send(tick(1), tick(2));
+    await until(() => expect(isVisible('sound-help')).toBe(true));
+    desktop.tell({type: 'rest'}); // the battle is shown in the Swing client again
+    await until(() => expect(isVisible('cover')).toBe(true));
+    expect(isVisible('sound-help')).toBe(false);
+  });
+
+  it('WEB-028: Negative: it stops asking when the connection is lost', async () => {
+    await untouched();
+    server.send(tick(1), tick(2));
+    await until(() => expect(isVisible('sound-help')).toBe(true));
+    await server.stop();
+    await until(() => expect(isVisible('cover')).toBe(true));
+    expect(isVisible('sound-help')).toBe(false);
+    server = await TestServer.start({gameSetup: SETUP}); // for the end of the test
+  });
 });
 
 describe('a server with an encrypted connection', () => {

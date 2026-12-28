@@ -256,6 +256,7 @@ function updateCover() {
   const cover = coverNow();
   find('cover').hidden = !cover;
   find('indicator').hidden = !isBattleShown();
+  updateSoundHelp();
   find('mode').textContent = playback ? texts.replay : texts.live;
   find('mode').classList.toggle('replay', playback !== undefined);
   if (!cover) return;
@@ -647,7 +648,12 @@ function updateSound() {
   sound.isOn = soundOn.checked;
   sound.volume = Number(volume.value) / 100;
   if (sound.isOn && !sound.isReady && navigator.userActivation?.hasBeenActive && !isResting) sound.start();
-  find('sound-help').hidden = !sound.isOn || sound.isReady || !isBattleShown();
+  updateSoundHelp();
+}
+
+/** Asks for a click only while there is a battle to hear, which is not the case behind the cover. */
+function updateSoundHelp() {
+  find('sound-help').hidden = !sound.isOn || sound.isReady || !isBattleShown() || !find('cover').hidden;
 }
 
 // ---- Drawing

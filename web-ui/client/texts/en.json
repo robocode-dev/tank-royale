@@ -37,7 +37,7 @@
   "elsewhereHelp": "It is shown in the Tank Royale window or on another page.",
   "showHere": "Show the battle here",
   "gone": "Tank Royale has been closed",
-  "goneHelp": "Choose Open in Browser in the Battle menu of Tank Royale to open this page again.",
+  "goneHelp": "Choose Open in Browser (experimental) in the Battle menu of Tank Royale to open this page again.",
   "no3d": "This browser cannot show 3D",
   "no3dHelp": "Turn on hardware acceleration in the settings of the browser, and load the page again.",
   "wins": "{0} wins",
