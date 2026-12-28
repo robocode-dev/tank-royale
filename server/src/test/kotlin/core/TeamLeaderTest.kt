@@ -104,6 +104,29 @@ class TeamLeaderTest : FunSpec({
             }
         }
 
+        test("Positive: The round goes on when each team has a disabled bot and one that can still fight") {
+            val battle = battle()
+            battle.update(emptyMap())
+            battle.getBot(leader)!!.energy = -1.0
+            battle.getBot(droid)!!.energy = 10.0
+            battle.getBot(enemy)!!.energy = 0.0
+
+            battle.update(emptyMap()).lastRound!!.roundEnded shouldBe false
+
+            battle.getBot(droid)!!.isDisabled shouldBe true
+            battle.energyOf(soldier) shouldBe 70.0
+        }
+
+        test("Negative: The round ends when no bot of any team can fight and no bullet is in the air") {
+            val battle = battle()
+            battle.update(emptyMap())
+            battle.getBot(leader)!!.energy = -1.0
+            listOf(droid, soldier).forEach { battle.getBot(it)!!.energy = 10.0 }
+            listOf(enemyLeader, enemy).forEach { battle.getBot(it)!!.energy = 0.0 }
+
+            battle.update(emptyMap()).lastRound!!.roundEnded shouldBe true
+        }
+
         test("Positive: Nobody scores for the energy that is lost") {
             val battle = battle()
             battle.update(emptyMap())

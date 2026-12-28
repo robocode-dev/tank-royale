@@ -261,7 +261,7 @@ The Bot API follows a **symmetric multi-language design** with **symmetric namin
   - **Position:** Current X, Y coordinates
   - **Heading:** Facing direction (0-360°)
   - **Speed:** Current velocity
-  - **Energy:** Current health/energy (0-100)
+  - **Energy:** Current health/energy (100 at the start, 120 for a droid, and 100 more for a team leader)
   - **Gun Heat:** Gun cooldown timer
   - **Status:** PENDING, RUNNING, DEAD, WINNER
   - **Battle Status:** WAIT, READY, RUNNING, OVER
