@@ -58,7 +58,7 @@ None is needed, because no criterion is proved by what a person observes.
 
 ## Order
 
-This change builds on the new contribution rules, which are committed locally and not yet on `main`. They must be on `main` first, or together with it.
+This change builds on the new contribution rules, which are on the local `main`.
 
 The change is plan-less: it follows from the new contribution rules and belongs to no milestone.
 

@@ -15,4 +15,4 @@ Implementation starts when the maintainer has approved the content of the propos
 - [x] Record the decision, and limit the sentence about publishing in the human integration constraint
 - [x] Bring `.github/copilot-instructions.md` and the pull request template in line
 - [x] Try the text with an agent that has not seen this work, in the role of an outsider
-- [ ] Digest, verify and hand over
+- [x] Digest, verify and hand over
