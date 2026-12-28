@@ -267,16 +267,14 @@ symlinks (see [Setup](#setup) for Windows symlink prerequisites):
 
 ### Change workflow (Cliewen)
 
-The permanent truth about the system lives in the [`docs/`](docs/README.md) corpus ([Cliewen](https://github.com/cliewen/cliewen) conventions since CH-001). Every non-trivial change runs the change loop (`clue-delta` skill): branch → `/changes/CH-xxx-slug/` proposal + tasks → implement → digest into the corpus → PR. The `/changes/` workspace is transient — it never reaches `main`; `clue validate` (the `validate` CI job) judges the corpus on every PR. The branch + PR + human merge is the review gate.
+If you contribute from outside, you do not need this workflow. See [Contributions from outside](AGENTS.md#contributions-from-outside).
+
+The permanent truth about the system lives in the [`docs/`](docs/README.md) corpus, which follows the [Cliewen](https://github.com/cliewen/cliewen) conventions. A change to what has been accepted runs the change loop in the `clue-delta` skill: a local branch, a proposal in `/changes/`, the implementation, the digest into the corpus, a review, and local acceptance by the maintainer with `clue accept`. Other work is direct and needs none of this. The `/changes/` workspace never reaches `main`, and `clue validate` checks the corpus. [`AGENTS.md`](AGENTS.md#routes) has the full rules.
 
 ### Repo rules for agents
 
-- **A full change reaches `main` only through a human-merged PR; agents never
-  merge their own PRs.** Simple work may be pushed to `main` directly only when
-  the maintainer explicitly authorizes that push for that specific change, per
-  change and never as a standing permission, and the commits carry an
-  `Authorized-Push:` trailer (constraint
-  [C-002](docs/constraints/C-002-review-boundary.md) — for a full change the PR
-  is the approval gate).
+These are for the maintainer's agents. The agents of contributors from outside follow [their own section](AGENTS.md#contributions-from-outside) about pushing and pull requests.
+
+- Only the maintainer accepts a tracked change, and an agent never accepts or merges its own. An agent pushes only when the maintainer asks for that specific push, and a direct commit pushed to `main` carries an `Authorized-Push:` trailer. See the [human integration constraint](docs/constraints/C-002-review-boundary.md).
 - After every file modification, run `./gradlew clean build`; stop and fix on
   non-zero exit.

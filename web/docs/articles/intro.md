@@ -39,7 +39,7 @@ research from RoboWiki contributors.
 ## The name "Robocode"
 
 The name _Robocode_ originates from the [original version](https://robocode.sourceforge.io/) of the game and is a short
-for "Robot code". With this new version, the world "bot" is used instead of "robot".
+for "Robot code". With this new version, the word "bot" is used instead of "robot".
 
 ## The name "Tank Royale"
 

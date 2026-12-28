@@ -2,7 +2,7 @@
 id: C-002
 type: constraint
 status: active
-links: [PDR-018]
+links: [PDR-018, PDR-022]
 title: Tracked changes enter main only through exact-candidate local human acceptance
 source: Maintainer local-acceptance direction; Cliewen local acceptance workflow
 enforcement: human
@@ -14,7 +14,7 @@ The accepted `.clue/acceptance.yaml` selects local acceptance on `main`. Every t
 
 Only the human decides acceptance. The maintainer may run the accepting command interactively or explicitly approve the exact candidate and base through an identified venue. An agent may execute that specific human approval with the supported approval record bound to that candidate and base, but must never infer approval for a changed candidate or fabricate acceptance. `clue accept` never pushes. An instruction to implement a plan is not acceptance of an unseen final commit. An agent does not merge its own work into `main` outside this mechanism.
 
-No push or hosted PR is required by local acceptance. Publishing a branch, opening a PR, or pushing accepted `main` requires the maintainer's explicit instruction for that action. Coordinated identity reservations continue using the configured allocator independently of candidate publication. A hosted PR, if separately requested, is a publication/review surface; it does not silently replace the accepted local mechanism. Changes to the acceptance mechanism itself require human direction.
+No push or hosted PR is required by local acceptance. Publishing a branch, opening a PR, or pushing accepted `main` requires the maintainer's explicit instruction for that action. This binds everybody who works in this repository on the maintainer's behalf. Contributors from outside may publish to their own fork and open a pull request from it, [as decided for them](../decisions/PDR-022-contributions-from-outside.md); that accepts nothing. Coordinated identity reservations continue using the configured allocator independently of candidate publication. A hosted PR, if separately requested, is a publication/review surface; it does not silently replace the accepted local mechanism. Changes to the acceptance mechanism itself require human direction.
 
 Direct work remains outside the tracked acceptance loop. It may be committed or pushed directly to `main` only when the maintainer explicitly authorizes that integration or push for the specific change; direct classification alone grants neither. An authorized direct push carries an `Authorized-Push:` trailer identifying the authorization. Earlier authorizations do not carry over to another change.
 
