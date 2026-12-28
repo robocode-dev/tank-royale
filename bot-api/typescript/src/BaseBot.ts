@@ -87,7 +87,8 @@ export abstract class BaseBot implements IBaseBot {
     if (text) {
       try {
         return BotInfo.fromJson(text);
-      } catch {
+      } catch (err) {
+        console.error(`Could not use ${className}.json: ${err instanceof Error ? err.message : String(err)}`);
         // Fall through to env vars
       }
     }

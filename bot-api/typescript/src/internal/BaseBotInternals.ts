@@ -93,7 +93,7 @@ type SentSettings = { gunForBody: boolean; radarForBody: boolean; radarForGun: b
  * - Worker thread: Runs bot.run() synchronously. Uses Atomics.wait() in go() to block between turns.
  */
 export class BaseBotInternals {
-  private readonly botInfo: BotInfo | (() => BotInfo);
+  private botInfo: BotInfo | (() => BotInfo);
   readonly serverUrl: string;
   readonly serverSecret: string | undefined;
   readonly eventQueue: EventQueue;
@@ -285,10 +285,18 @@ export class BaseBotInternals {
       // We are inside the spawned Worker
       this.startAsWorker(wt);
     } else {
-      await initNodeRuntime(); // before the Worker is started, which would wait forever if this fails
+      // Both before the Worker is started, which would wait forever if one of them fails
+      await initNodeRuntime();
+      this.readBotInfo();
       // We are on the main thread — spawn a Worker
       this.startAsMain(wt);
     }
+  }
+
+  /** Gives the details of the bot, which are only read the first time. */
+  private readBotInfo(): BotInfo {
+    if (typeof this.botInfo === "function") this.botInfo = this.botInfo();
+    return this.botInfo;
   }
 
   private startAsMain(wt: any | null): void {
@@ -375,7 +383,7 @@ export class BaseBotInternals {
       adapter,
       this.serverUrl,
       this.serverSecret,
-      typeof this.botInfo === "function" ? this.botInfo() : this.botInfo,
+      this.readBotInfo(),
       this.envVars,
       {
         onConnected: () => this.handleConnected(),

@@ -132,6 +132,16 @@ describe("TBA-138: a bot tells about its connection", () => {
     expect(bot.err).toBe("");
   }, WAIT_MS * 2);
 
+  it("Integration: Positive: writes when it is disconnected during a game", async () => {
+    const server = await startServer();
+    const bot = start(makeBot("during", "import", { name: "A", version: "1", authors: ["B"] }), server.serverUrl);
+    expect(await server.awaitBotReady(WAIT_MS)).toBe(true);
+    await server.stop();
+
+    expect(await bot.exit).toBe(0);
+    expect(bot.out).toContain(`Disconnected from: ${server.serverUrl}`);
+  }, WAIT_MS * 2);
+
   for (const type of ["GameAbortedEvent", "GameEndedEventForBot"]) {
     it(`Integration: Positive: writes when it is disconnected after a game, with ${type}`, async () => {
       const server = new WebSocketServer({ port: 0 });
@@ -187,6 +197,18 @@ describe("TBA-139: the process of a bot that cannot connect ends by itself", () 
       expect(await bot.exit).toBe(1);
     }, WAIT_MS * 2);
   }
+
+  it("Integration: Negative: ends with an error code when its details cannot be used", async () => {
+    const tooLong = "x".repeat(200);
+    const server = await startServer();
+    const environment = start(makeBot("long-environment", "import"), server.serverUrl,
+      { BOT_NAME: tooLong, BOT_VERSION: "1", BOT_AUTHORS: "A" });
+    const file = start(makeBot("long-file", "import", { name: tooLong, version: "1", authors: ["A"] }), server.serverUrl);
+
+    expect(await Promise.all([environment.exit, file.exit])).toEqual([1, 1]);
+    expect(environment.err).toContain("'name' length exceeds");
+    expect(file.err).toMatch(/Could not use TestBot\.json: .*'name' length exceeds/);
+  }, WAIT_MS * 2);
 
   it("Integration: Negative: ends with an error code when the address cannot be used", async () => {
     const bot = start(makeBot("nowhere", "import"), "nonsense");

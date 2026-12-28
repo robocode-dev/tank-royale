@@ -4,7 +4,8 @@ import type WsWebSocket from "ws";
 
 type WebSocketConstructor = new (url: string) => WsWebSocket;
 
-// Not written in the import itself, as tools that build for the browser would then look for a library they do not need.
+// Not written in the imports themselves, as tools that build for the browser would then look for what is not needed there.
+const FILE_SYSTEM_MODULE: string = "node:fs";
 const WEB_SOCKET_LIBRARY: string = "ws";
 
 let webSocketConstructor: WebSocketConstructor | null = null;
@@ -16,7 +17,7 @@ let fileSystem: typeof import("node:fs") | null = null;
  */
 export async function initNodeRuntime(): Promise<void> {
   if (webSocketConstructor || typeof process === "undefined" || process.env === undefined) return;
-  fileSystem = await import("node:fs");
+  fileSystem = await import(/* @vite-ignore */ /* webpackIgnore: true */ FILE_SYSTEM_MODULE);
   let ws: unknown;
   try {
     ws = await import(/* @vite-ignore */ /* webpackIgnore: true */ WEB_SOCKET_LIBRARY);
