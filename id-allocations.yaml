@@ -1870,6 +1870,11 @@ claims:
       state: reserved
       prefix: CH
       component: "161"
+    - id: CH-162
+      kind: numeric
+      state: reserved
+      prefix: CH
+      component: "162"
     - id: CRB-001
       kind: numeric
       state: reserved
@@ -5981,6 +5986,11 @@ high-water:
       state: reserved
       prefix: TCS
       component: "9"
+    - id: TEAM-004
+      kind: numeric
+      state: reserved
+      prefix: TEAM
+      component: "4"
     - id: TFS-011
       kind: numeric
       state: reserved
