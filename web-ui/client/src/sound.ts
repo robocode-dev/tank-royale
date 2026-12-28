@@ -2,7 +2,7 @@ import type {Happening} from './battle.js';
 
 type Kind = 'fire' | 'hit' | 'clash' | 'botAtWall' | 'ram' | 'death';
 
-/** The same six sounds as in the Swing client, with how loud each is and the shortest time between two of them. */
+/** The same six sounds as in the Swing client, with how loud each is and the shortest time between two of them. A test compares the numbers with the Swing client's. */
 const SOUNDS: Record<Kind, {file: string; level: number; gap: number}> = {
   fire: {file: 'gunshot', level: 0.42, gap: 0.03},
   hit: {file: 'bullet_hit', level: 0.7, gap: 0.045},

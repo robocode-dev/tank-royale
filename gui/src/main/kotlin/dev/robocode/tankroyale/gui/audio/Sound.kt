@@ -40,19 +40,20 @@ class Sound private constructor(val format: AudioFormat, val samples: ByteArray)
         }
 
         /**
-         * How much a volume from 0 to 100 turns a sound up or down in dB. 100 is the sound as it is, and 50 is a quarter of
-         * it, as on the page in the browser, so that a number means the same in both.
+         * The share of a sound that is left at a volume from 0 to 100. It is a quarter at 50, as on the page in the browser,
+         * so that a number means the same in both.
          */
-        internal fun decibels(volume: Int): Float = 40 * log10(volume.coerceIn(0, 100) / 100f)
+        internal fun share(volume: Int): Float = (volume.coerceIn(0, 100) / 100f).let { it * it }
     }
 
-    fun play() {
+    /** Plays it at the volume the player has set. A [loudness] below 1 makes it quieter than that. */
+    fun play(loudness: Float) {
         try {
             AudioSystem.getClip().apply {
                 addLineListener { if (it.type == LineEvent.Type.STOP) close() }
                 open(format, samples, 0, samples.size)
                 try {
-                    applyVolume(ConfigSettings.soundVolume)
+                    turnDownTo(share(ConfigSettings.soundVolume) * loudness)
                 } catch (_: Exception) {
                     // Ignore if volume control is not supported or fails
                 }
@@ -63,15 +64,14 @@ class Sound private constructor(val format: AudioFormat, val samples: ByteArray)
         }
     }
 
-    private fun javax.sound.sampled.Clip.applyVolume(volume: Int) {
+    private fun javax.sound.sampled.Clip.turnDownTo(share: Float) {
         when {
             isControlSupported(FloatControl.Type.MASTER_GAIN) -> {
                 val control = getControl(FloatControl.Type.MASTER_GAIN) as FloatControl
-                control.value = decibels(volume).coerceIn(control.minimum, control.maximum)
+                control.value = (20 * log10(share)).coerceIn(control.minimum, control.maximum)
             }
             isControlSupported(FloatControl.Type.VOLUME) -> {
                 val control = getControl(FloatControl.Type.VOLUME) as FloatControl
-                val share = (volume / 100f).let { it * it }
                 control.value = control.minimum + (control.maximum - control.minimum) * share
             }
         }

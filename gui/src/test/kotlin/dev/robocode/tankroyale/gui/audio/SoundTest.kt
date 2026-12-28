@@ -15,6 +15,7 @@ import javax.sound.sampled.AudioFileFormat
 import javax.sound.sampled.AudioFormat
 import javax.sound.sampled.AudioInputStream
 import javax.sound.sampled.AudioSystem
+import kotlin.math.roundToInt
 
 class SoundTest : FunSpec({
 
@@ -43,11 +44,9 @@ class SoundTest : FunSpec({
                 BulletFiredEvent(1, bullet), BulletHitBotEvent(1, 2, bullet, 4.0, 96.0), BulletHitBulletEvent(1, bullet, bullet),
                 BotHitWallEvent(1, 1), BotHitBotEvent(1, 1, 2, 99.0, 10.0, 10.0, true), BotDeathEvent(1, 2),
             )
-            val sounds = events.map(SoundActions::soundOf)
-            sounds.shouldNotContainNull()
-            // The six are told apart by what is in the files with their names.
-            sounds.map { it!!.samples.toList() } shouldBe names.map { Sound.load(it)!!.samples.toList() }
-            SoundActions.soundOf(BulletHitWallEvent(1, bullet)) shouldBe null
+            events.map { "${SoundActions.kindOf(it)?.file}.wav" } shouldBe names
+            SoundActions.Kind.values().map { it.sound }.shouldNotContainNull()
+            SoundActions.kindOf(BulletHitWallEvent(1, bullet)) shouldBe null
 
             val switches = listOf(
                 ConfigSettings::enableGunshotSound, ConfigSettings::enableBulletHitSound, ConfigSettings::enableBulletCollisionSound,
@@ -55,16 +54,35 @@ class SoundTest : FunSpec({
             )
             try {
                 switches.forEach { it.set(false) }
-                events.map(SoundActions::soundOf).shouldContainOnlyNulls()
+                events.map(SoundActions::kindOf).shouldContainOnlyNulls()
             } finally {
                 switches.forEach { it.set(true) }
             }
         }
 
         test("SND-001: Positive: a volume is as loud as on the page, and 0 is silent") {
-            Sound.decibels(100) shouldBe 0f
-            Sound.decibels(50) shouldBe (-12.04f plusOrMinus 0.01f)
-            Sound.decibels(0) shouldBe Float.NEGATIVE_INFINITY
+            listOf(100, 50, 0).map(Sound::share) shouldBe listOf(1f, 0.25f, 0f)
+        }
+
+        test("SND-001: Positive: each sound is as loud, and comes as often, as on the page") {
+            val page = Regex("""\{file: '(\w+)', level: ([\d.]+), gap: ([\d.]+)}""")
+                .findAll(File("../web-ui/client/src/sound.ts").readText())
+                .associate { it.groupValues[1] to (it.groupValues[2].toFloat() to (it.groupValues[3].toFloat() * 1000).roundToInt()) }
+            SoundActions.Kind.values().associate { it.file to (it.level to it.gapMillis) } shouldBe page
+        }
+
+        test("SND-001: Positive: a more powerful bullet is louder") {
+            fun loudness(power: Double) =
+                SoundActions.loudnessOf(BulletFiredEvent(1, BulletState(1, 1, power, 0.0, 0.0, 0.0)), SoundActions.Kind.GUNSHOT)
+            loudness(3.0) shouldBe (0.8f * 0.42f plusOrMinus 0.001f)
+            loudness(0.0) shouldBe (0.8f * 0.42f * 0.55f plusOrMinus 0.001f)
+        }
+
+        test("SND-001: Negative: the same sound is not played twice at once") {
+            val start = 10_000_000_000L
+            SoundActions.Kind.DEATH.run {
+                listOf(0L, 49, 50, 51, 100).map { mayPlay(start + it * 1_000_000) } shouldBe listOf(true, false, true, false, true)
+            }
         }
     }
 
