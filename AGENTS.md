@@ -9,7 +9,7 @@ This repository runs **Cliewen**. The `/docs` corpus is the system of record and
 
 ## Critical rules
 
-These rules are written for the maintainer's agents. If you work for somebody else, read [Contributions from outside](#contributions-from-outside) first. It replaces rules 1 to 5 and every other step in this file that needs `clue`.
+These rules are written for the maintainer's agents. If you work for somebody else, read [Contributions from outside](#contributions-from-outside) first. It replaces rules 1 to 4, and every other step in this file and in the task-specific instructions that needs `clue` or the maintainer's permission to publish.
 
 1. **Before your first tool call, whatever the request is, run `clue latest --quiet`.** It prints nothing when you are current. If it says you are behind, or reports `latest` as an unknown command, ask whether to run the coordinated [`clue-upgrade`](.agents/skills/clue-upgrade/skill.md) workflow; nothing upgrades without the maintainer's answer.
 2. **Before editing, recommend a route.** Tell the user `Recommended route: direct` or `Recommended route: tracked`, why, and what discovery would change that recommendation. One question decides the route: does the work change the accepted contract? Direct is the default. Paths and diff size never decide the route. See [Routes](#routes).
@@ -20,10 +20,10 @@ These rules are written for the maintainer's agents. If you work for somebody el
 
 ## Contributions from outside
 
-This section applies when your user is not the maintainer, typically with a fork of this repository. Ask if you cannot tell, and follow the critical rules as they stand until you know.
+This section applies when your user is not the maintainer, typically with a fork of this repository. It never applies in the maintainer's checkout or with the maintainer's credentials. Ask if you cannot tell, and follow the critical rules as they stand until you know.
 
-1. **Check that the work is wanted before you write code.** You can go ahead with a bug fix that has a test, with documentation, and with other small changes that add nothing new for users. Check that the bug or mistake is also in the newest `main` of `robocode-dev/tank-royale`, and not only in the fork. For everything else, ask for the issue or discussion where the maintainer said yes. If there is none, do not write the code. Offer to help describe the feature as [`CONTRIBUTING.md`](CONTRIBUTING.md#suggesting-a-feature) asks for.
-2. **Push only to the contributor's own fork, and open a pull request only when the contributor asks for it.** Commit to a branch, not to `main`. Never push to `robocode-dev/tank-royale`, and never merge a pull request there.
+1. **Check that the work is wanted before you write code.** You can go ahead with a bug fix that has a test, with documentation, and with other small changes that do not change what the program does for its users. Check that the bug or mistake is also in the newest `main` of `robocode-dev/tank-royale`, and not only in the fork. For everything else, ask for the issue or discussion where the maintainer said yes. If there is none, do not write the code. Offer to help describe the feature as [`CONTRIBUTING.md`](CONTRIBUTING.md#suggesting-a-feature) asks for.
+2. **Push only to the contributor's own fork, and push or open a pull request only when the contributor asks for it.** Commit to a branch, not to `main`. Never push to `robocode-dev/tank-royale`, and never merge a pull request there.
 3. **Go on without `clue` if it is not installed.** Read the documents under `docs/` directly instead of running `clue context`, and say in the pull request that `clue validate` was not run. Never upgrade Cliewen in a contribution, also when `clue latest` reports a newer version.
 4. **Do not start a tracked change.** Reserve no identities, add nothing to `changes/`, and change no accepted decision, criterion or constraint. If the work needs that, say so in the issue or pull request, and leave that part to the maintainer. You do not have to recommend a route.
 5. **Everything else in this file applies,** including the task-specific instructions, the tests and the same behavior in all the official Bot APIs. Run the tests for the part you changed. Report in the pull request what you ran and what you could not run. Leave `CHANGELOG.md` to the maintainer. Never claim an approval that was not given.

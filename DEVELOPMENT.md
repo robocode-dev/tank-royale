@@ -273,6 +273,8 @@ The permanent truth about the system lives in the [`docs/`](docs/README.md) corp
 
 ### Repo rules for agents
 
+These are for the maintainer's agents. The agents of contributors from outside follow [their own section](AGENTS.md#contributions-from-outside) about pushing and pull requests.
+
 - Only the maintainer accepts a tracked change, and an agent never accepts or merges its own. An agent pushes only when the maintainer asks for that specific push, and a direct commit pushed to `main` carries an `Authorized-Push:` trailer. See the [human integration constraint](docs/constraints/C-002-review-boundary.md).
 - After every file modification, run `./gradlew clean build`; stop and fix on
   non-zero exit.

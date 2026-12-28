@@ -20,7 +20,7 @@
 
 ## Change Process
 
-The change loop, the review boundary, and all process gates live in the corpus and `AGENTS.md` — not here. Binding rules: [C-002](/docs/constraints/C-002-review-boundary.md) (tracked changes use exact-candidate local human acceptance; direct integration and any publication require the maintainer's explicit authority), [C-001](/docs/constraints/C-001-no-hard-wrapped-markdown.md) (no hard-wrapped markdown prose).
+The change loop, the review boundary, and all process gates live in the corpus and `AGENTS.md` — not here. Binding rules: [C-002](/docs/constraints/C-002-review-boundary.md) (tracked changes use exact-candidate local human acceptance; direct integration and any publication require the maintainer's explicit authority, except that contributors from outside may publish to their own fork as [`AGENTS.md`](/AGENTS.md#contributions-from-outside) says), [C-001](/docs/constraints/C-001-no-hard-wrapped-markdown.md) (no hard-wrapped markdown prose).
 
 ## Communication Standards
 

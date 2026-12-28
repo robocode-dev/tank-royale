@@ -18,7 +18,7 @@ The maintainer also no longer accepts large pull requests for features. The righ
 
 ## Decision
 
-- Anything beyond a bug fix with a test, documentation or another small change that adds nothing new for users starts with a description. The maintainer decides whether it is wanted, and in what form, before code is written. Large pull requests without such an agreement are closed.
+- Anything beyond a bug fix with a test, documentation or another small change that does not change what the program does for its users starts with a description. The maintainer decides whether it is wanted, and in what form, before code is written. Large pull requests without such an agreement are closed.
 - Contributors and their agents may publish to their own fork and open a pull request from it, without the maintainer's instruction. They never push to this repository and never merge.
 - They need no Cliewen tool, reserve no identities, run no tracked change and change no accepted decision, criterion or constraint. The maintainer takes such parts through the ordinary loop.
 - `AGENTS.md` has a section for them, and `CONTRIBUTING.md` explains the same to people.
@@ -29,4 +29,4 @@ A pull request from a fork is an offer and accepts nothing, so [local acceptance
 
 ## Consequences
 
-Nobody can check from here that a contributor's tool reads the file, so the rule about large pull requests stands on its own. Outsiders have fewer rights in this repository than the maintainer's agents, so an agent gains nothing by calling itself one. Live carriers are `AGENTS.md`, `CONTRIBUTING.md`, the [human integration constraint](../constraints/C-002-review-boundary.md), the Copilot instructions and the pull request template.
+Nobody can check from here that a contributor's tool reads the file, so the rule about large pull requests stands on its own. Outsiders have fewer rights in this repository than the maintainer's agents, so an agent gains no way into `main` by calling itself one. It could publish unfinished work to a fork, so the section never applies in the maintainer's checkout or with the maintainer's credentials. Live carriers are `AGENTS.md`, `CONTRIBUTING.md`, the [human integration constraint](../constraints/C-002-review-boundary.md), the core principles for agents, `DEVELOPMENT.md`, the Copilot instructions and the pull request template.
