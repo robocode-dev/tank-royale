@@ -5695,6 +5695,16 @@ claims:
       state: reserved
       prefix: WEB
       component: "25"
+    - id: WEB-026
+      kind: numeric
+      state: reserved
+      prefix: WEB
+      component: "26"
+    - id: WEB-027
+      kind: numeric
+      state: reserved
+      prefix: WEB
+      component: "27"
 high-water:
     - id: ADR-068
       kind: numeric
@@ -5736,11 +5746,11 @@ high-water:
       state: reserved
       prefix: CAP
       component: "31"
-    - id: CH-156
+    - id: CH-157
       kind: numeric
       state: reserved
       prefix: CH
-      component: "156"
+      component: "157"
     - id: CRB-006
       kind: numeric
       state: reserved
