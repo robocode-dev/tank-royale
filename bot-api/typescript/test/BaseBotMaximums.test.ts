@@ -3,21 +3,26 @@ import { BaseBot } from "../src/BaseBot.js";
 import { BotInfo } from "../src/BotInfo.js";
 
 /**
- * The maximums count for what a BaseBot asked for in an earlier turn (MOVE-006). A base bot sends its rates once, and the
- * server goes on with them. The Java, .NET and Python twins are BaseBotMaximumsTest.java, BaseBotMaximumsTest.cs and
+ * The maximums count for what a BaseBot asked for in an earlier turn (MOVE-006), and a new round starts without what it
+ * asked for in the round before (MOVE-008). The Java, .NET and Python twins are BaseBotMaximumsTest.java, BaseBotMaximumsTest.cs and
  * test_base_bot_maximums.py.
  */
 describe("TR-API-CMD-005: The maximums of a base bot", () => {
+  const info = new BotInfo("TestBot", "1.0", ["Author"], null, null, null, ["classic"], null, null);
   let bot: BaseBot;
   let worker: any;
   let sent: any[];
   let turnNumber: number;
 
   beforeEach(() => {
-    const info = new BotInfo("TestBot", "1.0", ["Author"], null, null, null, ["classic"], null, null);
-    bot = new (class extends BaseBot {
+    start(new (class extends BaseBot {
       constructor() { super(info); }
-    })();
+    })());
+    startRound(1);
+  });
+
+  function start(newBot: BaseBot): void {
+    bot = newBot;
     worker = (bot as any)._internals;
     sent = [];
     turnNumber = 0;
@@ -25,8 +30,12 @@ describe("TR-API-CMD-005: The maximums of a base bot", () => {
     worker.workerParentPort = { postMessage: (message: any) => sent.push(structuredClone(message.intent)) };
     worker.waitForNextTurnWorker = tick;
     worker.roundStarter = () => {};
-    startRound(1);
-  });
+    startGame();
+  }
+
+  function startGame(): void {
+    worker.processWorkerMessage({ type: "gameStarted", data: { myId: 1, gameSetup: {} } });
+  }
 
   function tick(): void {
     worker.processWorkerMessage({
@@ -34,7 +43,7 @@ describe("TR-API-CMD-005: The maximums of a base bot", () => {
       data: {
         tick: {
           type: "TickEventForBot", turnNumber: ++turnNumber, roundNumber: 1, bulletStates: [], events: [],
-          botState: { energy: 100, x: 100, y: 100, speed: 0, direction: 0, gunDirection: 0, radarDirection: 0 },
+          botState: { energy: 100, x: 100, y: 100, speed: 0, direction: 0, gunDirection: 0, radarDirection: 0, gunHeat: 0 },
         },
       },
     });
@@ -83,5 +92,39 @@ describe("TR-API-CMD-005: The maximums of a base bot", () => {
     startRound(2);
     setMaximums(1, 2, 3, 4);
     expectNextIntent(undefined, undefined, undefined, undefined);
+  });
+
+  it("Negative: a new round starts without what the bot asked for in the round before", () => {
+    expectNextIntent(undefined, undefined, undefined, undefined);
+    askForRates();
+    startRound(2);
+    expectNextIntent(undefined, undefined, undefined, undefined);
+  });
+
+  it("Positive: what the bot asks for before the first turn counts in the first turn", () => {
+    start(new (class extends BaseBot {
+      constructor() {
+        super(info);
+        this.setTurnRate(10);
+      }
+      override onGameStarted(): void { this.setGunTurnRate(20); }
+      override onRoundStarted(): void { this.setTargetSpeed(8); }
+    })());
+    startRound(1);
+    bot.setMaxTurnRate(4);
+    expectNextIntent(8, 4, 20, undefined);
+    startRound(2);
+    expectNextIntent(8, undefined, undefined, undefined);
+    startGame();
+    startRound(1);
+    expectNextIntent(8, undefined, 20, undefined);
+  });
+
+  it("Negative: a new round starts without a shot the bot asked for in the round before", () => {
+    expectNextIntent(undefined, undefined, undefined, undefined);
+    expect(bot.setFire(1)).toBe(true);
+    startRound(2);
+    bot.go();
+    expect(sent.at(-1).firepower).toBeUndefined();
   });
 });

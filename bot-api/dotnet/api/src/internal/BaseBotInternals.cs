@@ -379,17 +379,25 @@ sealed class BaseBotInternals
 
     internal void RunInterruptibleBy(Type eventType, Action action) => _eventQueue.RunInterruptibleBy(eventType, action);
 
-    private bool _movementResetPending;
+    private bool _movementResetPending = true; // until the first intent of a round is sent
 
     private void OnRoundStarted(E.RoundStartedEvent e)
     {
         _tickEvent = null;
         _eventQueue.Clear();
         IsStopped = false;
-        _requested = new Rates();
+        DropFormerOrders();
         _eventHandlingDisabledTurn = 0;
         _lastExecuteTurnNumber = -1;
-        _movementResetPending = true; // defer movement reset until after first intent
+    }
+
+    /// <summary>Drops what the bot asked for in the round before, but not what it asked for since then, before its first turn.</summary>
+    private void DropFormerOrders()
+    {
+        if (_movementResetPending) return;
+        _requested = new Rates();
+        ResetMovement();
+        _movementResetPending = true;
     }
 
     private void OnNextTurn(E.TickEvent e)
@@ -1129,10 +1137,9 @@ sealed class BaseBotInternals
         _tickEvent = null;
         _eventQueue.Clear();
         IsStopped = false;
-        _requested = new Rates();
+        DropFormerOrders();
         _eventHandlingDisabledTurn = 0;
         _lastExecuteTurnNumber = -1;
-        _movementResetPending = true;
 
         MyId = gameStartedEventForBot.MyId;
         _teammateIds = gameStartedEventForBot.TeammateIds;

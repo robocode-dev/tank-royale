@@ -165,7 +165,7 @@ export class BaseBotInternals {
   private activeRunGeneration = 0;
   private eventHandlingDisabledTurn = 0;
   private lastExecuteTurnNumber = -1;
-  private movementResetPending = false;
+  private movementResetPending = true; // until the first intent of a round is sent
 
   // Worker architecture fields
   private workerMode = false;          // true when running inside the Worker thread
@@ -253,9 +253,16 @@ export class BaseBotInternals {
     this.tickEvent = null;
     this.eventQueue.clear();
     this.isStopped = false;
-    this.requested = new Rates();
+    this.dropFormerOrders();
     this.eventHandlingDisabledTurn = 0;
     this.lastExecuteTurnNumber = -1;
+  }
+
+  /** Drops what the bot asked for in the round before, but not what it asked for since then, before its first turn. */
+  private dropFormerOrders(): void {
+    if (this.movementResetPending) return;
+    this.requested = new Rates();
+    this.resetMovement();
     this.movementResetPending = true;
   }
 
@@ -661,6 +668,7 @@ export class BaseBotInternals {
   }
 
   private processGameStarted(msg: import("../protocol/schema.js").GameStartedEventForBot): void {
+    this.dropFormerOrders();
     this.myId = msg.myId;
     this.gameSetup = GameSetupMapper.map(msg.gameSetup);
     this.teammateIds = new Set(msg.teammateIds ?? []);

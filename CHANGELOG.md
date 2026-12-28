@@ -26,6 +26,8 @@
   - The remaining turn of the gun and radar no longer counts down when the body carries them. If the body turned while `setTurnGunLeft(45)` was running, the gun stopped too early. The same applies to the radar, which both the body and the gun carry.
   - A stopped bot now brakes and then stands still until it resumes. After `setStop()` or `stop()` it stood still for one turn only and then went on with its old move and turns. While it is stopped, the remaining distance and turns are 0, and a new order such as `setForward(50)` is carried out. When it resumes, it goes on with what was left when it stopped.
   - A new maximum speed or maximum turn rate now counts for what the bot has already asked for, also in the same turn, as documented and as in Classic Robocode. A bot that called `setMaxSpeed(0)`, `setForward(100)` and `setMaxSpeed(8)` every turn never moved.
+  - A bot that extends `BaseBot` directly no longer starts a round with the speed and turn rates it had at the end of the round before. What it asks for in its constructor, `onGameStarted` or `onRoundStarted` still counts in the first turn.
+  - A shot that a bot asked for but did not get before a round ended is no longer fired in the next round.
   - `forward(100)` now moves the bot 100 units, as in Classic Robocode. It moved 101, and `getDistanceRemaining()` was one turn ahead of the bot all the way.
 
 - Server:

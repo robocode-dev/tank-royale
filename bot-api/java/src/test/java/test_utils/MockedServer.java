@@ -154,6 +154,13 @@ public final class MockedServer {
         gameStartedBotNames = List.copyOf(botNames);
     }
 
+    /** Starts a new game for all connected bots. Its first round starts when a bot is ready. */
+    public void sendGameStarted() {
+        for (WebSocket conn : server.getConnections()) {
+            server.sendGameStartedForBot(conn);
+        }
+    }
+
     /** Sends a raw text message to all connected bots. */
     public void sendRaw(String text) {
         for (WebSocket conn : server.getConnections()) {
