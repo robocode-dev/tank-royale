@@ -9,8 +9,9 @@
 </head>
 <body>
   <header>
-    <div class="brand"><svg viewBox="-19 -19 45 38" aria-hidden="true"></svg>Tank Royale</div>
+    <div class="brand"><svg viewBox="-19 -19 45 38" aria-hidden="true"></svg>Tank Royale<span class="mark" id="experimental" data-text="experimental"></span></div>
     <div class="choices">
+      <a id="feedback" target="_blank" rel="noopener noreferrer" data-text="giveFeedback"></a>
       <button id="open" data-text="openRecording"></button>
       <input type="file" id="file" accept=".gz,.battle" hidden>
       <button id="to-desktop" data-text="toDesktop" hidden></button>
@@ -43,6 +44,9 @@
         <label><input type="checkbox" id="radar" checked><span data-text="radar"></span></label>
         <label><input type="checkbox" id="shadows" checked><span data-text="shadows"></span></label>
       </details>
+      <button class="sound-help" id="sound-help" hidden>
+        <svg viewBox="0 0 20 16" aria-hidden="true"><path d="M1 5h4l5-4v14l-5-4H1zM13 4.5q3 3.5 0 7M15.5 2q5 6 0 12" /></svg><span data-text="soundHelp"></span>
+      </button>
       <div class="notice" id="notice" role="status" hidden></div>
       <div class="cover" id="cover" hidden>
         <section class="box" role="status">
@@ -67,7 +71,6 @@
       </div>
       <button id="toggle-standing" data-text="standing" aria-pressed="true"></button>
       <span class="muted" id="paused" data-text="paused" hidden></span>
-      <span class="muted" id="sound-help" data-text="soundHelp" hidden></span>
       <label class="sound"><input type="checkbox" id="sound" checked><span data-text="sound"></span></label>
       <input type="range" id="volume" min="0" max="100" value="70" data-label="volume">
     </footer>

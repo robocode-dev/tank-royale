@@ -2,7 +2,7 @@
 // again when it ends. Build the server and the Java sample bots first. Stop it with Ctrl+C.
 //
 //   node scripts/live-battle.mjs [port] [seconds to run, 0 = until stopped] [rounds]
-import {spawn} from 'node:child_process';
+import {spawn, spawnSync} from 'node:child_process';
 import {readdirSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
@@ -20,7 +20,12 @@ const serverJar = readdirSync(serverLibs).find(name => /^robocode-tankroyale-ser
 const children = [spawn('java', ['-jar', path.join(serverLibs, serverJar), '-p', port], {stdio: 'ignore'})];
 
 function stop() {
-  children.forEach(child => child.kill());
+  if (process.platform === 'win32') {
+    // The `java` on the path can be a small program that starts the real one, which would be left behind.
+    spawnSync('taskkill', ['/T', '/F', ...children.flatMap(({pid}) => ['/PID', String(pid)])], {stdio: 'ignore'});
+  } else {
+    children.forEach(child => child.kill());
+  }
   process.exit();
 }
 process.on('SIGINT', stop);

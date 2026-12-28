@@ -57,7 +57,7 @@ Replay controls match the live battle controls for pause or resume, stepping, an
 
 ## Replaying in the browser
 
-Choose **Battle → Open in Browser** while the GUI plays a recording to see it in 3D in your web browser. The page goes on
+Choose **Battle → Open in Browser (experimental)** while the GUI plays a recording to see it in 3D in your web browser. The page goes on
 from the same turn:
 
 <ThemeImage

@@ -107,6 +107,14 @@ A destroyed bot is not among the bots of a turn, so its properties are those of 
 
 The texts are in one JSON file for each language in `web-ui/client/texts`, in the same languages as the Swing client. A test fails when a language lacks a text or a place for a value. The page uses the language of the Swing client that opened it, or else the browser's. There is no translation library, because the page has few and short texts. i18next is the likely choice if plural forms or many more texts are needed, and it can use the same kind of files. The maintainer has decided to wait with a choice of language on the page while it is opened from the Swing client.
 
+## Sound needs a click
+
+Browsers play no sound on a page before the player has clicked on it or pressed a key. While the sound is on and the browser holds it back, the page shows a button over the battle that asks for a click (WEB-028). A click anywhere on the page starts the sound, and the button goes away when the browser reports that the sound runs. It is also hidden behind the cover, when there is no battle to hear. The page does not try the sound before the first click, so it asks also in a browser that is set to allow it.
+
+## Experimental, with a place for feedback
+
+The form is `.github/ISSUE_TEMPLATE/web_client_feedback.yml`, and its label keeps the answers together. The label must exist on GitHub, since a form does not create it. The Swing client puts its version in the address of the page, and the page puts it in the link to the form, where GitHub fills it in in the field with the id `version`. The page and the Swing client each have the address of the form, and tests on both sides compare it with the same text. Nothing is counted or sent by the program.
+
 ## Not the same as in the Swing client
 
 The setting for which colors to use on bots, the sound settings, debug graphics and the switches for debug graphics and breakpoints among a bot's properties are in the Swing client only.

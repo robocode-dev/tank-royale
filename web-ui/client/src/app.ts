@@ -11,6 +11,7 @@ import type {ServerMessage} from './protocol.js';
 import {Recording, UnreadableRecording} from './recording.js';
 import {type Camera, View} from './scene/view.js';
 import {Sound} from './sound.js';
+import {feedbackPage} from './feedback.js';
 import {Standing} from './standing.js';
 import {tankIcon} from './tank-icon.js';
 import {chooseLanguage, format, LANGUAGES, type TextKey} from './texts.js';
@@ -28,6 +29,8 @@ document.querySelectorAll<HTMLElement>('[data-text]').forEach(element => {
 document.querySelectorAll<HTMLElement>('[data-label]').forEach(element => {
   element.setAttribute('aria-label', texts[element.dataset.label as TextKey]);
 });
+find('experimental').title = texts.experimentalHelp;
+find<HTMLAnchorElement>('feedback').href = feedbackPage(location.search);
 document.querySelector('.brand svg')!.innerHTML = tankIcon(DEFAULT_COLORS);
 
 const themeChoice = find<HTMLSelectElement>('theme');
@@ -253,6 +256,7 @@ function updateCover() {
   const cover = coverNow();
   find('cover').hidden = !cover;
   find('indicator').hidden = !isBattleShown();
+  updateSoundHelp();
   find('mode').textContent = playback ? texts.replay : texts.live;
   find('mode').classList.toggle('replay', playback !== undefined);
   if (!cover) return;
@@ -644,7 +648,12 @@ function updateSound() {
   sound.isOn = soundOn.checked;
   sound.volume = Number(volume.value) / 100;
   if (sound.isOn && !sound.isReady && navigator.userActivation?.hasBeenActive && !isResting) sound.start();
-  find('sound-help').hidden = !sound.isOn || sound.isReady || !isBattleShown();
+  updateSoundHelp();
+}
+
+/** Asks for a click only while there is a battle to hear, which is not the case behind the cover. */
+function updateSoundHelp() {
+  find('sound-help').hidden = !sound.isOn || sound.isReady || !isBattleShown() || !find('cover').hidden;
 }
 
 // ---- Drawing

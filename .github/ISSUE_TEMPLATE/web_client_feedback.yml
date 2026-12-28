@@ -1,0 +1,47 @@
+name: Web view feedback
+description: Tell us what you think of the experimental page that shows battles in the browser. Your answers help decide whether we develop it further.
+title: "[Web view] "
+labels:
+  - web view feedback
+assignees:
+  - flemming-n-larsen
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for trying battles in the browser! The form takes a minute or two, and a short answer is fine.
+
+        What you write here is public. **Never paste a server secret here.**
+  - type: dropdown
+    id: preference
+    attributes:
+      label: Where do you prefer to watch battles?
+      options:
+        - In the browser
+        - In the GUI
+        - It depends
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why?
+      description: If it depends, what does it depend on?
+  - type: textarea
+    id: missing
+    attributes:
+      label: What do you miss in the browser, or what did not work?
+      description: You can add a screenshot here.
+  - type: input
+    id: version
+    attributes:
+      label: Tank Royale version
+      description: Shown in Help > About. It is filled in when you come from the browser page or the GUI.
+      placeholder: e.g. 1.8.0
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and operating system
+      placeholder: e.g. Firefox on Windows 11, Safari on macOS 15

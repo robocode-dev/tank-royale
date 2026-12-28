@@ -1,5 +1,6 @@
 package dev.robocode.tankroyale.gui.web
 
+import dev.robocode.tankroyale.common.util.Version
 import dev.robocode.tankroyale.common.event.Event
 import dev.robocode.tankroyale.gui.client.Client
 import dev.robocode.tankroyale.gui.client.ClientEvents
@@ -16,6 +17,9 @@ import java.awt.EventQueue
  * Swing client goes on from the turn the page has reached when it gets the recording back.
  */
 object WebClient {
+
+    private const val FEEDBACK_FORM =
+        "https://github.com/robocode-dev/tank-royale/issues/new?template=web_client_feedback.yml"
 
     /** Tells, on any thread, that [isShowingBattle] or [isShowingRecording] may have changed. */
     val onShowingChanged = Event<Unit>()
@@ -56,6 +60,9 @@ object WebClient {
     internal var browse: (String) -> Unit = Browser::browse
 
     fun open() = browse(pageUrl())
+
+    /** Opens the form for what players think of the page. The page has a link to the same form, in `feedback.ts`. */
+    fun giveFeedback() = browse("$FEEDBACK_FORM&version=${Version.version}")
 
     fun pageUrl() = server.value.pageUrl(ConfigSettings.language)
 

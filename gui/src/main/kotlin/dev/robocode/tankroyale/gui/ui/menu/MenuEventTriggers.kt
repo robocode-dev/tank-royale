@@ -36,6 +36,7 @@ object MenuEventTriggers {
     val onHelp = MenuEvent()
     val onReportProblem = MenuEvent()
     val onSuggestFeature = MenuEvent()
+    val onWebViewFeedback = MenuEvent()
     val onAbout = MenuEvent()
 }
 

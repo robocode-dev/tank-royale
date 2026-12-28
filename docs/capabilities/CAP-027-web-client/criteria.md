@@ -222,4 +222,29 @@ Feature: web client — watch live and recorded battles in the browser
     Then neither the Swing client nor the page SHALL connect to it, and nothing SHALL offer to connect anyway
     And the Swing client SHALL say that the certificate is the reason, and SHALL NOT say so when there is another reason
     And the page, which cannot know the reason, SHALL name the certificate as a possible one
+
+  @WEB-026
+  Scenario: Say on the page that it is experimental, and ask for feedback
+    Test-type: Integration
+    Given the page is open
+    When it shows a battle, or no battle is shown
+    Then it SHALL say that it is experimental, and SHALL have a link to the form for feedback about it
+    And the link SHALL open in a new tab, so that the battle goes on
+    And the address of the link SHALL have the version of Tank Royale when it is known, but no address of a server, secret or name of a bot
+
+  @WEB-027
+  Scenario: Say in the Swing client that the page is experimental, and ask for feedback
+    Test-type: Integration
+    Given the Swing client in any of its languages
+    When the player looks in its menus
+    Then the command that opens the page SHALL be marked as experimental
+    And a command for feedback about the page SHALL open the same form with the version of Tank Royale
+
+  @WEB-028
+  Scenario: Ask for a click when the browser keeps the sound off
+    Test-type: Integration
+    Given a battle is shown on the page with the sound turned on
+    When the browser allows no sound because the player has not touched the page yet
+    Then a button over the battle SHALL ask the player to click for sound
+    And it SHALL go away when there is sound, when the player turns the sound off and when no battle is shown
 ```

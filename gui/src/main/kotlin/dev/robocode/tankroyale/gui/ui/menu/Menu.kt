@@ -20,6 +20,7 @@ import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onHelp
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onRebootServer
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onReportProblem
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onSuggestFeature
+import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onWebViewFeedback
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onRumbleAccount
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onRumbleContribute
 import dev.robocode.tankroyale.gui.ui.menu.MenuEventTriggers.onRumbleDownload
@@ -242,6 +243,10 @@ object Menu : JMenuBar() {
                 }
                 addNewMenuItem("item.suggest_feature", onSuggestFeature).apply {
                     mnemonic = KeyEvent.VK_S
+                }
+                addNewMenuItem("item.web_view_feedback", onWebViewFeedback).apply {
+                    name = "item.web_view_feedback"
+                    mnemonic = KeyEvent.VK_W
                 }
             })
             addNewMenuItem("item.about", onAbout).apply {
