@@ -15,44 +15,44 @@ public sealed class BotResults
     public int Rank { get; }
 
     /// <summary>
-    /// The accumulated survival score. Every bot still alive score 50 points every time another
-    /// bot is defeated.
+    /// The accumulated survival score. Every bot still alive scores 50 points every time a bot on
+    /// another team is defeated. A bot without a team counts as a team of its own.
     /// </summary>
     /// <value>The survival score.</value>
     public double Survival { get; }
 
     /// <summary>
-    /// The last survivor score. The last bot alive scores 10 points or each bot that has been
-    /// defeated.
+    /// The last survivor score. When only one team is left, each of its bots still alive scores 10
+    /// points for every bot on the other teams.
     /// </summary>
     /// <value>The last survivor score.</value>
     public double LastSurvivorBonus { get; }
 
     /// <summary>
-    /// The bullet damage score. A bot score 1 point for each point of damage they do to other
-    /// bots.
+    /// The bullet damage score. A bot scores 1 point for each point of damage it does to enemy
+    /// bots. Hitting a teammate gives no points.
     /// </summary>
     /// <value>The bullet damage score.</value>
     public double BulletDamage { get; }
 
     /// <summary>
-    /// The bullet kill-bonus. When a bot kills another bot, it scores an additional 20% points of
-    /// the total damage it did to that bot.
+    /// The bullet kill-bonus. When a bot kills an enemy bot with a bullet, it scores an additional
+    /// 20% of all the damage it and its teammates did to that bot.
     /// </summary>
     /// <value>The bullet kill-bonus.</value>
     public double BulletKillBonus { get; }
 
     /// <summary>
-    /// The ram damage score. Bots score 2 points for each point of damage inflicted by ramming an
-    /// enemy bot. Ramming is the act deliberately driving forward (not backward) and hitting
-    /// another bot.
+    /// The ram damage score. A bot scores 2 points for each point of damage it does by ramming
+    /// enemy bots. Ramming is the act of deliberately driving into another bot. Ramming a teammate
+    /// gives no points.
     /// </summary>
     /// <value>The ram damage score.</value>
     public double RamDamage { get; }
 
     /// <summary>
-    /// The ram kill-bonus. When a bot kills another bot due to ramming, it scores an additional
-    /// 30% of the total ramming damage it did to that bot.
+    /// The ram kill-bonus. When a bot kills an enemy bot by ramming it, it scores an additional 30%
+    /// of all the damage it and its teammates did to that bot.
     /// </summary>
     /// <value>The ram kill-bonus.</value>
     public double RamKillBonus { get; }

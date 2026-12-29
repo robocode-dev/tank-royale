@@ -184,7 +184,8 @@ Build a team-wide view of the battlefield:
 Team scoring differs from 1v1:
 
 **Team results add each member's individual score:**
-- Damage dealt by any team member
+- Damage dealt by any team member to bots on other teams
+- A bonus to the member that destroys an enemy, counted from the damage the whole team has done to it
 - Each living bot earns 50 survival points for every bot defeated on another team; teammate deaths do not earn survival points
 - When one team remains, each living member earns 10 last-survivor points per opposing bot
 - Nobody scores for the energy a team loses when its leader is destroyed

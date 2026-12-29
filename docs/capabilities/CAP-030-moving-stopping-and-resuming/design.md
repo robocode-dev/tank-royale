@@ -30,7 +30,7 @@ When a round or game starts, the Bot API drops the rates and the shot the bot as
 
 In Java, .NET and Python a tick can also arrive while a late bot sets a maximum. One intent can then have a rate from before the tick or the maximum. The next tick puts the rate right, but not how far the bot moved or turned with it.
 
-Two bots that drive into each other are one collision with two rammings. Each ramming costs both bots energy, and gives points for the damage to the other bot only. A collision without ramming only moves the bots back to where they were.
+Two bots that drive into each other are one collision with two rammings. Each ramming costs both bots energy, and gives points for the damage to the other bot only, and none when that bot is a teammate. A collision without ramming only moves the bots back to where they were.
 
 Whether a bot is driving past its goal is remembered for each order to move. Classic Robocode remembers it for the robot, and drops a new order the other way if the robot still brakes for the old one.
 

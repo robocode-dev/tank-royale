@@ -8,8 +8,9 @@ class ScoreAndDamage {
 
     private val bulletDamage = mutableMapOf<ParticipantId, Double>()
     private val ramHits = mutableMapOf<ParticipantId, Int>()
-    private val bulletKillEnemyIds = mutableSetOf<ParticipantId>()
-    private val ramKillEnemyIds = mutableSetOf<ParticipantId>()
+    // The damage that counts for the bonus, per enemy killed by this bot
+    private val bulletKillDamage = mutableMapOf<ParticipantId, Double>()
+    private val ramKillDamage = mutableMapOf<ParticipantId, Double>()
 
     /** The number of enemy bot deaths this bot survived. */
     var survivalCount: Int = 0
@@ -23,8 +24,8 @@ class ScoreAndDamage {
     fun clear() {
         bulletDamage.clear()
         ramHits.clear()
-        bulletKillEnemyIds.clear()
-        ramKillEnemyIds.clear()
+        bulletKillDamage.clear()
+        ramKillDamage.clear()
         survivalCount = 0
         lastSurvivorCount = 0
     }
@@ -35,11 +36,11 @@ class ScoreAndDamage {
     /** The total ram damage dealt by this bot to other bots. */
     fun getTotalRamDamage() = ramHits.keys.sumOf { getRamHits(it) } * RAM_DAMAGE
 
-    /** Returns the bullet kill enemy ids. */
-    fun getBulletKillEnemyIds(): Set<ParticipantId> = bulletKillEnemyIds
+    /** The total damage that counts for the bonus for the enemies this bot has killed by bullets. */
+    fun getTotalBulletKillDamage() = bulletKillDamage.values.sum()
 
-    /** Returns the ram kill enemy ids. */
-    fun getRamKillEnemyIds(): Set<ParticipantId> = ramKillEnemyIds
+    /** The total damage that counts for the bonus for the enemies this bot has killed by ramming. */
+    fun getTotalRamKillDamage() = ramKillDamage.values.sum()
 
     /**
      * Returns the bullet damage dealt by this bot to specific bot.
@@ -95,18 +96,20 @@ class ScoreAndDamage {
     }
 
     /**
-     * Adds the identifier of an enemy bot to the set over bots killed by a bullet from this bot.
+     * Registers an enemy bot killed by a bullet from this bot.
      * @param enemyId is the identifier of the enemy bot that was killed by this bot
+     * @param damage is the damage that counts for the bonus
      */
-    fun addBulletKillEnemyId(enemyId: ParticipantId) {
-        bulletKillEnemyIds += enemyId
+    fun addBulletKill(enemyId: ParticipantId, damage: Double) {
+        bulletKillDamage[enemyId] = damage
     }
 
     /**
-     * Adds the identifier of an enemy bot to the set over bots killed by ramming by this bot.
+     * Registers an enemy bot killed by ramming by this bot.
      * @param enemyId is the identifier of the enemy bot that was killed by this bot
+     * @param damage is the damage that counts for the bonus
      */
-    fun addRamKillEnemyId(enemyId: ParticipantId) {
-        ramKillEnemyIds += enemyId
+    fun addRamKill(enemyId: ParticipantId, damage: Double) {
+        ramKillDamage[enemyId] = damage
     }
 }

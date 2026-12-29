@@ -49,9 +49,9 @@ class ScoreTracker(private val participantIds: Set<ParticipantId>) {
             return Score(
                 participantId = participantId,
                 bulletDamageScore = SCORE_PER_BULLET_DAMAGE * getTotalBulletDamage(),
-                bulletKillBonus = BONUS_PER_BULLET_KILL * getBulletKillEnemyIds().sumOf { getTotalDamage(it) },
+                bulletKillBonus = BONUS_PER_BULLET_KILL * getTotalBulletKillDamage(),
                 ramDamageScore = SCORE_PER_RAM_DAMAGE * getTotalRamDamage(),
-                ramKillBonus = BONUS_PER_RAM_KILL * getRamKillEnemyIds().sumOf { getTotalDamage(it) },
+                ramKillBonus = BONUS_PER_RAM_KILL * getTotalRamKillDamage(),
                 survivalScore = SCORE_PER_SURVIVAL * survivalCount,
                 lastSurvivorBonus = BONUS_PER_LAST_SURVIVOR * lastSurvivorCount,
             )
@@ -70,7 +70,7 @@ class ScoreTracker(private val participantIds: Set<ParticipantId>) {
         getScoreAndDamage(offenderId)?.apply {
             addBulletDamage(victimId, damage)
             if (kill) {
-                addBulletKillEnemyId(victimId)
+                addBulletKill(victimId, getTeamDamage(offenderId, victimId))
             }
         }
     }
@@ -86,7 +86,7 @@ class ScoreTracker(private val participantIds: Set<ParticipantId>) {
         getScoreAndDamage(offenderId)?.apply {
             incrementRamHit(victimId)
             if (kill) {
-                addRamKillEnemyId(victimId)
+                addRamKill(victimId, getTeamDamage(offenderId, victimId))
             }
         }
     }
@@ -121,6 +121,10 @@ class ScoreTracker(private val participantIds: Set<ParticipantId>) {
         lastSurvivorBonusAwarded = true
         aliveParticipants.forEach { scoreAndDamages[it]?.addLastSurvivorCount(opponentCount) }
     }
+
+    /** Returns the damage a bot and its teammates, also those destroyed, have dealt to an enemy so far in this round. */
+    private fun getTeamDamage(participantId: ParticipantId, enemyId: ParticipantId): Double =
+        scoreAndDamages.filterKeys { areTeammates(it, participantId) }.values.sumOf { it.getTotalDamage(enemyId) }
 
     private fun areTeammates(a: ParticipantId, b: ParticipantId) = a.scoringGroup() == b.scoringGroup()
 

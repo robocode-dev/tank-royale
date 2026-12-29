@@ -175,9 +175,9 @@ of them takes 1.2 damage in that turn.
 
 ### Ramming
 
-If a bot is hitting another bot by moving forward, this counts as _ramming_, meaning that the bot is deliberately trying
-to hit the other bot. Both bots take damage, but a ramming bot will get a ramming kill bonus. (see more under
-[Scoring](scoring.md)).
+If a bot drives into another bot, this counts as _ramming_, meaning that the bot is deliberately trying to hit the other
+bot. Both bots take damage, but the ramming bot gets points for the damage to an enemy, and a bonus if it destroys the
+enemy (see more under [Scoring](scoring.md)).
 
 ### Wall damage
 
