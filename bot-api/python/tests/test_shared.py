@@ -168,6 +168,8 @@ def test_shared(suite_name, test_case):
                 args[7] if len(args) > 7 else None,
                 args[8] if len(args) > 8 else None
             )
+        elif method == "initialPositionFromBotInfoJson":
+            last_action_value[0] = initial_position_from_bot_info_json(args[0])
         elif method == "fromRgb":
             last_action_value[0] = Color.from_rgb(args[0], args[1], args[2])
         elif method == "fromRgba":
@@ -261,6 +263,18 @@ def test_shared(suite_name, test_case):
                     assert actual == pytest.approx(val)
                 else:
                     assert actual == val
+
+
+def initial_position_from_bot_info_json(initial_position):
+    """The initial position of a bot whose JSON file has the given value, with "random" for each left-out value."""
+    data = {"name": "Bot", "version": "1.0", "authors": ["Author"]}
+    if initial_position is not None:
+        data["initialPosition"] = initial_position
+    position = BotInfo.from_json(json.dumps(data)).initial_position
+    if position is None:
+        return "none"
+    values = (position.x, position.y, position.direction)
+    return ",".join("random" if value is None else str(int(value)) for value in values)
 
 
 def _run_scenario(test_case):

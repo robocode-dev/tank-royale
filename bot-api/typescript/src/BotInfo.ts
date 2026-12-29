@@ -88,7 +88,7 @@ export class BotInfo {
       (d["gameTypes"] as string[]) ?? [],
       (d["platform"] as string | null) ?? null,
       (d["programmingLang"] as string | null) ?? null,
-      null,
+      InitialPosition.fromString(d["initialPosition"] as string | null),
       (d["teamMemberName"] as string | null) ?? null,
     );
   }

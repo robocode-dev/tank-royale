@@ -56,8 +56,12 @@ class InitialPosition:
         s = initial_position.strip()
         if s == "":
             return None
-        # Split on commas (with optional surrounding whitespace) or any whitespace
-        values = [v for v in re.split(r"\s*,\s*|\s+", s) if v != ""]
+        # Treat strings containing only commas and/or whitespace as empty
+        if re.sub(r"[,\s]", "", s) == "":
+            return None
+        # Split on commas (with optional surrounding whitespace) or any whitespace. A left-out value stays empty, so
+        # that the values after it keep their places.
+        values = re.split(r"\s*,\s*|\s+", s)
         return InitialPosition._parse_initial_position(values)
 
     @staticmethod

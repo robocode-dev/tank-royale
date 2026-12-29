@@ -195,7 +195,7 @@ class BotInfo:
             game_types=set(data["gameTypes"]) if data.get("gameTypes") else None,
             platform=data.get("platform"),
             programming_lang=data.get("programmingLang"),
-            initial_position=data.get("initialPosition"),
+            initial_position=InitialPosition.from_string(data.get("initialPosition")),
             team_member_name=data.get("teamMemberName"),
         )
 
