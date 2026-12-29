@@ -265,6 +265,39 @@ class ScoringCompatibilityTest {
         assertEquals(8.0, tracker.calculateScore(bot1).bulletKillBonus, 1e-9)
     }
 
+    @Test
+    @Tag("SCR-004")
+    @Tag("Unit")
+    @Tag("Negative")
+    fun testSCR004_UnitNegative_killBonusLeavesOutDamageRegisteredAfterTheKill() {
+        val tracker = ScoreTracker(participants)
+
+        // Two teammates ram the same enemy in the turn where the first of them destroys it
+        tracker.registerBulletHit(teamA1, teamB1, 50.0, false)
+        tracker.registerRamHit(teamA1, teamB1, true)
+        tracker.registerRamHit(teamA2, teamB1, false)
+        tracker.registerBulletHit(teamA1, teamB2, 40.0, true)
+        tracker.registerBulletHit(teamA2, teamB2, 10.0, false)
+
+        assertEquals(15.18, tracker.calculateScore(teamA1).ramKillBonus, 1e-9)
+        assertEquals(8.0, tracker.calculateScore(teamA1).bulletKillBonus, 1e-9)
+    }
+
+    @Test
+    @Tag("SCR-004")
+    @Tag("Unit")
+    @Tag("Positive")
+    fun testSCR004_UnitPositive_everyDestroyedEnemyGivesItsOwnBonus() {
+        val tracker = ScoreTracker(participants)
+
+        tracker.registerBulletHit(teamA2, teamB1, 10.0, false)
+        tracker.registerBulletHit(teamA1, teamB1, 20.0, true)
+        tracker.registerBulletHit(teamA2, teamB2, 30.0, false)
+        tracker.registerBulletHit(teamA1, teamB2, 40.0, true)
+
+        assertEquals(20.0, tracker.calculateScore(teamA1).bulletKillBonus, 1e-9)
+    }
+
     private fun participant(id: Int, teamId: Int, teamName: String) = Participant().apply {
         this.id = id
         this.teamId = teamId

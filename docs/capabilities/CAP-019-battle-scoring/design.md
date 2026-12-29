@@ -12,6 +12,6 @@ title: Design notes for CAP-019 (battle scoring)
 
 The tracker ignores bullet and ram hits between bots of the same group, so neither the damage points nor the bonus for destroying a bot can come from a teammate. The collision code still takes the energy and sends the events.
 
-Each bot's record holds the damage it has done to each other bot. The bonus for destroying an enemy adds up those records for the whole group when the score is calculated. A destroyed bot can take no more damage, so the sum is the same as when it was destroyed. The records stay until the next round, so a destroyed teammate's damage counts.
+Each bot's record holds the damage it has done to each other bot. When a bot destroys an enemy, the tracker adds up those records for the whole group at once and keeps the sum for the bonus. It must not wait until the score is calculated, because a teammate that rams the same enemy in the same turn is registered after the enemy is destroyed. Classic also sets the bonus at that moment. The records stay until the next round, so a destroyed teammate's damage counts.
 
 When the alive set contains bots from one group, each living member receives a one-time last-survivor count equal to the number of bots in all other groups. `ResultsView` continues to sum those individual scores when it creates a team result.

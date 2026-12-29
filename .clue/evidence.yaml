@@ -5217,7 +5217,7 @@
         },
         {
           "path": "server/src/test/kotlin/score/ScoringCompatibilityTest.kt",
-          "sha256": "4c37a92523271db7c4056ec63c6bc052efce9d6097c4526bf4b3a8ce8021e285"
+          "sha256": "b8f1687b3f59ce1c3ef06473ae3c491e76d9e805f64be98a22d4ce438ae39041"
         }
       ],
       "references": [
@@ -5301,6 +5301,13 @@
         {
           "id": "SCR-004",
           "path": "server/src/test/kotlin/score/ScoringCompatibilityTest.kt",
+          "subject": "ScoringCompatibilityTest.testSCR004_UnitNegative_killBonusLeavesOutDamageRegisteredAfterTheKill",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "SCR-004",
+          "path": "server/src/test/kotlin/score/ScoringCompatibilityTest.kt",
           "subject": "ScoringCompatibilityTest.testSCR004_UnitNegative_killBonusLeavesOutOtherTeamsAndOtherVictims",
           "type": "Unit",
           "direction": "negative"
@@ -5316,6 +5323,13 @@
           "id": "SCR-004",
           "path": "server/src/test/kotlin/score/ScoringCompatibilityTest.kt",
           "subject": "ScoringCompatibilityTest.testSCR004_UnitPositive_bulletKillBonusCountsTheWholeTeamsDamage",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "SCR-004",
+          "path": "server/src/test/kotlin/score/ScoringCompatibilityTest.kt",
+          "subject": "ScoringCompatibilityTest.testSCR004_UnitPositive_everyDestroyedEnemyGivesItsOwnBonus",
           "type": "Unit",
           "direction": "positive"
         },
