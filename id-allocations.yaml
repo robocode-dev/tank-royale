@@ -1010,6 +1010,11 @@ claims:
       state: reserved
       prefix: BR
       component: "53"
+    - id: BR-054
+      kind: numeric
+      state: reserved
+      prefix: BR
+      component: "54"
     - id: C-001
       kind: numeric
       state: reserved
@@ -5896,11 +5901,11 @@ high-water:
       state: reserved
       prefix: CAP
       component: "33"
-    - id: CH-165
+    - id: CH-166
       kind: numeric
       state: reserved
       prefix: CH
-      component: "165"
+      component: "166"
     - id: CRB-006
       kind: numeric
       state: reserved
