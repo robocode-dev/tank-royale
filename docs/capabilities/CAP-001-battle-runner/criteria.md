@@ -414,4 +414,16 @@ Feature: battle-runner — TBD - created by archiving change add-battle-runner-a
     When the runner waits for the bots to connect
     Then the runner SHALL end the start at once with a `BattleException` whose `notConnected` names the bots that had not connected
     And a bot whose process runs without connecting SHALL be waited for until the connect limit, which then names it the same way, and a bot that connected and then ended SHALL change nothing
+
+  # Requirement: Start Positions
+  # A test or a debugging session can place its bots, so that they do not meet each other or a wall by chance.
+
+  @BR-054
+  Scenario: Bots start at the positions they ask for when the Runner allows it
+    Test-type: Integration
+    Given bots that name a start position and direction, such as in the `initialPosition` field of their JSON files
+    When a battle runs on a Runner built with `enableInitialPositions()`
+    Then each of these bots SHALL start every round at its position and in its direction
+    And a Runner built without the option SHALL start them at random
+    And a battle with the option and an external server SHALL be refused before any bot starts, since that server decides for itself
 ```

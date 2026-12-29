@@ -31,6 +31,9 @@ These corrections can change how your bot plays:
 - Server, booter and Bot API (Java, .NET, Python, TypeScript):
   - Teams have a leader, as described under **Check your bot**.
 
+- Battle Runner:
+  - `enableInitialPositions()` lets bots start at the `initialPosition` in their JSON files instead of at random. Use it to place bots in a test or while you debug. See [Start Positions](https://robocode.dev/api/battle-runner.html#start-positions).
+
 ### 🚀 Improvements
 
 - GUI:

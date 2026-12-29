@@ -413,6 +413,44 @@ try (var runner = BattleRunner.create(b -> {
 
 :::
 
+## Start Positions
+
+Bots start at random positions. You can place them instead, which helps in tests and when you debug a bot. Give each bot a position in its JSON file with x, y and the direction of its body, gun and radar:
+
+```json
+"initialPosition": "200,150,90"
+```
+
+Then enable the positions on the runner:
+
+::: code-group
+
+```kotlin [Kotlin]
+BattleRunner.create {
+    embeddedServer()
+    enableInitialPositions()
+}.use { runner ->
+    runner.runBattle(BattleSetup.classic(), bots)
+}
+```
+
+```java [Java]
+try (var runner = BattleRunner.create(b -> {
+    b.embeddedServer();
+    b.enableInitialPositions();
+})) {
+    runner.runBattle(BattleSetup.classic(), bots);
+}
+```
+
+:::
+
+The position is used in every round, and a value you leave out is random. A bot without a position starts at random and can start close to a placed one.
+
+Bots started from the same folder get the same position. To start one bot in two places, copy its folder, give the JSON file in the copy the name of the new folder, and set `base` in it to the name of the bot's program, such as `"base": "MyBot"`.
+
+If you use an external server, start it with `--enable-initial-position` instead.
+
 ## Intent Diagnostics
 
 Enable the transparent WebSocket proxy to capture raw `bot-intent` messages for debugging:
