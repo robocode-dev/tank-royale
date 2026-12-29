@@ -70,21 +70,19 @@ For competitive battle formats and tournament structures, see [Scoring Systems &
 
 ### Initial Bot Positions
 
-You can specify starting positions for bots:
+Bots start at random positions. For a test, you can give a bot a fixed start position in its own [JSON file](booter#json-config-file), with x, y and the direction of its body, gun and radar:
 
 ```json
-{
-  "initialPositions": [
-    {"x": 100, "y": 100, "angle": 0},
-    {"x": 700, "y": 500, "angle": 180}
-  ]
-}
+"initialPosition": "200,150,90"
 ```
 
-This is useful for:
-- Testing specific scenarios
-- Ensuring fair starting positions
-- Reproducing specific battle conditions
+The server ignores the position until you allow it:
+
+- **GUI:** turn on **Initial Bot Position** in the [Debug Options](gui-configuration#debug-options).
+- **Battle Runner:** call `enableInitialPositions()`. See [Start Positions](/api/battle-runner#start-positions), which also shows how to start the same bot in two places.
+- **Server started by itself:** add the option `--enable-initial-position`.
+
+With fixed positions you can keep bots away from the walls and from each other, or repeat the same situation in every round. Leave them off when you compare scores, because one start position can favor one of the bots.
 
 ### Custom Arena Sizes
 

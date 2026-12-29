@@ -136,7 +136,7 @@ class BattleRunnerIntegrationTest {
                 BattleSetup.oneVsOne { numberOfRounds = 2; maxInactivityTurns = 20 },
                 bots.map { BotEntry.of(it) }
             ).use { handle ->
-                // Target stands still until it is hit, so its first reported state is where it started
+                // Target does not move before its energy has fallen below 80, long after the first state reported here
                 handle.onTickEvent.on(this) { tick ->
                     starts.putIfAbsent(tick.roundNumber, tick.botStates.map { "${it.name}@${it.x},${it.y},${it.direction}" }.toSet())
                 }

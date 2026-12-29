@@ -198,7 +198,9 @@ Meaning of each field in the JSON file:
  
 Note that `initialPosition` should only be used for debugging purposes where using the same starting position and
 direction of the body, gun, and radar is convenient. You need to enable initial starting position using
-the `--enable-initial-position` option with the [server].
+the `--enable-initial-position` option with the [server], **Initial Bot Position** in the GUI's
+[Debug Options](gui-configuration#debug-options), or `enableInitialPositions()` in the
+[Battle Runner](/api/battle-runner#start-positions).
 
 ### Escaping special characters
 

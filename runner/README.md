@@ -339,7 +339,7 @@ try (var runner = BattleRunner.create(b -> {
 
 ### Start Positions
 
-Bots start at random positions. Call `enableInitialPositions()` to place them instead, for example in a test or while you debug. Each bot asks for its position with `initialPosition` in its JSON file, or in the bot info it creates in code. The value holds x, y and the direction of the body, gun and radar:
+Bots start at random positions. Call `enableInitialPositions()` to place them instead, for example in a test or while you debug. Each bot asks for its position with `initialPosition` in its JSON file. A bot that creates its bot info in code gives the position there instead. The value holds x, y and the direction of the body, gun and radar:
 
 ```json
 "initialPosition": "200,150,90"
@@ -364,8 +364,9 @@ try (var runner = BattleRunner.create(b -> {
 ```
 
 - The position is used in every round. Leave a value out, as in `"200,150"`, to get a random one.
-- Bots started from the same folder ask for the same position. To start one bot in two places, copy its folder, give the JSON file in the copy the name of the new folder, and set `base` in it to the name of the bot's program, such as `"base": "MyBot"`.
+- Bots started from the same folder ask for the same position. To start one bot in two places, copy its folder and give the JSON file in the copy the name of the new folder. If the bot has scripts that start it, such as `MyBot.cmd` and `MyBot.sh`, rename them the same way. If it has none, set `base` in the JSON file to the name of the bot's program, such as `"base": "MyBot"`.
 - A bot without a position starts at random and can start close to a placed bot. Place every bot if they must not meet.
+- A Python or TypeScript bot must use the Bot API 1.8.0 or newer. Older versions do not read the position in its JSON file.
 - The option needs an embedded server. Start an external server with `--enable-initial-position` instead.
 
 ### Behavior-Version Precondition

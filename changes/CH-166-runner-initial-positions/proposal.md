@@ -22,6 +22,10 @@ The server, the booter and the protocol do not change.
 
 The first review found that the option alone does not place every bot. A Python or TypeScript bot loses the position in its own JSON file: the TypeScript Bot API leaves it out, and the Python Bot API keeps it as text that the handshake cannot use. Python also moves the values when one is left out, so `"200,,90"` sets y to 90. Java and .NET read the field correctly. The maintainer's rule is that the Bot APIs are the same and that Java is the reference, so Python and TypeScript are corrected here.
 
+## Where users read about it
+
+The maintainer asked that the existing documentation covers start positions too. The page about custom games showed an `initialPositions` list that nothing in Tank Royale reads, so it now shows the real field and the three ways to allow it. The pages about debugging, testing, the GUI options and the booter link to it or to the Battle Runner's section.
+
 ## How it is checked
 
 - An integration battle with two copies of a sample bot, each with its own position and direction in its JSON file, over two rounds. The same bots start elsewhere when the option is not used.

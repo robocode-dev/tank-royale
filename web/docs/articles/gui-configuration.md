@@ -122,6 +122,8 @@ The **Debug Options** dialog contains development and testing features:
 - **Initial Bot Position** allows bots to specify their starting position either through the `initialPosition` field in
   their JSON config file or programmatically through the `BotInfo` class
 
+See [Initial Bot Positions](custom-game-setup#initial-bot-positions) for how to write the position.
+
 This option is meant for debugging only. In normal play, bots are not allowed to choose their starting position.
 
 ## Sound Options

@@ -84,10 +84,14 @@ We found many of these bugs, and the differences under **Check your bot**, by ru
   - A blocking call in `onRoundEnded`, `onGameEnded` or `onDisconnected` no longer stops the bot for the rest of the battle.
   - A new game on the same connection no longer starts with the last turn of the previous one.
 
+- Bot API (Python, TypeScript):
+  - A bot starts at the `initialPosition` in its JSON file, when the server allows it. The position was ignored before.
+
 - Bot API (Java):
   - A bot no longer fails now and then with a `NullPointerException` in its first turn on a busy computer.
 
 - Bot API (Python):
+  - A value left out of an initial position, as in `"200,,90"`, no longer moves the values after it one place.
   - A bot calls `on_disconnected` and stops when the connection is lost.
 
 - Bot API (TypeScript):
