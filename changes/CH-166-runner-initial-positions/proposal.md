@@ -16,12 +16,17 @@ A bot can name its start position in the `initialPosition` field of its JSON fil
 - Bots without a position start at random, and the server does not keep them away from the named positions. The Runner's documentation says so.
 - An external server decides for itself, so the option with an external server is refused when a battle is started, as the option for turn timing is.
 
-The server, the booter, the protocol and the Bot APIs do not change.
+The server, the booter and the protocol do not change.
+
+## The Bot APIs read the position alike
+
+The first review found that the option alone does not place every bot. A Python or TypeScript bot loses the position in its own JSON file: the TypeScript Bot API leaves it out, and the Python Bot API keeps it as text that the handshake cannot use. Python also moves the values when one is left out, so `"200,,90"` sets y to 90. Java and .NET read the field correctly. The maintainer's rule is that the Bot APIs are the same and that Java is the reference, so Python and TypeScript are corrected here.
 
 ## How it is checked
 
 - An integration battle with two copies of a sample bot, each with its own position and direction in its JSON file, over two rounds. The same bots start elsewhere when the option is not used.
-- A unit test that the option is refused with an external server.
+- Shared test cases that all four Bot APIs run, with full positions, left-out values and no position.
+- A test that the option is refused with an external server.
 
 ## What could go wrong
 
