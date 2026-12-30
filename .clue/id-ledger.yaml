@@ -2525,6 +2525,9 @@ events:
     - {id: CAP-034-design, kind: opaque, state: live}
     - {id: STALE-001, kind: numeric, state: live, prefix: STALE, component: "1"}
     - {id: STALE-002, kind: numeric, state: live, prefix: STALE, component: "2"}
+    - {id: CH-167, kind: numeric, state: retired, prefix: CH, component: "167"}
+    - {id: CH-167-tasks, kind: opaque, state: retired}
+    - {id: CH-167-open-questions, kind: opaque, state: retired}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}
