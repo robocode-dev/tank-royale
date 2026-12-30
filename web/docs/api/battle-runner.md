@@ -185,7 +185,7 @@ var setup = BattleSetup.custom(s -> {
 | `maxNumberOfParticipants` | Maximum bots allowed (null = unlimited) |
 | `numberOfRounds` | Number of rounds to play |
 | `gunCoolingRate` | Rate at which gun heat decreases per turn |
-| `maxInactivityTurns` | Max consecutive turns without activity |
+| `maxInactivityTurns` | Max turns in a row where no bullet hits a bot, before every bot loses 1 energy per turn |
 | `turnTimeoutMicros` | Per-turn deadline for bot intents (µs) |
 | `firstTurnTimeoutMicros` | Deadline for bot intents in the first turn of every round (µs); never lower than `turnTimeoutMicros`, and the larger of 300,000 and `turnTimeoutMicros` when not set |
 | `readyTimeoutMicros` | Deadline for bots to signal ready (µs) |

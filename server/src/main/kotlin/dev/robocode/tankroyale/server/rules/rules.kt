@@ -93,8 +93,11 @@ const val SCORE_PER_RAM_DAMAGE = 2.0
 /** Bonus per ram kill */
 const val BONUS_PER_RAM_KILL = 0.30
 
-/** Inactivity punishment damage per turn */
-const val INACTIVITY_DAMAGE = 0.1
+/**
+ * The energy every bot loses per turn when no bullet has hit a bot for more than the maximum number of inactivity turns.
+ * The Bot APIs have the same number in their `INACTIVITY_ZAP` constant.
+ */
+const val INACTIVITY_DAMAGE = 1.0
 
 /** Max. UTF-8 bytes of an encoded team-message payload. */
 const val MAX_TEAM_MESSAGE_SIZE = 48 * 1024

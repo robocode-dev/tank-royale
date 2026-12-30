@@ -45,8 +45,8 @@ properties:
     description: Flag specifying if the gun cooling rate is fixed for this game type
     type: boolean
   maxInactivityTurns:
-    description: Maximum number of inactive turns allowed, where a bot does not take
-      any action before it is zapped by the game
+    description: Maximum number of turns in a row where no bullet hits a bot, before
+      every bot loses energy in each turn
     type: integer
   isMaxInactivityTurnsLocked:
     description: Flag specifying if the inactive turns is fixed for this game type

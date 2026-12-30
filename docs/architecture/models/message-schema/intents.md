@@ -374,7 +374,7 @@ If bot fails to send intent within turn timeout:
 
 1. Server uses **previous intent values** (fields persist)
 2. Server sends [`skipped-turn-event`](../../../../schema/schemas/skipped-turn-event.schema.yaml) to bot
-3. After multiple skipped turns → bot may be destroyed (inactivity timeout)
+3. The bot stays in the battle, however many turns it skips
 
 ---
 

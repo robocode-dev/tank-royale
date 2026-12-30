@@ -102,11 +102,10 @@ export const Constants = {
   DECELERATION: -2,
 
   /**
-   * The amount of damage a bot receives per turn when the game's inactivity time limit is
-   * exceeded. A bot that has not fired or been hit by a bullet for `maxInactivityTurns`
-   * consecutive turns will lose this much energy every turn until it acts again.
+   * The amount of energy every bot loses per turn when no bullet has hit a bot for more than
+   * `maxInactivityTurns` turns in a row. It stops when a bullet hits a bot again.
    */
-  INACTIVITY_ZAP: 0.1,
+  INACTIVITY_ZAP: 1,
 
   /**
    * The amount of damage both bots take each time one of them rams the other, which is 0.6 energy points.

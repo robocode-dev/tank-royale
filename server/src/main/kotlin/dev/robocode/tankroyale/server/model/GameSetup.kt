@@ -27,7 +27,7 @@ data class GameSetup(
     /** Gun cooling rate */
     val gunCoolingRate: Double = DEFAULT_GUN_COOLING_RATE,
 
-    /** Number of allowed inactivity turns */
+    /** Number of turns in a row where no bullet hits a bot, before every bot loses energy in each turn */
     val maxInactivityTurns: Int = DEFAULT_INACTIVITY_TURNS,
 
     /** Turn timeout */

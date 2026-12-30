@@ -34,8 +34,8 @@ public sealed class GameSetup
     public double GunCoolingRate { get; }
 
     /// <summary>
-    /// Maximum number of inactive turns allowed, where a bot does not take any action before it is
-    /// zapped by the game.
+    /// Maximum number of turns in a row where no bullet hits a bot, before every bot loses energy in
+    /// each turn.
     /// </summary>
     public int? MaxInactivityTurns { get; }
 

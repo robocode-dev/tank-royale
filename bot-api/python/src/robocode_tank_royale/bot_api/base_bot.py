@@ -175,8 +175,8 @@ class BaseBot(BaseBotABC):
 
     @property
     def max_inactivity_turns(self) -> int:
-        """The maximum number of inactive turns allowed the bot will become zapped by the game for being
-        inactive. Inactive means that the bot has taken no action in several turns in a row.
+        """The maximum number of turns in a row where no bullet hits a bot. After that, every bot loses
+        `INACTIVITY_ZAP` energy per turn until a bullet hits a bot again.
 
         First available when the game has started.
 

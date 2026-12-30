@@ -24,7 +24,7 @@ const val DEFAULT_NUMBER_OF_ROUNDS = 35
 /** Default gun cooling rate. */
 const val DEFAULT_GUN_COOLING_RATE = 0.1
 
-/** Default number of allowed inactivity turns. */
+/** Default number of turns in a row where no bullet hits a bot, before every bot loses energy in each turn. */
 const val DEFAULT_INACTIVITY_TURNS = 450
 
 /** Default turn timeout in microseconds (5 ms). */

@@ -75,7 +75,10 @@ export interface IBaseBot {
   /** Gun cooling rate. First available when the game has started. */
   getGunCoolingRate(): number;
 
-  /** The maximum number of inactive turns allowed before the bot is zapped. */
+  /**
+   * The maximum number of turns in a row where no bullet hits a bot. After that, every bot loses
+   * {@link Constants.INACTIVITY_ZAP} energy per turn until a bullet hits a bot again.
+   */
   getMaxInactivityTurns(): number;
 
   /** The turn timeout in microseconds. First available when the game has started. */
