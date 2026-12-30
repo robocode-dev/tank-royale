@@ -124,7 +124,7 @@ public interface IBaseBot {
      *
      * <p>First available when the game has started.
      *
-     * @return The maximum number of allowed inactive turns.
+     * @return The maximum number of turns in a row without a hit.
      */
     int getMaxInactivityTurns();
 

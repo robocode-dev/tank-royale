@@ -12,7 +12,7 @@ import io.kotest.matchers.shouldBe
 class StaleRoundTest : FunSpec({
     tags(Tag("Unit"))
 
-    val maxInactivityTurns = 60
+    val maxInactivityTurns = 100
     val setup = GameSetup(
         arenaWidth = 1000, arenaHeight = 1000, maxNumberOfParticipants = 10,
         numberOfRounds = 2, maxInactivityTurns = maxInactivityTurns, gunCoolingRate = 0.1,
@@ -95,13 +95,10 @@ class StaleRoundTest : FunSpec({
 
         test("Negative: A bullet that misses does not start the count again") {
             val battle = battle(shooterDirection = 270.0)
-            battle.idle(quietTurns - 5)
+            battle.idle(quietTurns - 40)
             battle.fireOnce()
-            battle.idle(3)
-            battle.energyOf(shooter) shouldBe 99.0
-
-            battle.idle(1)
-
+            battle.idle(38) // the bullet reaches the wall after about 30 turns
+            battle.update(emptyMap()).lastRound!!.lastTurn!!.bullets.size shouldBe 0
             battle.energyOf(shooter) shouldBe 98.0
             battle.energyOf(target) shouldBe 99.0
         }

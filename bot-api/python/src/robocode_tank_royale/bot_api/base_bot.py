@@ -181,7 +181,7 @@ class BaseBot(BaseBotABC):
         First available when the game has started.
 
         Returns:
-            The maximum number of allowed inactive turns.
+            The maximum number of turns in a row without a hit.
         """
         return self._internals.game_setup.max_inactivity_turns
 

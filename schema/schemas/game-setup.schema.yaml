@@ -49,7 +49,7 @@ properties:
       every bot loses energy in each turn
     type: integer
   isMaxInactivityTurnsLocked:
-    description: Flag specifying if the inactive turns is fixed for this game type
+    description: Flag specifying if the maximum number of inactivity turns is fixed for this game type
     type: boolean
   turnTimeout:
     description: Timeout duration in microseconds (µs) (where 1 microsecond equals 1/1,000,000 of a second) for sending

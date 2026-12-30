@@ -132,7 +132,7 @@ public interface IBaseBot
     ///
     /// First available when the game has started.
     /// </summary>
-    /// <value>The maximum number of allowed inactive turns.</value>
+    /// <value>The maximum number of turns in a row without a hit.</value>
     int? MaxInactivityTurns { get; }
 
     /// <summary>

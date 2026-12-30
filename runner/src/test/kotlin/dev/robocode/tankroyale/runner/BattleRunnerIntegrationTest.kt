@@ -678,7 +678,7 @@ class BattleRunnerIntegrationTest {
                     numberOfRounds = 1
                     minNumberOfParticipants = 7
                     maxNumberOfParticipants = 7
-                    maxInactivityTurns = 120
+                    maxInactivityTurns = 2000 // nobody fires, so the round must not end as a stale one
                     turnTimeoutMicros = 30_000
                     defaultTurnsPerSecond = 30
                 },

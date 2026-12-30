@@ -177,7 +177,7 @@ class BaseBotABC(ABC):
         First available when the game has started.
 
         Returns:
-            int: The maximum number of allowed inactive turns.
+            int: The maximum number of turns in a row without a hit.
         """
         pass
 

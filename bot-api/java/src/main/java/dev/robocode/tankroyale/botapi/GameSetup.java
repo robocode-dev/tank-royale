@@ -146,7 +146,7 @@ public final class GameSetup {
      * Returns the maximum number of turns in a row where no bullet hits a bot, before every bot loses
      * energy in each turn.
      *
-     * @return The maximum number of allowed inactive turns.
+     * @return The maximum number of turns in a row without a hit.
      */
     public int getMaxInactivityTurns() {
         return maxInactivityTurns;
