@@ -113,7 +113,7 @@ The runner starts its own embedded server, manages bot processes, and returns re
 
 ### Fixed start positions
 
-Bots start at random positions, so a problem you saw once can be hard to see again. Give the bots fixed start positions and call `enableInitialPositions()` on the runner. Every round then starts from the same place. See [Start Positions](../api/battle-runner#start-positions). In the GUI, the same thing is called **Initial Bot Position** in the [Debug Options](gui-configuration#debug-options).
+Bots start at random positions, so a problem you saw once can be hard to see again. Give the bots fixed start positions and call `enableInitialPositions()` on the runner. Every round then starts from the same place. See [Start Positions](../api/battle-runner#start-positions). In the GUI, turn on **Enable the initial start position** in the [Debug Options](gui-configuration#debug-options).
 
 ### Intent diagnostics
 

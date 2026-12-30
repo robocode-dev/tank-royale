@@ -119,7 +119,7 @@ that the certificate is not trusted.
 
 The **Debug Options** dialog contains development and testing features:
 
-- **Initial Bot Position** allows bots to specify their starting position either through the `initialPosition` field in
+- **Enable the initial start position** allows bots to specify their starting position either through the `initialPosition` field in
   their JSON config file or programmatically through the `BotInfo` class
 
 See [Initial Bot Positions](custom-game-setup#initial-bot-positions) for how to write the position.

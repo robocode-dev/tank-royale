@@ -78,7 +78,7 @@ Bots start at random positions. For a test, you can give a bot a fixed start pos
 
 The server ignores the position until you allow it:
 
-- **GUI:** turn on **Initial Bot Position** in the [Debug Options](gui-configuration#debug-options).
+- **GUI:** turn on **Enable the initial start position** in the [Debug Options](gui-configuration#debug-options).
 - **Battle Runner:** call `enableInitialPositions()`. See [Start Positions](/api/battle-runner#start-positions), which also shows how to start the same bot in two places.
 - **Server started by itself:** add the option `--enable-initial-position`.
 

@@ -364,7 +364,7 @@ try (var runner = BattleRunner.create(b -> {
 ```
 
 - The position is used in every round. Leave a value out, as in `"200,150"`, to get a random one.
-- Bots started from the same folder ask for the same position. To start one bot in two places, copy its folder and give the JSON file in the copy the name of the new folder. If the bot has scripts that start it, such as `MyBot.cmd` and `MyBot.sh`, rename them the same way. If it has none, set `base` in the JSON file to the name of the bot's program, such as `"base": "MyBot"`.
+- Bots started from the same folder ask for the same position. To start one bot in two places, copy its folder and give the JSON file in the copy the name of the new folder. If the bot has scripts that start it, such as `MyBot.cmd` and `MyBot.sh`, rename them the same way. If it has none, set `base` in the JSON file to the name of the bot's program, such as `"base": "MyBot"`, and `platform` if it is missing, such as `"platform": "JVM"`. If the bot's code names its JSON file, change the name there too.
 - A bot without a position starts at random and can start close to a placed bot. Place every bot if they must not meet.
 - A Python or TypeScript bot must use the Bot API 1.8.0 or newer. Older versions do not read the position in its JSON file.
 - The option needs an embedded server. Start an external server with `--enable-initial-position` instead.
