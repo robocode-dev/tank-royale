@@ -33,8 +33,8 @@ public final class GameSetup {
     private final double gunCoolingRate;
 
     /**
-     * Maximum number of inactive turns allowed, where a bot does not take any action before it is
-     * zapped by the game.
+     * Maximum number of turns in a row where no bullet hits a bot, before every bot loses energy in
+     * each turn.
      */
     private final int maxInactivityTurns;
 
@@ -143,10 +143,10 @@ public final class GameSetup {
     }
 
     /**
-     * Returns the Maximum number of inactive turns allowed, where a bot does not take any action
-     * before it is zapped by the game.
+     * Returns the maximum number of turns in a row where no bullet hits a bot, before every bot loses
+     * energy in each turn.
      *
-     * @return The Maximum number of inactive turns allowed.
+     * @return The maximum number of turns in a row without a hit.
      */
     public int getMaxInactivityTurns() {
         return maxInactivityTurns;

@@ -96,16 +96,13 @@ Arena dimensions affect bot strategies:
 
 ### Inactivity Rules
 
-Configure bot inactivity detection:
+A battle must not go on for ever when nobody hits anybody. You decide how many turns the bots get:
 
-**Inactivity time:**
-- Default: 450 turns (about 45 seconds at 10 TPS)
-- Bots that don't move or fire are penalized
-- Prevents stalling tactics
+- The default is 450 turns, which is 15 seconds at 30 TPS.
+- The turns count for the whole arena, and start again each time a bullet hits a bot.
+- When they are used up, every bot loses 1 energy per turn until a bullet hits a bot again.
 
-**Inactivity penalty:**
-- Bot loses energy for being inactive
-- Serves to eliminate non-responsive bots
+See [Inactivity](physics#inactivity) for the details.
 
 ## Server Configuration
 

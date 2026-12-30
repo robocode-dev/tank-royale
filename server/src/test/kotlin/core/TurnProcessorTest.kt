@@ -412,7 +412,7 @@ class TurnProcessorTest : FunSpec({
                  turn, botsMap, botIntentsMap, botsCopies, round, bullets, 101
              )
              
-             bot1.energy shouldBe 99.9 // INACTIVITY_DAMAGE is 0.1
+             bot1.energy shouldBe 99.0 // INACTIVITY_DAMAGE is 1
              result.inactivityCounter shouldBe 102
         }
         

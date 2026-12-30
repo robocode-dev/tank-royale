@@ -119,12 +119,12 @@ public interface IBaseBot {
     double getGunCoolingRate();
 
     /**
-     * The maximum number of inactive turns allowed the bot will become zapped by the game for being
-     * inactive. Inactive means that the bot has taken no action in several turns in a row.
+     * The maximum number of turns in a row where no bullet hits a bot. After that, every bot loses
+     * {@link Constants#INACTIVITY_ZAP} energy per turn until a bullet hits a bot again.
      *
      * <p>First available when the game has started.
      *
-     * @return The maximum number of allowed inactive turns.
+     * @return The maximum number of turns in a row without a hit.
      */
     int getMaxInactivityTurns();
 

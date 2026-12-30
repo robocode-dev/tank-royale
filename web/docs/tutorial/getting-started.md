@@ -83,7 +83,9 @@ points, and that the leader of a team starts with 100 extra).
 2. A bot _spends_ energy when firing its cannon. But it can only spend energy if it has enough energy to fire the
    bullet.
 3. A bot _gains_ energy when one of its bullets hits an enemy bot.
-4. A bot with zero energy left, will be _disabled_ and cannot move this would require energy. This makes the bot an easy
+4. Every bot _loses_ energy in each turn when no bullet has hit a bot for a long time (450 turns), so that a round
+   always ends.
+5. A bot with zero energy left, will be _disabled_ and cannot move this would require energy. This makes the bot an easy
    target and hence should be avoided.
 
 Hence, it is crucial to avoid getting hit by enemies to keep energy and have the energy to fire the cannon against

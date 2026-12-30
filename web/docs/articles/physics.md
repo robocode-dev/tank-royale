@@ -163,6 +163,16 @@ Bots get awarded by receiving energy when one of their bullets hits another bot.
 
 $3 × firepower$
 
+## Inactivity
+
+A round must come to an end, also when nobody hits anybody. When no bullet has hit a bot for more than 450 turns in a
+row, every bot loses 1 energy per turn. This stops when a bullet hits a bot again, and the turns are then counted from
+the start. Moving, ramming, and shots that miss do not count. A bot that has less than 1 energy left is destroyed by
+this, and the bots that survive it score for that. The number of turns can be changed in the rules of the game, and your
+bot can read it with `getMaxInactivityTurns()`.
+
+If every bot left is disabled and no bullet is in the air, the round ends at once, and nobody gets last-survivor points.
+
 ## Collisions
 
 When a bot collides with another bot or a wall, it is stopped. The exception is a bot being hit by another bot, which it

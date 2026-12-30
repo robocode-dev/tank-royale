@@ -425,7 +425,7 @@ classDiagram
 | `maxNumberOfParticipants` | integer | 10 | Maximum bots allowed |
 | `numberOfRounds` | integer | 10 | Number of rounds |
 | `gunCoolingRate` | number | 0.1 | Gun heat decrease per turn |
-| `maxInactivityTurns` | integer | 450 | Turns before inactivity timeout |
+| `maxInactivityTurns` | integer | 450 | Turns in a row where no bullet hits a bot, before every bot loses energy in each turn |
 | `turnTimeout` | integer | 30000 | Bot response timeout (microseconds) |
 | `readyTimeout` | integer | 10000000 | Bot ready timeout (microseconds) |
 | `firstTurnTimeout` | integer | 300000 | Bot response timeout in turn 1 of every round (microseconds); optional, never lower than `turnTimeout`, and the larger of 300,000 and `turnTimeout` when absent |

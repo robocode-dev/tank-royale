@@ -22,7 +22,7 @@ class GameSetup:
     """Gun cooling rate. The gun needs to cool down to a gun heat of zero before the gun is able to fire."""
 
     max_inactivity_turns: int
-    """Maximum number of inactive turns allowed, where a bot does not take any action before it is zapped by the game."""
+    """Maximum number of turns in a row where no bullet hits a bot, before every bot loses energy in each turn."""
 
     turn_timeout: int
     """The turn timeout in microseconds (µs) (where 1 microsecond equals 1/1,000,000 of a second)."""

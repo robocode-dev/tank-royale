@@ -76,11 +76,11 @@
     },
     {
       "id": "TR-API-VAL-005-constants-inactivity-zap",
-      "description": "Inactivity zap damage per turn",
+      "description": "Energy every bot loses per turn when no bullet has hit a bot for too long",
       "type": "positive",
       "method": "getConstant",
       "args": ["INACTIVITY_ZAP"],
-      "expected": { "returns": 0.1 }
+      "expected": { "returns": 1.0 }
     },
     {
       "id": "TR-API-VAL-005-constants-ram-damage",

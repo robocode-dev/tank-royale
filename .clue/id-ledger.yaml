@@ -2513,6 +2513,21 @@ events:
     - {id: CH-166, kind: numeric, state: retired, prefix: CH, component: "166"}
     - {id: CH-166-tasks, kind: opaque, state: retired}
     - {id: CH-166-open-questions, kind: opaque, state: retired}
+    - {id: CH-167, kind: numeric, state: reserved, prefix: CH, component: "167"}
+    - {id: CAP-034, kind: numeric, state: reserved, prefix: CAP, component: "34"}
+    - {id: STALE-001, kind: numeric, state: reserved, prefix: STALE, component: "1"}
+    - {id: STALE-002, kind: numeric, state: reserved, prefix: STALE, component: "2"}
+    - {id: CH-167, kind: numeric, state: live, prefix: CH, component: "167"}
+    - {id: CH-167-tasks, kind: opaque, state: live}
+    - {id: CH-167-open-questions, kind: opaque, state: live}
+    - {id: CAP-034, kind: numeric, state: live, prefix: CAP, component: "34"}
+    - {id: CAP-034-criteria, kind: opaque, state: live}
+    - {id: CAP-034-design, kind: opaque, state: live}
+    - {id: STALE-001, kind: numeric, state: live, prefix: STALE, component: "1"}
+    - {id: STALE-002, kind: numeric, state: live, prefix: STALE, component: "2"}
+    - {id: CH-167, kind: numeric, state: retired, prefix: CH, component: "167"}
+    - {id: CH-167-tasks, kind: opaque, state: retired}
+    - {id: CH-167-open-questions, kind: opaque, state: retired}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}

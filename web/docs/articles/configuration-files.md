@@ -120,7 +120,7 @@ melee.max-number-of-participants=10
 | `gun-cooling-rate`           | Gun cooling rate per turn          | `0.1`                               |
 | `min-number-of-participants` | Minimum bots required              | `2`                                 |
 | `max-number-of-participants` | Maximum bots allowed               | `4` to `16+`                        |
-| `max-inactivity-turns`       | Turns before inactivity penalty    | `450`                               |
+| `max-inactivity-turns`       | Turns without a hit, see [Inactivity](physics#inactivity) | `450`                               |
 | `turn-timeout`               | Microseconds per turn before skip  | `10000`                             |
 | `ready-timeout`              | Microseconds for bot ready message | `1000000`                           |
 

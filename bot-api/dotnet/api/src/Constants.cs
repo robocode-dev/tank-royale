@@ -127,12 +127,11 @@ public static class Constants
     public const double Deceleration = -2;
 
     /// <summary>
-    /// The amount of damage a bot receives per turn when the game's inactivity time limit is
-    /// exceeded. A bot that has not fired or been hit by a bullet for <c>maxInactivityTurns</c>
-    /// consecutive turns will lose this much energy every turn until it acts again.
+    /// The amount of energy every bot loses per turn when no bullet has hit a bot for more than
+    /// <c>maxInactivityTurns</c> turns in a row. It stops when a bullet hits a bot again.
     /// </summary>
-    /// <value>The inactivity zap damage per turn, which is 0.1 energy points.</value>
-    public const double InactivityZap = 0.1;
+    /// <value>The energy lost per turn, which is 1 energy point.</value>
+    public const double InactivityZap = 1;
 
     /// <summary>
     /// The amount of damage both bots take each time one of them rams the other, which is 0.6 energy points.

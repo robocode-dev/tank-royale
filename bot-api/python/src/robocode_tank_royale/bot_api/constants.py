@@ -73,11 +73,10 @@ Incremental decrease in speed when moving backward.
 The bot brakes faster than it accelerates forward.
 """
 
-INACTIVITY_ZAP = 0.1
+INACTIVITY_ZAP = 1
 """
-The amount of damage a bot receives per turn when the game's inactivity time limit is exceeded.
-A bot that has not fired or been hit by a bullet for `max_inactivity_turns` consecutive turns
-will lose this much energy every turn until it acts again.
+The amount of energy every bot loses per turn when no bullet has hit a bot for more than
+`max_inactivity_turns` turns in a row. It stops when a bullet hits a bot again.
 """
 
 RAM_DAMAGE = 0.6

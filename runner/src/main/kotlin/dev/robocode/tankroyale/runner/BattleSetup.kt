@@ -34,7 +34,7 @@ import java.util.function.Consumer
  * @property maxNumberOfParticipants maximum number of bots allowed, or null for no upper limit
  * @property numberOfRounds number of rounds to play
  * @property gunCoolingRate rate at which gun heat decreases per turn
- * @property maxInactivityTurns maximum consecutive turns allowed without bot activity
+ * @property maxInactivityTurns maximum number of turns in a row where no bullet hits a bot, before every bot loses energy in each turn
  * @property turnTimeoutMicros per-turn deadline for bots to submit their intent, in microseconds
  * @property readyTimeoutMicros deadline for bots to signal ready at round start, in microseconds
  * @property defaultTurnsPerSecond default TPS for the battle; -1 means max speed (default)
