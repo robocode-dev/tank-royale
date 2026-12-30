@@ -61,6 +61,14 @@
       "expected": { "returns": "50,50,90" }
     },
     {
+      "id": "TR-API-VAL-006-json-initial-position-number",
+      "description": "A number without quotes is x when BotInfo is read from the bot's JSON file",
+      "type": "positive",
+      "method": "initialPositionFromBotInfoJson",
+      "args": [200],
+      "expected": { "returns": "200,random,random" }
+    },
+    {
       "id": "TR-API-VAL-006-json-initial-position-no-direction",
       "description": "A left-out direction is random when BotInfo is read from the bot's JSON file",
       "type": "positive",

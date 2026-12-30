@@ -452,7 +452,7 @@ expect.extend({
 });
 
 /** The initial position of a bot whose JSON file has the given value, with "random" for each left-out value. */
-function initialPositionFromBotInfoJson(initialPosition: string | null): string {
+function initialPositionFromBotInfoJson(initialPosition: string | number | null): string {
   const data: Record<string, unknown> = { name: 'Bot', version: '1.0', authors: ['Author'] };
   if (initialPosition !== null) data['initialPosition'] = initialPosition;
   const position = BotInfo.fromJson(JSON.stringify(data)).initialPosition;

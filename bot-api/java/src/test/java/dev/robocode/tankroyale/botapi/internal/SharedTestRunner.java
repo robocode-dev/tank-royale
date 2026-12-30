@@ -192,7 +192,7 @@ public class SharedTestRunner {
                     );
                     break;
                 case "initialPositionFromBotInfoJson":
-                    lastActionValue[0] = initialPositionFromBotInfoJson((String) args[0]);
+                    lastActionValue[0] = initialPositionFromBotInfoJson(args[0]);
                     break;
                 case "fromRgb":
                     lastActionValue[0] = Color.fromRgb(((Number) args[0]).intValue(), ((Number) args[1]).intValue(), ((Number) args[2]).intValue());
@@ -303,8 +303,9 @@ public class SharedTestRunner {
     }
 
     /** The initial position of a bot whose JSON file has the given value, with "random" for each left-out value. */
-    private static String initialPositionFromBotInfoJson(String initialPosition) {
-        String field = initialPosition == null ? "" : ", \"initialPosition\": \"" + initialPosition + "\"";
+    private static String initialPositionFromBotInfoJson(Object initialPosition) {
+        String value = initialPosition instanceof String ? "\"" + initialPosition + "\"" : String.valueOf(initialPosition);
+        String field = initialPosition == null ? "" : ", \"initialPosition\": " + value;
         String json = "{\"name\": \"Bot\", \"version\": \"1.0\", \"authors\": [\"Author\"]" + field + "}";
         InitialPosition position = BotInfo.fromInputStream(
                 new java.io.ByteArrayInputStream(json.getBytes(java.nio.charset.StandardCharsets.UTF_8))).getInitialPosition();
@@ -313,7 +314,7 @@ public class SharedTestRunner {
                         java.util.Optional.ofNullable(position.getX()),
                         java.util.Optional.ofNullable(position.getY()),
                         java.util.Optional.ofNullable(position.getDirection()))
-                .map(value -> value.map(v -> String.valueOf(v.intValue())).orElse("random"))
+                .map(coordinate -> coordinate.map(v -> String.valueOf(v.intValue())).orElse("random"))
                 .collect(java.util.stream.Collectors.joining(","));
     }
 
