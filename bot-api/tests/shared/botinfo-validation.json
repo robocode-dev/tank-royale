@@ -43,6 +43,70 @@
       "expected": {
         "countryCodes": ["GB", "US"]
       }
+    },
+    {
+      "id": "TR-API-VAL-006-json-initial-position-full",
+      "description": "x, y and direction are read when BotInfo is read from the bot's JSON file",
+      "type": "positive",
+      "method": "initialPositionFromBotInfoJson",
+      "args": ["200,150,90"],
+      "expected": { "returns": "200,150,90" }
+    },
+    {
+      "id": "TR-API-VAL-006-json-initial-position-spaces",
+      "description": "Values may be separated by spaces when BotInfo is read from the bot's JSON file",
+      "type": "positive",
+      "method": "initialPositionFromBotInfoJson",
+      "args": ["50,50, 90"],
+      "expected": { "returns": "50,50,90" }
+    },
+    {
+      "id": "TR-API-VAL-006-json-initial-position-number",
+      "description": "A number without quotes is x when BotInfo is read from the bot's JSON file",
+      "type": "positive",
+      "method": "initialPositionFromBotInfoJson",
+      "args": [200],
+      "expected": { "returns": "200,random,random" }
+    },
+    {
+      "id": "TR-API-VAL-006-json-initial-position-no-direction",
+      "description": "A left-out direction is random when BotInfo is read from the bot's JSON file",
+      "type": "positive",
+      "method": "initialPositionFromBotInfoJson",
+      "args": ["200,150"],
+      "expected": { "returns": "200,150,random" }
+    },
+    {
+      "id": "TR-API-VAL-006-json-initial-position-no-y",
+      "description": "A left-out y is random and does not move the direction when BotInfo is read from the bot's JSON file",
+      "type": "positive",
+      "method": "initialPositionFromBotInfoJson",
+      "args": ["200,,90"],
+      "expected": { "returns": "200,random,90" }
+    },
+    {
+      "id": "TR-API-VAL-006-json-initial-position-no-x",
+      "description": "A left-out x is random and does not move the others when BotInfo is read from the bot's JSON file",
+      "type": "positive",
+      "method": "initialPositionFromBotInfoJson",
+      "args": [",150,90"],
+      "expected": { "returns": "random,150,90" }
+    },
+    {
+      "id": "TR-API-VAL-006-json-initial-position-blank",
+      "description": "A position without values is no position when BotInfo is read from the bot's JSON file",
+      "type": "positive",
+      "method": "initialPositionFromBotInfoJson",
+      "args": [" , ,"],
+      "expected": { "returns": "none" }
+    },
+    {
+      "id": "TR-API-VAL-006-json-initial-position-absent",
+      "description": "A bot file without the field has no position when BotInfo is read from the bot's JSON file",
+      "type": "positive",
+      "method": "initialPositionFromBotInfoJson",
+      "args": [null],
+      "expected": { "returns": "none" }
     }
   ]
 }

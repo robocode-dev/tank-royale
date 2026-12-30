@@ -68,6 +68,7 @@ Use **only** when Layers 1–2 cannot reproduce the issue.
 - **Breakpoint mode:** server waits for a bot's intent instead of skipping (`handle.setBotPolicy(botId, breakpointEnabled = true)`)
 - **Intent diagnostics:** capture raw bot intents per turn (`enableIntentDiagnostics()`)
 - **Battle recording:** replay in GUI (`enableRecording(outputPath)`)
+- **Fixed start positions:** repeat a situation every round (`enableInitialPositions()` and `initialPosition` in the bot's JSON file)
 
 **Full API:** `runner/README.md`
 

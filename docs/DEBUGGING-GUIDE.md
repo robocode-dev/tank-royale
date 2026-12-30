@@ -167,6 +167,8 @@ BattleRunner.create {
 }
 ```
 
+To repeat the same situation in every round, give the bots an `initialPosition` in their JSON files and call `enableInitialPositions()` on the runner. See "Start Positions" in [`runner/README.md`](../runner/README.md).
+
 ---
 
 ## Debugging decision tree

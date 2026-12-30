@@ -41,6 +41,7 @@ This applies to all tiers and all categories (VAL, CMD, TCK, BOT, UTL, GFX).
 | TR-API-VAL-003 | InitialPosition defaults | 1 | ✅ | ✅ | ✅ | ✅ |
 | TR-API-VAL-004 | InitialPosition mapping round-trip | 1 | ✅ | ✅ | ✅ | ✅ |
 | TR-API-VAL-005 | API constants integrity | 1 | ✅ | ✅ | ✅ | ✅ |
+| TR-API-VAL-006 | The initial position in the bot's JSON file is read, and a left-out value is random (BR-054) | 1 | ✅ | ✅ | ✅ | ✅ |
 
 ## CMD — Commands
 

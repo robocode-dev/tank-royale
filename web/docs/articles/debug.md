@@ -111,6 +111,10 @@ try (var runner = BattleRunner.create(b -> b.embeddedServer())) {
 
 The runner starts its own embedded server, manages bot processes, and returns results — no manual setup required.
 
+### Fixed start positions
+
+Bots start at random positions, so a problem you saw once can be hard to see again. Give the bots fixed start positions and call `enableInitialPositions()` on the runner. Every round then starts from the same place. See [Start Positions](../api/battle-runner#start-positions). In the GUI, turn on **Enable the initial start position** in the [Debug Options](gui-configuration#debug-options).
+
 ### Intent diagnostics
 
 When a bot misbehaves it can be hard to tell whether the bug is in your decision logic (what you _want_ to do)

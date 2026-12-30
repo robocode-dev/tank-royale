@@ -49,6 +49,10 @@ Use consistent battle settings:
 
 See [Custom Game Setup](custom-game-setup) for battle configuration details.
 
+### Fixed Start Positions
+
+When you test one thing, such as how far your bot moves or whether a bullet hits, a random start can get in the way: the bot may hit a wall or another bot. Give the bots fixed start positions so that every round begins the same way. See [Initial Bot Positions](custom-game-setup#initial-bot-positions).
+
 ## Debugging Techniques
 
 ### Print Debugging

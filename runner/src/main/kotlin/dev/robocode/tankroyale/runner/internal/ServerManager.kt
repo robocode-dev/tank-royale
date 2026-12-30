@@ -34,6 +34,7 @@ internal class ServerManager(
     private val captureOutput: Boolean = true,
     private val turnTimingDiagnosticsEnabled: Boolean = false,
     private val turnTimingDiagnosticsTps: Int = 30,
+    private val initialPositionsEnabled: Boolean = false,
 ) : AutoCloseable {
 
     private val logger = Logger.getLogger(ServerManager::class.java.name)
@@ -114,6 +115,9 @@ internal class ServerManager(
             "--bot-secrets=$botSecret",
             "--tps=${if (turnTimingDiagnosticsEnabled) turnTimingDiagnosticsTps else -1}",
         )
+        if (initialPositionsEnabled) {
+            command.add("--enable-initial-position")
+        }
         if (turnTimingDiagnosticsEnabled) {
             command.add(1, "-Drobocode.turnTimingDiagnostics=true")
         }

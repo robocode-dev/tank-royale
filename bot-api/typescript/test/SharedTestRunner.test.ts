@@ -152,6 +152,7 @@ describe('Unit: Shared Cross-Platform Tests', () => {
                   args[0], args[1], args[2], args[3], args[4], args[5], args[6], args[7], args[8]
                 );
                 break;
+              case 'initialPositionFromBotInfoJson': lastActionValue = initialPositionFromBotInfoJson(args[0]); break;
               case 'fromRgb': lastActionValue = Color.fromRgb(args[0], args[1], args[2]); break;
               case 'fromRgba': lastActionValue = Color.fromRgba(args[0], args[1], args[2], args[3]); break;
               case 'colorToHex': lastActionValue = IntentValidator.colorToHex(args[0]); break;
@@ -449,3 +450,12 @@ expect.extend({
     }
   },
 });
+
+/** The initial position of a bot whose JSON file has the given value, with "random" for each left-out value. */
+function initialPositionFromBotInfoJson(initialPosition: string | number | null): string {
+  const data: Record<string, unknown> = { name: 'Bot', version: '1.0', authors: ['Author'] };
+  if (initialPosition !== null) data['initialPosition'] = initialPosition;
+  const position = BotInfo.fromJson(JSON.stringify(data)).initialPosition;
+  if (position === null) return 'none';
+  return [position.x, position.y, position.direction].map((value) => value ?? 'random').join(',');
+}

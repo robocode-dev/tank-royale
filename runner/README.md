@@ -107,6 +107,7 @@ Implements `AutoCloseable` — use with Kotlin `use {}` or Java try-with-resourc
 | `externalServer(url)` | Connect to a pre-started server |
 | `enableIntentDiagnostics()` | Capture bot intents via WebSocket proxy |
 | `enableRecording(outputPath)` | Write `.battle.gz` replay files |
+| `enableInitialPositions()` | Let bots start at the positions they ask for instead of at random |
 | `botConnectTimeout(Duration)` | How long to wait for bots to connect (default: 30 s) |
 | `requireBehaviorVersion(expected)` | Require both server handshakes to advertise the expected behavior compatibility version before bots start |
 
@@ -335,6 +336,38 @@ try (var runner = BattleRunner.create(b -> {
     runner.runBattle(BattleSetup.classic(), bots);
 }
 ```
+
+### Start Positions
+
+Bots start at random positions. Call `enableInitialPositions()` to place them instead, for example in a test or while you debug. Each bot asks for its position with `initialPosition` in its JSON file. A bot that creates its bot info in code gives the position there instead. The value holds x, y and the direction of the body, gun and radar:
+
+```json
+"initialPosition": "200,150,90"
+```
+
+```kotlin
+BattleRunner.create {
+    embeddedServer()
+    enableInitialPositions()
+}.use { runner ->
+    runner.runBattle(BattleSetup.classic(), bots)
+}
+```
+
+```java
+try (var runner = BattleRunner.create(b -> {
+    b.embeddedServer();
+    b.enableInitialPositions();
+})) {
+    runner.runBattle(BattleSetup.classic(), bots);
+}
+```
+
+- The position is used in every round. Leave a value out, as in `"200,150"`, to get a random one.
+- Bots started from the same folder ask for the same position. To start one bot in two places, copy its folder and give the JSON file in the copy the name of the new folder. If the bot has scripts that start it, such as `MyBot.cmd` and `MyBot.sh`, rename them the same way. If it has none, set `base` in the JSON file to the name of the bot's program, such as `"base": "MyBot"`, and `platform` if it is missing, such as `"platform": "JVM"`. If the bot's code names its JSON file, change the name there too.
+- A bot without a position starts at random and can start close to a placed bot. Place every bot if they must not meet.
+- A Python or TypeScript bot must use the Bot API 1.8.0 or newer. Older versions do not read the position in its JSON file.
+- The option needs an embedded server. Start an external server with `--enable-initial-position` instead.
 
 ### Behavior-Version Precondition
 

@@ -133,6 +133,7 @@ public class SharedTestRunner
                         args.Length > 6 ? (args[6] != null ? new HashSet<string>((List<string>)args[6]) : null) : null,
                         args.Length > 7 ? (string)args[7] : null, args.Length > 8 ? (string)args[8] : null, null);
                     break;
+                case "initialPositionFromBotInfoJson": lastActionValue = InitialPositionFromBotInfoJson(args[0]); break;
                 case "fromRgb": lastActionValue = Color.FromRgb(Convert.ToUInt32(args[0]), Convert.ToUInt32(args[1]), Convert.ToUInt32(args[2])); break;
                 case "fromRgba": lastActionValue = Color.FromRgba(Convert.ToUInt32(args[0]), Convert.ToUInt32(args[1]), Convert.ToUInt32(args[2]), Convert.ToUInt32(args[3])); break;
                 case "colorToHex": lastActionValue = IntentValidator.ColorToHex((Color)args[0]); break;
@@ -200,6 +201,29 @@ public class SharedTestRunner
     {
         var json = Robocode.TankRoyale.BotApi.Internal.Json.JsonConverter.ToJson(new { Color = color });
         return (string)Newtonsoft.Json.Linq.JObject.Parse(json)["Color"];
+    }
+
+    /// <summary>
+    /// The initial position of a bot whose JSON file has the given value, with "random" for each left-out value.
+    /// </summary>
+    private static string InitialPositionFromBotInfoJson(object initialPosition)
+    {
+        var field = initialPosition == null ? "" : ", \"initialPosition\": " + Newtonsoft.Json.JsonConvert.SerializeObject(initialPosition);
+        var path = System.IO.Path.GetTempFileName();
+        try
+        {
+            System.IO.File.WriteAllText(path,
+                "{\"name\": \"Bot\", \"version\": \"1.0\", \"authors\": [\"Author\"]" + field + "}");
+            var info = ApiBotInfo.FromFile(path);
+            return info.InitialPosition == null
+                ? "none"
+                : string.Join(",", new[] { info.InitialPosition.X, info.InitialPosition.Y, info.InitialPosition.Direction }
+                    .Select(value => value.HasValue ? ((int)value.Value).ToString() : "random"));
+        }
+        finally
+        {
+            System.IO.File.Delete(path);
+        }
     }
 
     private object ParseArg(object arg)

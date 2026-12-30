@@ -191,6 +191,9 @@ public class SharedTestRunner {
                             null
                     );
                     break;
+                case "initialPositionFromBotInfoJson":
+                    lastActionValue[0] = initialPositionFromBotInfoJson(args[0]);
+                    break;
                 case "fromRgb":
                     lastActionValue[0] = Color.fromRgb(((Number) args[0]).intValue(), ((Number) args[1]).intValue(), ((Number) args[2]).intValue());
                     break;
@@ -297,6 +300,22 @@ public class SharedTestRunner {
                 }
             }
         }
+    }
+
+    /** The initial position of a bot whose JSON file has the given value, with "random" for each left-out value. */
+    private static String initialPositionFromBotInfoJson(Object initialPosition) {
+        String value = initialPosition instanceof String ? "\"" + initialPosition + "\"" : String.valueOf(initialPosition);
+        String field = initialPosition == null ? "" : ", \"initialPosition\": " + value;
+        String json = "{\"name\": \"Bot\", \"version\": \"1.0\", \"authors\": [\"Author\"]" + field + "}";
+        InitialPosition position = BotInfo.fromInputStream(
+                new java.io.ByteArrayInputStream(json.getBytes(java.nio.charset.StandardCharsets.UTF_8))).getInitialPosition();
+        if (position == null) return "none";
+        return java.util.stream.Stream.of(
+                        java.util.Optional.ofNullable(position.getX()),
+                        java.util.Optional.ofNullable(position.getY()),
+                        java.util.Optional.ofNullable(position.getDirection()))
+                .map(coordinate -> coordinate.map(v -> String.valueOf(v.intValue())).orElse("random"))
+                .collect(java.util.stream.Collectors.joining(","));
     }
 
     private Object getActualValue(String key, Object lastActionValue, BotIntent intent, BaseBotInternals internals) {

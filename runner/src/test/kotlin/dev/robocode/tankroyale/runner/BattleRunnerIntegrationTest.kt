@@ -106,6 +106,90 @@ class BattleRunnerIntegrationTest {
     // 10.2 — Run a real battle with sample bots
     // -------------------------------------------------------------------------------------
 
+    // -------------------------------------------------------------------------------------
+    // Start positions
+    // -------------------------------------------------------------------------------------
+
+    /** Copies the sample bot Target into a folder of its own, which starts at [initialPosition]. */
+    private fun placedBotDir(name: String, initialPosition: String): Path {
+        botDir("Target").parent.resolve("lib").toFile().copyRecursively(tempDir.resolve("lib").toFile(), overwrite = true)
+        val dir = tempDir.resolve(name)
+        botDir("Target").toFile().copyRecursively(dir.toFile())
+        // The JSON file has the folder's name, and `base` tells that the bot's program is still named Target
+        dir.resolve("Target.json").toFile().renameTo(dir.resolve("$name.json").toFile())
+        val json = dir.resolve("$name.json").toFile()
+        json.writeText(json.readText()
+            .replace("\"name\": \"Target\"", "\"base\": \"Target\", \"name\": \"$name\"")
+            .replace(Regex("\"initialPosition\": \"[^\"]*\""), "\"initialPosition\": \"$initialPosition\""))
+        return dir
+    }
+
+    /** Runs two rounds with two placed bots and returns where each started, as `name@x,y,direction`, by round. */
+    private fun startsOfPlacedBots(configure: BattleRunner.Builder.() -> Unit): Map<Int, Set<String>> {
+        val bots = listOf(placedBotDir("PlacedOne", "200,150,90"), placedBotDir("PlacedTwo", "600,450,225.5"))
+        val starts = Collections.synchronizedMap(sortedMapOf<Int, Set<String>>())
+        BattleRunner.create {
+            embeddedServer()
+            configure()
+        }.use { runner ->
+            runner.startBattleAsync(
+                BattleSetup.oneVsOne { numberOfRounds = 2; maxInactivityTurns = 20 },
+                bots.map { BotEntry.of(it) }
+            ).use { handle ->
+                // Target does not move before its energy has fallen below 80, long after the first state reported here
+                handle.onTickEvent.on(this) { tick ->
+                    starts.putIfAbsent(tick.roundNumber, tick.botStates.map { "${it.name}@${it.x},${it.y},${it.direction}" }.toSet())
+                }
+                handle.awaitResults()
+            }
+        }
+        return starts
+    }
+
+    @Test
+    @Tag("BR-054")
+    @Tag("Integration")
+    @Tag("Positive")
+    @Timeout(120)
+    fun testBR054_IntegrationPositive_startsBotsAtTheirPositionsInEveryRound() {
+        val expected = setOf("PlacedOne@200.0,150.0,90.0", "PlacedTwo@600.0,450.0,225.5")
+
+        assertThat(startsOfPlacedBots { enableInitialPositions() })
+            .isEqualTo(mapOf(1 to expected, 2 to expected))
+    }
+
+    @Test
+    @Tag("BR-054")
+    @Tag("Integration")
+    @Tag("Negative")
+    @Timeout(120)
+    fun testBR054_IntegrationNegative_startsBotsAtRandomWithoutTheOption() {
+        val starts = startsOfPlacedBots { }
+
+        assertThat(starts.keys).containsExactly(1, 2)
+        assertThat(starts.values.flatten())
+            .doesNotContain("PlacedOne@200.0,150.0,90.0", "PlacedTwo@600.0,450.0,225.5")
+    }
+
+    @Test
+    @Tag("BR-054")
+    @Tag("Integration")
+    @Tag("Negative")
+    fun testBR054_IntegrationNegative_refusesTheOptionWithAnExternalServer() {
+        BattleRunner.create {
+            externalServer("ws://localhost:1") // nothing answers here, so only a check made first gives this message
+            enableInitialPositions()
+        }.use { runner ->
+            // The second attempt gets the same answer, and not that a battle is in progress
+            repeat(2) {
+                assertThatThrownBy {
+                    runner.runBattle(BattleSetup.oneVsOne(), listOf(BotEntry.of(botDir("Walls")), BotEntry.of(botDir("SpinBot"))))
+                }.isInstanceOf(IllegalStateException::class.java)
+                    .hasMessageContaining("Initial positions require an embedded server")
+            }
+        }
+    }
+
     @Test
     @Tag("BR-049")
     @Tag("Integration")

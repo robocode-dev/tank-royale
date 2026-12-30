@@ -55,6 +55,7 @@ class BattleRunner private constructor(
     private val turnTimingDiagnosticsEnabled: Boolean = false,
     private val turnTimingDiagnosticsTps: Int = 30,
     private val bootProgressListener: Consumer<BootProgress>? = null,
+    private val initialPositionsEnabled: Boolean = false,
 ) : AutoCloseable {
 
     private val logger = Logger.getLogger(BattleRunner::class.java.name)
@@ -64,6 +65,7 @@ class BattleRunner private constructor(
         config.captureServerOutput,
         turnTimingDiagnosticsEnabled,
         turnTimingDiagnosticsTps,
+        initialPositionsEnabled,
     )
     internal var connection: ServerConnection? = null
     internal var booterManager: BooterManager? = null
@@ -141,6 +143,9 @@ class BattleRunner private constructor(
     fun startBattleAsync(setup: BattleSetup, bots: List<BotEntry>): BattleHandle {
         logger.info("Starting battle: rounds=${setup.numberOfRounds}, bots=${bots.size}")
 
+        check(!initialPositionsEnabled || config.serverMode is ServerMode.Embedded) {
+            "Initial positions require an embedded server. Start an external server with --enable-initial-position instead."
+        }
         check(battleInProgress.compareAndSet(false, true)) {
             "A battle is already in progress"
         }
@@ -465,6 +470,7 @@ class BattleRunner private constructor(
         private var intentDiagnosticsEnabled: Boolean = false
         private var turnTimingDiagnosticsEnabled: Boolean = false
         private var turnTimingDiagnosticsTps: Int = 30
+        private var initialPositionsEnabled: Boolean = false
         private var recordingPath: Path? = null
         private var captureServerOutput: Boolean = true
         private var botConnectTimeoutMs: Long = 30_000L
@@ -510,6 +516,19 @@ class BattleRunner private constructor(
             require(tps > 0) { "Diagnostic TPS must be positive" }
             turnTimingDiagnosticsEnabled = true
             turnTimingDiagnosticsTps = tps
+        }
+
+        /**
+         * Lets bots start where they ask to, instead of at random positions, so that a test or a debugging session
+         * can place them. A bot asks with the `initialPosition` field of its JSON file, such as `"200,150,90"` for x, y
+         * and direction, or in its code. The position is used in every round. A value that is left out is random, and
+         * so is the start of a bot that does not ask, which can be close to a bot that does.
+         *
+         * Requires an embedded server and is disabled by default. Start an external server with its option
+         * `--enable-initial-position` instead.
+         */
+        fun enableInitialPositions(): Builder = apply {
+            initialPositionsEnabled = true
         }
 
         /**
@@ -584,6 +603,7 @@ class BattleRunner private constructor(
             turnTimingDiagnosticsEnabled = turnTimingDiagnosticsEnabled,
             turnTimingDiagnosticsTps = turnTimingDiagnosticsTps,
             bootProgressListener = bootProgressListener,
+            initialPositionsEnabled = initialPositionsEnabled,
         )
     }
 
