@@ -24,6 +24,7 @@ allprojects {
 val ossrhUsername: String? by project
 val ossrhPassword: String? by project
 val tankRoyaleGitHubToken: String? by project
+val triggerPackageReleaseWorkflow: String? by project
 
 // Validate JDK version for building
 val javaVersion = JavaVersion.current()
@@ -663,15 +664,18 @@ tasks {
             }
             createRelease(projectDir, version, tankRoyaleGitHubToken!!)
 
-            // Trigger the GitHub Actions workflow that builds native installers via jpackage
-            println("Triggering package-release workflow for version $version...")
-            dispatchWorkflow(
-                token = tankRoyaleGitHubToken!!,
-                workflowFileName = "package-release.yml",
-                ref = "main",
-                inputs = mapOf("version" to version)
-            )
-            println("Successfully dispatched package-release.yml workflow")
+            // The Create Release workflow calls the packaging workflow itself, so only a local run asks for it here.
+            // Otherwise, the installers are built twice.
+            if (triggerPackageReleaseWorkflow.toBoolean()) {
+                println("Triggering package-release workflow for version $version...")
+                dispatchWorkflow(
+                    token = tankRoyaleGitHubToken!!,
+                    workflowFileName = "package-release.yml",
+                    ref = "main",
+                    inputs = mapOf("version" to version)
+                )
+                println("Successfully dispatched package-release.yml workflow")
+            }
         }
     }
 }

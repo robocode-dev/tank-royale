@@ -17,17 +17,13 @@ on:
         description: "Release version (e.g., 1.2.3)"
         required: true
         type: string
-  workflow_run:
-    workflows: [ "Create Release" ]
-    types:
-      - completed
 
 jobs:
   validate-changelog:
     name: Validate changelog (manual dispatch only)
     runs-on: ubuntu-latest
-    # workflow_call (from Create Release) and workflow_run already passed this gate upstream;
-    # only a direct manual dispatch of this workflow can otherwise bypass it.
+    # Create Release passes this gate before it calls this workflow, but a manual dispatch can otherwise bypass it.
+    # A called workflow sees the event of its caller, so the gate normally runs in both cases.
     if: github.event_name == 'workflow_dispatch'
     steps:
       - name: Checkout
@@ -64,13 +60,12 @@ jobs:
     needs: [ validate-changelog ]
     if: |
       always() &&
-      (needs.validate-changelog.result == 'success' || needs.validate-changelog.result == 'skipped') &&
-      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' || !github.event.workflow_run.conclusion)
+      (needs.validate-changelog.result == 'success' || needs.validate-changelog.result == 'skipped')
     name: Build installers on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     env:
-      VERSION: ${{ inputs.version || github.event.inputs.version }}
+      VERSION: ${{ inputs.version }}
     strategy:
       fail-fast: false
       matrix:
@@ -223,12 +218,8 @@ jobs:
           set -e
           echo "=== Renaming macOS .pkg files ==="
 
-          # Use the version from workflow input or VERSION file
-          VERSION="${{ inputs.version || github.event.inputs.version }}"
-          if [ -z "$VERSION" ]; then
-            echo "No version from workflow input, reading from VERSION file"
-            VERSION=$(cat VERSION | tr -d '\r')
-          fi
+          # The version from the workflow input
+          VERSION="${{ inputs.version }}"
           if [ -z "$VERSION" ]; then
             echo "ERROR: Could not determine version for renaming!"
             exit 1
@@ -355,8 +346,11 @@ jobs:
     name: Upload installers to GitHub Release
     needs: build-package
     runs-on: ubuntu-latest
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call' || github.event_name == 'push' || github.event_name == 'workflow_run'
+    env:
+      VERSION: ${{ inputs.version }}
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
       - name: Download all installer artifacts
         uses: actions/download-artifact@v4
@@ -366,20 +360,6 @@ jobs:
       - name: Record existing release asset digests (JARs, sample bots, etc.)
         run: |
           set -euo pipefail
-
-          # Determine version (handle both workflow_dispatch and workflow_call)
-          VERSION="${{ inputs.version || github.event.inputs.version }}"
-          if [ -z "$VERSION" ]; then
-            echo "No version provided, detecting from latest release..."
-            VERSION=$(curl -sS -H "Authorization: token $GITHUB_TOKEN" \
-              "https://api.github.com/repos/${{ github.repository }}/releases/latest" \
-              | jq -r '.tag_name' | sed 's/^v//')
-          fi
-
-          if [ -z "$VERSION" ] || [ "$VERSION" == "null" ]; then
-            echo "ERROR: Could not determine version"
-            exit 1
-          fi
 
           TAG="v${VERSION}"
           echo "Recording asset digests for release: $TAG"
@@ -435,73 +415,9 @@ jobs:
           # Remove ci-gradle.log files (debug logs not needed in release)
           find all-installers -name 'ci-gradle.log' -delete
 
-      - name: Ensure release is published with correct tag
-        run: |
-          set -euo pipefail
-
-          # Determine version
-          VERSION="${{ inputs.version || github.event.inputs.version }}"
-          if [ -z "$VERSION" ]; then
-            echo "No version provided via inputs. Attempting to detect from latest release..."
-            VERSION=$(curl -sS -H "Authorization: token $GITHUB_TOKEN" \
-              "https://api.github.com/repos/${{ github.repository }}/releases/latest" \
-              | jq -r '.tag_name' | sed 's/^v//')
-          fi
-
-          if [ -z "$VERSION" ] || [ "$VERSION" == "null" ]; then
-            echo "ERROR: Could not determine release version"
-            exit 1
-          fi
-
-          TAG="v${VERSION}"
-          REPO="${{ github.repository }}"
-          API_URL="https://api.github.com/repos/$REPO/releases"
-
-          echo "Ensuring release $TAG exists and is published..."
-
-          # Find release by tag
-          release_info=$(curl -sS -H "Authorization: token $GITHUB_TOKEN" "$API_URL" | jq -c ".[] | select(.tag_name == \"$TAG\")" | head -n 1)
-          release_id=$(echo "$release_info" | jq -r '.id // empty')
-          is_draft=$(echo "$release_info" | jq -r '.draft // empty')
-
-          if [ -z "$release_id" ]; then
-            echo "Release with tag $TAG not found. Creating published release..."
-            create_response=$(curl -sS -X POST "$API_URL" \
-              -H "Authorization: token $GITHUB_TOKEN" \
-              -H "Content-Type: application/json" \
-              -d "{\"tag_name\": \"$TAG\", \"name\": \"Release $VERSION\", \"draft\": false, \"prerelease\": false}")
-            echo "Created release: $(echo "$create_response" | jq -r '.html_url')"
-          elif [ "$is_draft" = "true" ]; then
-            echo "Release $TAG is a draft (ID: $release_id). Publishing it..."
-            curl -sS -X PATCH "$API_URL/$release_id" \
-              -H "Authorization: token $GITHUB_TOKEN" \
-              -H "Content-Type: application/json" \
-              -d "{\"draft\": false}"
-            echo "Release $TAG is now published."
-          else
-            echo "Release $TAG is already published (ID: $release_id)."
-          fi
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        shell: bash
-
       - name: Upload installers to GitHub Release
         run: |
           set -euo pipefail
-
-          # Determine version from inputs or detect from latest release (handle both workflow_dispatch and workflow_call)
-          VERSION="${{ inputs.version || github.event.inputs.version }}"
-          if [ -z "$VERSION" ]; then
-            echo "No version provided via inputs. Attempting to detect from latest release..."
-            VERSION=$(curl -sS -H "Authorization: token $GITHUB_TOKEN" \
-              "https://api.github.com/repos/${{ github.repository }}/releases/latest" \
-              | jq -r '.tag_name' | sed 's/^v//')
-          fi
-
-          if [ -z "$VERSION" ] || [ "$VERSION" == "null" ]; then
-            echo "ERROR: Could not determine release version"
-            exit 1
-          fi
 
           TAG="v${VERSION}"
           echo "Working with release version: $VERSION (tag: $TAG)"
@@ -527,6 +443,9 @@ jobs:
               echo "  Fixing .pkg checksum filename: $filename -> $fixed_filename"
               filename="$fixed_filename"
             fi
+
+            # The .rpm is uploaded without its package release number (name-1.2.3-1.x86_64.rpm), so list that name
+            filename=$(echo "$filename" | perl -pe 's/-\d+\.(?=[^.]+\.rpm$)/./')
 
             # Detect architecture from the original file basename and append arch to .pkg checksum filename
             orig_base=$(basename "$file")
@@ -730,3 +649,9 @@ jobs:
           GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
           GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
           shell: bash
+
+      # Last, so that nobody sees a release without its installers, and a failure above leaves a draft
+      - name: Publish the release as the latest
+        run: scripts/release/publish-github-release.sh "$VERSION"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

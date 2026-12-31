@@ -147,7 +147,7 @@ private fun prepareRelease(projectDir: File, version: String, token: String): St
         "name": "$version",
         "body": $quotedReleaseNotes,
         "draft": true,
-        "prerelease": true,
+        "prerelease": false,
         "discussion_category_name": "Announcements",
         "generate_release_notes": false
     }"""

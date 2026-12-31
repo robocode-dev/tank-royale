@@ -363,7 +363,7 @@ If `gh` is available, run:
 gh workflow run create-release.yml --ref main -R robocode-dev/tank-royale
 ```
 
-- If the command **succeeds**: print `"✅ Step 4: create-release workflow triggered successfully"`, then follow the run (`gh run view <id> --json status,conclusion,jobs`) until it completes, because dispatching only starts it. It creates the draft release and calls the packaging workflow. If it fails, read `gh run view <id> --log-failed`, fix the cause, push the fix when the maintainer says so, and dispatch it again. A failed run creates no draft, the artifacts of the earlier steps stay published, and the tag then points at the commit of the fix, which is fine when only build scripts changed.
+- If the command **succeeds**: print `"✅ Step 4: create-release workflow triggered successfully"`, then follow the run (`gh run view <id> --json status,conclusion,jobs`) until it completes, because dispatching only starts it. It creates the draft release and calls the packaging workflow, which adds the installers, checks the files and publishes the draft as the latest release. If the packaging part fails, the draft already exists: follow the packaging entry under Troubleshooting in `release.md` instead of dispatching `create-release` again. If an earlier part fails, read `gh run view <id> --log-failed`, fix the cause, push the fix when the maintainer says so, and dispatch it again. A failed run creates no draft, the artifacts of the earlier steps stay published, and the tag then points at the commit of the fix, which is fine when only build scripts changed.
 - If the command **fails**: print `"❌ ERROR: Step 4 failed — could not trigger create-release workflow"` and **STOP**.
 
 If `gh` is **not** available:
@@ -427,10 +427,8 @@ Documentation:
 
 Next steps:
   1. Monitor the create-release workflow: https://github.com/robocode-dev/tank-royale/actions/workflows/create-release.yml
-  2. Once the workflow completes, review the draft release on GitHub
-  3. Verify platform installers are attached (Windows, Linux, macOS)
-  4. Publish the release when ready. For a stable version, verify that GitHub shows it as a regular release. The installer workflow can publish a draft while leaving its prerelease flag set.
-  5. Decide whether the Rumble must move, as in .agents/instructions/rumble-rollout.md:
+  2. Once the workflow completes, the release is published as the latest. The workflow has checked its files, including the installers for Windows, Linux and macOS.
+  3. Decide whether the Rumble must move, as in .agents/instructions/rumble-rollout.md:
      only when the engine behavior version changed, a change the container needs is in the
      release, or the maintainer says so (then: rumble-client image, moderation image, engine
      pins, test Rumble first). Otherwise say that no rollout is needed. Do not release

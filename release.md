@@ -213,25 +213,23 @@ Or via GitHub → Actions → **Verify Publish** → Run workflow.
 
 ## GitHub release creation
 
-The `create-release` workflow creates a draft pre-release on GitHub with tag `v<version>`, builds the project artifacts
-and sample bots, then dispatches a packaging workflow that builds native installers via jpackage for Windows, Linux, and
-macOS and attaches them to the draft release.
+The `create-release` workflow builds the project artifacts and sample bots and creates a draft release on GitHub with tag `v<version>`. It then calls the packaging workflow, which builds native installers via jpackage for Windows, Linux, and macOS and attaches them to the draft. When every file is there and matches `SHA256SUMS`, the packaging workflow publishes the draft as the latest release. It does not wait for a review.
 
 The release skill triggers this automatically. To run manually:
 
-From GitHub Actions (recommended):
+With GitHub Actions (recommended):
 
 ```shell
-./gradlew create-release -PtankRoyaleGitHubToken=${{ github.token }}
+gh workflow run create-release.yml --ref main -R robocode-dev/tank-royale
 ```
 
-Locally:
+Locally, which only creates the draft with the JARs and sample bots:
 
 ```shell
 ./gradlew create-release -PtankRoyaleGitHubToken=$YOUR_PAT
 ```
 
-To also trigger native installer packaging:
+Locally, and also build the installers on GitHub and publish the release:
 
 ```shell
 ./gradlew create-release \
@@ -239,12 +237,7 @@ To also trigger native installer packaging:
   -PtriggerPackageReleaseWorkflow=true
 ```
 
-The release remains a draft until you manually review and publish it on GitHub:
-
-1. Open the draft release on GitHub.
-2. Verify that JARs, sample bot zips, and all platform installers are attached.
-3. Update the notes if needed.
-4. Click **Publish release**.
+The last step, `scripts/release/publish-github-release.sh`, fails when a file is missing, when a file does not match `SHA256SUMS`, or when GitHub does not show the version as the latest release afterwards. The first two leave the release as a draft. You can still edit the notes of a published release.
 
 ---
 
@@ -252,7 +245,8 @@ The release remains a draft until you manually review and publish it on GitHub:
 
 - If packaging fails on a platform, check `build/ci-gradle.log` attached as a workflow artifact.
 - Ensure the packaging workflow has permissions: `contents: write` and `actions: read`.
-- Ensure you passed `-PtriggerPackageReleaseWorkflow=true` when you want installers created.
+- If packaging fails, the release stays a draft. Fix the cause and run only the failed jobs again with `gh run rerun <id> --failed`. If the fix needs a commit, run `gh workflow run package-release.yml --ref main -f version=<version>` instead. Do not run `create-release` again, because that makes a second draft.
+- Ensure you passed `-PtriggerPackageReleaseWorkflow=true` when you create the release locally and want installers created.
 - `create-release` fails with `Could not determine the dependencies of task ... The Python Bot API wheel was not built.`: a build script looks
   up a build output while Gradle plans the build. Look files up when the task runs (`from(files(Callable { ... }))` with a check in `doFirst`), and
   reproduce it with an empty `bot-api/python/dist` and `./gradlew create-release --dry-run -PtankRoyaleGitHubToken=dummy`.
