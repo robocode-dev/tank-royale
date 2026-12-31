@@ -1,3 +1,10 @@
+## [1.8.1] - Unreleased - Orders of slow bots in the right order
+
+### 🐞 Bug Fixes
+
+- Server:
+  - A bot that was too slow for a turn could have its next orders handled before the late ones. It then followed the older orders for a turn, and two of its team messages could arrive in the wrong order.
+
 ## [1.8.0] - 2026-12-31 - Sound, 3D battles and the rules of Classic Robocode
 
 You can now hear battles without installing sounds, watch them in 3D in your browser, and use a server with an encrypted connection. Teams have a leader, as in Classic Robocode. Bots also move, turn and fire as in Classic Robocode in many cases where they did not, so check the list below if you have tuned your bot.

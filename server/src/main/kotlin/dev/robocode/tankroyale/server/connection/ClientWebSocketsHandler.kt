@@ -53,6 +53,9 @@ class ClientWebSocketsHandler(
 
     private val executorService = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors())
 
+    // A late bot sends two intents right after each other, and the newer one must not overtake the older
+    private val incoming = OrderedTasks<WebSocket>(executorService)
+
     private val gson = Gson()
 
     private var currentGameSetup: GameSetup? = null
@@ -107,7 +110,7 @@ class ClientWebSocketsHandler(
     }
 
     private fun processMessage(clientSocket: WebSocket, message: String) {
-        executorService.submit {
+        incoming.submit(clientSocket) {
             try {
                 gson.fromJson(message, JsonObject::class.java)["type"]?.let { jsonType ->
                     try {
