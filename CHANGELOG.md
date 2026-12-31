@@ -1,4 +1,4 @@
-## [Unreleased]
+## [1.8.0] - 2026-12-31 - Sound, 3D battles and the rules of Classic Robocode
 
 You can now hear battles without installing sounds, watch them in 3D in your browser, and use a server with an encrypted connection. Teams have a leader, as in Classic Robocode. Bots also move, turn and fire as in Classic Robocode in many cases where they did not, so check the list below if you have tuned your bot.
 
@@ -115,7 +115,7 @@ We found many of these bugs, and the differences under **Check your bot**, by ru
 ### 🔧 Changes
 
 - Rumble:
-  - The corrections above can change who wins, so they start a new behavior version. The Rumble keeps ranking on the previous one until it moves, which will be announced before it happens. The rankings then start over.
+  - The corrections above can change who wins, so they start a new behavior version. The Rumble keeps ranking on the previous one until it moves, which will be announced before it happens. The live rankings then start over, and the older results are kept.
 
 ## [1.7.0] - 2026-12-21 - A longer first turn for slow-starting bots
 
