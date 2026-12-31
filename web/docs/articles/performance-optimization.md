@@ -251,6 +251,92 @@ if (enemy.getEnergy() <= 0) {
 }
 ```
 
+## Background Threads
+
+Most bots need no threads of their own. If your bot starts one, for example to learn from its data while it plays, the bot must also stop it.
+
+### Why your bot has to clean up
+
+A bot is started once and can play many battles. In the GUI, the same process is used for every battle until you stop the bot or close the GUI. The Bot API calls `run()` on a new thread in each round and stops that thread when the round ends, but it does not know about the threads you have started yourself.
+
+A bot that starts one thread per round and never stops them has 35 extra threads after a battle of 35 rounds, and 350 after ten such battles. They all use memory. Those that still work also take processor time from your bot, which then begins to skip turns, and from the other bots on the same computer.
+
+Tank Royale can end the whole process, and all its threads end with it. It cannot safely end a single thread inside your bot. Java, .NET and Python can only ask a thread to stop, and the Bot API cannot tell a forgotten thread from one that you want to keep for the next round.
+
+### How to clean up
+
+Let the loop of the thread check two things, and check them often:
+
+- **Is the bot running?** `isRunning()` is `false` when the round has ended, when the bot is destroyed and when the battle is aborted.
+- **Is this still the newest thread?** `isRunning()` is `true` again when the next round starts. A thread that slept or worked in the meantime would not notice that a round had ended, and would go on beside the new one.
+
+Also make it a background thread (a *daemon* thread in Java and Python), so it cannot keep the process alive when the bot ends. Use a time limit when the thread waits for something, because a thread that waits forever never gets to check.
+
+If a thread must live for several rounds, start it once and use it again instead of starting a new one in each round.
+
+::: code-group
+
+```java [Java]
+private volatile Thread worker;
+
+@Override
+public void run() {
+    worker = new Thread(this::learn);
+    worker.setDaemon(true);
+    worker.start();
+
+    while (isRunning()) {
+        go();
+    }
+}
+
+private void learn() {
+    while (isRunning() && Thread.currentThread() == worker) {
+        // Do a small piece of work
+    }
+}
+```
+
+```csharp [C#]
+private volatile Thread? worker;
+
+public override void Run()
+{
+    worker = new Thread(Learn) { IsBackground = true };
+    worker.Start();
+
+    while (IsRunning)
+    {
+        Go();
+    }
+}
+
+private void Learn()
+{
+    while (IsRunning && Thread.CurrentThread == worker)
+    {
+        // Do a small piece of work
+    }
+}
+```
+
+```python [Python]
+def run(self) -> None:
+    self._worker = threading.Thread(target=self._learn, daemon=True)
+    self._worker.start()
+
+    while self.running:
+        self.go()
+
+def _learn(self) -> None:
+    while self.running and threading.current_thread() is self._worker:
+        ...  # Do a small piece of work
+```
+
+:::
+
+In TypeScript, the same goes for workers and timers. Stop them in `onRoundEnded` and at the start of `run()`: call `terminate()` on a `Worker`, and `clearInterval()` or `clearTimeout()` on a timer.
+
 ## Platform-Specific Considerations
 
 ### Java/Kotlin
