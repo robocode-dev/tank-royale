@@ -1,4 +1,4 @@
-## [1.8.1] - Unreleased - Bullets hit in the right turn
+## [1.9.0] - Unreleased - Bullets hit in the right turn
 
 **The Rumble's live rankings start over** when the Rumble takes this version into use, because battles can end differently.
 
