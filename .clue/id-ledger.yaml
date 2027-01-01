@@ -2544,6 +2544,9 @@ events:
     - {id: BULLET-001, kind: numeric, state: live, prefix: BULLET, component: "1"}
     - {id: BULLET-002, kind: numeric, state: live, prefix: BULLET, component: "2"}
     - {id: BULLET-003, kind: numeric, state: live, prefix: BULLET, component: "3"}
+    - {id: CH-169, kind: numeric, state: retired, prefix: CH, component: "169"}
+    - {id: CH-169-tasks, kind: opaque, state: retired}
+    - {id: CH-169-open-questions, kind: opaque, state: retired}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}
