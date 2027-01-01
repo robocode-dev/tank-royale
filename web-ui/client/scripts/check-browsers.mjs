@@ -21,7 +21,11 @@ mkdirSync('out', {recursive: true});
 
 const battle = fork(fileURLToPath(new URL('live-battle.mjs', import.meta.url)), [String(PORT), '0', '2'], {silent: true});
 const recorded = record();
-await new Promise(resolve => battle.stdout.on('data', text => String(text).includes('Battle started') && resolve()));
+await new Promise((resolve, reject) => {
+  battle.stdout.on('data', text => String(text).includes('Battle started') && resolve());
+  // Without this the check waits for ever, for example when the server of an earlier run still had the port.
+  battle.on('exit', () => reject(new Error('The battle ended before it had started.')));
+});
 
 /** Follows the battle as an observer and keeps the messages, as the recorder does. */
 function record() {
@@ -208,6 +212,8 @@ async function tryBrowser(name) {
     });
     await page.mouse.move(x + width * 0.75, y + height / 2, {steps: 60});
     const dragged = Number(await page.inputValue('#timeline'));
+    // The picture comes a little after the timeline on a slow computer.
+    for (let waited = 0; Math.abs(await turn() - dragged) >= 25 && waited < 2000; waited += 200) await page.waitForTimeout(200);
     check('the timeline follows the pointer', Math.abs(dragged / turns - 0.75) < 0.03 && Math.abs(await turn() - dragged) < 25);
     const slowest = await page.evaluate(() => Math.max(...window.pictureGaps.slice(1)));
     console.log(`         at most ${slowest.toFixed(0)} ms between two pictures while the timeline is dragged`);
@@ -221,9 +227,17 @@ async function tryBrowser(name) {
     await page.keyboard.press('ArrowRight');
     await page.waitForTimeout(200);
     check('an arrow key steps', await turn() === stopped + 1);
-    const ends = await page.evaluate(() => [...document.querySelectorAll('.listing:not([hidden]) .lines')].map(({lastElementChild}) => lastElementChild.textContent));
-    check('the consoles are at the turn that is shown', ends.length === 3 && ends.some(end => end.includes('line 9'))
-      && ends.every(end => end.includes(`turn ${stopped + 1} line 9`) || end.endsWith('destroyed')));
+    const consoleEnds = () => page.evaluate(() => [...document.querySelectorAll('.listing:not([hidden]) .lines')].map(({lastElementChild}) => lastElementChild.textContent));
+    const areAtTurn = ends => ends.length === 3 && ends.some(end => end.includes('line 9'))
+      && ends.every(end => end.includes(`turn ${stopped + 1} line 9`) || end.endsWith('destroyed'));
+    // The consoles are filled in with the next picture, which a slow computer draws a little later.
+    let ends = await consoleEnds();
+    for (let waited = 0; !areAtTurn(ends) && waited < 3000; waited += 200) {
+      await page.waitForTimeout(200);
+      ends = await consoleEnds();
+    }
+    check('the consoles are at the turn that is shown', areAtTurn(ends));
+    if (!areAtTurn(ends)) console.log(`         shown turn ${stopped + 1}, and the consoles end with: ${ends.map(end => JSON.stringify(end.slice(-60))).join(' | ')}`);
     for (const nth of [0, 1, 2]) {
       await choose('Events', nth);
       await page.locator('.console').nth(nth).locator('.kinds button').last().click(); // every turn, which is the most there can be
