@@ -27,4 +27,6 @@ An analysis document (AN-xxx) records what was investigated, what was found, and
 - [AN-028 — The four Bot APIs need no warm-up before ready, and the TypeScript Bot API lost its tick 1 wake-up](AN-028-first-turn-cold-start-in-the-four-bot-apis.md) · `active` — Should the Bot APIs warm themselves up before they report ready?
 - [AN-029 — Sharing battle control across clients and running bots from Rumble or GitHub](AN-029-battle-api-and-hosted-bots.md) · `active` — Can a CLI, agents, Swing and a web client share battle control when a local runner, a hosting service or another player might own the bots?
 - [AN-030 — Comparing Three.js and Babylon.js for the web battle view](AN-030-3d-engine-for-the-battle-view.md) · `active` — Can a common web 3D engine show a full Tank Royale battle smoothly from above and from the side, and which one suits a solo maintainer best?
+- [AN-031 — Who owns each bot when a local service runs a battle](AN-031-who-owns-each-bot-in-the-local-service.md) · `active` — Should the booter coordinate a battle session itself, or should a separate session owner use the booter to launch bots?
+- [Trial of who owns each bot](AN-031-trial/README.md) — The throwaway code behind the finding on the local service.
 <!-- clue:index:end -->
