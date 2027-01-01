@@ -1030,6 +1030,11 @@ claims:
       state: reserved
       prefix: BULLET
       component: "2"
+    - id: BULLET-003
+      kind: numeric
+      state: reserved
+      prefix: BULLET
+      component: "3"
     - id: C-001
       kind: numeric
       state: reserved
@@ -5941,11 +5946,11 @@ high-water:
       state: reserved
       prefix: BR
       component: "54"
-    - id: BULLET-001
+    - id: BULLET-002
       kind: numeric
       state: reserved
       prefix: BULLET
-      component: "1"
+      component: "2"
     - id: C-004
       kind: numeric
       state: reserved
