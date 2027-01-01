@@ -16,7 +16,7 @@ A bot gets the notice of a skipped turn before the turn that follows it. The ser
 
 If the connection of the bot has closed, the other bots still get their turn, and the bot is taken out of the battle as before.
 
-A bot gets one notice for a turn. Today it gets two when a controller turns breakpoint mode off while the server waits for the bot, and one of them names the next turn instead of the missed one. The review of this change found that.
+A bot gets one notice for a turn. As before, it gets none when the round was over, or when it is destroyed in the next turn. Today it gets two when a controller turns breakpoint mode off while the server waits for the bot, and one of them names the next turn instead of the missed one. The review of this change found that.
 
 Nothing changes in the messages themselves, in which turns are skipped or in the rules of the game, so the behavior version stays.
 

@@ -81,7 +81,7 @@ sequenceDiagram
 When a controller sends `bot-policy-update` with `breakpointEnabled: false` for bot X:
 
 - **If the server is NOT in a breakpoint pause:** Simply clears the flag. Bot X is no longer protected — future timeout misses produce `SkippedTurnEvent` as normal.
-- **If the server IS in a breakpoint pause waiting for bot X:** The server stops waiting, resumes and processes the turn, and bot X gets one `SkippedTurnEvent` for the turn it missed, unless it sent its intent in the meantime.
+- **If the server IS in a breakpoint pause waiting for bot X:** The server stops waiting, resumes and processes the turn, and bot X is told as for any other skipped turn: it gets one `SkippedTurnEvent` before the next turn of the round, but none if it sent its intent in the meantime, if the round was over, or if it is destroyed in that next turn.
 
 This gives the controller a recovery mechanism if a bot is stuck (crashed, not actually at a breakpoint). The developer can uncheck the breakpoint toggle in the UI to unblock the game.
 
