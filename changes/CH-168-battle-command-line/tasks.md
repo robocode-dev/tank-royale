@@ -10,6 +10,8 @@ title: Tasks for running battles from the command line
 
 - [x] Paused after the proposal: the maintainer read it and answered the open questions on 2027-01-01
 - [ ] Try that a service started by a command outlives the command and its terminal on Windows and Linux, and stop if it does not
+  - [x] Windows 11 with Java 17, 2027-01-01: a service started with `ProcessBuilder` from a command that ended at once still answered after the command had ended, after the console host of its console was killed, and after the process tree of the caller was killed with `taskkill /T`. It made no difference whether it was started with `java` or `javaw`. A person closing a terminal window by hand was not tried.
+  - [ ] Linux: not tried yet, because the Linux guest on this computer has no Java
 - [ ] Add the capability for the battle command line with its criteria (BCL-001 to BCL-010)
 - [ ] Build the service on the Battle Runner: one battle at a time, its state, and the result with what ran (BCL-001, BCL-002, BCL-005, BCL-006)
 - [ ] Build the four commands with JSON answers and exit codes (BCL-001, BCL-002, BCL-003, BCL-004, BCL-007)
