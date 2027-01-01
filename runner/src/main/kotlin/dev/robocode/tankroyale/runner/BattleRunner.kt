@@ -73,6 +73,35 @@ class BattleRunner private constructor(
     private var gameRecorder: GameRecorder? = null
 
     private val battleInProgress = AtomicBoolean(false)
+    private val startCancelled = AtomicBoolean(false)
+
+    /** The address of the server the battles run on. For an embedded server it is known once the first battle has been asked for. */
+    val serverUrl: String
+        get() = serverManager.serverUrl
+
+    /** The secret a controller or an observer needs to connect to the server of this runner. */
+    val controllerSecret: String
+        get() = serverManager.controllerSecret
+
+    /** True while the booter that started the bots of the current battle runs. */
+    val isLauncherRunning: Boolean
+        get() = booterManager?.isRunning == true
+
+    /**
+     * Gives up a start that waits for its bots to connect: [startBattleAsync] then throws a [BattleException] with
+     * [BattleException.cancelled] set, and the bots it started are stopped. Does nothing when no start is waiting.
+     */
+    fun cancelStart() {
+        startCancelled.set(true)
+    }
+
+    /**
+     * Stops the bot processes of the current battle directly. The booter stops them when a battle is closed; this is
+     * for when the booter itself has ended and left them running.
+     */
+    fun stopLaunchedBots() {
+        booterManager?.stopKnownBots()
+    }
     private val closed = AtomicBoolean(false)
     private val shutdownHook = Thread(::close, "BattleRunner-ShutdownHook")
 
@@ -150,6 +179,7 @@ class BattleRunner private constructor(
             "A battle is already in progress"
         }
         check(!closed.get()) { "BattleRunner has been closed" }
+        startCancelled.set(false)
         check(!turnTimingDiagnosticsEnabled || config.serverMode is ServerMode.Embedded) {
             "Turn timing diagnostics require an embedded server"
         }
@@ -366,6 +396,7 @@ class BattleRunner private constructor(
                 }
                 remaining -= waited
                 fireProgress(latestResult)
+                if (startCancelled.get()) throw BattleException("The start of the battle was cancelled", cancelled = true)
                 // A bot whose process ended before it connected never will: the battle ends now instead of at the limit.
                 val ended = exitedDirs()
                     .flatMap { dir -> exitedIdentities.getOrPut(dir) { runCatching { BooterManager.readBotIdentities(java.nio.file.Path.of(dir)) }.getOrDefault(emptyList()) } }
@@ -375,6 +406,7 @@ class BattleRunner private constructor(
                     throw BattleException(
                         "Bot ended before it connected: [${ended.joinToString(", ")}]",
                         notConnected = ended,
+                        errorOutput = booterManager?.errorLines.orEmpty(),
                     )
                 }
             }
@@ -387,6 +419,7 @@ class BattleRunner private constructor(
             throw BattleException(
                 "Bot connect timeout (${timeoutMs}ms): connected $totalConnected of $totalExpected. Pending: [$pendingDesc]",
                 notConnected = latestResult.pending.keys.toList(),
+                errorOutput = booterManager?.errorLines.orEmpty(),
             )
         } finally {
             conn.onBotListUpdate.off(botOwner)

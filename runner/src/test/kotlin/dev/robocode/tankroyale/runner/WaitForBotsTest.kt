@@ -222,4 +222,36 @@ class WaitForBotsTest {
         }
         assertThat(System.currentTimeMillis() - started).isGreaterThanOrEqualTo(1_400L)
     }
+
+    // -------------------------------------------------------------------------------------
+    // Giving up a start, and what the bots wrote as errors
+    // -------------------------------------------------------------------------------------
+
+    @Tag("Unit")
+    @Test
+    fun `a cancelled start ends the wait for bots at once and says that it was cancelled`() {
+        val conn = conn()
+        val started = System.currentTimeMillis()
+        runner(timeoutMs = 20_000L).use { r ->
+            assertThatThrownBy {
+                r.waitForBots(conn, emptySet(), listOf(BotIdentity("Alpha", "1.0", "Author")), 1, onSubscribed = { r.cancelStart() })
+            }.isInstanceOf(BattleException::class.java)
+                .satisfies({ assertThat((it as BattleException).cancelled).isTrue() })
+        }
+        assertThat(System.currentTimeMillis() - started).isLessThan(5_000L)
+    }
+
+    @Tag("Unit")
+    @Test
+    fun `lines that are not reports of the booter are kept as the errors of the bots, the newest forty`() {
+        val booter = dev.robocode.tankroyale.runner.internal.BooterManager("ws://localhost:1", "s")
+        val latch = java.util.concurrent.CountDownLatch(1)
+        booter.parseLine("41;/bots/Alpha", latch)
+        booter.parseLine("Alpha.java:3: error: ';' expected", latch)
+        booter.parseLine("stopped 41", latch)
+        assertThat(booter.errorLines).containsExactly("Alpha.java:3: error: ';' expected")
+
+        repeat(50) { booter.parseLine("line $it", latch) }
+        assertThat(booter.errorLines).hasSize(40).last().isEqualTo("line 49")
+    }
 }
