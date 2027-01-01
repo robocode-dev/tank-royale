@@ -47,8 +47,8 @@ internal class ServiceClient(private val home: Home, private val environment: (S
 
     /**
      * The command that starts the service so that it outlives this command: closing the terminal or killing the process
-     * group of the caller must not end a battle. On Windows a started program is apart already. Elsewhere it is started
-     * in a session of its own where the system has `setsid`, and otherwise told to ignore a closed terminal.
+     * group of the caller must not end a battle. On Windows it is started without a console, so a closed window does not
+     * reach it. Elsewhere it is started in a session of its own where the system has `setsid`, and otherwise told to ignore a closed terminal.
      */
     private fun serviceCommand(): List<String> {
         val java = JavaExec.java()

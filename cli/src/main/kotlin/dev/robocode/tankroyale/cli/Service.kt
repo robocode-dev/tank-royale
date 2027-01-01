@@ -28,13 +28,7 @@ import java.util.concurrent.Executors
  * listens on this computer only and answers only a request that names it as its host, comes from no web page and carries
  * the [key].
  */
-internal class Service(
-    private val operations: BattleOperations,
-    private val key: String,
-    port: Int = 0,
-    /** The key of the page that shows the battle. It is another than the key of the commands, because it is in an address. */
-    private val pageKey: String = newKey(),
-) : AutoCloseable {
+internal class Service(private val operations: BattleOperations, private val key: String, port: Int = 0) : AutoCloseable {
 
     private val http = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), port), 0)
 
@@ -62,8 +56,12 @@ internal class Service(
 
     override fun close() = http.stop(0)
 
-    /** The address that shows the running battle in a browser. The key is after the `#`, which a browser never sends to a server. */
-    val watchUrl: String get() = "http://127.0.0.1:$port/?version=${Version.version}#$pageKey"
+    /**
+     * The address that shows the running battle in a browser, or null when none runs. The key is the battle's own and is
+     * after the `#`, which a browser never sends to a server. It is another than the key of the commands, because an
+     * address is easily copied.
+     */
+    val watchUrl: String? get() = operations.watched()?.let { "http://127.0.0.1:$port/?version=${Version.version}#${it.key}" }
 
     private fun handle(exchange: HttpExchange) {
         // Read also when the request is refused, or the caller sees a broken connection instead of the refusal.
@@ -117,41 +115,42 @@ internal class Service(
         if (path != "/session" && path != "/show") {
             return if (exchange.requestMethod == "GET") sendFile(exchange, path) else exchange.sendResponseHeaders(405, -1)
         }
+        // The key is that of the battle that runs now. The address of an earlier battle opens nothing.
+        val watched = operations.watched()
         val given = exchange.requestHeaders.getFirst("Authorization").orEmpty().toByteArray()
-        if (!MessageDigest.isEqual(given, "Bearer $pageKey".toByteArray())) return exchange.sendResponseHeaders(403, -1)
+        if (watched == null || !MessageDigest.isEqual(given, "Bearer ${watched.key}".toByteArray())) return exchange.sendResponseHeaders(403, -1)
         lastRequestNanos = System.nanoTime()
         when {
             // Only this page shows the battle, so it never has to wait for another place to let go of it.
             path == "/show" && exchange.requestMethod == "POST" -> exchange.sendResponseHeaders(204, -1)
-            path == "/session" && exchange.requestMethod == "GET" -> follow(exchange)
+            path == "/session" && exchange.requestMethod == "GET" -> follow(exchange, watched)
             else -> exchange.sendResponseHeaders(405, -1)
         }
     }
 
-    /** Tells the page which server to follow, and again when the next battle has another one, until the page is closed. */
-    private fun follow(exchange: HttpExchange) {
-        var told = operations.watched() ?: return exchange.sendResponseHeaders(404, -1)
-        fun message(type: String, server: Pair<String, String>) = buildJsonObject {
-            put("type", type)
-            if (type == "hello") put("page", 1)
+    /** Tells the page which server to follow, and holds the request open until the page is closed or another battle has begun. */
+    private fun follow(exchange: HttpExchange, watched: Watched) {
+        val hello = buildJsonObject {
+            put("type", "hello")
+            put("page", 1)
             put("server", buildJsonObject {
-                put("url", server.first)
-                put("secret", server.second)
+                put("url", watched.serverUrl)
+                put("secret", watched.serverSecret)
             })
         }
         try {
             exchange.responseHeaders["Content-Type"] = "application/x-ndjson"
             exchange.sendResponseHeaders(200, 0)
-            var line = message("hello", told).toString()
-            while (true) {
+            var line = hello.toString()
+            // The page of one battle is told nothing of the next, which has a key of its own.
+            while (operations.watched().let { it == null || it.key == watched.key }) {
                 // Without news it sends an empty line, which fails when the page is gone.
                 exchange.responseBody.write("$line\n".toByteArray())
                 exchange.responseBody.flush()
+                line = ""
                 Thread.sleep(PAGE_HEARTBEAT_MILLIS)
                 // A page that is left open after the battle does not keep the service.
                 if (operations.isBusy) lastRequestNanos = System.nanoTime()
-                val now = operations.watched()
-                line = if (now != null && now != told) message("server", now).toString().also { told = now } else ""
             }
         } catch (_: java.io.IOException) {
             // The page has been closed.
@@ -197,8 +196,8 @@ internal class Service(
 
     /** A battle that runs is given the address that shows it in a browser. */
     private fun withWatch(battle: JsonObject): JsonObject =
-        if ((battle["state"] as? JsonPrimitive)?.content != BattleState.RUNNING.text) battle
-        else JsonObject(battle + ("watch" to buildJsonObject { put("url", watchUrl) }))
+        watchUrl?.takeIf { (battle["state"] as? JsonPrimitive)?.content == BattleState.RUNNING.text }
+            ?.let { url -> JsonObject(battle + ("watch" to buildJsonObject { put("url", url) })) } ?: battle
 
     companion object {
         const val KEY_HEADER = "X-Tank-Royale-Key"

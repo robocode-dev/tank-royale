@@ -42,8 +42,9 @@ internal data class Participant(val name: String, val version: String, val folde
         }
 
         /**
-         * The hash of the files in [folder], the way the Rumble hashes a bot, and for a team also of the files of its members. Files a build or a run leaves behind, such as
-         * `bin` and `obj`, are left out, so a bot that has run is not taken for a changed bot.
+         * The hash of the files in [folder], the way the Rumble hashes a bot, and for a team also of the files of its
+         * members. Files a build or a run leaves behind, such as `bin` and `obj`, are left out, so a bot that has run is
+         * not taken for a changed bot.
          */
         fun hash(folder: Path, teamMembers: List<String> = emptyList()): String {
             if (teamMembers.isEmpty()) return TreeHash.of(files(folder))

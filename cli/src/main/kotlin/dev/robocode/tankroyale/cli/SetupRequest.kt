@@ -31,7 +31,11 @@ internal object SetupRequest {
             int("turnTimeoutMicros")?.let { turnTimeoutMicros = it }
             int("firstTurnTimeoutMicros")?.let { firstTurnTimeoutMicros = it }
             int("readyTimeoutMicros")?.let { readyTimeoutMicros = it }
-            int("defaultTurnsPerSecond")?.let { defaultTurnsPerSecond = it }
+            // The server takes 0 as a pause, which nothing here could end.
+            int("defaultTurnsPerSecond")?.let {
+                if (it != -1 && it < 1) throw BadInput("defaultTurnsPerSecond must be 1 or more, or -1 for as fast as the battle can run.")
+                defaultTurnsPerSecond = it
+            }
             changes[GUN_COOLING_RATE]?.let { gunCoolingRate = (it as? JsonPrimitive)?.doubleOrNull ?: throw BadInput("$GUN_COOLING_RATE must be a number.") }
         }
         return try {

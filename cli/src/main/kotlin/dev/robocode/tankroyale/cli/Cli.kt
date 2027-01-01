@@ -191,7 +191,7 @@ private class StartCommand(private val io: Io) : CoreCliktCommand(name = "start"
     private val turnTimeout by option("--turn-timeout-micros", help = "The time a bot has for a turn, in microseconds").int()
     private val firstTurnTimeout by option("--first-turn-timeout-micros").int()
     private val readyTimeout by option("--ready-timeout-micros").int()
-    private val tps by option("--tps", help = "Turns per second. Without it the battle runs as fast as it can. Use 30 to watch it.").int()
+    private val tps by option("--tps", help = "Turns per second, 1 or more. Without it, or with -1, the battle runs as fast as it can. Use 30 to watch it.").int()
     private val connectTimeout by option("--connect-timeout", help = "How long to wait for the bots to connect, in seconds")
         .int().restrictTo(1..Service.MAX_CONNECT_SECONDS).default(Service.DEFAULT_CONNECT_SECONDS)
 

@@ -27,12 +27,12 @@ class CliServiceTest {
         override fun status() = Answer("status")
         override fun stop() = Answer("stopped").also { stops++ }
         override fun result() = Answer("no-battle")
-        var server: Pair<String, String>? = null
+        var server: Watched? = null
         override fun watched() = server
     }
 
     private val operations = Counting()
-    private val service = Service(operations, "the-key", pageKey = "the-page-key").also { it.start() }
+    private val service = Service(operations, "the-key").also { it.start() }
 
     @AfterEach
     fun close() = service.close()
@@ -121,7 +121,7 @@ class CliServiceTest {
     @Tag("Positive")
     @Test
     fun testBCL003_IntegrationPositive_theAddressOfTheStatusOpensTheWebClientAndThePageIsToldTheServerOfTheRunningBattleAndItsSecret() {
-        operations.server = "ws://localhost:7001" to "the-secret"
+        operations.server = Watched("ws://localhost:7001", "the-secret", "the-page-key")
         assertThat(service.watchUrl).startsWith("http://127.0.0.1:${service.port}/").endsWith("#the-page-key")
 
         assertThat(page("/", key = null).first).isEqualTo(200)
@@ -140,7 +140,7 @@ class CliServiceTest {
     @Tag("Negative")
     @Test
     fun testBCL003_IntegrationNegative_theServerAndItsSecretAreNotGivenWithoutTheKeyOfThePageToAnotherHostOrWithTheKeyOfTheCommands() {
-        operations.server = "ws://localhost:7001" to "the-secret"
+        operations.server = Watched("ws://localhost:7001", "the-secret", "the-page-key")
         assertThat(page("/session", key = null).first).isEqualTo(403)
         assertThat(page("/session", key = "the-key").first).isEqualTo(403)
         assertThat(page("/session", host = "evil.example:${service.port}").first).isEqualTo(403)
@@ -149,8 +149,14 @@ class CliServiceTest {
         // A file outside the web client is not handed out.
         assertThat(page("/../tankroyale-cli.properties", key = null).first).isEqualTo(404)
 
+        // The next battle has a key of its own, so the address of this one opens nothing more.
+        operations.server = Watched("ws://localhost:7002", "another-secret", "another-page-key")
+        assertThat(page("/session").first).describedAs("the key of an earlier battle").isEqualTo(403)
+        assertThat(page("/session", key = "another-page-key").first).isEqualTo(200)
+
         operations.server = null
-        assertThat(page("/session").first).describedAs("no battle runs").isEqualTo(404)
+        assertThat(page("/session", key = "another-page-key").first).describedAs("no battle runs").isEqualTo(403)
+        assertThat(service.watchUrl).isNull()
     }
 
     @Tag("Unit")

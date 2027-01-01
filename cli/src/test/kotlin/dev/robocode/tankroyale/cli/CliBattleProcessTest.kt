@@ -22,6 +22,7 @@ import java.net.http.HttpResponse
 import java.net.http.WebSocket
 import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.StandardOpenOption
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionStage
 import java.util.concurrent.TimeUnit
@@ -358,6 +359,10 @@ class CliBattleProcessTest {
         assertThat(setup.getValue("numberOfRounds").jsonPrimitive.int).isEqualTo(2)
         assertThat(setup.keys).contains("arenaWidth", "arenaHeight", "gunCoolingRate", "maxInactivityTurns", "turnTimeoutMicros", "readyTimeoutMicros")
 
+        // A start that is refused because the game type needs more bots leaves this result the last one.
+        assertThat(cli("battle", "start", corners).outcome).isEqualTo("bad-input")
+        assertThat(cli("battle", "result").battle.getValue("results")).isEqualTo(result.battle.getValue("results"))
+
         // The service ends by itself when it has nothing to do. The result is still there.
         // Asking it would keep it: a request is something to do.
         await("the service ends") { !ProcessHandle.of(servicePid!!).isPresent }
@@ -366,6 +371,30 @@ class CliBattleProcessTest {
         assertThat(later.exit).isZero()
         assertThat(later.battle.getValue("results")).isEqualTo(result.battle.getValue("results"))
         assertThat(later.battle.getValue("participants")).isEqualTo(result.battle.getValue("participants"))
+    }
+
+    @Tag("BCL-006")
+    @Tag("Integration")
+    @Tag("Positive")
+    @Test
+    fun testBCL006_IntegrationPositive_theHashOfATeamInTheResultCoversTheFilesOfItsMembers() {
+        // A team and its members in a folder of the test, so that a member can be changed.
+        val folder = Files.createDirectories(temp.resolve("bots"))
+        for (name in listOf("MyFirstTeam", "MyFirstLeader", "MyFirstDroid", "lib")) bots.resolve(name).toFile().copyRecursively(folder.resolve(name).toFile())
+        val team = folder.resolve("MyFirstTeam")
+
+        assertThat(cli("battle", "start", "--rounds", "1", team.toString(), corners).exit).isZero()
+        val result = cli("battle", "result", "--wait", "--timeout", "90")
+        assertThat(result.outcome).isEqualTo("ended")
+
+        val participant = result.battle.getValue("participants").jsonArray.first().jsonObject
+        assertThat(participant.getValue("team").jsonPrimitive.boolean).isTrue()
+        val hash = participant.getValue("hash").jsonPrimitive.content
+        assertThat(hash).isEqualTo(Participant.of(team).hash)
+        assertThat(hash).describedAs("more than the team's own folder").isNotEqualTo(Participant.hash(team))
+
+        Files.writeString(folder.resolve("MyFirstDroid").resolve("MyFirstDroid.java"), "// changed\n", StandardOpenOption.APPEND)
+        assertThat(Participant.of(team).hash).describedAs("after a member has changed").isNotEqualTo(hash)
     }
 
     @Tag("BCL-006")

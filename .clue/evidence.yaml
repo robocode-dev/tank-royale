@@ -280,7 +280,7 @@
         },
         {
           "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliBattleProcessTest.kt",
-          "sha256": "34b34d6907c48ecde118d5ad06450d6dbf96b44fb13d6e614fd198728d6c1b5f"
+          "sha256": "7cf43de237d035e80ba56646c92d0f863357e5f518b01d8cb3ba141f6859774e"
         },
         {
           "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliParticipantTest.kt",
@@ -288,7 +288,7 @@
         },
         {
           "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliServiceTest.kt",
-          "sha256": "9e7acaa2d578c7adea5d386b03e848656b326f0238ae575b35d47e484e43181c"
+          "sha256": "abb5b3956f0cfdaaae31eff48f029060478a2dcd27dda3a640401453973b5416"
         }
       ],
       "references": [
@@ -368,6 +368,13 @@
           "subject": "CliBattleProcessTest.testBCL006_IntegrationNegative_theResultOfABattleThatStillRunsIsNotFinishedAlsoAfterWaitingForAWhile",
           "type": "Integration",
           "direction": "negative"
+        },
+        {
+          "id": "BCL-006",
+          "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliBattleProcessTest.kt",
+          "subject": "CliBattleProcessTest.testBCL006_IntegrationPositive_theHashOfATeamInTheResultCoversTheFilesOfItsMembers",
+          "type": "Integration",
+          "direction": "positive"
         },
         {
           "id": "BCL-006",

@@ -32,6 +32,12 @@ internal enum class BattleState(val text: String) {
 /** The answer of the service to one operation: what came of it, and the battle it is about, if any. */
 internal data class Answer(val outcome: String, val battle: JsonObject? = null, val message: String? = null)
 
+/**
+ * What the page that shows a battle needs: the address and the secret of the battle's server, and the key that lets the
+ * page ask for them. Every battle has a key of its own, so the address of one battle is of no use for the next.
+ */
+internal data class Watched(val serverUrl: String, val serverSecret: String, val key: String)
+
 /** The operations on battles that the commands, and later the browser, share. */
 internal interface BattleOperations {
     fun start(folders: List<Path>, setup: BattleSetup, connectTimeout: Duration): Answer
@@ -42,8 +48,8 @@ internal interface BattleOperations {
     /** True while a battle starts or runs, so the service must stay. */
     val isBusy: Boolean
 
-    /** The address and the secret of the server the running battle is on, for the page that shows it; null when none runs. */
-    fun watched(): Pair<String, String>? = null
+    /** What the page that shows the running battle needs; null when none runs. */
+    fun watched(): Watched? = null
 }
 
 /**
@@ -66,6 +72,7 @@ internal class Battles(private val home: Home, private val now: () -> Instant = 
         @Volatile var stopRequested = false
         @Volatile var serverUrl: String? = null
         @Volatile var serverSecret: String? = null
+        val watchKey: String = Service.newKey()
     }
 
     private val lock = Any()
@@ -119,6 +126,7 @@ internal class Battles(private val home: Home, private val now: () -> Instant = 
             val badInput = e.cause is IllegalArgumentException
             if (badInput) {
                 // Nothing was started, for example because the game type needs more bots. The battle before stays the last one.
+                battle.state = BattleState.FAILED // for a stop that waits for it
                 synchronized(lock) { if (this.battle === battle) this.battle = previous }
                 return Answer("bad-input", message = e.message)
             }
@@ -178,8 +186,8 @@ internal class Battles(private val home: Home, private val now: () -> Instant = 
         runCatching { home.writeLastBattle(json(battle)) }
     }
 
-    override fun watched(): Pair<String, String>? = battle?.takeIf { it.state == BattleState.RUNNING }?.let { battle ->
-        battle.serverUrl?.let { url -> battle.serverSecret?.let { secret -> url to secret } }
+    override fun watched(): Watched? = battle?.takeIf { it.state == BattleState.RUNNING }?.let { battle ->
+        battle.serverUrl?.let { url -> battle.serverSecret?.let { secret -> Watched(url, secret, battle.watchKey) } }
     }
 
     override fun status(): Answer = Answer("status", battle?.let(::json) ?: home.lastBattle())

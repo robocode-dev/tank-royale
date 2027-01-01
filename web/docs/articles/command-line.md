@@ -33,7 +33,7 @@ cli battle start --game-type 1v1 --rounds 10 bots/Corners bots/Fire
 |---|---|
 | `--game-type` | `classic` (the default), `melee`, `1v1`, `twinduel` or `custom` |
 | `--rounds` | The number of rounds |
-| `--tps` | Turns per second. Without it the battle runs as fast as it can. Use 30 to watch it. |
+| `--tps` | Turns per second, 1 or more. Without it, or with -1, the battle runs as fast as it can. Use 30 to watch it. |
 | `--connect-timeout` | How many seconds to wait for the bots to connect. The default is 30. |
 | `--arena-width`, `--arena-height`, `--gun-cooling-rate`, `--max-inactivity-turns`, `--turn-timeout-micros`, `--first-turn-timeout-micros`, `--ready-timeout-micros`, `--min-participants`, `--max-participants` | Change one setting of the game type |
 
@@ -91,7 +91,7 @@ Without `--wait` the command answers at once, with exit code 4 if the battle sti
 
 While a battle runs, `battle status` gives an address under `watch`. Open it in a browser on the same computer to see the battle in 3D in the [web client](gui-battle-view.md#watching-in-the-browser). Start the battle with `--tps 30` to see it at normal speed.
 
-The address ends with a key. Only a page that has the key is told which server the battle runs on. Keep the address to yourself: whoever has it can also control that battle until it is over.
+The address ends with a key. Only a page that has the key is told which server the battle runs on. Keep the address to yourself: whoever has it can also control that battle until it is over. Every battle gets a new address.
 
 ## Exit codes
 
