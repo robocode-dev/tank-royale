@@ -118,6 +118,12 @@ internal class Battles(private val home: Home, private val now: () -> Instant = 
             battle.problem = problem(if (e.cancelled) "stopped-while-starting" else if (badInput) "bad-input" else "not-started", e)
             end(battle, if (e.cancelled) BattleState.STOPPED else BattleState.FAILED)
             Answer(if (e.cancelled) "stopped" else if (badInput) "bad-input" else "failed", json(battle), e.message)
+        } catch (e: Exception) {
+            // Whatever went wrong, the battle must not be left as starting, or no other battle could ever start.
+            runCatching { runner.close() }
+            battle.problem = problem("not-started", message = e.message ?: e.toString())
+            end(battle, BattleState.FAILED)
+            Answer("failed", json(battle), e.message)
         }
     }
 

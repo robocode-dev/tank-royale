@@ -280,7 +280,7 @@
         },
         {
           "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliBattleProcessTest.kt",
-          "sha256": "328248b88b00a09aeb8652cbecd6b1f5f3846710c95ea7071d641160b5066ab8"
+          "sha256": "4f8d3b94942604140e9a6018fec6d7c72b87219c229253b19475258e5c786fb8"
         },
         {
           "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliParticipantTest.kt",
@@ -326,6 +326,13 @@
           "subject": "CliBattleProcessTest.testBCL004_IntegrationNegative_stopIsRefusedWhenNoBattleIsRunning",
           "type": "Integration",
           "direction": "negative"
+        },
+        {
+          "id": "BCL-004",
+          "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliBattleProcessTest.kt",
+          "subject": "CliBattleProcessTest.testBCL004_IntegrationPositive_stopEndsABattleThatStillWaitsForItsBotsAndTheStartCommandAnswersThatItWasStopped",
+          "type": "Integration",
+          "direction": "positive"
         },
         {
           "id": "BCL-004",

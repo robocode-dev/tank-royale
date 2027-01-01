@@ -23,6 +23,7 @@ title: Tasks for running battles from the command line
 - [x] Stop the launched bots when the service or the booter is killed (BCL-010)
   - [x] Let the server the Battle Runner starts end when the Battle Runner is gone. The tests found that a killed service left its server running, because the server only ends when it is told to
 - [x] Hand out the web client from the service and give its address in the status (BCL-003)
+  - [x] Wait for a bot without a bot file when it is in a battle with a bot that has one. The Battle Runner started such a battle with one bot. Its test had never run, because its test bot was not built, and the failure stopped the rest of the Battle Runner's integration tests
   - [x] Give each battle the speed its setup asks for. The Battle Runner never sent the speed to the server, so every battle ran as fast as it could and was hard to watch
 - [x] Describe the service in the architecture overview, write the guide for the website and the changelog entry
   - [x] Add the jar to the files of a release and to the check that every released jar starts

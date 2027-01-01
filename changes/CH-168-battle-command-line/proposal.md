@@ -35,6 +35,7 @@ The shape is the one [the maintainer approved](../../docs/decisions/ADR-067-loca
 - `battle start` starts the service in the background when none runs. The service is a program of its own, built on the Battle Runner, and runs the booter as a child process. The other commands find it through a file in the player's Tank Royale folder with its port and a random key.
 - The service starts its own server with secrets it makes itself. It listens on this computer only, refuses requests that do not name it as their host or that come from a foreign web page, and requires the key.
 - A command that is interrupted leaves the battle alone, because the service owns it. If the service is killed, the booter stops the bots. If the booter dies, the service ends the battle as failed and stops the bots it knows. The server that the Battle Runner starts is told to end when its input closes, so it also ends when the service is killed. A server that is started any other way stays as before.
+- Three faults in the Battle Runner were found on the way and are corrected, because the command line depends on them: the speed of a setup was never sent to the server, the server outlived a killed owner, and a bot without a bot file was left out of a battle with a bot that has one.
 - The result is also written to a file, so it can be fetched after the service has ended. The service ends by itself when it has had no battle for some minutes.
 
 ## Name and release

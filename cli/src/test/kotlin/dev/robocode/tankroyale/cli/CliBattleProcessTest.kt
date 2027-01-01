@@ -196,6 +196,36 @@ class CliBattleProcessTest {
 
     @Tag("BCL-004")
     @Tag("Integration")
+    @Tag("Positive")
+    @Test
+    fun testBCL004_IntegrationPositive_stopEndsABattleThatStillWaitsForItsBotsAndTheStartCommandAnswersThatItWasStopped() {
+        // A bot that runs but never connects: the start waits for it until it is stopped.
+        val sleeper = Files.createDirectories(temp.resolve("Sleeper"))
+        Files.writeString(sleeper.resolve("Sleeper.json"), """{"name":"Sleeper","version":"1.0","authors":["Test"]}""")
+        Files.writeString(sleeper.resolve("Sleeper.cmd"), "@ping -n 120 127.0.0.1 >NUL\r\n")
+        Files.writeString(sleeper.resolve("Sleeper.sh"), "#!/bin/sh\nsleep 120\n")
+        sleeper.resolve("Sleeper.sh").toFile().setExecutable(true)
+
+        val (starting, out) = process("battle", "start", "--connect-timeout", "100", corners, sleeper.toString())
+        await("the battle waits for its bots", 40) { cli("battle", "status").let { it.json.getValue("battle") != JsonNull && it.state == "starting" } }
+        await("the bots were started") { started().size >= 3 }
+        val running = started()
+
+        val stop = cli("battle", "stop")
+        assertThat(stop.exit).isZero()
+        assertThat(stop.state).isEqualTo("stopped")
+        assertThat(running.filter { it.isAlive }).isEmpty()
+
+        assertThat(starting.waitFor(20, TimeUnit.SECONDS)).isTrue()
+        assertThat(starting.exitValue()).isEqualTo(ExitCodes.FAILED)
+        val answer = Json.parseToJsonElement(Files.readString(out)).jsonObject
+        assertThat(answer.getValue("outcome").jsonPrimitive.content).isEqualTo("stopped")
+        assertThat(answer.getValue("battle").jsonObject.getValue("problem").jsonObject.getValue("code").jsonPrimitive.content).isEqualTo("stopped-while-starting")
+        assertThat(AnswerSchema.problems(answer)).isEmpty()
+    }
+
+    @Tag("BCL-004")
+    @Tag("Integration")
     @Tag("Negative")
     @Test
     fun testBCL004_IntegrationNegative_stopIsRefusedWhenNoBattleIsRunning() {

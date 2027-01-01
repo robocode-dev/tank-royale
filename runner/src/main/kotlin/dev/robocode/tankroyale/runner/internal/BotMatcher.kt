@@ -13,6 +13,8 @@ import dev.robocode.tankroyale.runner.BotIdentity
  * @param expectedIdentities the list of bot identities required for the battle to start,
  *   including duplicates (e.g., two entries of the same identity means two connections needed)
  * @param preExistingBots bots that were already connected before this battle; excluded from matching
+ * @param expectedBotCount the number of connections the battle needs. Those beyond [expectedIdentities] are bots without
+ *   a bot file, which are matched by being new
  */
 internal class BotMatcher(
     private val expectedIdentities: List<BotIdentity>,
@@ -63,7 +65,7 @@ internal class BotMatcher(
                 matched = matched,
                 isComplete = isComplete,
                 connected = emptyMap(),
-                pending = if (isComplete) emptyMap() else mapOf(BotIdentity("Unknown", "Unknown", "Unknown") to (expectedBotCount - matched.size))
+                pending = if (isComplete) emptyMap() else mapOf(UNKNOWN to (expectedBotCount - matched.size))
             )
         }
 
@@ -90,12 +92,24 @@ internal class BotMatcher(
             if (stillNeeded > 0) pending[identity] = stillNeeded
         }
 
+        // A bot without a bot file has no identity to be known by, so any other new bot takes its place. Without this a
+        // battle between such a bot and a bot with a bot file started as soon as the one with the file had connected.
+        val unknownNeeded = (expectedBotCount - expectedIdentities.size).coerceAtLeast(0)
+        val unknown = candidates.filter { it.botAddress !in matched }.take(unknownNeeded)
+        matched += unknown.map { it.botAddress }
+        if (unknown.size < unknownNeeded) pending[UNKNOWN] = unknownNeeded - unknown.size
+
         return MatchResult(
             matched = matched,
             isComplete = pending.isEmpty(),
             connected = connected,
             pending = pending,
         )
+    }
+
+    private companion object {
+        /** Stands for a bot without a bot file where the bots that have not connected are told. */
+        val UNKNOWN = BotIdentity("Unknown", "Unknown", "Unknown")
     }
 
     private fun BotInfo.matches(identity: BotIdentity): Boolean =

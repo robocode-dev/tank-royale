@@ -12,6 +12,7 @@ You can now run battles with commands from a terminal, a script or an AI agent.
 - Battle Runner:
   - The turns per second in a battle setup (`defaultTurnsPerSecond`) had no effect, so every battle ran as fast as it could. A battle now runs at the speed of its setup.
   - The server that the Battle Runner starts kept running when the program that used the Battle Runner was killed. It now ends with that program.
+  - A battle between a bot without a `.json` file and a bot with one started as soon as the bot with the file had connected, so the other bot was left out. The Battle Runner now waits for both.
 
 - Server:
   - A bot that was too slow for a turn could have its next orders handled before the late ones. It then followed the older orders for a turn, and two of its team messages could arrive in the wrong order.

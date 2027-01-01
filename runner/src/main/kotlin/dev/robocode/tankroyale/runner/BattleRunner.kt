@@ -237,7 +237,9 @@ class BattleRunner private constructor(
 
             // Wait for bots to connect (detected via BotListUpdate)
             logger.fine("Waiting for bots to connect...")
-            val ourBotAddresses = waitForBots(conn, preExistingBots, expectedIdentities, bots.size, handle.onBootProgress)
+            // A bot without a bot file has no identity, so it is counted beside those that have one.
+            val expectedConnections = expectedIdentities.size + identitiesByEntry.count { it.isEmpty() }
+            val ourBotAddresses = waitForBots(conn, preExistingBots, expectedIdentities, expectedConnections, handle.onBootProgress)
 
             // 3. Start game
             logger.info("Starting game...")

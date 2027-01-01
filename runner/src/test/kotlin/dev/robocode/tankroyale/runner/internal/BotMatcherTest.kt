@@ -185,4 +185,25 @@ class BotMatcherTest {
         assertThat(result.isComplete).isTrue()
         assertThat(result.matched).hasSize(1)
     }
+
+    @Tag("Unit")
+    @Test
+    fun `a bot without a bot file is waited for beside a bot that has one`() {
+        val matcher = BotMatcher(
+            expectedIdentities = listOf(identity("BotA")),
+            preExistingBots = setOf(address("old")),
+            expectedBotCount = 2,
+        )
+
+        // The bot with a bot file alone does not start the battle, and a bot that was there before is not the other one.
+        val first = matcher.update(setOf(botInfo("BotA", "1.0", "a"), botInfo("Old", "1.0", "old")))
+        assertThat(first.isComplete).isFalse()
+        assertThat(first.matched).containsExactly(address("a"))
+        assertThat(first.pending.values.sum()).isEqualTo(1)
+
+        val both = matcher.update(setOf(botInfo("BotA", "1.0", "a"), botInfo("Old", "1.0", "old"), botInfo("NoFile", "0.0.1", "b")))
+        assertThat(both.isComplete).isTrue()
+        assertThat(both.matched).containsExactlyInAnyOrder(address("a"), address("b"))
+        assertThat(both.pending).isEmpty()
+    }
 }
