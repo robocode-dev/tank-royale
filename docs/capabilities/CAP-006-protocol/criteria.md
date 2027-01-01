@@ -105,6 +105,7 @@ Feature: protocol — WebSocket protocol
     Given a bot that has sent no intent for a turn when the server goes on to the next turn of the round
     When the server sends the notice of the skipped turn and the next turn
     Then the bot SHALL get the notice before the next turn, also when the server is busy with other work
+    And the bot SHALL get one notice for the turn, also when the server waited for it at a breakpoint until a controller turned breakpoint mode off
     And a bot that sent its intent in time SHALL NOT get a notice
     And a bot whose connection has closed SHALL NOT keep the other bots from getting the turn
 

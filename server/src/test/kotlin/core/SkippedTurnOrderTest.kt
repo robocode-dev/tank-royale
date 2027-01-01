@@ -5,6 +5,7 @@ import com.google.gson.JsonObject
 import dev.robocode.tankroyale.schema.BotAddress
 import dev.robocode.tankroyale.schema.BotHandshake
 import dev.robocode.tankroyale.schema.BotIntent
+import dev.robocode.tankroyale.schema.BotPolicyUpdate
 import dev.robocode.tankroyale.schema.GameSetup
 import dev.robocode.tankroyale.server.connection.ClientWebSocketsHandler
 import dev.robocode.tankroyale.server.connection.ConnectionHandler
@@ -51,6 +52,16 @@ class SkippedTurnOrderTest : FunSpec({
         val server = BusyServer()
         server.use { it.sendTurn(2) }
         server.sentTo("fast") shouldBe listOf("TickEventForBot 2")
+    }
+
+    test("testPRO021_IntegrationNegative_aBotTheServerNoLongerWaitsForGetsOneNotice").config(tags = setOf(Tag("Negative"))) {
+        val server = BusyServer()
+        server.use {
+            it.sendTurn(2)
+            it.stopWaitingAtBreakpoint("slow")
+            it.sendTurn(3)
+        }
+        server.sentTo("slow") shouldBe listOf("SkippedTurnEvent 1", "TickEventForBot 2", "SkippedTurnEvent 2", "TickEventForBot 3")
     }
 
     test("testPRO021_IntegrationNegative_aClosedConnectionDoesNotStopTheTurnForTheOthers").config(tags = setOf(Tag("Negative"))) {
@@ -134,6 +145,18 @@ private class BusyServer : AutoCloseable {
             )
         }
         server.onNextTick(MutableRound(roundNumber = 1, turns = mutableListOf(turn)))
+    }
+
+    /** The server waits for the bot at a breakpoint when a controller turns breakpoint mode off for it. */
+    fun stopWaitingAtBreakpoint(name: String) {
+        val botId = participants.participantIds.getValue(socket(name))
+        lifecycle.breakpointPausedForBots += botId
+        lifecycle.pauseGame()
+        server.handleBotPolicyUpdate(BotPolicyUpdate().also {
+            it.botId = botId.value
+            it.breakpointEnabled = false
+        })
+        check(lifecycle.serverState == ServerState.GAME_RUNNING) { "The game goes on" }
     }
 
     /** Lets the pool go on, and waits for what is left in it. */

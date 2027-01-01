@@ -16,6 +16,7 @@
   - A bot without energy can send team messages and change its colors and drawings. They were thrown away before.
   - A bot that was too slow for a turn could have its next orders handled before the late ones. It then followed the older orders for a turn, and two of its team messages could arrive in the wrong order.
   - A bot was often told of a skipped turn after it had been sent the next turn. The `SkippedTurnEvent` now always comes first.
+  - A bot got two `SkippedTurnEvent`s for one turn, one of them with a wrong turn number, when breakpoint mode was turned off while the server waited for the bot. It now gets one.
 
 - Bot API (Java):
   - `setEventPriority(ScannedBotEvent.class, 50)` did not compile, and neither did `getEventPriority` with the class of an event. Both now accept the class of any event.

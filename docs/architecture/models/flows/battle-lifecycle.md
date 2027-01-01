@@ -386,7 +386,7 @@ sequenceDiagram
     Server->>Observer: game-resumed-event
 ```
 
-**Disabling breakpoint mode while paused:** If the bot is stuck and not actually at a breakpoint, the controller can send `bot-policy-update { breakpointEnabled: false }`. The server stops waiting, issues `SkippedTurnEvent` for the bot, and resumes.
+**Disabling breakpoint mode while paused:** If the bot is stuck and not actually at a breakpoint, the controller can send `bot-policy-update { breakpointEnabled: false }`. The server stops waiting and resumes, and the bot gets a `SkippedTurnEvent` for the turn it missed.
 
 #### Aborting a Game
 
