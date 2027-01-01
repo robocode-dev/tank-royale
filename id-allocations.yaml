@@ -2005,6 +2005,11 @@ claims:
       state: reserved
       prefix: CH
       component: "169"
+    - id: CH-170
+      kind: numeric
+      state: reserved
+      prefix: CH
+      component: "170"
     - id: CRB-001
       kind: numeric
       state: reserved
@@ -5991,6 +5996,11 @@ high-water:
       state: reserved
       prefix: BAU
       component: "12"
+    - id: BCL-010
+      kind: numeric
+      state: reserved
+      prefix: BCL
+      component: "10"
     - id: BFD-009
       kind: numeric
       state: reserved
