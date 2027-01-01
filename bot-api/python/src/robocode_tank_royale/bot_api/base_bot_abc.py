@@ -1520,7 +1520,7 @@ class BaseBotABC(ABC):
         Returns the event priority for a specific event class.
 
         Example:
-            scanned_bot_event_priority = get_priority(ScannedBotEvent)
+            scanned_bot_event_priority = self.get_event_priority(ScannedBotEvent)
 
         Args:
             event_class: The event class to get the event priority for.

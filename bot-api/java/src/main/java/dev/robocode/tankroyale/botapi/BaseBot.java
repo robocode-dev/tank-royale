@@ -860,7 +860,7 @@ public abstract class BaseBot implements IBaseBot {
      * {@inheritDoc}
      */
     @Override
-    public final int getEventPriority(Class<BotEvent> eventClass) {
+    public final int getEventPriority(Class<? extends BotEvent> eventClass) {
         return EventPriorities.getPriority(eventClass);
     }
 
@@ -868,7 +868,7 @@ public abstract class BaseBot implements IBaseBot {
      * {@inheritDoc}
      */
     @Override
-    public final void setEventPriority(Class<BotEvent> eventClass, int priority) {
+    public final void setEventPriority(Class<? extends BotEvent> eventClass, int priority) {
         EventPriorities.setPriority(eventClass, priority);
     }
 

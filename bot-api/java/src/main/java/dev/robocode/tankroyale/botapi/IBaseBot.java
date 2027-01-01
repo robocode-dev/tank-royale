@@ -1363,7 +1363,7 @@ public interface IBaseBot {
      *
      * <p>Example:
      * <pre><code class="language-java">
-     *     int scannedBotEventPriority = getPriority(ScannedBotEvent.class);
+     *     int scannedBotEventPriority = getEventPriority(ScannedBotEvent.class);
      * </code></pre>
      *
      * @param eventClass is the event class to get the event priority for.
@@ -1371,7 +1371,7 @@ public interface IBaseBot {
      * @see DefaultEventPriority
      * @see #setEventPriority
      */
-    int getEventPriority(Class<BotEvent> eventClass);
+    int getEventPriority(Class<? extends BotEvent> eventClass);
 
     /**
      * Changes the event priority for an event class. The event priority is used for determining which event types
@@ -1386,7 +1386,7 @@ public interface IBaseBot {
      * @see DefaultEventPriority
      * @see #getEventPriority
      */
-    void setEventPriority(Class<BotEvent> eventClass, int priority);
+    void setEventPriority(Class<? extends BotEvent> eventClass, int priority);
 
     /**
      * Calculates the bearing (delta angle) between the input direction and the direction of this bot.

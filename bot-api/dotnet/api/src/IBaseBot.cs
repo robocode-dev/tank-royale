@@ -1202,7 +1202,7 @@ public interface IBaseBot
     /// <example>
     /// Example:
     /// <code>
-    ///     int scannedBotEventPriority = GetPriority(ScannedBotEvent.GetType());
+    ///     int scannedBotEventPriority = GetEventPriority(typeof(ScannedBotEvent));
     /// </code>
     /// </example>
     /// <param name="eventType">Event type to get the event priority for.</param>

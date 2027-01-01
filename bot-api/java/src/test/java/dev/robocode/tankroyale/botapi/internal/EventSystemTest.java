@@ -108,8 +108,8 @@ class EventSystemTest {
         @Override public double calcMaxTurnRate(double speed) { return 0; }
         @Override public double calcBulletSpeed(double firepower) { return 0; }
         @Override public double calcGunHeat(double firepower) { return 0; }
-        @Override public int getEventPriority(Class<BotEvent> eventClass) { return 0; }
-        @Override public void setEventPriority(Class<BotEvent> eventClass, int priority) {}
+        @Override public int getEventPriority(Class<? extends BotEvent> eventClass) { return 0; }
+        @Override public void setEventPriority(Class<? extends BotEvent> eventClass, int priority) {}
 
         @Override public void onConnected(ConnectedEvent e) {}
         @Override public void onDisconnected(DisconnectedEvent e) {}

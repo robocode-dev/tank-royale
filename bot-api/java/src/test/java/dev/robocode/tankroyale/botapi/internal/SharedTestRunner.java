@@ -698,8 +698,8 @@ public class SharedTestRunner {
         @Override public boolean isAdjustRadarForGunTurn() { return false; }
         @Override public boolean addCustomEvent(Condition condition) { return false; }
         @Override public boolean removeCustomEvent(Condition condition) { return false; }
-        @Override public void setEventPriority(Class<BotEvent> eventClass, int priority) {}
-        @Override public int getEventPriority(Class<BotEvent> eventClass) { return 0; }
+        @Override public void setEventPriority(Class<? extends BotEvent> eventClass, int priority) {}
+        @Override public int getEventPriority(Class<? extends BotEvent> eventClass) { return 0; }
         @Override public void setStop() {}
         @Override public void setStop(boolean overwrite) {}
         @Override public void setResume() {}
