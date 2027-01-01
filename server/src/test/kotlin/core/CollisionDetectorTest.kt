@@ -72,7 +72,7 @@ class CollisionDetectorTest : FunSpec({
             val bot = MutableBot(botId2, position = Point(500.0, 500.0), direction = 0.0, gunDirection = 0.0, radarDirection = 0.0)
             val bullet = Bullet(
                 id = BulletId(1), botId = botId1, power = 1.0, direction = 0.0, color = null,
-                startPosition = Point(480.0, 500.0), tick = 0
+                startPosition = Point(480.0, 500.0), tick = 1
             )
             
             val bullets = mutableSetOf(bullet)
@@ -89,10 +89,10 @@ class CollisionDetectorTest : FunSpec({
         test("Positive: Edge hit (tangent)") {
             val bot = MutableBot(botId2, position = Point(500.0, 500.0), direction = 0.0, gunDirection = 0.0, radarDirection = 0.0)
             // Bot radius is 18.0. Path at y = 518.0 should just touch the bot.
-            // Bullet starts at 485.0, ends at 502.0 (with speed 17.0). Bot x is 500.0.
+            // Bullet has moved from 485.0 to 502.0 (with speed 17.0). Bot x is 500.0.
             val bullet = Bullet(
                 id = BulletId(1), botId = botId1, power = 1.0, direction = 0.0, color = null,
-                startPosition = Point(485.0, 518.0), tick = 0
+                startPosition = Point(485.0, 518.0), tick = 1
             )
             
             val bullets = mutableSetOf(bullet)
@@ -108,7 +108,7 @@ class CollisionDetectorTest : FunSpec({
             val bot = MutableBot(botId2, position = Point(500.0, 500.0), direction = 0.0, gunDirection = 0.0, radarDirection = 0.0)
             val bullet = Bullet(
                 id = BulletId(1), botId = botId1, power = 1.0, direction = 45.0, color = null,
-                startPosition = Point(480.0, 480.0), tick = 0
+                startPosition = Point(480.0, 480.0), tick = 1
             )
             
             val bullets = mutableSetOf(bullet)
@@ -124,7 +124,7 @@ class CollisionDetectorTest : FunSpec({
             val bot = MutableBot(botId2, position = Point(500.0, 500.0), direction = 0.0, gunDirection = 0.0, radarDirection = 0.0)
             val bullet = Bullet(
                 id = BulletId(1), botId = botId1, power = 1.0, direction = 0.0, color = null,
-                startPosition = Point(480.0, 550.0), tick = 0
+                startPosition = Point(480.0, 550.0), tick = 1
             )
             
             val bullets = mutableSetOf(bullet)
@@ -143,7 +143,7 @@ class CollisionDetectorTest : FunSpec({
             
             val bullet = Bullet(
                 id = BulletId(1), botId = botId1, power = 3.0, direction = 0.0, color = null,
-                startPosition = Point(485.0, 500.0), tick = 0
+                startPosition = Point(485.0, 500.0), tick = 1
             )
             // Bullet power 3.0 deals 16 damage (4 * 3 + 2 * (3 - 1) = 12 + 4 = 16)
             
@@ -164,11 +164,11 @@ class CollisionDetectorTest : FunSpec({
         test("Positive: Head-on collision") {
             val b1 = Bullet(
                 id = BulletId(1), botId = botId1, power = 1.0, direction = 0.0, color = null,
-                startPosition = Point(495.0, 500.0), tick = 0
+                startPosition = Point(495.0, 500.0), tick = 1
             )
             val b2 = Bullet(
                 id = BulletId(2), botId = botId2, power = 1.0, direction = 180.0, color = null,
-                startPosition = Point(505.0, 500.0), tick = 0
+                startPosition = Point(505.0, 500.0), tick = 1
             )
             
             val bullets = mutableSetOf(b1, b2)
@@ -183,11 +183,11 @@ class CollisionDetectorTest : FunSpec({
         test("Negative: Near miss (passing by)") {
             val bullet1 = Bullet(
                 id = BulletId(1), botId = botId1, power = 1.0, direction = 0.0, color = null,
-                startPosition = Point(450.0, 500.0), tick = 0
+                startPosition = Point(450.0, 500.0), tick = 1
             )
             val bullet2 = Bullet(
                 id = BulletId(2), botId = botId2, power = 1.0, direction = 180.0, color = null,
-                startPosition = Point(550.0, 505.0), tick = 0
+                startPosition = Point(550.0, 505.0), tick = 1
             )
             
             val bullets = mutableSetOf(bullet1, bullet2)

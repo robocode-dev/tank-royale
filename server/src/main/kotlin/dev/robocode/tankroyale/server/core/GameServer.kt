@@ -77,7 +77,7 @@ class GameServer(
     /** Map over bots that sent their intent this turn */
     private val botsThatSentIntent = ConcurrentHashMap.newKeySet<WebSocket>()
 
-    /** Turn number of the last processed tick — used to construct SkippedTurnEvent during breakpoint disable */
+    /** Turn number of the last processed tick */
     @Volatile
     private var lastTickTurnNumber: Int = 0
 
@@ -910,19 +910,9 @@ class GameServer(
             participantRegistry.setBreakpointEnabled(botId, enabled)
 
             // If breakpoint mode is being disabled while the server is paused waiting for this bot:
-            // issue a SkippedTurnEvent, remove the bot from the waiting set, and if the set is now
-            // empty, resume and process the turn.
+            // remove the bot from the waiting set, and if the set is now empty, resume and process the turn.
+            // The bot gets its SkippedTurnEvent there, as any other bot that has sent no intent.
             if (!enabled && lifecycleManager.breakpointPausedForBots.remove(botId)) {
-                val skippedTurn = SkippedTurnEvent().also {
-                    it.type = Message.Type.SKIPPED_TURN_EVENT
-                    it.turnNumber = lastTickTurnNumber + 1
-                }
-                val json = gson.toJson(skippedTurn)
-                val conn = participantRegistry.participantIds.entries.firstOrNull { it.value == botId }?.key
-                if (conn != null) {
-                    connectionHandler.send(conn, json)
-                }
-
                 if (lifecycleManager.breakpointPausedForBots.isEmpty()) {
                     // Re-enable connection-lost detection now that the bot's JVM is running again.
                     connectionHandler.setConnectionLostTimeout(DEFAULT_CONNECTION_LOST_TIMEOUT_SECS)

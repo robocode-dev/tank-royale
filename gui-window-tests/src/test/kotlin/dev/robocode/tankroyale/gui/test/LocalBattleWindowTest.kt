@@ -34,7 +34,7 @@ class LocalBattleWindowTest {
         try {
             GuiCliSession(temporaryProfileRoot, diagnostics, botDirectory, localServerPort = port).use { gui ->
               try {
-                assertEquals("true", gui.receive()["ready"]?.jsonPrimitive?.content)
+                gui.awaitReady()
                 gui.command("activate menu.battle")
                 gui.awaitWindowState("Start Battle menu item") { it.any { window -> window.hasControl("item.start_battle") } }
                 gui.command("activate item.start_battle")

@@ -99,6 +99,16 @@ Feature: protocol — WebSocket protocol
     And a further intent with an empty or absent team-message list SHALL NOT remove the stored messages
     And the merged messages SHALL stay within one turn's packet, logical-message and byte limits, the further intent's messages being dropped from the first one that does not fit
 
+  @PRO-021
+  Scenario: A bot is told of a skipped turn before it gets the next turn
+    Test-type: Integration
+    Given a bot that has sent no intent for a turn when the server goes on to the next turn of the round, and that is not destroyed in that next turn
+    When the server sends the notice of the skipped turn and the next turn
+    Then the bot SHALL get the notice before the next turn, also when the server is busy with other work
+    And the bot SHALL get one notice for the turn, also when the server waited for it at a breakpoint until a controller turned breakpoint mode off
+    And a bot that sent its intent in time SHALL NOT get a notice
+    And a bot whose connection has closed SHALL NOT keep the other bots from getting the turn
+
   @PRO-008
   Scenario: Reject an oversized incoming WebSocket text message before parsing
     Test-type: Unit

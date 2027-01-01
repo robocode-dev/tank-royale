@@ -158,7 +158,7 @@ class RumbleWindowTest {
         try {
             GuiCliSession(temporaryProfileRoot, diagnostics, botDirectory, jvmProperties = properties, environment = environmentVariables).use { gui ->
                 try {
-                    assertEquals("true", gui.receive()["ready"]?.jsonPrimitive?.content)
+                    gui.awaitReady()
                     journey(gui, gui.userData)
                 } catch (failure: Throwable) {
                     runCatching { gui.command("screenshot $screenshot") }.exceptionOrNull()?.let(failure::addSuppressed)
