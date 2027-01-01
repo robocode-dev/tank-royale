@@ -23,7 +23,8 @@ internal class ServiceClient(private val home: Home, private val environment: (S
 
     /** The service that runs now, or null. */
     fun running(): ServiceAddress? = home.service()?.takeIf { address ->
-        runCatching { call(address, "GET", "/ping", null, Duration.ofSeconds(3)) }.isSuccess
+        // Another program can have taken the port of a service that is gone, and it answers too.
+        runCatching { call(address, "GET", "/ping", null, Duration.ofSeconds(3))["outcome"]?.toString() == "\"pong\"" }.getOrDefault(false)
     }
 
     /** The service that runs now, started first when there is none. It goes on after this command has ended. */

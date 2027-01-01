@@ -280,11 +280,11 @@
         },
         {
           "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliBattleProcessTest.kt",
-          "sha256": "4f8d3b94942604140e9a6018fec6d7c72b87219c229253b19475258e5c786fb8"
+          "sha256": "34b34d6907c48ecde118d5ad06450d6dbf96b44fb13d6e614fd198728d6c1b5f"
         },
         {
           "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliParticipantTest.kt",
-          "sha256": "734b78df74c6ce49d66c52d529a6d7b4a112ad0f32a14c2e7884a070382f3553"
+          "sha256": "d3dbd12c42898661d45d83f32796cad08f6f84d81f060ebfc2ff306eac1c1aca"
         },
         {
           "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliServiceTest.kt",
@@ -317,6 +317,13 @@
           "id": "BCL-002",
           "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliBattleProcessTest.kt",
           "subject": "CliBattleProcessTest.testBCL002_IntegrationPositive_statusTellsTheStateTheRoundWhoTakesPartAndTheStandingsAfterTheLastRoundThatEnded",
+          "type": "Integration",
+          "direction": "positive"
+        },
+        {
+          "id": "BCL-003",
+          "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliBattleProcessTest.kt",
+          "subject": "CliBattleProcessTest.testBCL003_IntegrationPositive_theAddressOfARunningBattleHandsOutThePageAndLetsItFollowThatBattleOnItsServer",
           "type": "Integration",
           "direction": "positive"
         },

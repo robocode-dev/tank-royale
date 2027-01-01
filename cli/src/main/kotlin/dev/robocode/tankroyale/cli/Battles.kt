@@ -82,10 +82,12 @@ internal class Battles(private val home: Home, private val now: () -> Instant = 
         } catch (bad: BadInput) {
             return Answer("bad-input", message = bad.message)
         }
+        var previous: Battle? = null
         val battle = synchronized(lock) {
             this.battle?.takeIf { it.state.isBusy }?.let {
                 return Answer("battle-running", json(it), "A battle is already running. Stop it first, or wait for it to end.")
             }
+            previous = this.battle
             Battle(participants, setup, now()).also { this.battle = it }
         }
         val runner = BattleRunner.create {
@@ -115,9 +117,14 @@ internal class Battles(private val home: Home, private val now: () -> Instant = 
         } catch (e: BattleException) {
             runCatching { runner.close() }
             val badInput = e.cause is IllegalArgumentException
-            battle.problem = problem(if (e.cancelled) "stopped-while-starting" else if (badInput) "bad-input" else "not-started", e)
+            if (badInput) {
+                // Nothing was started, for example because the game type needs more bots. The battle before stays the last one.
+                synchronized(lock) { if (this.battle === battle) this.battle = previous }
+                return Answer("bad-input", message = e.message)
+            }
+            battle.problem = problem(if (e.cancelled) "stopped-while-starting" else "not-started", e)
             end(battle, if (e.cancelled) BattleState.STOPPED else BattleState.FAILED)
-            Answer(if (e.cancelled) "stopped" else if (badInput) "bad-input" else "failed", json(battle), e.message)
+            Answer(if (e.cancelled) "stopped" else "failed", json(battle), e.message)
         } catch (e: Exception) {
             // Whatever went wrong, the battle must not be left as starting, or no other battle could ever start.
             runCatching { runner.close() }

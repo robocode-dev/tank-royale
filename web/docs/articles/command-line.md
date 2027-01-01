@@ -83,7 +83,7 @@ The result has the rank and scores of every participant under `results`. It also
 - the Tank Royale version and the version of the game rules
 - the complete battle setup
 
-The hash changes when a file of the bot changes. Files that a build leaves behind, such as `bin` and `obj`, are not part of it.
+The hash changes when a file of the bot changes. For a team it also covers the files of its members. Files that a build leaves behind, such as `bin` and `obj`, are not part of it.
 
 Without `--wait` the command answers at once, with exit code 4 if the battle still runs. `--timeout <seconds>` limits how long `--wait` waits.
 
@@ -91,7 +91,7 @@ Without `--wait` the command answers at once, with exit code 4 if the battle sti
 
 While a battle runs, `battle status` gives an address under `watch`. Open it in a browser on the same computer to see the battle in 3D in the [web client](gui-battle-view.md#watching-in-the-browser). Start the battle with `--tps 30` to see it at normal speed.
 
-The address ends with a key. Only a page that has the key is told which server the battle runs on.
+The address ends with a key. Only a page that has the key is told which server the battle runs on. Keep the address to yourself: whoever has it can also control that battle until it is over.
 
 ## Exit codes
 

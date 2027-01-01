@@ -40,6 +40,30 @@ class CliParticipantTest {
 
     @Tag("Unit")
     @Test
+    fun `the hash of a team changes with a file of a member, named by its folder or by its name and version`(@TempDir dir: Path) {
+        bot(dir, "Alpha")
+        bot(dir, "Beta")
+        val team = Files.createDirectories(dir.resolve("Team")).also {
+            Files.writeString(it.resolve("Team.json"), """{"name":"Team","version":"1.0","authors":["A"],"teamMembers":["Alpha","Beta bot 2.1"]}""")
+        }
+        val before = Participant.of(team)
+        assertThat(before.isTeam).isTrue()
+
+        Files.writeString(dir.resolve("Alpha").resolve("Alpha.java"), "class Alpha { int changed; }")
+        val afterAlpha = Participant.of(team).hash
+        assertThat(afterAlpha).isNotEqualTo(before.hash)
+
+        Files.writeString(dir.resolve("Beta").resolve("Beta.java"), "class Beta { int changed; }")
+        assertThat(Participant.of(team).hash).isNotEqualTo(afterAlpha)
+
+        // A bot beside the team that is not a member is not part of it.
+        val withBoth = Participant.of(team).hash
+        bot(dir, "Gamma")
+        assertThat(Participant.of(team).hash).isEqualTo(withBoth)
+    }
+
+    @Tag("Unit")
+    @Test
     fun `a folder without a bot file is a bot named after the folder`(@TempDir dir: Path) {
         val participant = Participant.of(Files.createDirectories(dir.resolve("Plain")))
         assertThat(participant.name).isEqualTo("Plain")

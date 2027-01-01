@@ -2,7 +2,10 @@ package dev.robocode.tankroyale.cli
 
 import dev.robocode.tankroyale.botproject.TreeHash
 import dev.robocode.tankroyale.botproject.ValidationRules
+import dev.robocode.tankroyale.common.util.TeamMemberMatch
+import dev.robocode.tankroyale.common.util.TeamMembers
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
@@ -33,18 +36,25 @@ internal data class Participant(val name: String, val version: String, val folde
                 name = text("name") ?: absolute.fileName.toString(),
                 version = text("version") ?: "0.0.1",
                 folder = absolute,
-                hash = hash(absolute),
+                hash = hash(absolute, (json?.get("teamMembers") as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty()),
                 isTeam = json?.containsKey("teamMembers") == true,
             )
         }
 
         /**
-         * The hash of the files in [folder], the way the Rumble hashes a bot. Files a build or a run leaves behind, such as
+         * The hash of the files in [folder], the way the Rumble hashes a bot, and for a team also of the files of its members. Files a build or a run leaves behind, such as
          * `bin` and `obj`, are left out, so a bot that has run is not taken for a changed bot.
          */
-        fun hash(folder: Path): String {
+        fun hash(folder: Path, teamMembers: List<String> = emptyList()): String {
+            if (teamMembers.isEmpty()) return TreeHash.of(files(folder))
+            // A team is what its members are, and they are in folders beside it. Each folder is hashed under its name.
+            val members = teamMembers.mapNotNull { entry -> (TeamMembers.find(folder, entry, ::identity) as? TeamMemberMatch.Found)?.folder }.distinct()
+            return TreeHash.of((listOf(folder) + members).flatMap { part -> files(part).map { (path, bytes) -> "${part.fileName}/$path" to bytes } }.toMap())
+        }
+
+        private fun files(folder: Path): Map<String, ByteArray> {
             val rules = ValidationRules.current
-            val files = Files.walk(folder).use { paths ->
+            return Files.walk(folder).use { paths ->
                 paths.filter { Files.isRegularFile(it, LinkOption.NOFOLLOW_LINKS) }.collect(Collectors.toList())
             }
                 .map { folder.relativize(it).joinToString("/") to it }
@@ -52,7 +62,16 @@ internal data class Participant(val name: String, val version: String, val folde
                     path.split('/').dropLast(1).none { it in rules.forbiddenDirectories } && rules.forbiddenSuffixes.none { path.endsWith(it) }
                 }
                 .associate { (path, file) -> path to Files.readAllBytes(file) }
-            return TreeHash.of(files)
+        }
+
+        /** The name and version of the bot in [folder], which a team can name its member by. */
+        private fun identity(folder: Path): Pair<String, String>? {
+            val file = folder.resolve("${folder.fileName}.json")
+            if (!Files.isRegularFile(file)) return null
+            val json = runCatching { Json.parseToJsonElement(Files.readString(file)).jsonObject }.getOrNull() ?: return null
+            val name = (json["name"] as? JsonPrimitive)?.contentOrNull ?: return null
+            val version = (json["version"] as? JsonPrimitive)?.contentOrNull ?: return null
+            return name to version
         }
     }
 }

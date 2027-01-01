@@ -49,7 +49,7 @@
               "name": { "type": "string" },
               "version": { "type": "string" },
               "folder": { "description": "The whole path of the folder", "type": "string" },
-              "hash": { "description": "A hash of the files in the folder, without what a build or a run leaves behind", "type": "string" },
+              "hash": { "description": "A hash of the files in the folder, and for a team also of the files of its members, without what a build or a run leaves behind", "type": "string" },
               "team": { "type": "boolean" }
             }
           }

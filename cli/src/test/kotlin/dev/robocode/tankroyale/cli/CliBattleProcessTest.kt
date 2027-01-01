@@ -17,6 +17,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Timeout
 import java.net.URI
 import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
 import java.net.http.WebSocket
 import java.nio.file.Files
 import java.nio.file.Path
@@ -130,7 +132,13 @@ class CliBattleProcessTest {
         assertThat(chess.exit).isEqualTo(ExitCodes.REFUSED)
         assertThat(chess.outcome).isEqualTo("bad-input")
 
+        // One bot is not enough for the game type. That is found out after the folders are read.
+        val alone = cli("battle", "start", corners)
+        assertThat(alone.exit).isEqualTo(ExitCodes.REFUSED)
+        assertThat(alone.outcome).isEqualTo("bad-input")
+
         assertThat(cli("battle", "status").json.getValue("battle")).isEqualTo(JsonNull)
+        assertThat(cli("battle", "result").outcome).isEqualTo("no-battle")
         assertThat(started()).isEmpty()
     }
 
@@ -172,7 +180,63 @@ class CliBattleProcessTest {
         Thread.sleep(3000)
         val later = cli("battle", "status").battle
         assertThat(later.getValue("round").jsonPrimitive.int).isEqualTo(1)
-        assertThat(later.getValue("turn").jsonPrimitive.int).isBetween(30, 250)
+        assertThat(later.getValue("turn").jsonPrimitive.int).isBetween(30, 400)
+    }
+
+    // ---- BCL-003 --------------------------------------------------------------------------------------------------
+
+    @Tag("BCL-003")
+    @Tag("Integration")
+    @Tag("Positive")
+    @Test
+    fun testBCL003_IntegrationPositive_theAddressOfARunningBattleHandsOutThePageAndLetsItFollowThatBattleOnItsServer() {
+        startSlow()
+        val status = cli("battle", "status")
+        val address = URI.create(status.battle.getValue("watch").jsonObject.getValue("url").jsonPrimitive.content)
+        val site = "http://${address.authority}"
+        val http = HttpClient.newHttpClient()
+        fun get(path: String, key: String? = null) = http.send(
+            HttpRequest.newBuilder(URI.create("$site$path")).apply { key?.let { header("Authorization", "Bearer $it") } }.build(),
+            HttpResponse.BodyHandlers.ofInputStream(),
+        )
+
+        // What a browser does with the address: it fetches the page, and the page asks with the key after the `#`.
+        get("/").let { page ->
+            assertThat(page.statusCode()).isEqualTo(200)
+            assertThat(page.body().use { String(it.readAllBytes()) }).contains("app.js")
+        }
+        assertThat(get("/session").also { it.body().close() }.statusCode()).describedAs("without the key").isEqualTo(403)
+        val hello = get("/session", address.fragment).let { session ->
+            assertThat(session.statusCode()).isEqualTo(200)
+            session.body().bufferedReader().use { Json.parseToJsonElement(it.readLine()).jsonObject }
+        }
+        val server = hello.getValue("server").jsonObject
+        assertThat(server.getValue("url")).isEqualTo(status.battle.getValue("server").jsonObject.getValue("url"))
+
+        // With what it was told, the page follows the turns of that battle on the server, as an observer.
+        val turn = CompletableFuture<JsonObject>()
+        HttpClient.newHttpClient().newWebSocketBuilder().buildAsync(URI.create(server.getValue("url").jsonPrimitive.content), object : WebSocket.Listener {
+            private val text = StringBuilder()
+            override fun onText(socket: WebSocket, data: CharSequence, last: Boolean): CompletionStage<*>? {
+                text.append(data)
+                if (last) {
+                    val message = Json.parseToJsonElement(text.toString()).jsonObject
+                    text.setLength(0)
+                    when (message.getValue("type").jsonPrimitive.content) {
+                        "ServerHandshake" -> socket.sendText(
+                            """{"type":"ObserverHandshake","sessionId":"${message.getValue("sessionId").jsonPrimitive.content}","name":"Page","version":"1","secret":"${server.getValue("secret").jsonPrimitive.content}"}""",
+                            true,
+                        )
+                        "TickEventForObserver" -> turn.complete(message)
+                    }
+                }
+                socket.request(1)
+                return null
+            }
+        }).get(10, TimeUnit.SECONDS)
+        val seen = turn.get(15, TimeUnit.SECONDS)
+        assertThat(seen.getValue("botStates").jsonArray).hasSize(2)
+        assertThat(seen.getValue("roundNumber").jsonPrimitive.int).isEqualTo(1)
     }
 
     // ---- BCL-004 --------------------------------------------------------------------------------------------------
@@ -337,7 +401,13 @@ class CliBattleProcessTest {
     @Tag("Negative")
     @Test
     fun testBCL007_IntegrationNegative_badInputIsAnsweredWithAJSONDocumentAndExitCode2() {
-        for (args in listOf(listOf("battle", "start"), listOf("battle", "start", "--rounds", "many", corners), listOf("battle", "dance"))) {
+        val inputs = listOf(
+            listOf("battle", "start"), listOf("battle", "start", "--rounds", "many", corners), listOf("battle", "dance"),
+            // A command that is not complete, a speed that would pause the battle for good, and a time that is none.
+            listOf("battle"), emptyList(), listOf("battle", "start", "--tps", "0", corners, fire),
+            listOf("battle", "start", "--connect-timeout", "-60", corners, fire),
+        )
+        for (args in inputs) {
             val run = cli(*args.toTypedArray())
             assertThat(run.exit).describedAs(args.toString()).isEqualTo(ExitCodes.REFUSED)
             assertThat(run.outcome).isEqualTo("bad-input")

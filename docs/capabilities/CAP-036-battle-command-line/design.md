@@ -14,7 +14,7 @@ The module `cli` builds one jar that holds the commands and the service. The jar
 
 `battle start` looks for a running service and starts one when there is none: the same jar with the hidden command `service`. The service listens on `127.0.0.1` on a free port and writes its port, a random key and its process number to `service.json` in the folder `cli` of the player's Tank Royale folder. The other commands read that file. A lock on `service.lock` keeps a second service out. `TANK_ROYALE_CLI_HOME` names another folder, which the tests use to stay apart.
 
-The service has to outlive the command that started it, also when the terminal is closed or an agent's tool kills the process group of the command. On Windows a started program is apart already. On Linux the service is started through `setsid`, and where that is missing through `nohup`, which survives a closed terminal but not a killed process group. macOS has no `setsid` command.
+The service has to outlive the command that started it, also when the terminal is closed or an agent's tool kills the process group of the command. On Windows the service is started with `javaw`, which has no console, so a closed console window does not reach it. In a trial on Windows 11 the service still ran after the console host of the window the command was run in had been killed. A person closing the window by hand has not been tried. On Linux the service is started through `setsid`, and where that is missing through `nohup`, which survives a closed terminal but not a killed process group. macOS has no `setsid` command.
 
 The service ends when it has had no battle and no request for ten minutes. The last battle that ended is kept in `last-battle.json`, so the status and the result are answered from the file when no service runs.
 
@@ -42,10 +42,10 @@ The booter writes the error lines of all its bots to one stream without saying w
 
 The service hands out the [web client](../CAP-027-web-client/README.md), which the jar carries, and speaks the part of the Swing client's page protocol that a live battle needs: `GET /session` tells the page the server of the running battle and its secret, and again when the next battle has another server, and `POST /show` always lets the page show the battle. The [design of the web client](../CAP-027-web-client/design.md) describes the protocol. Recordings are not offered.
 
-The page has a key of its own, which is after the `#` in the address that the status gives for a running battle. It is another key than the one of the commands, because an address is easily copied. The requests of the commands are refused when they come from a web page, also from this one, so the page can watch but not start or stop a battle.
+The page has a key of its own, which is after the `#` in the address that the status gives for a running battle. It is another key than the one of the commands, because an address is easily copied. The requests of the commands are refused when they come from a web page, also from this one, so the page cannot use the service to start or stop a battle. The page is given the secret of the battle's server, though, and the server has one secret for watching and controlling. Whoever has the address of the page can therefore control that one battle on its server, which also listens on the network and not only on this computer. That lasts until the battle is over, when its server is gone.
 
 `scripts/check-command-line.mjs` in `web-ui/client` starts a battle with the built jar and opens the address in a real browser.
 
 ## The hash of a bot
 
-The hash is the one the Rumble uses for a bot. Files a build or a run leaves behind, such as `bin` and `obj`, are left out, so a bot that has run is not taken for a changed bot.
+The hash is the one the Rumble uses for a bot. For a team it also covers the folders of its members, each under the name of its folder, because the team's own folder holds little more than their names. Files a build or a run leaves behind, such as `bin` and `obj`, are left out, so a bot that has run is not taken for a changed bot.

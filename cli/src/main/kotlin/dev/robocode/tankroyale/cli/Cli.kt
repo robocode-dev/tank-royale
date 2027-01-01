@@ -21,6 +21,7 @@ import com.github.ajalt.clikt.parameters.options.versionOption
 import com.github.ajalt.clikt.parameters.types.double
 import com.github.ajalt.clikt.parameters.types.int
 import com.github.ajalt.clikt.parameters.types.long
+import com.github.ajalt.clikt.parameters.types.restrictTo
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -72,8 +73,14 @@ object Cli {
         } catch (done: ProgramResult) {
             done.statusCode
         } catch (help: PrintHelpMessage) {
-            out.println(help.context?.command?.getFormattedHelp(help).orEmpty())
-            if (help.error) ExitCodes.REFUSED else ExitCodes.DONE
+            // Help that was asked for is text for a person. A command that is not complete is bad input like any other.
+            if (help.error) {
+                io.problem(args, "bad-input", "The command is not complete. Run $PROGRAM --help for what is possible.")
+                ExitCodes.REFUSED
+            } else {
+                out.println(help.context?.command?.getFormattedHelp(help).orEmpty())
+                ExitCodes.DONE
+            }
         } catch (message: PrintMessage) {
             out.println(message.message.orEmpty())
             ExitCodes.DONE
@@ -185,12 +192,15 @@ private class StartCommand(private val io: Io) : CoreCliktCommand(name = "start"
     private val firstTurnTimeout by option("--first-turn-timeout-micros").int()
     private val readyTimeout by option("--ready-timeout-micros").int()
     private val tps by option("--tps", help = "Turns per second. Without it the battle runs as fast as it can. Use 30 to watch it.").int()
-    private val connectTimeout by option("--connect-timeout", help = "How long to wait for the bots to connect, in seconds").int().default(Service.DEFAULT_CONNECT_SECONDS)
+    private val connectTimeout by option("--connect-timeout", help = "How long to wait for the bots to connect, in seconds")
+        .int().restrictTo(1..Service.MAX_CONNECT_SECONDS).default(Service.DEFAULT_CONNECT_SECONDS)
 
     override fun help(context: Context): String =
         "Starts a battle between the bots in the folders. Answers when the battle has started or could not start. The battle goes on after the command has ended."
 
     override fun run() {
+        // The server takes 0 as a pause, which no command could end.
+        if (tps != null && tps != -1 && tps!! < 1) throw UsageError("--tps must be 1 or more, or -1 for as fast as the battle can run.")
         val setup = buildJsonObject {
             rounds?.let { put("numberOfRounds", it) }
             arenaWidth?.let { put("arenaWidth", it) }

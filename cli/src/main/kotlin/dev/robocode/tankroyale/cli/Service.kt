@@ -148,7 +148,8 @@ internal class Service(
                 exchange.responseBody.write("$line\n".toByteArray())
                 exchange.responseBody.flush()
                 Thread.sleep(PAGE_HEARTBEAT_MILLIS)
-                lastRequestNanos = System.nanoTime()
+                // A page that is left open after the battle does not keep the service.
+                if (operations.isBusy) lastRequestNanos = System.nanoTime()
                 val now = operations.watched()
                 line = if (now != null && now != told) message("server", now).toString().also { told = now } else ""
             }

@@ -58,7 +58,7 @@ Feature: battle command line — run battles with commands that each end at once
     Given a battle has ended
     When the player runs the result command
     Then the answer SHALL have the rank and scores of each participant
-    And it SHALL have each bot's name, version, folder and a hash of the files in the folder
+    And it SHALL have each bot's name, version, folder and a hash of the files in the folder, and for a team also of the files of its members
     And it SHALL have the Tank Royale version, the engine behavior version and the complete battle setup
     And the result SHALL still be given after the service has ended
     And while the battle runs the command SHALL answer that it is not finished, or with the wait option answer when it has ended
