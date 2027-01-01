@@ -70,6 +70,23 @@ tasks {
         failFast = true
     }
 
+    val smokeTest by registering(Exec::class) {
+        dependsOn(fatJar)
+        group = "verification"
+        description = "Smoke test the distributable JAR with --version"
+
+        val answer = java.io.ByteArrayOutputStream()
+        commandLine("java", "-jar", layout.buildDirectory.file("libs/$fatJarName").get().asFile.absolutePath, "--version")
+        standardOutput = answer
+        val expected = "robocode-tankroyale-cli ${project.version}"
+
+        doLast {
+            val said = answer.toString(Charsets.UTF_8).trim()
+            if (said != expected) throw GradleException("The program said '$said' to --version, not '$expected'.")
+            logger.lifecycle(said)
+        }
+    }
+
     val integrationTest by registering(Test::class) {
         description = "Runs the commands and the service as real processes, with a real server and real bots."
         group = "verification"

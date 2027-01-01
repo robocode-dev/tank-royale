@@ -23,5 +23,7 @@ title: Tasks for running battles from the command line
   - [x] Let the server the Battle Runner starts end when the Battle Runner is gone. The tests found that a killed service left its server running, because the server only ends when it is told to
 - [x] Hand out the web client from the service and give its address in the status (BCL-003)
   - [x] Give each battle the speed its setup asks for. The Battle Runner never sent the speed to the server, so every battle ran as fast as it could and was hard to watch
-- [ ] Describe the service in the architecture overview, write the guide for the website and the changelog entry
+- [x] Describe the service in the architecture overview, write the guide for the website and the changelog entry
+  - [x] Add the jar to the files of a release and to the check that every released jar starts
+  - [x] Add a hosted check that runs the tests on Linux, macOS and Windows. It has not run, because the branch is not pushed
 - [ ] Run the tests of the new module, the Battle Runner and the booter, run the browser check, and export the evidence

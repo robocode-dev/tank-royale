@@ -1,6 +1,17 @@
-## [1.8.1] - Unreleased - Orders of slow bots in the right order
+## [1.9.0] - Unreleased - Battles from the command line
+
+You can now run battles with commands from a terminal, a script or an AI agent.
+
+### ✨ Features
+
+- Command line (experimental):
+  - The new `robocode-tankroyale-cli` jar starts a battle between the bots in some folders, tells how it goes, stops it and gives its result. Every command answers with JSON and an exit code. The result names each bot's folder and a hash of its files, the Tank Royale version and the battle setup, so a battle can be repeated and compared. While a battle runs, the status gives an address that shows it in 3D in your web browser. See [Running Battles from the Command Line](https://robocode.dev/articles/command-line.html). The commands and their answers can change in a later release.
 
 ### 🐞 Bug Fixes
+
+- Battle Runner:
+  - The turns per second in a battle setup (`defaultTurnsPerSecond`) had no effect, so every battle ran as fast as it could. A battle now runs at the speed of its setup.
+  - The server that the Battle Runner starts kept running when the program that used the Battle Runner was killed. It now ends with that program.
 
 - Server:
   - A bot that was too slow for a turn could have its next orders handled before the late ones. It then followed the older orders for a turn, and two of its team messages could arrive in the wrong order.

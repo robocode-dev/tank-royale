@@ -28,9 +28,19 @@ The state of a battle changes to ended, stopped or failed only after its bots an
 
 The server sends scores when a round ends and not during it. The standings in the status are therefore those of the last round that ended.
 
-The booter stops its bots when the service closes its input, which also happens when the service is killed. A thread watches the booter during a battle. If the booter ends, the service stops the bots by their process numbers, stops the battle and marks it as failed.
+The Battle Runner sends the turns per second of the setup to the server when the battle has started. The server does not take the speed from the setup by itself.
+
+The booter stops its bots when the service closes its input, which also happens when the service is killed. The server does the same, because the Battle Runner starts it with `-Drobocode.exitWhenInputCloses=true`. A server that is started any other way keeps running when its input closes, since a server that is started by hand or in a container often has no input at all. A thread watches the booter during a battle. If the booter ends, the service stops the bots by their process numbers, stops the battle and marks it as failed.
 
 The booter writes the error lines of all its bots to one stream without saying which bot wrote a line. The problem of a battle that did not start therefore carries the last lines from all the bots.
+
+## Watching in a browser
+
+The service hands out the [web client](../CAP-027-web-client/README.md), which the jar carries, and speaks the part of the Swing client's page protocol that a live battle needs: `GET /session` tells the page the server of the running battle and its secret, and again when the next battle has another server, and `POST /show` always lets the page show the battle. The [design of the web client](../CAP-027-web-client/design.md) describes the protocol. Recordings are not offered.
+
+The page has a key of its own, which is after the `#` in the address that the status gives for a running battle. It is another key than the one of the commands, because an address is easily copied. The requests of the commands are refused when they come from a web page, also from this one, so the page can watch but not start or stop a battle.
+
+`scripts/check-command-line.mjs` in `web-ui/client` starts a battle with the built jar and opens the address in a real browser.
 
 ## The hash of a bot
 

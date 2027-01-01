@@ -55,6 +55,12 @@ fun createRelease(projectDir: File, version: String, token: String) {
         JAR_MIME_TYPE, "Rumble command line (jar)"
     )
 
+    // Command line for running battles
+    uploadAsset(
+        projectDir, releaseId, token, "cli/build/libs/robocode-tankroyale-cli-$version.jar",
+        JAR_MIME_TYPE, "Command line (jar)"
+    )
+
     // Sample Bots
     val sampleBotsDir = File(projectDir, "sample-bots")
     sampleBotsDir.listFiles { f -> f.isDirectory }?.forEach { subprojectDir ->

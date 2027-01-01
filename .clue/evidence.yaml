@@ -276,7 +276,7 @@
         },
         {
           "path": "cli/build.gradle.kts",
-          "sha256": "c732e745e94288e39614fa58da41147169351f088f71ac873d2f8b6686ed1ba4"
+          "sha256": "ba9e74cb50c5a6a9f06c8bb986b3e2d3ac786610d3566f0a777893a7ae4ad7f7"
         },
         {
           "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliBattleProcessTest.kt",
