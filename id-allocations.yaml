@@ -705,6 +705,56 @@ claims:
       state: reserved
       prefix: BAU
       component: "12"
+    - id: BCL-001
+      kind: numeric
+      state: reserved
+      prefix: BCL
+      component: "1"
+    - id: BCL-002
+      kind: numeric
+      state: reserved
+      prefix: BCL
+      component: "2"
+    - id: BCL-003
+      kind: numeric
+      state: reserved
+      prefix: BCL
+      component: "3"
+    - id: BCL-004
+      kind: numeric
+      state: reserved
+      prefix: BCL
+      component: "4"
+    - id: BCL-005
+      kind: numeric
+      state: reserved
+      prefix: BCL
+      component: "5"
+    - id: BCL-006
+      kind: numeric
+      state: reserved
+      prefix: BCL
+      component: "6"
+    - id: BCL-007
+      kind: numeric
+      state: reserved
+      prefix: BCL
+      component: "7"
+    - id: BCL-008
+      kind: numeric
+      state: reserved
+      prefix: BCL
+      component: "8"
+    - id: BCL-009
+      kind: numeric
+      state: reserved
+      prefix: BCL
+      component: "9"
+    - id: BCL-010
+      kind: numeric
+      state: reserved
+      prefix: BCL
+      component: "10"
     - id: BFD-001
       kind: numeric
       state: reserved
@@ -5961,11 +6011,11 @@ high-water:
       state: reserved
       prefix: C
       component: "4"
-    - id: CAP-035
+    - id: CAP-036
       kind: numeric
       state: reserved
       prefix: CAP
-      component: "35"
+      component: "36"
     - id: CH-169
       kind: numeric
       state: reserved
