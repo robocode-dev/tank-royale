@@ -42,4 +42,5 @@ Each capability folder holds `README.md` (what and why), `criteria.md` (acceptan
 - [CAP-033 — Team leader](CAP-033-team-leader/README.md) · `draft`
 - [CAP-034 — Stale rounds](CAP-034-stale-rounds/README.md) · `draft`
 - [CAP-032 — Battle sounds](CAP-032-battle-sounds/README.md) · `draft`
+- [CAP-036 — Battle command line](CAP-036-battle-command-line/README.md) · `draft`
 <!-- clue:index:end -->

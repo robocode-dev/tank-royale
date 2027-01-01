@@ -2535,6 +2535,35 @@ events:
     - {id: CH-168, kind: numeric, state: live, prefix: CH, component: "168"}
     - {id: CH-168-tasks, kind: opaque, state: live}
     - {id: CH-168-open-questions, kind: opaque, state: live}
+    - {id: BULLET-001, kind: numeric, state: reserved, prefix: BULLET, component: "1"}
+    - {id: BULLET-002, kind: numeric, state: reserved, prefix: BULLET, component: "2"}
+    - {id: BULLET-003, kind: numeric, state: reserved, prefix: BULLET, component: "3"}
+    - {id: CAP-035, kind: numeric, state: reserved, prefix: CAP, component: "35"}
+    - {id: CAP-036, kind: numeric, state: reserved, prefix: CAP, component: "36"}
+    - {id: CH-169, kind: numeric, state: reserved, prefix: CH, component: "169"}
+    - {id: CAP-036, kind: numeric, state: live, prefix: CAP, component: "36"}
+    - {id: BCL-001, kind: numeric, state: reserved, prefix: BCL, component: "1"}
+    - {id: BCL-002, kind: numeric, state: reserved, prefix: BCL, component: "2"}
+    - {id: BCL-003, kind: numeric, state: reserved, prefix: BCL, component: "3"}
+    - {id: BCL-004, kind: numeric, state: reserved, prefix: BCL, component: "4"}
+    - {id: BCL-005, kind: numeric, state: reserved, prefix: BCL, component: "5"}
+    - {id: BCL-006, kind: numeric, state: reserved, prefix: BCL, component: "6"}
+    - {id: BCL-007, kind: numeric, state: reserved, prefix: BCL, component: "7"}
+    - {id: BCL-008, kind: numeric, state: reserved, prefix: BCL, component: "8"}
+    - {id: BCL-009, kind: numeric, state: reserved, prefix: BCL, component: "9"}
+    - {id: BCL-010, kind: numeric, state: reserved, prefix: BCL, component: "10"}
+    - {id: BCL-001, kind: numeric, state: live, prefix: BCL, component: "1"}
+    - {id: BCL-002, kind: numeric, state: live, prefix: BCL, component: "2"}
+    - {id: BCL-003, kind: numeric, state: live, prefix: BCL, component: "3"}
+    - {id: BCL-004, kind: numeric, state: live, prefix: BCL, component: "4"}
+    - {id: BCL-005, kind: numeric, state: live, prefix: BCL, component: "5"}
+    - {id: BCL-006, kind: numeric, state: live, prefix: BCL, component: "6"}
+    - {id: BCL-007, kind: numeric, state: live, prefix: BCL, component: "7"}
+    - {id: BCL-008, kind: numeric, state: live, prefix: BCL, component: "8"}
+    - {id: BCL-009, kind: numeric, state: live, prefix: BCL, component: "9"}
+    - {id: BCL-010, kind: numeric, state: live, prefix: BCL, component: "10"}
+    - {id: CAP-036-criteria, kind: opaque, state: live}
+    - {id: CAP-036-design, kind: opaque, state: live}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}
@@ -2598,3 +2627,6 @@ high-water:
     - {id: CH-157, kind: numeric, state: reserved, prefix: CH, component: "157"}
     - {id: WEB-027, kind: numeric, state: reserved, prefix: WEB, component: "27"}
     - {id: PDR-022, kind: numeric, state: reserved, prefix: PDR, component: "22"}
+    - {id: BULLET-003, kind: numeric, state: reserved, prefix: BULLET, component: "3"}
+    - {id: CAP-035, kind: numeric, state: reserved, prefix: CAP, component: "35"}
+    - {id: CH-169, kind: numeric, state: reserved, prefix: CH, component: "169"}
