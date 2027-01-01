@@ -17,10 +17,11 @@ A new program with four commands. Every command answers with one JSON document a
 | Command | What it does |
 |---|---|
 | `battle start` | Takes bot folders and a game type, with the same settings as the Battle Runner. It answers when the battle has started or could not start. |
-| `battle status` | Tells whether a battle is starting, running, ended, stopped or failed, which round and turn it has reached, who takes part, and the address for watching it in a browser. |
+| `battle status` | Tells whether a battle is starting, running, ended, stopped or failed, which round and turn it has reached, who takes part, the standings, and the address for watching it in a browser. |
 | `battle stop` | Ends the battle and stops the bots the service started. |
 | `battle result` | Gives the result of the last battle. With `--wait` it answers when the battle has ended. |
 
+- **Standings while it runs.** `battle status` has each participant's rank and scores as they were when the last round ended, in the same form as the result. The server sends the scores at the end of each round and not during it, so the standings are empty in the first round. There is no command of its own for them.
 - **One battle at a time.** A second `battle start` is refused while a battle runs.
 - **What ran is in the result.** For each bot the result has its name, version, folder and a hash of the folder's files. It also has the Tank Royale version, the engine behavior version and the complete battle setup.
 - **A failure says why.** When a bot does not connect, the answer names the bot and carries the last lines the bot wrote as errors, so a learner can see what is wrong without help.
@@ -36,9 +37,13 @@ The shape is the one [the maintainer approved](../../docs/decisions/ADR-067-loca
 - A command that is interrupted leaves the battle alone, because the service owns it. If the service is killed, the booter stops the bots. If the booter dies, the service ends the battle as failed and stops the bots it knows.
 - The result is also written to a file, so it can be fetched after the service has ended. The service ends by itself when it has had no battle for some minutes.
 
+## Name and release
+
+The module is `cli` and builds `robocode-tankroyale-cli-<version>.jar`. It ships in release 1.9.0, marked as experimental like the web client, with a page on the website. The maintainer decided both on 2027-01-01.
+
 ## Not in this change
 
-- **Bots that are already connected.** Only folders can take part. A bot somebody else started is never chosen and never stopped. The decision leaves open how the service knows its own bots, so a bot with the same name that connects while the service waits can be taken for the launched one, as the trial showed. That is recorded as a known limit.
+- **Bots that are already connected.** Only folders can take part. A bot somebody else started is never chosen and never stopped. The decision leaves open how the service knows its own bots, so a bot with the same name that connects while the service waits can be taken for the launched one, as the trial showed. That is recorded as a known limit. Choosing a connected bot comes with starting battles from the browser, as the maintainer agreed.
 - Pause, resume, stepping and speed. They come with the web client.
 - An existing or remote server. The service always starts its own.
 - Starting a battle from the browser, and the tool for agents, which are later steps of the plan.
