@@ -1230,6 +1230,11 @@ claims:
       state: reserved
       prefix: CAP
       component: "35"
+    - id: CAP-036
+      kind: numeric
+      state: reserved
+      prefix: CAP
+      component: "36"
     - id: CH-001
       kind: numeric
       state: reserved
@@ -5946,11 +5951,11 @@ high-water:
       state: reserved
       prefix: BR
       component: "54"
-    - id: BULLET-002
+    - id: BULLET-003
       kind: numeric
       state: reserved
       prefix: BULLET
-      component: "2"
+      component: "3"
     - id: C-004
       kind: numeric
       state: reserved
