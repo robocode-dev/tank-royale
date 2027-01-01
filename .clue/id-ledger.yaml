@@ -2547,6 +2547,23 @@ events:
     - {id: CH-169, kind: numeric, state: retired, prefix: CH, component: "169"}
     - {id: CH-169-tasks, kind: opaque, state: retired}
     - {id: CH-169-open-questions, kind: opaque, state: retired}
+    - {id: BCL-001, kind: numeric, state: reserved, prefix: BCL, component: "1"}
+    - {id: BCL-002, kind: numeric, state: reserved, prefix: BCL, component: "2"}
+    - {id: BCL-003, kind: numeric, state: reserved, prefix: BCL, component: "3"}
+    - {id: BCL-004, kind: numeric, state: reserved, prefix: BCL, component: "4"}
+    - {id: BCL-005, kind: numeric, state: reserved, prefix: BCL, component: "5"}
+    - {id: BCL-006, kind: numeric, state: reserved, prefix: BCL, component: "6"}
+    - {id: BCL-007, kind: numeric, state: reserved, prefix: BCL, component: "7"}
+    - {id: BCL-008, kind: numeric, state: reserved, prefix: BCL, component: "8"}
+    - {id: BCL-009, kind: numeric, state: reserved, prefix: BCL, component: "9"}
+    - {id: BCL-010, kind: numeric, state: reserved, prefix: BCL, component: "10"}
+    - {id: CAP-036, kind: numeric, state: reserved, prefix: CAP, component: "36"}
+    - {id: CH-170, kind: numeric, state: reserved, prefix: CH, component: "170"}
+    - {id: PRO-021, kind: numeric, state: reserved, prefix: PRO, component: "21"}
+    - {id: PRO-021, kind: numeric, state: live, prefix: PRO, component: "21"}
+    - {id: CH-170, kind: numeric, state: retired, prefix: CH, component: "170"}
+    - {id: CH-170-tasks, kind: opaque, state: retired}
+    - {id: CH-170-open-questions, kind: opaque, state: retired}
 high-water:
     - {id: ADR-047, kind: numeric, state: reserved, prefix: ADR, component: "47"}
     - {id: AN-001, kind: numeric, state: reserved, prefix: AN, component: "1"}
@@ -2612,3 +2629,5 @@ high-water:
     - {id: PDR-022, kind: numeric, state: reserved, prefix: PDR, component: "22"}
     - {id: AN-031, kind: numeric, state: reserved, prefix: AN, component: "31"}
     - {id: CH-168, kind: numeric, state: reserved, prefix: CH, component: "168"}
+    - {id: BCL-010, kind: numeric, state: reserved, prefix: BCL, component: "10"}
+    - {id: CAP-036, kind: numeric, state: reserved, prefix: CAP, component: "36"}
