@@ -16,6 +16,8 @@ let log: BattleLog;
 let ticks: Map<number, TickEvent>;
 let messages: string[];
 let now = 0;
+/** How many lines can be seen in the list. */
+let visibleLines = 10;
 
 const show = (moment: number, from = texts) => consoles.show({texts: from, log}, moment, new Map(), now += 1000);
 const lines = (index = 0) => place.children[index]!.querySelector('.lines') as HTMLElement;
@@ -28,12 +30,19 @@ const write = (moment: number, stdOut: string) => texts.add(tick(moment, {botSta
 function measure() {
   const element = lines();
   Object.defineProperties(element, {
-    scrollHeight: {get: () => element.childElementCount * LINE}, clientHeight: {value: 10 * LINE}, clientWidth: {value: 300},
+    scrollHeight: {get: () => element.childElementCount * LINE}, clientHeight: {get: () => visibleLines * LINE}, clientWidth: {value: 300},
   });
   return element;
 }
 
+/** The viewer scrolls, with the wheel. */
 function scrollTo(top: number) {
+  lines().dispatchEvent(new WheelEvent('wheel', {deltaY: top < lines().scrollTop ? -100 : 100}));
+  browserScrollsTo(top);
+}
+
+/** The browser tells of a scroll that the viewer did not make. */
+function browserScrollsTo(top: number) {
   lines().scrollTop = top;
   lines().dispatchEvent(new Event('scroll'));
 }
@@ -43,6 +52,7 @@ beforeEach(() => {
   document.body.innerHTML = '<aside hidden></aside>';
   place = document.querySelector('aside')!;
   messages = [];
+  visibleLines = 10;
   texts = new BotTexts(MAX_CHARACTERS);
   ticks = new Map();
   log = new BattleLog(moment => ticks.get(moment));
@@ -157,6 +167,67 @@ describe('the console', () => {
     show(701);
     expect(rows().at(-1)).toBe('700|line 700');
     expect(rows().length).toBe(NEWEST_LINES);
+  });
+
+  it('WEB-017: Positive: the newest line is still followed when the list gets lower, as when another console is opened', () => {
+    consoles.toggle(1, 'Corners');
+    measure();
+    for (let turn = 1; turn <= 50; turn++) write(turn, `line ${turn}`);
+    show(50);
+    // The list is halved. Its end is now further down, and some browsers tell of that as a scroll, which nobody made.
+    const endBefore = lines().scrollHeight - visibleLines * LINE;
+    visibleLines = 5;
+    browserScrollsTo(endBefore - 0.5);
+    browserScrollsTo(endBefore - 3 * LINE); // and a moment later of a place it had on the way, as WebKit does
+    for (let turn = 51; turn <= 60; turn++) {
+      write(turn, `line ${turn}`);
+      show(turn);
+    }
+    expect(rows().at(-1)).toBe('60|line 60');
+  });
+
+  it('WEB-017: Negative: a viewer who scrolls up in a list that has got lower is still left to read', () => {
+    consoles.toggle(1, 'Corners');
+    measure();
+    for (let turn = 1; turn <= 400; turn++) write(turn, `line ${turn}`);
+    show(400);
+    visibleLines = 5;
+    browserScrollsTo(lines().scrollHeight - 10 * LINE - 0.5); // the list got lower
+    scrollTo(100 * LINE); // and then the viewer scrolls up
+    for (let turn = 401; turn <= 410; turn++) {
+      write(turn, `line ${turn}`);
+      show(turn);
+    }
+    expect(lineAtTop()).toBe('351|line 351');
+    expect(rows().at(-1)).toBe('400|line 400');
+  });
+
+  it('WEB-017: Positive: the newest line is still followed when the browser tells of an earlier place without a new height', () => {
+    consoles.toggle(1, 'Corners');
+    measure();
+    for (let turn = 1; turn <= 50; turn++) write(turn, `line ${turn}`);
+    show(50);
+    browserScrollsTo(lines().scrollHeight - 16 * LINE); // nobody touched the list
+    for (let turn = 51; turn <= 60; turn++) {
+      write(turn, `line ${turn}`);
+      show(turn);
+    }
+    expect(rows().at(-1)).toBe('60|line 60');
+  });
+
+  it('WEB-017: Negative: a viewer who goes on scrolling in a way the page is not told about is left to read', () => {
+    consoles.toggle(1, 'Corners');
+    measure();
+    for (let turn = 1; turn <= 400; turn++) write(turn, `line ${turn}`);
+    show(400);
+    // As with a scroll bar that tells the page nothing: only the scrolls come, one after the other.
+    for (const top of [100, 80, 60, 40]) browserScrollsTo(top * LINE);
+    for (let turn = 401; turn <= 410; turn++) {
+      write(turn, `line ${turn}`);
+      show(turn);
+    }
+    expect(rows().at(-1)).toBe('400|line 400');
+    expect(lines().scrollTop).toBe(40 * LINE);
   });
 
   it('WEB-017: Positive: the Home key leads to the first line', () => {

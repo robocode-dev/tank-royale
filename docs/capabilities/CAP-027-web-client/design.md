@@ -89,6 +89,8 @@ The Console tab shows the notes until the moment that is shown on the page. Each
 
 `Listing` is the list on this tab and on the Events tab. Only the newest 150 lines are on the page while the player follows them. With all of them there, the battle stuttered in the first trial. With the newest only it kept 60 pictures a second in Edge on a processor slowed down to a quarter, with 20 bots that wrote ten lines each turn and three consoles open. The earlier lines, up to 5,000 in all, are put on the page when the player scrolls up. Nothing is added while the player reads or has marked text, so nothing can move. The text goes on when the player is back at the end.
 
+A list takes a scroll away from its end as the player reading only when the player has touched the list, with the wheel, a key, a finger or the pointer. WebKit tells of a place the list had before, a moment after the list got another height, as when another console is opened. Without this rule the list then stopped following the battle for good. Some browsers tell a page nothing of a drag on the scroll bar, so scrolls that keep coming are believed from the third one, and the first two take the list back to its end.
+
 The page does not have what was written before it was opened, and the Swing client does not hand it over, because the web client is meant to work without the Swing client later. The page also starts over, for text and events alike, when it comes back to the server after it has been away or has lost the connection. Nothing in the messages tells whether the battle is still the same one. A bot that is destroyed is not among the bots of that turn, so what it writes in its last turn is in neither client.
 
 ## A bot's events and properties

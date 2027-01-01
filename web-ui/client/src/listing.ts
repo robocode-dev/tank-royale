@@ -21,6 +21,10 @@ export const MAX_LINES = 5000;
 export const NEWEST_LINES = 150;
 /** Someone who is this close to the end is reading the newest row. */
 const PIXELS_FROM_END = 12;
+/** A scroll this long after the viewer touched the list is the viewer's own. */
+const TOUCH_MILLIS = 1500;
+/** Scrolls that nobody seems to have made, and that come this close after each other, are a viewer who goes on scrolling. */
+const INSISTING_MILLIS = 400;
 
 /** A list that grows while the battle goes on, and holds still while the viewer reads. A row can be a `details` element. */
 export class Listing {
@@ -42,12 +46,23 @@ export class Listing {
   private scrolledTo = -1;
   /** How high the rows were before the viewer opened or closed one. */
   private heightBefore = 0;
+  /** How high the list itself was when it was last scrolled to a place. */
+  private heightWhenScrolled = 0;
+  /** When the viewer last touched the list, in milliseconds. */
+  private touchedAt = -Infinity;
+  /** The scrolls away from the end that nobody seems to have made, and when the last one came. */
+  private unexplained = 0;
+  private unexplainedAt = -Infinity;
 
   constructor(emptyText: string) {
     this.element.className = 'listing';
     this.output.className = 'lines';
     this.output.tabIndex = 0;
     this.output.addEventListener('scroll', () => this.onScroll());
+    const touched = () => {
+      this.touchedAt = performance.now();
+    };
+    for (const kind of ['wheel', 'keydown', 'pointerdown', 'touchstart']) this.output.addEventListener(kind, touched, {passive: true, capture: true});
     this.output.addEventListener('wheel', ({deltaY}) => {
       if (deltaY > 0 && this.isAtEnd()) this.isReading = false; // it cannot scroll further
     }, {passive: true});
@@ -68,6 +83,8 @@ export class Listing {
       this.heightBefore = this.output.scrollHeight;
     });
     this.output.addEventListener('toggle', ({target}) => this.onToggle(target as HTMLDetailsElement), {capture: true});
+    // A list that follows the battle stays at its end when it gets another height. Some browsers tell of that as a scroll.
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => this.onResize()).observe(this.output);
     this.empty.className = 'muted';
     this.empty.textContent = emptyText;
     this.element.append(this.empty, this.output);
@@ -136,17 +153,43 @@ export class Listing {
   private scrollTo(top: number) {
     this.output.scrollTop = top;
     this.scrolledTo = this.output.scrollTop;
+    this.heightWhenScrolled = this.output.clientHeight;
+  }
+
+  /** The list got another height, for example because another console was opened. Nobody has scrolled. */
+  private onResize(): boolean {
+    if (this.element.hidden || this.output.clientHeight === this.heightWhenScrolled) return false;
+    if (this.isReading) this.heightWhenScrolled = this.output.clientHeight;
+    else this.scrollTo(this.output.scrollHeight);
+    return true;
   }
 
   private onScroll() {
     if (this.element.hidden || this.output.scrollTop === this.scrolledTo) return;
+    // With a new height the end is somewhere else, which must not be taken for the viewer scrolling up to read.
+    if (!this.isReading && this.onResize()) return;
     this.scrolledTo = -1;
     const hasShrunk = this.output.scrollHeight < this.heightBefore;
     this.heightBefore = 0;
     if (hasShrunk && this.hasOpened()) return; // the browser moved the end up when a row was closed
     const isAtEnd = this.isAtEnd();
+    if (!isAtEnd && !this.isReading && this.isUnexplained()) return this.scrollTo(this.output.scrollHeight);
     if (!isAtEnd) this.showAllLines();
     this.isReading = !isAtEnd;
+  }
+
+  /**
+   * The list is away from its end although the viewer has not touched it. WebKit tells of a place the list had before,
+   * a moment after the list got another height or other rows, and the list would then stop following the battle for
+   * good. So the first such scrolls are not believed, and the list goes to its end again. A viewer who scrolls in a way
+   * the page is not told about, such as with the scroll bar in some browsers, goes on scrolling and is then believed.
+   */
+  private isUnexplained() {
+    const now = performance.now();
+    if (now - this.touchedAt < TOUCH_MILLIS) return false;
+    this.unexplained = now - this.unexplainedAt < INSISTING_MILLIS ? this.unexplained + 1 : 1;
+    this.unexplainedAt = now;
+    return this.unexplained <= 2;
   }
 
   private onToggle(row: HTMLDetailsElement) {

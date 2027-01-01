@@ -32,6 +32,7 @@ You can now run battles with commands from a terminal, a script or an AI agent.
 
 - Web client:
   - The page stopped working in a browser that has no sound for web pages. It now shows the battle without sound.
+  - The console of a bot could stop following the battle when another console was opened beside it. This happened in the browser engine that Safari uses.
 
 - Bot API (Java):
   - `setEventPriority(ScannedBotEvent.class, 50)` did not compile, and neither did `getEventPriority` with the class of an event. Both now accept the class of any event.

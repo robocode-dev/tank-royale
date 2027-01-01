@@ -38,5 +38,5 @@ In the check, look at the page before asking it anything with `page.evaluate`: P
 
 ## Known faults
 
-- In a recording, two of three open consoles now and then stay at the turn they were opened in, while the battle is shown much later. Seen in WebKit on Windows and on the hosted Mac, and once in Firefox on the Mac. The cause is not known. The check prints what the consoles show when it happens.
+- In WebKit, about one run of the check in five ends with `page.waitForFunction: Timeout`. Which step waits is not found yet.
 - On the hosted Mac the bot Chatter has been missing from the battle, and a second run of the check has ended before its battle started.
