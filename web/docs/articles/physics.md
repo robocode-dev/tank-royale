@@ -162,8 +162,7 @@ A bullet makes its first step in the turn it is fired. If it was fired in turn 1
 
 If a bullet could hit more than one thing in the same step, a bot comes first, then another bullet, and then the wall.
 
-> Before version 1.8.1, the server told of a hit one turn earlier. A bullet could then hit another bullet in the turn it
-> was fired.
+> Before version 1.8.1, the server told of a hit one turn earlier, before the bullet had reached what it hit.
 
 ### Gun heat
 

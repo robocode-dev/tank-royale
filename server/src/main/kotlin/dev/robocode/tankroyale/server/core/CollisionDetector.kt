@@ -290,7 +290,8 @@ class CollisionDetector(
             val cappedDamage = if (bot.energy < outcome.damage) bot.energy.coerceAtLeast(0.0) else outcome.damage
 
             bot.applyDamage(outcome.damage)
-            botsMap[outcome.shooterId]?.changeEnergy(outcome.energyBonus)
+            // A bot that is destroyed stays destroyed, also when its own bullet hits in the same turn
+            botsMap[outcome.shooterId]?.takeIf { it.isAlive }?.changeEnergy(outcome.energyBonus)
 
             scoringRecords += BulletHitScoringRecord(
                 outcome.shooterParticipantId,

@@ -45,6 +45,7 @@ sequenceDiagram
 
     Note over Server: 7-15. Physics & Events
     Server->>Server: 7. Collect late/missing intents
+    Note over Server: The guns (11) and the bullets (12)<br/>come before the bots turn and move (8, 9)
     Server->>Server: 8. Turn bodies, guns and radars
     Server->>Server: 9. Update speeds and positions
     Server->>Server: 10. Check that angles are normalized

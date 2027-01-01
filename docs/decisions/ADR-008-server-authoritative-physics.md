@@ -38,7 +38,7 @@ All physics run **exclusively on the server** using a **fixed 13-step update ord
 12. Check and handle scans
 13. Check round/game over
 
-Bullets move before the bots, as in Classic Robocode, so that a bot sees a shot before it is told what the bullet hit. [CAP-035](../capabilities/CAP-035-bullets-in-flight/README.md) has the criteria.
+Bullets move before the bots, as in Classic Robocode, and a hit is told in the turn the bullet's step reaches the target. Only what is within the first step can be hit in the turn of the shot. [CAP-035](../capabilities/CAP-035-bullets-in-flight/README.md) has the criteria.
 
 Uses **double-precision floating-point** with epsilon comparison (`1E-6`) for near-equality checks.
 

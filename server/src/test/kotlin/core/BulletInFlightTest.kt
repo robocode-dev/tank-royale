@@ -120,6 +120,48 @@ class BulletInFlightTest : FunSpec({
         }
     }
 
+    context("BULLET-001: what a bot sent for the turn counts, also when a bullet stops it").config(tags = setOf(Tag("BULLET-001"))) {
+
+        listOf("destroys" to 10.0, "leaves with 0 energy" to 16.0).forEach { (what, energy) ->
+            test("Positive: the team message and colour of a bot that a bullet $what come through") {
+                val sender = bot(two, 145.0, 100.0, energy = energy)
+                val battle = Battle(bot(one, 700.0, 700.0), sender, bot(three, 500.0, 500.0), bullets = mutableSetOf(bullet(1, one, 122.0, 100.0, 0.0)))
+
+                val turn = battle.turn(two to BotIntent(teamMessages = listOf(TeamMessage("last order", "String", three)), bodyColor = "#FF0000"))
+
+                turn.botHits() shouldHaveSize 1
+                turn.getEvents(three).filterIsInstance<TeamMessageEvent>().map { it.message } shouldBe listOf("last order")
+                sender.bodyColor shouldBe Color.from("#FF0000")
+            }
+        }
+
+        test("Positive: the team message, colour and drawing of a bot that has no energy when the turn starts come through") {
+            val sender = bot(two, 145.0, 100.0, speed = 8.0, energy = 0.0)
+            val battle = Battle(bot(one, 700.0, 700.0), sender, bot(three, 500.0, 500.0))
+
+            val turn = battle.turn(two to BotIntent(targetSpeed = 8.0, teamMessages = listOf(TeamMessage("help", "String", three)), bodyColor = "#FF0000", debugGraphics = "<svg/>"))
+
+            turn.getEvents(three).filterIsInstance<TeamMessageEvent>().map { it.message } shouldBe listOf("help")
+            sender.bodyColor shouldBe Color.from("#FF0000")
+            sender.debugGraphics shouldBe "<svg/>"
+            sender.x shouldBe 145.0
+        }
+
+        test("Negative: a destroyed bot does not come back when its own bullet hits in the same turn") {
+            val target = bot(two, 145.0, 100.0, direction = 90.0, speed = 8.0, energy = 10.0)
+            val battle = Battle(
+                bot(one, 700.0, 700.0), target,
+                bullets = linkedSetOf(bullet(1, one, 122.0, 100.0, 0.0), bullet(2, two, 677.0, 700.0, 0.0))
+            )
+
+            val turn = battle.turn(two to BotIntent(targetSpeed = 8.0))
+
+            turn.botHits() shouldHaveSize 2
+            target.isDead shouldBe true
+            target.y shouldBe 100.0
+        }
+    }
+
     context("BULLET-002: a bot stops a bullet before another bullet or the wall does").config(tags = setOf(Tag("BULLET-002"))) {
 
         test("Positive: a bot's new bullet does not stop a bullet that has reached the bot") {

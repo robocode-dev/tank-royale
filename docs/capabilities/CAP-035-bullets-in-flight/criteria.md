@@ -18,7 +18,9 @@ Feature: bullets in flight — when a bullet hits, what it hits first, and where
     Then it SHALL move the bullets and find what they hit in that step before the bots turn and move
     And a bullet SHALL hit in the turn its step reaches a bot or the step of another bullet, and not in a turn before
     And a bot that a bullet destroys SHALL NOT move, ram or be rammed in that turn
+    And it SHALL stay destroyed, also when its own bullet hits a bot in the same turn
     And a bot that a bullet leaves with 0 energy SHALL stand still in that turn
+    And the team messages and colors that such a bot sent for the turn SHALL count
 
   @BULLET-002
   Scenario: Let a bot stop a bullet before anything behind it does
