@@ -105,7 +105,7 @@ internal class Service(private val operations: BattleOperations, private val key
         val bytes = buildJsonObject {
             put("outcome", answer.outcome)
             answer.message?.let { put("message", it) }
-            answer.battle?.let { put("battle", it) }
+            put("battle", answer.battle ?: kotlinx.serialization.json.JsonNull)
         }.toString().toByteArray()
         exchange.responseHeaders.set("Content-Type", "application/json")
         exchange.sendResponseHeaders(status, bytes.size.toLong())

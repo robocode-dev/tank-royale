@@ -13,13 +13,14 @@ title: Tasks for running battles from the command line
   - [x] Windows 11 with Java 17, 2027-01-01: a service started with `ProcessBuilder` from a command that ended at once still answered after the command had ended, after the console host of its console was killed, and after the process tree of the caller was killed with `taskkill /T`. It made no difference whether it was started with `java` or `javaw`. A person closing a terminal window by hand was not tried.
   - [x] Ubuntu 24.04 under WSL 2 with Java 21, 2027-01-01: a service started plainly with `ProcessBuilder` ended when the terminal of the command was closed and when the caller's process group was killed. Started through `nohup` it outlived the closed terminal but not the killed group. Started through `setsid` it outlived both. The service is therefore started through `setsid` on Linux.
   - [ ] macOS has no `setsid` command and is not tried. Find the way to start the service there in the hosted checks, and fall back to `nohup` if there is none
-- [ ] Add the capability for the battle command line with its criteria (BCL-001 to BCL-010)
-- [ ] Build the service on the Battle Runner: one battle at a time, its state, and the result with what ran (BCL-001, BCL-002, BCL-005, BCL-006)
-- [ ] Build the four commands with JSON answers and exit codes (BCL-001, BCL-002, BCL-003, BCL-004, BCL-007)
-- [ ] Give the standings after the last finished round in the status (BCL-002)
-- [ ] Name the bot and carry its error lines when it does not connect (BCL-008)
-- [ ] Refuse a wrong key, a foreign host name and a foreign origin, and always give the server secrets (BCL-009)
-- [ ] Stop the launched bots when the service or the booter is killed (BCL-010)
+- [x] Add the capability for the battle command line with its criteria (BCL-001 to BCL-010)
+- [x] Build the service on the Battle Runner: one battle at a time, its state, and the result with what ran (BCL-001, BCL-002, BCL-005, BCL-006)
+- [x] Build the four commands with JSON answers and exit codes (BCL-001, BCL-002, BCL-003, BCL-004, BCL-007)
+- [x] Give the standings after the last finished round in the status (BCL-002)
+- [x] Name the bot and carry its error lines when it does not connect (BCL-008)
+- [x] Refuse a wrong key, a foreign host name and a foreign origin, and always give the server secrets (BCL-009)
+- [x] Stop the launched bots when the service or the booter is killed (BCL-010)
+  - [x] Let the server the Battle Runner starts end when the Battle Runner is gone. The tests found that a killed service left its server running, because the server only ends when it is told to
 - [ ] Hand out the web client from the service and give its address in the status (BCL-003)
 - [ ] Describe the service in the architecture overview, write the guide for the website and the changelog entry
 - [ ] Run the tests of the new module, the Battle Runner and the booter, run the browser check, and export the evidence

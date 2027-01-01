@@ -70,6 +70,13 @@ tasks {
 
         dependsOn(fatJar, ":sample-bots:java:build")
 
+        // Every test has a service, a server and bots of its own, so several run at the same time, but not more than
+        // the computer has cores for: a bot that gets no time to connect fails its battle.
+        systemProperty("junit.jupiter.execution.parallel.enabled", "true")
+        systemProperty("junit.jupiter.execution.parallel.mode.default", "concurrent")
+        systemProperty("junit.jupiter.execution.parallel.config.strategy", "fixed")
+        systemProperty("junit.jupiter.execution.parallel.config.fixed.parallelism", (Runtime.getRuntime().availableProcessors() / 4).coerceIn(1, 4).toString())
+
         systemProperty("cli.jar", layout.buildDirectory.file("libs/$fatJarName").get().asFile.absolutePath)
         systemProperty("sampleBots.java.dir", project(":sample-bots:java").layout.buildDirectory.dir("archive").get().asFile.absolutePath)
     }

@@ -24,7 +24,7 @@ A new program with four commands. Every command answers with one JSON document a
 - **Standings while it runs.** `battle status` has each participant's rank and scores as they were when the last round ended, in the same form as the result. The server sends the scores at the end of each round and not during it, so the standings are empty in the first round. There is no command of its own for them.
 - **One battle at a time.** A second `battle start` is refused while a battle runs.
 - **What ran is in the result.** For each bot the result has its name, version, folder and a hash of the folder's files. It also has the Tank Royale version, the engine behavior version and the complete battle setup.
-- **A failure says why.** When a bot does not connect, the answer names the bot and carries the last lines the bot wrote as errors, so a learner can see what is wrong without help.
+- **A failure says why.** When a bot does not connect, the answer names the bot and carries the last lines the bots wrote as errors, so a learner can see what is wrong without help.
 - **Exit codes** follow the Rumble command line: 0 done, 1 failed, 2 refused, 4 not finished.
 - **Watching.** The service hands out the web client, so the address from `battle status` shows the running battle in a browser.
 
@@ -34,7 +34,7 @@ The shape is the one [the maintainer approved](../../docs/decisions/ADR-067-loca
 
 - `battle start` starts the service in the background when none runs. The service is a program of its own, built on the Battle Runner, and runs the booter as a child process. The other commands find it through a file in the player's Tank Royale folder with its port and a random key.
 - The service starts its own server with secrets it makes itself. It listens on this computer only, refuses requests that do not name it as their host or that come from a foreign web page, and requires the key.
-- A command that is interrupted leaves the battle alone, because the service owns it. If the service is killed, the booter stops the bots. If the booter dies, the service ends the battle as failed and stops the bots it knows.
+- A command that is interrupted leaves the battle alone, because the service owns it. If the service is killed, the booter stops the bots. If the booter dies, the service ends the battle as failed and stops the bots it knows. The server that the Battle Runner starts is told to end when its input closes, so it also ends when the service is killed. A server that is started any other way stays as before.
 - The result is also written to a file, so it can be fetched after the service has ended. The service ends by itself when it has had no battle for some minutes.
 
 ## Name and release

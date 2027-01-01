@@ -19,6 +19,7 @@ class Server : Runnable {
     companion object {
         const val DEFAULT_PORT: Int = 7654
         private const val EXIT_COMMAND = "quit"
+        private const val EXIT_WHEN_INPUT_CLOSES_PROPERTY = "robocode.exitWhenInputCloses"
         private const val MIN_PORT = 1000
         private const val MAX_PORT = 65535
         const val INHERIT = "inherit"
@@ -121,6 +122,13 @@ class Server : Runnable {
                     exitProcess(1)
                 }
             }
+        }
+        // The input has closed. A program that started this server to use it itself, such as the Battle Runner, asks the
+        // server to end then, because the program is gone and nobody else can stop the server. A server that is started
+        // by hand or as a service often has no input at all, so it stays unless it is asked to.
+        if (System.getProperty(EXIT_WHEN_INPUT_CLOSES_PROPERTY) == "true") {
+            gameServer.stop()
+            exitProcess(1)
         }
     }
 

@@ -1,5 +1,6 @@
 package dev.robocode.tankroyale.cli
 
+import dev.robocode.tankroyale.common.util.JavaExec
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
@@ -49,7 +50,7 @@ internal class ServiceClient(private val home: Home, private val environment: (S
      * in a session of its own where the system has `setsid`, and otherwise told to ignore a closed terminal.
      */
     private fun serviceCommand(): List<String> {
-        val java = Path.of(System.getProperty("java.home"), "bin", if (isWindows) "java.exe" else "java").toString()
+        val java = JavaExec.java()
         val apart = if (isWindows) emptyList() else listOfNotNull(onPath("setsid") ?: onPath("nohup"))
         val idle = environment(IDLE_SECONDS_VARIABLE)?.toLongOrNull()?.takeIf { it > 0 } ?: DEFAULT_IDLE_SECONDS
         return apart + listOf(
