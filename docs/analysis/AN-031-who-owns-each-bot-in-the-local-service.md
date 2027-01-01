@@ -3,6 +3,7 @@ id: AN-031
 type: analysis
 status: active
 links: [P-009, ADR-067, AN-029, CAP-001]
+carried-by: [ADR-067]
 title: Who owns each bot when a local service runs a battle
 ---
 
