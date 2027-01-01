@@ -276,15 +276,15 @@
         },
         {
           "path": "cli/build.gradle.kts",
-          "sha256": "ba9e74cb50c5a6a9f06c8bb986b3e2d3ac786610d3566f0a777893a7ae4ad7f7"
+          "sha256": "57db280873fd0eff7faa30e425e657e9c868360628b166da2f1e67198e823450"
         },
         {
           "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliBattleProcessTest.kt",
-          "sha256": "886142cc16ee920f50a8e0b6eaad97edc507b480bf63a13bff7a670d6bff4b67"
+          "sha256": "328248b88b00a09aeb8652cbecd6b1f5f3846710c95ea7071d641160b5066ab8"
         },
         {
           "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliParticipantTest.kt",
-          "sha256": "d97534e432ad7c9231af576d07d1db2816c4edd35d20f4c331b459eaa2fe8c4e"
+          "sha256": "734b78df74c6ce49d66c52d529a6d7b4a112ad0f32a14c2e7884a070382f3553"
         },
         {
           "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliServiceTest.kt",

@@ -1,4 +1,5 @@
 import build.tasks.FatJar
+import java.io.ByteArrayOutputStream
 
 description = "Robocode Tank Royale command line (program name: robocode-tankroyale-cli)"
 
@@ -75,7 +76,7 @@ tasks {
         group = "verification"
         description = "Smoke test the distributable JAR with --version"
 
-        val answer = java.io.ByteArrayOutputStream()
+        val answer = ByteArrayOutputStream()
         commandLine("java", "-jar", layout.buildDirectory.file("libs/$fatJarName").get().asFile.absolutePath, "--version")
         standardOutput = answer
         val expected = "robocode-tankroyale-cli ${project.version}"

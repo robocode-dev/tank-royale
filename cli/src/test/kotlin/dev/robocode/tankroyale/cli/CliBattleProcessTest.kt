@@ -66,6 +66,7 @@ class CliBattleProcessTest {
         val (process, out) = process(*args)
         check(process.waitFor(90, TimeUnit.SECONDS)) { "The command did not end: ${args.joinToString(" ")}" }
         val run = Run(process.exitValue(), Json.parseToJsonElement(Files.readString(out)).jsonObject)
+        assertThat(AnswerSchema.problems(run.json)).describedAs("the answer follows the schema the jar carries").isEmpty()
         (run.json["service"] as? JsonObject)?.get("pid")?.let { servicePid = it.jsonPrimitive.long }
         return run
     }

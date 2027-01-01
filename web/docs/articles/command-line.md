@@ -67,6 +67,8 @@ If a bot does not connect, the answer names it under `problem` and has the last 
 }
 ```
 
+The jar contains a JSON Schema of the answers, [`battle-answer.schema.json`](https://github.com/robocode-dev/tank-royale/blob/main/cli/src/main/resources/battle-answer.schema.json), which describes every member.
+
 The state is `starting`, `running`, `ended`, `stopped` or `failed`. The standings are those from the end of the last round, because the server counts the scores when a round ends. They are empty during the first round.
 
 ### Fetching the result

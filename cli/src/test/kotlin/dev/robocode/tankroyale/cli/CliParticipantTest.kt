@@ -52,4 +52,16 @@ class CliParticipantTest {
         val broken = Files.createDirectories(dir.resolve("Broken")).also { Files.writeString(it.resolve("Broken.json"), "{") }
         assertThatThrownBy { Participant.of(broken) }.isInstanceOf(BadInput::class.java)
     }
+
+    @Tag("Unit")
+    @Test
+    fun `the schema check finds a wrong value, a missing member and a member the schema does not have`() {
+        fun problems(json: String) = AnswerSchema.problems(kotlinx.serialization.json.Json.parseToJsonElement(json))
+        assertThat(problems("""{"schemaVersion":1,"command":"battle status","outcome":"status","battle":null,"service":{"running":false}}""")).isEmpty()
+        assertThat(problems("""{"schemaVersion":2,"command":"battle status","outcome":"status"}""")).hasSize(1)
+        assertThat(problems("""{"schemaVersion":1,"command":"battle status"}""")).containsExactly("answer has no outcome")
+        assertThat(problems("""{"schemaVersion":1,"command":"battle status","outcome":"status","extra":1}""")).containsExactly("answer.extra is not in the schema")
+        assertThat(problems("""{"schemaVersion":1,"command":"battle status","outcome":"status","battle":{"state":"running"}}""")).isNotEmpty()
+        assertThat(problems("""{"schemaVersion":1,"command":"battle status","outcome":"status","service":{"running":"yes"}}""")).hasSize(1)
+    }
 }

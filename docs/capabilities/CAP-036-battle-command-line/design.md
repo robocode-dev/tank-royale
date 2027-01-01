@@ -20,6 +20,10 @@ The service ends when it has had no battle and no request for ten minutes. The l
 
 A request is let in only when it names `127.0.0.1` or `localhost` with the service's port as its host, has no `Origin` header, and carries the key. A program that runs as the same user can read the key, so it is not kept out.
 
+## The answers
+
+`battle-answer.schema.json` in the jar describes the one document every command writes. The tests check every answer of a real command against it, with a small checker of their own, because the project has no library for JSON Schema. The schema allows no member it does not describe, so a new member has to be added to it.
+
 ## The battle
 
 `Battles` owns one battle at a time. For each battle it creates a Battle Runner with an embedded server, so every battle has a server of its own with fresh secrets, and the server is gone when the battle is over. That costs about a second for each battle.

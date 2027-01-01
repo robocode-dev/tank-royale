@@ -68,6 +68,7 @@ Feature: battle command line — run battles with commands that each end at once
     Test-type: Integration
     When any command has run
     Then it SHALL have written exactly one JSON document with the command, what came of it and a schema version
+    And the document SHALL follow the JSON Schema that the program carries
     And it SHALL end with 0 when done, 1 when failed, 2 when refused or given bad input, and 4 when not finished
     And bad input SHALL be answered the same way and never with a question
 

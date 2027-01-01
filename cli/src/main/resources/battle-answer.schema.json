@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://robocode.dev/schemas/cli/battle-answer.schema.json",
+  "title": "Answer of a battle command",
+  "description": "The one JSON document that every battle command of robocode-tankroyale-cli writes. Schema version 1. Experimental: it can change in a later release.",
+  "type": "object",
+  "required": ["schemaVersion", "command", "outcome"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "enum": [1] },
+    "command": { "description": "The command that answers, for example `battle start`", "type": "string" },
+    "outcome": {
+      "description": "What came of the command. Exit code 0: started, status, ended, and stopped from `battle stop`. Exit code 1: failed, service-unavailable, and stopped from `battle start` or `battle result`. Exit code 2: bad-input, battle-running, no-battle, no-battle-running. Exit code 4: not-finished.",
+      "enum": ["started", "status", "stopped", "ended", "failed", "not-finished", "bad-input", "battle-running", "no-battle", "no-battle-running", "service-unavailable"]
+    },
+    "message": { "description": "Why, in words for a person", "type": "string" },
+    "battle": { "description": "The battle that runs, or the last one that ended; null when there is none", "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/battle" }] },
+    "service": {
+      "description": "The background service that owns the battles",
+      "type": "object",
+      "required": ["running"],
+      "additionalProperties": false,
+      "properties": {
+        "running": { "type": "boolean" },
+        "pid": { "description": "The process of the service", "type": "integer" }
+      }
+    }
+  },
+  "$defs": {
+    "battle": {
+      "type": "object",
+      "required": ["state", "startedAt", "round", "rounds", "turn", "participants", "standings", "engine", "setup"],
+      "additionalProperties": false,
+      "properties": {
+        "state": { "enum": ["starting", "running", "ended", "stopped", "failed"] },
+        "startedAt": { "description": "When the battle was asked for, in UTC", "type": "string" },
+        "endedAt": { "description": "When the battle ended, was stopped or failed, in UTC", "type": "string" },
+        "round": { "description": "The round the battle has reached; 0 before the first turn", "type": "integer" },
+        "rounds": { "description": "The number of rounds of the battle", "type": "integer" },
+        "turn": { "description": "The turn the round has reached", "type": "integer" },
+        "participants": {
+          "description": "The bots and teams that were asked for, in that order, with what identifies the revision that ran",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "version", "folder", "hash", "team"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string" },
+              "version": { "type": "string" },
+              "folder": { "description": "The whole path of the folder", "type": "string" },
+              "hash": { "description": "A hash of the files in the folder, without what a build or a run leaves behind", "type": "string" },
+              "team": { "type": "boolean" }
+            }
+          }
+        },
+        "standings": {
+          "description": "The rank and scores when the last round ended. The server counts the scores at the end of a round.",
+          "type": "object",
+          "required": ["afterRound", "rows"],
+          "additionalProperties": false,
+          "properties": {
+            "afterRound": { "description": "The round the standings are from; 0 when no round has ended", "type": "integer" },
+            "rows": { "type": "array", "items": { "$ref": "#/$defs/scores" } }
+          }
+        },
+        "results": { "description": "The final rank and scores, when the battle has ended", "type": "array", "items": { "$ref": "#/$defs/scores" } },
+        "problem": {
+          "description": "Why a battle failed or was stopped before it started",
+          "type": "object",
+          "required": ["code", "message"],
+          "additionalProperties": false,
+          "properties": {
+            "code": { "enum": ["not-started", "bad-input", "stopped-while-starting", "launcher-ended", "battle-lost"] },
+            "message": { "type": "string" },
+            "notConnected": {
+              "description": "The bots that did not connect",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["name", "version"],
+                "additionalProperties": false,
+                "properties": { "name": { "type": "string" }, "version": { "type": "string" } }
+              }
+            },
+            "errors": { "description": "The last lines the bots wrote as errors, from all of them", "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "server": {
+          "description": "The Tank Royale server the battle runs on, while it runs",
+          "type": "object",
+          "required": ["url"],
+          "additionalProperties": false,
+          "properties": { "url": { "type": "string" } }
+        },
+        "watch": {
+          "description": "The address that shows the battle in a browser on this computer, while it runs",
+          "type": "object",
+          "required": ["url"],
+          "additionalProperties": false,
+          "properties": { "url": { "type": "string" } }
+        },
+        "engine": {
+          "type": "object",
+          "required": ["tankRoyaleVersion", "behaviorVersion"],
+          "additionalProperties": false,
+          "properties": {
+            "tankRoyaleVersion": { "type": "string" },
+            "behaviorVersion": { "description": "The version of the game rules", "type": "integer" }
+          }
+        },
+        "setup": {
+          "description": "The complete battle setup",
+          "type": "object",
+          "required": ["gameType", "arenaWidth", "arenaHeight", "minNumberOfParticipants", "maxNumberOfParticipants", "numberOfRounds", "gunCoolingRate", "maxInactivityTurns", "turnTimeoutMicros", "firstTurnTimeoutMicros", "readyTimeoutMicros", "defaultTurnsPerSecond"],
+          "additionalProperties": false,
+          "properties": {
+            "gameType": { "type": "string" },
+            "arenaWidth": { "type": "integer" },
+            "arenaHeight": { "type": "integer" },
+            "minNumberOfParticipants": { "type": "integer" },
+            "maxNumberOfParticipants": { "type": ["integer", "null"] },
+            "numberOfRounds": { "type": "integer" },
+            "gunCoolingRate": { "type": "number" },
+            "maxInactivityTurns": { "type": "integer" },
+            "turnTimeoutMicros": { "type": "integer" },
+            "firstTurnTimeoutMicros": { "type": "integer" },
+            "readyTimeoutMicros": { "type": "integer" },
+            "defaultTurnsPerSecond": { "description": "-1 is as fast as the server can", "type": "integer" }
+          }
+        }
+      }
+    },
+    "scores": {
+      "type": "object",
+      "required": ["rank", "name", "version", "team", "totalScore", "survival", "lastSurvivorBonus", "bulletDamage", "bulletKillBonus", "ramDamage", "ramKillBonus", "firstPlaces", "secondPlaces", "thirdPlaces"],
+      "additionalProperties": false,
+      "properties": {
+        "rank": { "type": "integer" },
+        "name": { "type": "string" },
+        "version": { "type": "string" },
+        "team": { "type": "boolean" },
+        "totalScore": { "type": "integer" },
+        "survival": { "type": "integer" },
+        "lastSurvivorBonus": { "type": "integer" },
+        "bulletDamage": { "type": "integer" },
+        "bulletKillBonus": { "type": "integer" },
+        "ramDamage": { "type": "integer" },
+        "ramKillBonus": { "type": "integer" },
+        "firstPlaces": { "type": "integer" },
+        "secondPlaces": { "type": "integer" },
+        "thirdPlaces": { "type": "integer" }
+      }
+    }
+  }
+}

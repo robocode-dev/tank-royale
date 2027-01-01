@@ -248,8 +248,12 @@ class BattleRunner private constructor(
             waitForGameStarted(conn)
 
             // The server keeps the speed it was started with, or that an earlier battle was given, so each battle is
-            // given its own. The timing diagnostics choose the speed themselves.
-            if (!turnTimingDiagnosticsEnabled) conn.changeTps(setup.defaultTurnsPerSecond)
+            // given its own. The timing diagnostics choose the speed themselves. A server somebody else runs keeps its
+            // speed unless the setup asks for one.
+            val ownsServer = config.serverMode is ServerMode.Embedded
+            if (!turnTimingDiagnosticsEnabled && (ownsServer || setup.defaultTurnsPerSecond != -1)) {
+                conn.changeTps(setup.defaultTurnsPerSecond)
+            }
 
             logger.info("Battle started successfully")
             return handle
