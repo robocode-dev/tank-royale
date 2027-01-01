@@ -29,4 +29,4 @@ title: Tasks for running battles from the command line
   - [x] Add the jar to the files of a release and to the check that every released jar starts
   - [x] Add a hosted check that runs the tests on Linux, macOS and Windows. It has not run, because the branch is not pushed
 - [x] Run the tests of the new module, the Battle Runner, the server, the booter and the Rumble, run the browser check, and export the evidence
-  - [x] Run the integration tests of the Battle Runner, which had stopped at their second test. Four of them still fail for reasons this change does not touch: two about debug mode listen for the start of a battle after it has started, one test bot needs a newer Java than the one on this computer's path, and the fourth is that bot's team
+  - [x] Run the integration tests of the Battle Runner, which had stopped at their second test. Three of them still fail for reasons this change does not touch: two about debug mode listen for the start of a battle after it has started, and the test bot of the third needs a newer Java than the one on this computer's path
