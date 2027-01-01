@@ -7,7 +7,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
@@ -25,7 +24,7 @@ class AboutWindowTest {
 
         GuiCliSession(temporaryProfileRoot, diagnostics).use { gui ->
             try {
-                assertEquals("true", gui.receive()["ready"]?.jsonPrimitive?.content)
+                gui.awaitReady()
                 assertTrue(gui.windows().any { it.hasControl("menu.help") }, "The main window shows Help")
                 gui.command("activate menu.help")
                 gui.awaitWindowState("About menu item to appear") { it.any { window -> window.hasControl("item.about") } }

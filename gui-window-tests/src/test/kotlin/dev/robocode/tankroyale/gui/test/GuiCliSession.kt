@@ -53,8 +53,11 @@ internal class GuiCliSession(
         }
     }
 
-    fun receive(): JsonObject {
-        val line = responses.poll(10, TimeUnit.SECONDS)
+    /** Waits for the application to start, which can take long the first time on a cold machine. */
+    fun awaitReady() = assertEquals("true", receive(Duration.ofSeconds(60))["ready"]?.jsonPrimitive?.content)
+
+    private fun receive(timeout: Duration = Duration.ofSeconds(10)): JsonObject {
+        val line = responses.poll(timeout.toMillis(), TimeUnit.MILLISECONDS)
         check(!line.isNullOrEmpty()) { "No GUI CLI response. See $transcript and $stderr." }
         val response = Json.parseToJsonElement(line).jsonObject
         check("error" !in response) { "GUI CLI error: ${response.getValue("error").jsonPrimitive.content}" }
