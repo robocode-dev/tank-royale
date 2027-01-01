@@ -128,11 +128,15 @@ internal class Io(private val out: PrintStream, val environment: (String) -> Str
     val client: ServiceClient by lazy { ServiceClient(home, environment) }
 
     /** Writes the one JSON document of [command] and ends the command with [exitCode]. */
-    fun answer(command: String, answer: JsonObject, exitCode: Int) {
+    fun answer(command: String, answer: JsonObject, exitCode: Int, service: ServiceAddress?) {
         out.println(PRETTY.encodeToString(JsonObject.serializer(), buildJsonObject {
             put("schemaVersion", SCHEMA_VERSION)
             put("command", command)
             answer.forEach { (key, value) -> put(key, value) }
+            put("service", buildJsonObject {
+                put("running", service != null)
+                service?.let { put("pid", it.pid) }
+            })
         }))
         out.flush()
         if (exitCode != ExitCodes.DONE) throw ProgramResult(exitCode)
@@ -207,8 +211,9 @@ private class StartCommand(private val io: Io) : CoreCliktCommand(name = "start"
             put("setup", setup)
             put("connectTimeoutSeconds", connectTimeout)
         }
-        val answer = io.client.call(io.client.ensure(), "POST", "/start", request, Duration.ofSeconds(connectTimeout + 60L))
-        io.answer("battle start", answer, exitCodeOf(outcomeOf(answer)))
+        val service = io.client.ensure()
+        val answer = io.client.call(service, "POST", "/start", request, Duration.ofSeconds(connectTimeout + 60L))
+        io.answer("battle start", answer, exitCodeOf(outcomeOf(answer)), service)
     }
 }
 
@@ -217,8 +222,9 @@ private class StatusCommand(private val io: Io) : CoreCliktCommand(name = "statu
         "Tells what the battle is doing: its state, round and turn, who takes part, and the standings after the last round that ended."
 
     override fun run() {
-        val answer = io.client.running()?.let { io.client.call(it, "GET", "/status", null, Duration.ofSeconds(10)) } ?: io.withoutService("status")
-        io.answer("battle status", answer, ExitCodes.DONE)
+        val service = io.client.running()
+        val answer = service?.let { io.client.call(it, "GET", "/status", null, Duration.ofSeconds(10)) } ?: io.withoutService("status")
+        io.answer("battle status", answer, ExitCodes.DONE, service)
     }
 }
 
@@ -226,10 +232,11 @@ private class StopCommand(private val io: Io) : CoreCliktCommand(name = "stop") 
     override fun help(context: Context): String = "Ends the battle and stops the bots that were started for it."
 
     override fun run() {
-        val answer = io.client.running()?.let { io.client.call(it, "POST", "/stop", null, Duration.ofSeconds(30)) }
+        val service = io.client.running()
+        val answer = service?.let { io.client.call(it, "POST", "/stop", null, Duration.ofSeconds(30)) }
             ?: io.withoutService("no-battle-running", "No battle is running.")
         val outcome = outcomeOf(answer)
-        io.answer("battle stop", answer, if (outcome == "stopped") ExitCodes.DONE else exitCodeOf(outcome))
+        io.answer("battle stop", answer, if (outcome == "stopped") ExitCodes.DONE else exitCodeOf(outcome), service)
     }
 }
 
@@ -243,10 +250,11 @@ private class ResultCommand(private val io: Io) : CoreCliktCommand(name = "resul
     override fun run() {
         val limit = timeout?.let { System.nanoTime() + Duration.ofSeconds(it).toNanos() }
         while (true) {
-            val answer = io.client.running()?.let { io.client.call(it, "GET", "/result", null, Duration.ofSeconds(10)) } ?: fromFile()
+            val service = io.client.running()
+            val answer = service?.let { io.client.call(it, "GET", "/result", null, Duration.ofSeconds(10)) } ?: fromFile()
             val outcome = outcomeOf(answer)
             if (outcome != "not-finished" || !wait || (limit != null && System.nanoTime() >= limit)) {
-                return io.answer("battle result", answer, exitCodeOf(outcome))
+                return io.answer("battle result", answer, exitCodeOf(outcome), service)
             }
             Thread.sleep(WAIT_MILLIS)
         }

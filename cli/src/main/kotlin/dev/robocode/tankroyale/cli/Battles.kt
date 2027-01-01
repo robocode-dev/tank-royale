@@ -61,6 +61,7 @@ internal class Battles(private val home: Home, private val now: () -> Instant = 
         @Volatile var runner: BattleRunner? = null
         @Volatile var handle: BattleHandle? = null
         @Volatile var stopRequested = false
+        @Volatile var serverUrl: String? = null
     }
 
     private val lock = Any()
@@ -92,6 +93,7 @@ internal class Battles(private val home: Home, private val now: () -> Instant = 
         return try {
             val handle = runner.startBattleAsync(setup, participants.map { BotEntry.of(it.folder) })
             battle.handle = handle
+            battle.serverUrl = runner.serverUrl
             handle.onTickEvent.on(battle) {
                 battle.round = it.roundNumber
                 battle.turn = it.turnNumber
@@ -209,6 +211,8 @@ internal class Battles(private val home: Home, private val now: () -> Instant = 
         }
         battle.results?.let { results -> putJsonArray("results") { results.results.sortedBy { it.rank }.forEach { add(buildJsonObject { scores(it) }) } } }
         battle.problem?.let { put("problem", it) }
+        // The server of a battle is gone when the battle is over.
+        battle.serverUrl?.takeIf { battle.state.isBusy }?.let { url -> putJsonObject("server") { put("url", url) } }
         putJsonObject("engine") {
             put("tankRoyaleVersion", Version.version)
             put("behaviorVersion", CURRENT_BEHAVIOR_VERSION)
