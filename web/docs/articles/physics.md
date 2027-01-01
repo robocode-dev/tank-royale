@@ -149,6 +149,22 @@ $20 - 3 × firepower$
 This means that the maximum bullet speed is 19.7 units/turn with the minimum bullet power of 0.1, and the minimum bullet
 speed is 11 units/turn with the maximum bullet power of 3.
 
+### When a bullet hits
+
+In each turn, the server does this in order:
+
+1. It fires the guns.
+2. It moves each bullet one step, which is as long as the speed of the bullet, and finds what it hit on the way.
+3. It turns and moves the bots.
+
+A bullet makes its first step in the turn it is fired. If it was fired in turn 10, it has flown one step at the end of turn
+10 and three steps at the end of turn 12. In turn 12, it is tested against a bot where that bot was at the end of turn 11.
+
+If a bullet could hit more than one thing in the same step, a bot comes first, then another bullet, and then the wall.
+
+> Before version 1.8.1, the server told of a hit one turn earlier. A bullet could then hit another bullet in the turn it
+> was fired.
+
 ### Gun heat
 
 The gun gets heated when fired. The amount of gun heat produced is:

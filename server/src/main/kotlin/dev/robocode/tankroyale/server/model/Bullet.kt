@@ -38,19 +38,19 @@ data class Bullet(
     fun position(): Point = calcPosition()
 
     /**
-     * Returns the next position of this bullet based on [startPosition] and [tick] + 1.
-     * @return a [Point] with containing the next position.
+     * Returns the position of this bullet one turn ago, which is where its latest step began.
+     * @return a [Point] with containing the previous position.
      */
-    fun nextPosition(): Point = calcPosition(true)
+    fun previousPosition(): Point = oneTurnAgo().position()
+
+    /** Returns this bullet as it was one turn ago. */
+    fun oneTurnAgo(): Bullet = copy(tick = tick - 1)
 
     /**
      * Calculates the current position of this bullet based on [startPosition] and [tick].
-     * @param calcNextPosition set to `true` to calc next position or `false` to calc current position.
-     * @return a [Point] with containing the current or next position.
+     * @return a [Point] with containing the current position.
      */
-    private fun calcPosition(calcNextPosition: Boolean = false): Point {
-        val tick = if (calcNextPosition) tick + 1 else tick
-
+    private fun calcPosition(): Point {
         val angle = Math.toRadians(direction)
         val distance = speed() * tick
         val x = startPosition.x + cos(angle) * distance

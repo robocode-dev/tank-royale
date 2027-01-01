@@ -16,6 +16,6 @@ The bots have not moved yet when the bullets are tested. They stand where the la
 
 Classic Robocode handles one bullet at a time, in random order, and tests the wall, the bots and then the other bullets. Two differences are left. A bullet that reaches a bot and the wall in the same step hits the bot here, and the wall there. And all bullets have moved before any is tested here, so the result does not depend on chance.
 
-A hit is found a turn before the bot could have moved away from it. A destroyed bot is still in the arena until the end of the turn, where it is counted and its death is told, but it does not move and the others pass through it.
+A bot that a bullet destroys is still in the arena until the end of the turn, where it is counted and its death is told, but it does not move and the others pass through it.
 
 The positions in the events are the ones Classic Robocode gives. Where two bullets met is not calculated; it is somewhere on the step that starts at the position given.

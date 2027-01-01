@@ -91,6 +91,9 @@ Bullets can collide with each other in mid-flight:
 - No damage is dealt to any bot
 - This is relatively rare but can happen in crowded battles
 
+A bullet that reaches a bot hits the bot, also when it could have hit another bullet or the wall in the same turn. See
+[Physics - When a bullet hits](physics#when-a-bullet-hits) for what happens first in a turn.
+
 ### Bullet-Wall Collisions
 
 When bullets hit walls:

@@ -65,6 +65,18 @@ class TurnProcessor(
 
         // ── Physics pipeline (sequential — each step mutates state for the next) ───
         gunEngine.coolDownAndFireGuns(botsMap, botIntentsMap, botsCopies, round, bullets, turn)
+        // Bullets move before the bots, and hit a bot where it stood at the end of the last turn
+        val newBullets = updateBulletPositions(bullets)
+        bullets.clear()
+        bullets.addAll(newBullets)
+
+        val bulletPhaseResult = collisionDetector.checkAndHandleBulletHits(bullets, botsMap, turn)
+        bulletPhaseResult.scoringRecords.forEach {
+            scoreTracker.registerBulletHit(it.shooterParticipantId, it.victimParticipantId, it.damage, it.isKilled)
+        }
+        // A wall comes last, so a bullet that reaches a bot and the wall in the same step hits the bot
+        collisionDetector.checkAndHandleBulletWallCollisions(bullets, turn)
+
         executeBotIntents(botsMap, botIntentsMap, turn)
         collisionDetector.checkAndHandleBotWallCollisions(botsMap, botsCopies, round, turn)
 
@@ -74,15 +86,6 @@ class TurnProcessor(
         }
 
         collisionDetector.constrainBotPositions(botsMap, botsCopies)
-        val newBullets = updateBulletPositions(bullets)
-        bullets.clear()
-        bullets.addAll(newBullets)
-        collisionDetector.checkAndHandleBulletWallCollisions(bullets, turn)
-
-        val bulletPhaseResult = collisionDetector.checkAndHandleBulletHits(bullets, botsMap, turn)
-        bulletPhaseResult.scoringRecords.forEach {
-            scoreTracker.registerBulletHit(it.shooterParticipantId, it.victimParticipantId, it.damage, it.isKilled)
-        }
 
         // ── Post-physics detect → apply (ordered: damage affects subsequent checks) ─
         if (bulletPhaseResult.hitResults.bulletHitBots.isNotEmpty()) currentInactivityCounter = 0

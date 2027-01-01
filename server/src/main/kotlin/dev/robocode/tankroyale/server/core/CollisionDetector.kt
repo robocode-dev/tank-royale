@@ -199,7 +199,7 @@ class CollisionDetector(
         turn: MutableTurn,
     ): List<BotCollisionOutcome> {
         val outcomes = mutableListOf<BotCollisionOutcome>()
-        val bots = botsMap.values.toList()
+        val bots = botsMap.values.filter { it.isAlive } // a bullet can have destroyed a bot earlier in the turn
 
         forEachUniquePair(bots) { bot1, bot2 ->
             if (isBotsBoundingCirclesColliding(bot1, bot2)) {
@@ -280,17 +280,7 @@ class CollisionDetector(
     ): List<BulletHitScoringRecord> {
         val scoringRecords = mutableListOf<BulletHitScoringRecord>()
 
-        for (outcome in results.bulletHitBullets) {
-            if (outcome.bullet1 !in bullets || outcome.bullet2 !in bullets) continue
-            val event1 = BulletHitBulletEvent(turn.turnNumber, outcome.bullet1, outcome.bullet2)
-            val event2 = BulletHitBulletEvent(turn.turnNumber, outcome.bullet2, outcome.bullet1)
-            turn.addPrivateBotEvent(outcome.bullet1.botId, event1)
-            turn.addPrivateBotEvent(outcome.bullet2.botId, event2)
-            turn.addObserverEvent(event1)
-            bullets -= outcome.bullet1
-            bullets -= outcome.bullet2
-        }
-
+        // A bot stops a bullet before another bullet can
         for (outcome in results.bulletHitBots) {
             if (outcome.bullet !in bullets) continue
             val bot = botsMap[outcome.victimId] ?: continue
@@ -309,14 +299,30 @@ class CollisionDetector(
                 isKilled,
             )
 
+            val wasInside = isPointInsideCircle(outcome.bullet.previousPosition(), bot.position, BOT_BOUNDING_CIRCLE_RADIUS)
+            val bulletAtHit = if (wasInside) outcome.bullet.oneTurnAgo() else outcome.bullet
             val event = BulletHitBotEvent(
-                turn.turnNumber, outcome.bullet, outcome.victimId, outcome.damage, victimEnergyAfterHit
+                turn.turnNumber, bulletAtHit, outcome.victimId, outcome.damage, victimEnergyAfterHit
             )
             turn.addPrivateBotEvent(outcome.bullet.botId, event)
             turn.addPrivateBotEvent(outcome.victimId, event)
             turn.addObserverEvent(event)
 
             bullets.removeIf { it.id == outcome.bullet.id }
+        }
+
+        for (outcome in results.bulletHitBullets) {
+            if (outcome.bullet1 !in bullets || outcome.bullet2 !in bullets) continue
+            // Both bullets are told where their steps began, as in Classic Robocode
+            val bullet1 = outcome.bullet1.oneTurnAgo()
+            val bullet2 = outcome.bullet2.oneTurnAgo()
+            val event1 = BulletHitBulletEvent(turn.turnNumber, bullet1, bullet2)
+            val event2 = BulletHitBulletEvent(turn.turnNumber, bullet2, bullet1)
+            turn.addPrivateBotEvent(outcome.bullet1.botId, event1)
+            turn.addPrivateBotEvent(outcome.bullet2.botId, event2)
+            turn.addObserverEvent(event1)
+            bullets -= outcome.bullet1
+            bullets -= outcome.bullet2
         }
 
         return scoringRecords

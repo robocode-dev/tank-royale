@@ -96,14 +96,16 @@ class TurnProcessorTest : FunSpec({
             var turns = 1
             while (fireWithAllEnergy(distance = 100.0, turns = turns).first.isDisabled) turns++
 
+            val (beforeHit, _) = fireWithAllEnergy(distance = 100.0, turns = turns - 1) { speed = 8.0 }
+            beforeHit.speed shouldBe 0.0
+            beforeHit.y shouldBe 100.0
+
+            // Bullets move before the bots, so the bot can move in the turn its bullet hits
             val (atHit, _) = fireWithAllEnergy(distance = 100.0, turns = turns) { speed = 8.0 }
             atHit.isEnabled shouldBe true
             atHit.energy shouldBe 9.0
-            atHit.y shouldBe 100.0
-
-            val (afterHit, _) = fireWithAllEnergy(distance = 100.0, turns = turns + 1) { speed = 8.0 }
-            afterHit.speed shouldBe 1.0
-            afterHit.y shouldBe 101.0
+            atHit.speed shouldBe 1.0
+            atHit.y shouldBe 101.0
         }
 
         test("Positive: what the bot writes with its last shot is shown once") {
