@@ -2995,6 +2995,11 @@ claims:
       state: reserved
       prefix: PRO
       component: "20"
+    - id: PRO-021
+      kind: numeric
+      state: reserved
+      prefix: PRO
+      component: "21"
     - id: RAM-001
       kind: numeric
       state: reserved
@@ -6026,11 +6031,11 @@ high-water:
       state: reserved
       prefix: CAP
       component: "36"
-    - id: CH-169
+    - id: CH-170
       kind: numeric
       state: reserved
       prefix: CH
-      component: "169"
+      component: "170"
     - id: CRB-006
       kind: numeric
       state: reserved
