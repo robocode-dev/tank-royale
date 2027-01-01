@@ -37,6 +37,13 @@ tasks {
         script("sh", "\n")
     }
 
+    /** A bot without a bot file and without scripts, which the booter starts by what it finds in the folder. */
+    fun prepareBareJavaBot(botName: String) {
+        val dstDir = javaArchiveDir.resolve(botName)
+        mkdir(dstDir)
+        list(botsSourceDir.resolve("java/$botName")).forEach { f -> copy(f, dstDir.resolve(f.fileName), REPLACE_EXISTING) }
+    }
+
     val copyBotApiJar by registering(Copy::class) {
         mkdir(javaArchiveDir.resolve("lib"))
         dependsOn(":bot-api:java:jar")
@@ -152,6 +159,8 @@ tasks {
             prepareJavaBot("BreakpointStallBot")
             prepareJavaBot("TeamMessageLoadBot")
             prepareJavaBot("TeamMessageLoadTeam")
+            prepareBareJavaBot("ConfigLessJavaBot")
+            prepareBareJavaBot("MissingPropertiesJavaBot")
             prepareTsDependencies()
             prepareTypescriptBot("WonRoundCounterTs")
         }

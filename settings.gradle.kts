@@ -31,6 +31,9 @@ include("gui-window-tests")
 // Bettle Runner
 include("runner")
 
+// Command line
+include("cli")
+
 // Bot API
 include("bot-api:java")
 include("bot-api:dotnet")

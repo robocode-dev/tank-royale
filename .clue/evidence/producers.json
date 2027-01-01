@@ -86,6 +86,22 @@
       ]
     },
     {
+      "id": "tank-royale-cli",
+      "framework": "JUnit",
+      "language": "Kotlin",
+      "include": [
+        ".clue/evidence/aggregate.py",
+        ".clue/evidence/junit_scoring_producer.py",
+        ".clue/evidence/test_junit_producer.py",
+        "cli/build.gradle.kts",
+        "cli/src/test/kotlin/**/Cli*Test.kt"
+      ],
+      "command": [
+        "python",
+        ".clue/evidence/junit_scoring_producer.py"
+      ]
+    },
+    {
       "id": "tank-royale-rumble-environments",
       "framework": "unittest",
       "language": "Python",

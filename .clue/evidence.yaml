@@ -21,11 +21,11 @@
         },
         {
           "path": ".clue/evidence/junit_scoring_producer.py",
-          "sha256": "1d752cc6893b4452551b1796b0f465d2219c187b547dc72fb94526d359bf0851"
+          "sha256": "3abc05b2eabe0e178f705a26a582abd82ae26a5eecdc8c9800eb41e37eb8e0ad"
         },
         {
           "path": ".clue/evidence/producers.json",
-          "sha256": "01fbc09d6f0b950c5036d5a829ee6efeb77122c4699a8b5f1ea73ff25d193687"
+          "sha256": "e90c09e8a33b80aa817b978cb2f02dbc686be132792c41e5a728800259ff6641"
         },
         {
           "path": ".clue/evidence/test_junit_producer.py",
@@ -245,6 +245,238 @@
       ]
     },
     {
+      "id": "tank-royale-cli",
+      "framework": "JUnit",
+      "language": "Kotlin",
+      "include": [
+        ".clue/evidence/aggregate.py",
+        ".clue/evidence/junit_scoring_producer.py",
+        ".clue/evidence/producers.json",
+        ".clue/evidence/test_junit_producer.py",
+        "cli/build.gradle.kts",
+        "cli/src/test/kotlin/**/Cli*Test.kt"
+      ],
+      "exclude": [],
+      "inputs": [
+        {
+          "path": ".clue/evidence/aggregate.py",
+          "sha256": "cf20a3f9d5a1072a7b2d3ddfc4bc9e25575b2cbd27441aba61e9d83d9ac4768c"
+        },
+        {
+          "path": ".clue/evidence/junit_scoring_producer.py",
+          "sha256": "3abc05b2eabe0e178f705a26a582abd82ae26a5eecdc8c9800eb41e37eb8e0ad"
+        },
+        {
+          "path": ".clue/evidence/producers.json",
+          "sha256": "e90c09e8a33b80aa817b978cb2f02dbc686be132792c41e5a728800259ff6641"
+        },
+        {
+          "path": ".clue/evidence/test_junit_producer.py",
+          "sha256": "30d1feb473a94383bc3f2f95f1211eece816a9010e8adcf580075e26c6f78d84"
+        },
+        {
+          "path": "cli/build.gradle.kts",
+          "sha256": "57db280873fd0eff7faa30e425e657e9c868360628b166da2f1e67198e823450"
+        },
+        {
+          "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliBattleProcessTest.kt",
+          "sha256": "7cf43de237d035e80ba56646c92d0f863357e5f518b01d8cb3ba141f6859774e"
+        },
+        {
+          "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliParticipantTest.kt",
+          "sha256": "d3dbd12c42898661d45d83f32796cad08f6f84d81f060ebfc2ff306eac1c1aca"
+        },
+        {
+          "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliServiceTest.kt",
+          "sha256": "abb5b3956f0cfdaaae31eff48f029060478a2dcd27dda3a640401453973b5416"
+        }
+      ],
+      "references": [
+        {
+          "id": "BCL-001",
+          "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliBattleProcessTest.kt",
+          "subject": "CliBattleProcessTest.testBCL001_IntegrationNegative_aFolderOrAGameTypeThatDoesNotExistIsRefusedAndStartsNothing",
+          "type": "Integration",
+          "direction": "negative"
+        },
+        {
+          "id": "BCL-001",
+          "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliBattleProcessTest.kt",
+          "subject": "CliBattleProcessTest.testBCL001_IntegrationPositive_startAnswersWhenTheBattleRunsOnAServerOfItsOwnAndTheBattleGoesOnAfterTheCommand",
+          "type": "Integration",
+          "direction": "positive"
+        },
+        {
+          "id": "BCL-002",
+          "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliBattleProcessTest.kt",
+          "subject": "CliBattleProcessTest.testBCL002_IntegrationNegative_theStandingsAreEmptyUntilTheFirstRoundHasEnded",
+          "type": "Integration",
+          "direction": "negative"
+        },
+        {
+          "id": "BCL-002",
+          "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliBattleProcessTest.kt",
+          "subject": "CliBattleProcessTest.testBCL002_IntegrationPositive_statusTellsTheStateTheRoundWhoTakesPartAndTheStandingsAfterTheLastRoundThatEnded",
+          "type": "Integration",
+          "direction": "positive"
+        },
+        {
+          "id": "BCL-003",
+          "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliBattleProcessTest.kt",
+          "subject": "CliBattleProcessTest.testBCL003_IntegrationPositive_theAddressOfARunningBattleHandsOutThePageAndLetsItFollowThatBattleOnItsServer",
+          "type": "Integration",
+          "direction": "positive"
+        },
+        {
+          "id": "BCL-004",
+          "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliBattleProcessTest.kt",
+          "subject": "CliBattleProcessTest.testBCL004_IntegrationNegative_stopIsRefusedWhenNoBattleIsRunning",
+          "type": "Integration",
+          "direction": "negative"
+        },
+        {
+          "id": "BCL-004",
+          "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliBattleProcessTest.kt",
+          "subject": "CliBattleProcessTest.testBCL004_IntegrationPositive_stopEndsABattleThatStillWaitsForItsBotsAndTheStartCommandAnswersThatItWasStopped",
+          "type": "Integration",
+          "direction": "positive"
+        },
+        {
+          "id": "BCL-004",
+          "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliBattleProcessTest.kt",
+          "subject": "CliBattleProcessTest.testBCL004_IntegrationPositive_stopEndsTheBattleAndItsBotsAndServerAreGoneWhenTheCommandAnswers",
+          "type": "Integration",
+          "direction": "positive"
+        },
+        {
+          "id": "BCL-005",
+          "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliBattleProcessTest.kt",
+          "subject": "CliBattleProcessTest.testBCL005_IntegrationNegative_theRunningBattleGoesOnAsBeforeAfterARefusedStart",
+          "type": "Integration",
+          "direction": "negative"
+        },
+        {
+          "id": "BCL-005",
+          "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliBattleProcessTest.kt",
+          "subject": "CliBattleProcessTest.testBCL005_IntegrationPositive_aSecondStartIsRefusedWhileABattleRuns",
+          "type": "Integration",
+          "direction": "positive"
+        },
+        {
+          "id": "BCL-006",
+          "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliBattleProcessTest.kt",
+          "subject": "CliBattleProcessTest.testBCL006_IntegrationNegative_theResultOfABattleThatStillRunsIsNotFinishedAlsoAfterWaitingForAWhile",
+          "type": "Integration",
+          "direction": "negative"
+        },
+        {
+          "id": "BCL-006",
+          "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliBattleProcessTest.kt",
+          "subject": "CliBattleProcessTest.testBCL006_IntegrationPositive_theHashOfATeamInTheResultCoversTheFilesOfItsMembers",
+          "type": "Integration",
+          "direction": "positive"
+        },
+        {
+          "id": "BCL-006",
+          "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliBattleProcessTest.kt",
+          "subject": "CliBattleProcessTest.testBCL006_IntegrationPositive_theResultHasTheScoresAndWhatRanAlsoAfterTheServiceHasEnded",
+          "type": "Integration",
+          "direction": "positive"
+        },
+        {
+          "id": "BCL-007",
+          "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliBattleProcessTest.kt",
+          "subject": "CliBattleProcessTest.testBCL007_IntegrationNegative_badInputIsAnsweredWithAJSONDocumentAndExitCode2",
+          "type": "Integration",
+          "direction": "negative"
+        },
+        {
+          "id": "BCL-007",
+          "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliBattleProcessTest.kt",
+          "subject": "CliBattleProcessTest.testBCL007_IntegrationPositive_aCommandWritesOneJSONDocumentWithTheCommandWhatCameOfItAndASchemaVersion",
+          "type": "Integration",
+          "direction": "positive"
+        },
+        {
+          "id": "BCL-008",
+          "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliBattleProcessTest.kt",
+          "subject": "CliBattleProcessTest.testBCL008_IntegrationNegative_aBattleWhoseBotsAllConnectCarriesNoProblem",
+          "type": "Integration",
+          "direction": "negative"
+        },
+        {
+          "id": "BCL-008",
+          "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliBattleProcessTest.kt",
+          "subject": "CliBattleProcessTest.testBCL008_IntegrationPositive_aBotThatCannotStartIsNamedWithTheErrorsTheBotsWroteAndTheOtherBotsAreStopped",
+          "type": "Integration",
+          "direction": "positive"
+        },
+        {
+          "id": "BCL-009",
+          "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliBattleProcessTest.kt",
+          "subject": "CliBattleProcessTest.testBCL009_IntegrationNegative_theServerOfABattleClosesTheConnectionOfAClientWithoutItsSecret",
+          "type": "Integration",
+          "direction": "negative"
+        },
+        {
+          "id": "BCL-010",
+          "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliBattleProcessTest.kt",
+          "subject": "CliBattleProcessTest.testBCL010_IntegrationNegative_aCommandThatIsKilledLeavesTheBattleRunning",
+          "type": "Integration",
+          "direction": "negative"
+        },
+        {
+          "id": "BCL-010",
+          "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliBattleProcessTest.kt",
+          "subject": "CliBattleProcessTest.testBCL010_IntegrationPositive_theBotsAndTheServerAreStoppedWhenTheServiceIsKilled",
+          "type": "Integration",
+          "direction": "positive"
+        },
+        {
+          "id": "BCL-010",
+          "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliBattleProcessTest.kt",
+          "subject": "CliBattleProcessTest.testBCL010_IntegrationPositive_theBotsAreStoppedAndTheBattleHasFailedWhenTheProgramThatStartsTheBotsIsKilled",
+          "type": "Integration",
+          "direction": "positive"
+        },
+        {
+          "id": "BCL-003",
+          "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliServiceTest.kt",
+          "subject": "CliServiceTest.testBCL003_IntegrationNegative_theServerAndItsSecretAreNotGivenWithoutTheKeyOfThePageToAnotherHostOrWithTheKeyOfTheCommands",
+          "type": "Integration",
+          "direction": "negative"
+        },
+        {
+          "id": "BCL-003",
+          "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliServiceTest.kt",
+          "subject": "CliServiceTest.testBCL003_IntegrationPositive_theAddressOfTheStatusOpensTheWebClientAndThePageIsToldTheServerOfTheRunningBattleAndItsSecret",
+          "type": "Integration",
+          "direction": "positive"
+        },
+        {
+          "id": "BCL-009",
+          "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliServiceTest.kt",
+          "subject": "CliServiceTest.testBCL009_IntegrationNegative_aRequestWithoutTheKeyForAnotherHostOrFromAWebPageIsRefusedAndStartsAndStopsNothing",
+          "type": "Integration",
+          "direction": "negative"
+        },
+        {
+          "id": "BCL-009",
+          "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliServiceTest.kt",
+          "subject": "CliServiceTest.testBCL009_IntegrationNegative_theServiceCannotBeReachedThroughAnAddressOtherComputersUse",
+          "type": "Integration",
+          "direction": "negative"
+        },
+        {
+          "id": "BCL-009",
+          "path": "cli/src/test/kotlin/dev/robocode/tankroyale/cli/CliServiceTest.kt",
+          "subject": "CliServiceTest.testBCL009_IntegrationPositive_aRequestFromThisComputerThatNamesTheServiceAndHasItsKeyIsAnswered",
+          "type": "Integration",
+          "direction": "positive"
+        }
+      ]
+    },
+    {
       "id": "tank-royale-gui-twinduel",
       "framework": "JUnit",
       "language": "Kotlin",
@@ -265,11 +497,11 @@
         },
         {
           "path": ".clue/evidence/junit_scoring_producer.py",
-          "sha256": "1d752cc6893b4452551b1796b0f465d2219c187b547dc72fb94526d359bf0851"
+          "sha256": "3abc05b2eabe0e178f705a26a582abd82ae26a5eecdc8c9800eb41e37eb8e0ad"
         },
         {
           "path": ".clue/evidence/producers.json",
-          "sha256": "01fbc09d6f0b950c5036d5a829ee6efeb77122c4699a8b5f1ea73ff25d193687"
+          "sha256": "e90c09e8a33b80aa817b978cb2f02dbc686be132792c41e5a728800259ff6641"
         },
         {
           "path": ".clue/evidence/test_junit_producer.py",
@@ -447,11 +679,11 @@
         },
         {
           "path": ".clue/evidence/junit_scoring_producer.py",
-          "sha256": "1d752cc6893b4452551b1796b0f465d2219c187b547dc72fb94526d359bf0851"
+          "sha256": "3abc05b2eabe0e178f705a26a582abd82ae26a5eecdc8c9800eb41e37eb8e0ad"
         },
         {
           "path": ".clue/evidence/producers.json",
-          "sha256": "01fbc09d6f0b950c5036d5a829ee6efeb77122c4699a8b5f1ea73ff25d193687"
+          "sha256": "e90c09e8a33b80aa817b978cb2f02dbc686be132792c41e5a728800259ff6641"
         },
         {
           "path": ".clue/evidence/test_junit_producer.py",
@@ -1984,7 +2216,7 @@
         },
         {
           "path": ".clue/evidence/producers.json",
-          "sha256": "01fbc09d6f0b950c5036d5a829ee6efeb77122c4699a8b5f1ea73ff25d193687"
+          "sha256": "e90c09e8a33b80aa817b978cb2f02dbc686be132792c41e5a728800259ff6641"
         },
         {
           "path": ".clue/evidence/python_unittest_producer.py",
@@ -2182,11 +2414,11 @@
         },
         {
           "path": ".clue/evidence/junit_scoring_producer.py",
-          "sha256": "1d752cc6893b4452551b1796b0f465d2219c187b547dc72fb94526d359bf0851"
+          "sha256": "3abc05b2eabe0e178f705a26a582abd82ae26a5eecdc8c9800eb41e37eb8e0ad"
         },
         {
           "path": ".clue/evidence/producers.json",
-          "sha256": "01fbc09d6f0b950c5036d5a829ee6efeb77122c4699a8b5f1ea73ff25d193687"
+          "sha256": "e90c09e8a33b80aa817b978cb2f02dbc686be132792c41e5a728800259ff6641"
         },
         {
           "path": ".clue/evidence/test_junit_producer.py",
@@ -5201,11 +5433,11 @@
         },
         {
           "path": ".clue/evidence/junit_scoring_producer.py",
-          "sha256": "1d752cc6893b4452551b1796b0f465d2219c187b547dc72fb94526d359bf0851"
+          "sha256": "3abc05b2eabe0e178f705a26a582abd82ae26a5eecdc8c9800eb41e37eb8e0ad"
         },
         {
           "path": ".clue/evidence/producers.json",
-          "sha256": "01fbc09d6f0b950c5036d5a829ee6efeb77122c4699a8b5f1ea73ff25d193687"
+          "sha256": "e90c09e8a33b80aa817b978cb2f02dbc686be132792c41e5a728800259ff6641"
         },
         {
           "path": "server/build.gradle.kts",

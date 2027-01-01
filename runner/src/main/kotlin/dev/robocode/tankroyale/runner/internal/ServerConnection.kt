@@ -243,6 +243,12 @@ internal class ServerConnection(
     // -------------------------------------------------------------------------------------
 
     /** Sends a `pause-game` command to the server. */
+    /** Sets the number of turns the server plays each second; -1 is as fast as it can. */
+    fun changeTps(tps: Int) {
+        requireConnected()
+        sendControllerMessage(ChangeTps(tps))
+    }
+
     fun pauseBattle() {
         requireConnected()
         sendControllerMessage(PauseGame)

@@ -1,0 +1,51 @@
+# The command line tests: the real commands and their service as processes, with a real server and the Java sample
+# bots, on Linux, macOS and Windows. The service has to outlive the command that started it, which each system does in
+# its own way. The job runs on every pull request to main and every push to main, with no path or branch filter, so it
+# always reports a result.
+name: Command line test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # A newer push to the same pull request replaces a run that is still going; runs on main always finish.
+  group: cli-test-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  cli-tests:
+    name: Command line tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            11
+            17
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Run the unit tests and the tests with real processes
+        run: ./gradlew :cli:test :cli:integrationTest --console=plain
+      - name: Keep the reports of a failed run
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: cli-test-reports-${{ matrix.os }}
+          retention-days: 14
+          path: |
+            cli/build/reports/tests/
+            cli/build/test-results/

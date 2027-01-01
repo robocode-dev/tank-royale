@@ -108,6 +108,8 @@ internal class ServerManager(
 
         val command = mutableListOf(
             JavaExec.java(),
+            // The server ends when this program is gone, also when it was killed and could not stop the server.
+            "-Drobocode.exitWhenInputCloses=true",
             "-jar",
             jarPath,
             "--port=$resolvedPort",

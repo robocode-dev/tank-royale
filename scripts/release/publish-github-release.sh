@@ -29,7 +29,7 @@ echo "=== Checking the files of $TAG ==="
 names=$(jq -r '.assets[].name' <<< "$release" | tr -d '\r')
 for pattern in '\.deb' '\.rpm' '\.msi' '\.pkg' \
   "-gui-$VERSION\.jar" "-server-$VERSION\.jar" "-runner-$VERSION\.jar" \
-  "-booter-$VERSION\.jar" "-recorder-$VERSION\.jar" "-rumble-cli-$VERSION\.jar" \
+  "-booter-$VERSION\.jar" "-recorder-$VERSION\.jar" "-rumble-cli-$VERSION\.jar" "-tankroyale-cli-$VERSION\.jar" \
   "-CSharp-$VERSION\.zip" "-Java-$VERSION\.zip" "-Python-$VERSION\.zip" "-TypeScript-$VERSION\.zip" \
   'SHA256SUMS' 'SHA256SUMS\.asc'; do
   grep -qE -- "$pattern\$" <<< "$names" || fail "Release $TAG has no file that matches '$pattern'."

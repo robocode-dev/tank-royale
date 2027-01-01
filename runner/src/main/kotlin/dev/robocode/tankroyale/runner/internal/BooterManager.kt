@@ -57,6 +57,33 @@ internal class BooterManager(
     val exitedDirs: List<String>
         get() = exited.toList()
 
+    /** The last lines the booter and its bots wrote that are not reports of the booter; bots write their errors here. */
+    private val errors = java.util.concurrent.ConcurrentLinkedDeque<String>()
+
+    /** The last lines the bots wrote as errors, oldest first, at most [MAX_ERROR_LINES]. */
+    val errorLines: List<String>
+        get() = errors.toList()
+
+    private fun keepError(line: String) {
+        errors += line
+        while (errors.size > MAX_ERROR_LINES) errors.pollFirst()
+    }
+
+    /**
+     * Stops the bot processes this booter reported, with the processes they started. For when the booter itself has
+     * ended without stopping them, which it otherwise does.
+     */
+    fun stopKnownBots() {
+        bootedBots.keys.forEach { pid ->
+            ProcessHandle.of(pid).ifPresent { bot ->
+                val tree = bot.descendants().collect(java.util.stream.Collectors.toList()) + bot
+                tree.forEach { it.destroy() }
+                tree.forEach { if (it.isAlive) it.destroyForcibly() }
+            }
+        }
+        bootedBots.clear()
+    }
+
     /** Returns a snapshot of currently booted bot PIDs. */
     val botPids: Set<Long>
         get() = bootedBots.keys.toSet()
@@ -156,12 +183,13 @@ internal class BooterManager(
             line.contains(";") -> {
                 val parts = line.split(";", limit = 2)
                 if (parts.size == 2) {
-                    val pid = parts[0].toLongOrNull() ?: return
+                    val pid = parts[0].toLongOrNull() ?: return keepError(line)
                     val dir = parts[1]
                     bootedBots[pid] = dir
                     botsReadyLatch.countDown()
                 }
             }
+            else -> keepError(line)
         }
     }
 
@@ -207,6 +235,7 @@ internal class BooterManager(
         private const val GRACEFUL_EXIT_TIMEOUT_MS = 2000L
         private const val FORCE_TERMINATE_TIMEOUT_MS = 3000L
         private const val BOT_BOOT_TIMEOUT_MS = 30_000L
+        private const val MAX_ERROR_LINES = 40
 
         /**
          * Validates that a bot directory contains a valid bot configuration file.
