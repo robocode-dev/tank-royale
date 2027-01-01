@@ -273,7 +273,7 @@ for (Bot bot : bots) {
         } else {
             // Normal mode: mark skip and use default intent
             bot.markSkippedTurn();
-            bot.sendSkippedTurnEvent();
+            bot.sendSkippedTurnEvent();  // before the next turn is sent to the bot
             useDefaultIntent(bot);
         }
     }

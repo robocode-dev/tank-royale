@@ -12,6 +12,7 @@ interface IClientWebSocketObserver {
 
     fun onError(clientSocket: WebSocket?, exception: Exception)
 
+    /** Puts the message in the queue of the connection at once, so a client gets messages in the order they are sent. */
     fun send(clientSocket: WebSocket, message: String)
 
     fun broadcast(clientSockets: Collection<WebSocket>, message: String)

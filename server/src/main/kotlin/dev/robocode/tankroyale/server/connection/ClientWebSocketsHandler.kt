@@ -189,21 +189,18 @@ class ClientWebSocketsHandler(
     override fun send(clientSocket: WebSocket, message: String) {
         log.debug("Send to: client: {}, message: {}", clientSocket.remoteSocketAddress, message)
 
-        executorService.submit {
-            try {
-                clientSocket.send(message)
-            } catch (_: WebsocketNotConnectedException) {
-                closeSocket(clientSocket)
-            }
+        try {
+            clientSocket.send(message)
+        } catch (_: WebsocketNotConnectedException) {
+            // The listener can end the game, which the sender may be in the middle of
+            executorService.submit { closeSocket(clientSocket) }
         }
     }
 
     override fun broadcast(clientSockets: Collection<WebSocket>, message: String) {
         log.debug("Broadcast to clients: message: {}", message)
 
-        executorService.submit {
-            broadcastFunction(clientSockets, message)
-        }
+        broadcastFunction(clientSockets, message)
     }
 
     private fun closeSocket(clientSocket: WebSocket) {
