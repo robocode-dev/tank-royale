@@ -6,7 +6,7 @@ links: [G-001, CAP-006]
 title: Tell a bot of its skipped turn before it gets the next turn
 ---
 
-When a bot misses a turn, the server sends it a notice of the skipped turn and then the next turn. The turn is sent at once, but the notice is handed to a pool of threads, so on a busy machine it can arrive after the turn, or even after later turns. The bot is then told of a skipped turn when it is already busy with another one. The two-engine test of the Robocode API bridge that compares the events of a robot fails now and then for this reason, also with the released server 1.8.0.
+When a bot misses a turn, the server sends it a notice of the skipped turn and then the next turn. The turn is sent at once, but the notice is handed to a pool of threads, so it can arrive after the turn, or even after later turns. The bot is then told of a skipped turn when it is already busy with another one. The two-engine test of the Robocode API bridge that compares the events of a robot fails now and then for this reason, also with the released server 1.8.0.
 
 This is a plan-less change, which the maintainer asked for on 2027-01-01.
 
@@ -22,7 +22,9 @@ Nothing changes in the messages themselves, in which turns are skipped or in the
 
 - Tests on the server with every thread of the pool busy. They show that the notice comes before the next turn, that a bot which was in time gets no notice, and that a closed connection does not stop the turn for the others.
 - All tests of the server.
-- The bridge's test that fails now and then, repeated with the server before and after, and the time the server takes for a turn before and after.
+- A client that counts the order in which the messages arrive, with four bots that miss every turn of 1 ms. Before, 45 to 84 % of about 20,000 notices per run came after the next turn, in six runs. After, none did, in six runs.
+- The same runs give the cost. In this worst case the server plays 1 to 2 % fewer turns in the same time, apart from single slow runs on both sides. Without skipped turns nothing is different.
+- The bridge's test that fails now and then, in nine runs with each server. It failed once before and never after. That is too few failures to prove anything by itself.
 
 ## What could go wrong
 
