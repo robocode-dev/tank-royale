@@ -1,0 +1,21 @@
+---
+id: CH-168-tasks
+type: tasks
+status: open
+links: [CH-168]
+title: Tasks for running battles from the command line
+---
+
+# Tasks
+
+- [ ] Paused after the proposal: the maintainer reads it and answers the open questions before anything is built
+- [ ] Try that a service started by a command outlives the command and its terminal on Windows and Linux, and stop if it does not
+- [ ] Add the capability for the battle command line with its criteria (BCL-001 to BCL-010)
+- [ ] Build the service on the Battle Runner: one battle at a time, its state, and the result with what ran (BCL-001, BCL-002, BCL-005, BCL-006)
+- [ ] Build the four commands with JSON answers and exit codes (BCL-001, BCL-002, BCL-003, BCL-004, BCL-007)
+- [ ] Name the bot and carry its error lines when it does not connect (BCL-008)
+- [ ] Refuse a wrong key, a foreign host name and a foreign origin, and always give the server secrets (BCL-009)
+- [ ] Stop the launched bots when the service or the booter is killed (BCL-010)
+- [ ] Hand out the web client from the service and give its address in the status (BCL-003)
+- [ ] Describe the service in the architecture overview, write the guide for the website and the changelog entry
+- [ ] Run the tests of the new module, the Battle Runner and the booter, run the browser check, and export the evidence
