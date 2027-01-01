@@ -1,8 +1,19 @@
-## [1.8.1] - Unreleased - Orders of slow bots in the right order
+## [1.8.1] - Unreleased - Bullets hit in the right turn
+
+**The Rumble's live rankings start over** when the Rumble takes this version into use, because battles can end differently.
+
+### 🔍 Check your bot
+
+- A bullet hits one turn later than before, as in Classic Robocode. The path of the bullet is the same, and so are the bots it hits, apart from the corrections below. If your bot works out which shot hit it from the turn number, check that code: a bullet that is fired in turn 10 has flown one step at the end of turn 10, and the event for the hit now comes in the turn the bullet gets there.
 
 ### 🐞 Bug Fixes
 
 - Server:
+  - A hit was found and told to the bots one turn too early. A new bullet could even hit another bullet that it would only reach in the next turn, so bots were told of the shot and the hit at once. Bullets now move before the bots, and the hit comes in the turn the bullet reaches its target. A bot right in front of the gun can still be hit in the turn of the shot. See [When a bullet hits](https://robocode.dev/articles/physics.html#when-a-bullet-hits).
+  - A bullet that reaches a bot hits it, also when it could have hit another bullet or the wall in the same step. The bullet a bot had just fired could stop it before.
+  - The event for a hit on a bot gives the position the bullet came to, and not the one it had a step before.
+  - A bot that a bullet destroys no longer moves or rams in the same turn. It also stays destroyed. Before, it could come back to life when its own bullet hit in the same turn.
+  - A bot without energy can send team messages and change its colors and drawings. They were thrown away before.
   - A bot that was too slow for a turn could have its next orders handled before the late ones. It then followed the older orders for a turn, and two of its team messages could arrive in the wrong order.
 
 - Bot API (Java):

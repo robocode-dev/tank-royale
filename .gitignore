@@ -34,7 +34,7 @@ generated/
 
 /*.battle.gz
 
-/.kotlin
+.kotlin/
 
 # Runner examples: JAR copied by :runner:copyRunnerJar
 runner/examples/lib/

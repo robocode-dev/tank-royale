@@ -65,6 +65,18 @@ class TurnProcessor(
 
         // ── Physics pipeline (sequential — each step mutates state for the next) ───
         gunEngine.coolDownAndFireGuns(botsMap, botIntentsMap, botsCopies, round, bullets, turn)
+        // Bullets move before the bots, and hit a bot where it stood at the end of the last turn
+        val newBullets = updateBulletPositions(bullets)
+        bullets.clear()
+        bullets.addAll(newBullets)
+
+        val bulletPhaseResult = collisionDetector.checkAndHandleBulletHits(bullets, botsMap, turn)
+        bulletPhaseResult.scoringRecords.forEach {
+            scoreTracker.registerBulletHit(it.shooterParticipantId, it.victimParticipantId, it.damage, it.isKilled)
+        }
+        // A wall comes last, so a bullet that reaches a bot and the wall in the same step hits the bot
+        collisionDetector.checkAndHandleBulletWallCollisions(bullets, turn)
+
         executeBotIntents(botsMap, botIntentsMap, turn)
         collisionDetector.checkAndHandleBotWallCollisions(botsMap, botsCopies, round, turn)
 
@@ -74,15 +86,6 @@ class TurnProcessor(
         }
 
         collisionDetector.constrainBotPositions(botsMap, botsCopies)
-        val newBullets = updateBulletPositions(bullets)
-        bullets.clear()
-        bullets.addAll(newBullets)
-        collisionDetector.checkAndHandleBulletWallCollisions(bullets, turn)
-
-        val bulletPhaseResult = collisionDetector.checkAndHandleBulletHits(bullets, botsMap, turn)
-        bulletPhaseResult.scoringRecords.forEach {
-            scoreTracker.registerBulletHit(it.shooterParticipantId, it.victimParticipantId, it.damage, it.isKilled)
-        }
 
         // ── Post-physics detect → apply (ordered: damage affects subsequent checks) ─
         if (bulletPhaseResult.hitResults.bulletHitBots.isNotEmpty()) currentInactivityCounter = 0
@@ -131,19 +134,15 @@ class TurnProcessor(
         radarDirection = bot.radarDirection,
     )
 
-    /** Execute bot intents for all bots that are not disabled. A disabled bot stands still. */
+    /** Execute the intents of all bots. A bot that is disabled, or was destroyed earlier in the turn, stands still. */
     private fun executeBotIntents(
         botsMap: Map<BotId, MutableBot>,
         botIntentsMap: Map<BotId, BotIntent>,
         turn: MutableTurn
     ) {
         botsMap.values.forEach { bot ->
-            if (bot.isEnabled) {
-                executeBotIntent(bot, botIntentsMap, turn)
-            } else {
-                standStill(bot)
-                botIntentsMap[bot.id]?.let { transferOutput(bot, it) }
-            }
+            if (!bot.isEnabled) standStill(bot)
+            botIntentsMap[bot.id]?.let { executeBotIntent(bot, it, turn) }
         }
     }
 
@@ -167,23 +166,22 @@ class TurnProcessor(
     }
 
     /**
-     * Executes the bot states intent.
-     * @param bot is the bot top execute the bot intent for.
+     * Executes the bot's intent. Only an enabled bot turns and moves. What the bot shows, writes and sends to its
+     * teammates counts all the same, because it was sent before a bullet stopped the bot.
      */
-    private fun executeBotIntent(bot: MutableBot, botIntentsMap: Map<BotId, BotIntent>, turn: MutableTurn) {
-        botIntentsMap[bot.id]?.apply {
+    private fun executeBotIntent(bot: MutableBot, intent: BotIntent, turn: MutableTurn) {
+        if (bot.isEnabled) {
             // The bot turns before it moves, so the speed it had limits the turn, and it moves in its new direction
-            updateBotTurnRatesAndDirections(bot, this)
+            updateBotTurnRatesAndDirections(bot, intent)
 
-            bot.speed = calcNewBotSpeed(bot.speed, targetSpeed ?: 0.0)
+            bot.speed = calcNewBotSpeed(bot.speed, intent.targetSpeed ?: 0.0)
             bot.moveToNewPosition()
-
-            updateBotColors(bot, this)
-            updateDebugGraphics(bot, this)
-
-            transferOutput(bot, this)
-            processTeamMessages(bot, this, turn)
         }
+        updateBotColors(bot, intent)
+        updateDebugGraphics(bot, intent)
+
+        transferOutput(bot, intent)
+        processTeamMessages(bot, intent, turn)
     }
 
     /** Updates bullet positions */

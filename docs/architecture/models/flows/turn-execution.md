@@ -45,6 +45,7 @@ sequenceDiagram
 
     Note over Server: 7-15. Physics & Events
     Server->>Server: 7. Collect late/missing intents
+    Note over Server: The guns (11) and the bullets (12)<br/>come before the bots turn and move (8, 9)
     Server->>Server: 8. Turn bodies, guns and radars
     Server->>Server: 9. Update speeds and positions
     Server->>Server: 10. Check that angles are normalized
@@ -379,7 +380,7 @@ Already handled in steps 8-9. Verify angles are normalized.
 
 **Bullet Generation**
 
-The server fires the guns before it turns and moves the bots, so a bullet starts where the bot was when the turn began.
+The server fires the guns before it turns and moves the bots, so a bullet starts where the bot was when the turn began. It then moves every bullet one step, also the new ones, and finds what they hit in that step, and only then turns and moves the bots (steps 8 and 9). [ADR-008](../../../decisions/ADR-008-server-authoritative-physics.md) has the exact order of a turn.
 
 ```java
 for (Bot bot : bots) {
@@ -430,23 +431,33 @@ for (Bot bot : bots) {
 
 #### Collision Detection
 
+The three checks for bullets come before the bots turn and move. A bullet is checked along the step it has just made, and one that has hit something is not checked again.
+
 ```java
+// Bullet with bot
+for (Bullet bullet : bullets) {
+    for (Bot bot : bots) {
+        if (crosses(bullet.step, bot, BOT_RADIUS)) {
+            bot.energy -= damage(bullet.firepower);
+            bullet.alive = false;
+            fireEvent(new BulletHitBotEvent(bullet, bot));
+        }
+    }
+}
+
+// Bullet with bullet
+for (Bullet[] pair : pairsOf(bullets)) {
+    if (crosses(pair[0].step, pair[1].step)) {
+        pair[0].alive = pair[1].alive = false;
+        fireEvent(new BulletHitBulletEvent(pair[0], pair[1]));
+    }
+}
+
 // Bullet with wall
 for (Bullet bullet : bullets) {
     if (isOutsideArena(bullet.x, bullet.y)) {
         bullet.alive = false;
-        fireEvent(new BulletMissedEvent(bullet));
-    }
-}
-
-// Bullet with bot
-for (Bullet bullet : bullets) {
-    for (Bot bot : bots) {
-        if (distance(bullet, bot) < COLLISION_RADIUS) {
-            bot.energy -= bullet.firepower * 4;  // 4x damage multiplier
-            bullet.alive = false;
-            fireEvent(new BulletHitBotEvent(bullet, bot));
-        }
+        fireEvent(new BulletHitWallEvent(bullet));
     }
 }
 
