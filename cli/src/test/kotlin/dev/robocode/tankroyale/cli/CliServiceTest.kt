@@ -59,7 +59,7 @@ class CliServiceTest {
     @Tag("Integration")
     @Tag("Positive")
     @Test
-    fun `a request from this computer that names the service and has its key is answered`() {
+    fun testBCL009_IntegrationPositive_aRequestFromThisComputerThatNamesTheServiceAndHasItsKeyIsAnswered() {
         assertThat(request("/status")).isEqualTo(200)
         assertThat(request("/status", host = "localhost:${service.port}")).isEqualTo(200)
         assertThat(request("/start", "POST", body = start)).isEqualTo(200)
@@ -70,7 +70,7 @@ class CliServiceTest {
     @Tag("Integration")
     @Tag("Negative")
     @Test
-    fun `a request without the key, for another host or from a web page is refused and starts and stops nothing`() {
+    fun testBCL009_IntegrationNegative_aRequestWithoutTheKeyForAnotherHostOrFromAWebPageIsRefusedAndStartsAndStopsNothing() {
         assertThat(request("/start", "POST", key = null, body = start)).isEqualTo(403)
         assertThat(request("/start", "POST", key = "another-key", body = start)).isEqualTo(403)
         assertThat(request("/start", "POST", host = "evil.example:${service.port}", body = start)).isEqualTo(403)
@@ -86,7 +86,7 @@ class CliServiceTest {
     @Tag("Integration")
     @Tag("Negative")
     @Test
-    fun `the service cannot be reached through an address other computers use`() {
+    fun testBCL009_IntegrationNegative_theServiceCannotBeReachedThroughAnAddressOtherComputersUse() {
         val addresses = NetworkInterface.getNetworkInterfaces().toList().filter { it.isUp && !it.isLoopback }
             .flatMap { it.inetAddresses.toList() }.filter { it is java.net.Inet4Address }
         org.junit.jupiter.api.Assumptions.assumeTrue(addresses.isNotEmpty(), "This computer has no network address")
@@ -120,7 +120,7 @@ class CliServiceTest {
     @Tag("Integration")
     @Tag("Positive")
     @Test
-    fun `the address of the status opens the web client, and the page is told the server of the running battle and its secret`() {
+    fun testBCL003_IntegrationPositive_theAddressOfTheStatusOpensTheWebClientAndThePageIsToldTheServerOfTheRunningBattleAndItsSecret() {
         operations.server = "ws://localhost:7001" to "the-secret"
         assertThat(service.watchUrl).startsWith("http://127.0.0.1:${service.port}/").endsWith("#the-page-key")
 
@@ -139,7 +139,7 @@ class CliServiceTest {
     @Tag("Integration")
     @Tag("Negative")
     @Test
-    fun `the server and its secret are not given without the key of the page, to another host, or with the key of the commands`() {
+    fun testBCL003_IntegrationNegative_theServerAndItsSecretAreNotGivenWithoutTheKeyOfThePageToAnotherHostOrWithTheKeyOfTheCommands() {
         operations.server = "ws://localhost:7001" to "the-secret"
         assertThat(page("/session", key = null).first).isEqualTo(403)
         assertThat(page("/session", key = "the-key").first).isEqualTo(403)

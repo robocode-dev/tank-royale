@@ -106,7 +106,7 @@ class CliBattleProcessTest {
     @Tag("Integration")
     @Tag("Positive")
     @Test
-    fun `start answers when the battle runs on a server of its own, and the battle goes on after the command`() {
+    fun testBCL001_IntegrationPositive_startAnswersWhenTheBattleRunsOnAServerOfItsOwnAndTheBattleGoesOnAfterTheCommand() {
         val start = startSlow()
         assertThat(start.outcome).isEqualTo("started")
         assertThat(start.state).isEqualTo("running")
@@ -120,7 +120,7 @@ class CliBattleProcessTest {
     @Tag("Integration")
     @Tag("Negative")
     @Test
-    fun `a folder or a game type that does not exist is refused and starts nothing`() {
+    fun testBCL001_IntegrationNegative_aFolderOrAGameTypeThatDoesNotExistIsRefusedAndStartsNothing() {
         val missing = cli("battle", "start", temp.resolve("NoSuchBot").toString(), fire)
         assertThat(missing.exit).isEqualTo(ExitCodes.REFUSED)
         assertThat(missing.outcome).isEqualTo("bad-input")
@@ -139,7 +139,7 @@ class CliBattleProcessTest {
     @Tag("Integration")
     @Tag("Positive")
     @Test
-    fun `status tells the state, the round, who takes part and the standings after the last round that ended`() {
+    fun testBCL002_IntegrationPositive_statusTellsTheStateTheRoundWhoTakesPartAndTheStandingsAfterTheLastRoundThatEnded() {
         assertThat(cli("battle", "start", "--tps", "500", "--rounds", "8", corners, fire).exit).isZero()
         lateinit var status: Run
         await("a round has ended", 60) {
@@ -161,7 +161,7 @@ class CliBattleProcessTest {
     @Tag("Integration")
     @Tag("Negative")
     @Test
-    fun `the standings are empty until the first round has ended`() {
+    fun testBCL002_IntegrationNegative_theStandingsAreEmptyUntilTheFirstRoundHasEnded() {
         startSlow()
         val standings = cli("battle", "status").battle.getValue("standings").jsonObject
         assertThat(standings.getValue("afterRound").jsonPrimitive.int).isZero()
@@ -180,7 +180,7 @@ class CliBattleProcessTest {
     @Tag("Integration")
     @Tag("Positive")
     @Test
-    fun `stop ends the battle, and its bots and server are gone when the command answers`() {
+    fun testBCL004_IntegrationPositive_stopEndsTheBattleAndItsBotsAndServerAreGoneWhenTheCommandAnswers() {
         startSlow()
         val running = started()
         assertThat(running.size).describedAs("the server, the booter and two bots").isGreaterThanOrEqualTo(4)
@@ -197,7 +197,7 @@ class CliBattleProcessTest {
     @Tag("Integration")
     @Tag("Negative")
     @Test
-    fun `stop is refused when no battle is running`() {
+    fun testBCL004_IntegrationNegative_stopIsRefusedWhenNoBattleIsRunning() {
         val stop = cli("battle", "stop")
         assertThat(stop.exit).isEqualTo(ExitCodes.REFUSED)
         assertThat(stop.outcome).isEqualTo("no-battle-running")
@@ -209,7 +209,7 @@ class CliBattleProcessTest {
     @Tag("Integration")
     @Tag("Positive")
     @Test
-    fun `a second start is refused while a battle runs`() {
+    fun testBCL005_IntegrationPositive_aSecondStartIsRefusedWhileABattleRuns() {
         startSlow()
         val second = cli("battle", "start", bots.resolve("Walls").toString(), bots.resolve("SpinBot").toString())
         assertThat(second.exit).isEqualTo(ExitCodes.REFUSED)
@@ -220,7 +220,7 @@ class CliBattleProcessTest {
     @Tag("Integration")
     @Tag("Negative")
     @Test
-    fun `the running battle goes on as before after a refused start`() {
+    fun testBCL005_IntegrationNegative_theRunningBattleGoesOnAsBeforeAfterARefusedStart() {
         val first = startSlow()
         val before = started().size
         cli("battle", "start", bots.resolve("Walls").toString(), bots.resolve("SpinBot").toString())
@@ -238,7 +238,7 @@ class CliBattleProcessTest {
     @Tag("Integration")
     @Tag("Positive")
     @Test
-    fun `the result has the scores and what ran, also after the service has ended`() {
+    fun testBCL006_IntegrationPositive_theResultHasTheScoresAndWhatRanAlsoAfterTheServiceHasEnded() {
         assertThat(cli("battle", "start", "--rounds", "2", corners, fire).exit).isZero()
         val result = cli("battle", "result", "--wait", "--timeout", "90")
         assertThat(result.exit).isZero()
@@ -277,7 +277,7 @@ class CliBattleProcessTest {
     @Tag("Integration")
     @Tag("Negative")
     @Test
-    fun `the result of a battle that still runs is not finished, also after waiting for a while`() {
+    fun testBCL006_IntegrationNegative_theResultOfABattleThatStillRunsIsNotFinishedAlsoAfterWaitingForAWhile() {
         startSlow()
         val now = cli("battle", "result")
         assertThat(now.exit).isEqualTo(ExitCodes.NOT_FINISHED)
@@ -292,7 +292,7 @@ class CliBattleProcessTest {
     @Tag("Integration")
     @Tag("Positive")
     @Test
-    fun `a command writes one JSON document with the command, what came of it and a schema version`() {
+    fun testBCL007_IntegrationPositive_aCommandWritesOneJSONDocumentWithTheCommandWhatCameOfItAndASchemaVersion() {
         val status = cli("battle", "status")
         assertThat(status.exit).isEqualTo(ExitCodes.DONE)
         assertThat(status.json.getValue("schemaVersion").jsonPrimitive.int).isEqualTo(1)
@@ -305,7 +305,7 @@ class CliBattleProcessTest {
     @Tag("Integration")
     @Tag("Negative")
     @Test
-    fun `bad input is answered with a JSON document and exit code 2`() {
+    fun testBCL007_IntegrationNegative_badInputIsAnsweredWithAJSONDocumentAndExitCode2() {
         for (args in listOf(listOf("battle", "start"), listOf("battle", "start", "--rounds", "many", corners), listOf("battle", "dance"))) {
             val run = cli(*args.toTypedArray())
             assertThat(run.exit).describedAs(args.toString()).isEqualTo(ExitCodes.REFUSED)
@@ -321,7 +321,7 @@ class CliBattleProcessTest {
     @Tag("Integration")
     @Tag("Positive")
     @Test
-    fun `a bot that cannot start is named with the errors the bots wrote, and the other bots are stopped`() {
+    fun testBCL008_IntegrationPositive_aBotThatCannotStartIsNamedWithTheErrorsTheBotsWroteAndTheOtherBotsAreStopped() {
         val broken = Files.createDirectories(temp.resolve("Broken"))
         Files.writeString(broken.resolve("Broken.json"), """{"name":"Broken","version":"1.0","authors":["Test"],"platform":"JVM","programmingLang":"Java"}""")
         Files.writeString(broken.resolve("Broken.java"), "public class Broken { this does not compile }")
@@ -340,7 +340,7 @@ class CliBattleProcessTest {
     @Tag("Integration")
     @Tag("Negative")
     @Test
-    fun `a battle whose bots all connect carries no problem`() {
+    fun testBCL008_IntegrationNegative_aBattleWhoseBotsAllConnectCarriesNoProblem() {
         assertThat(startSlow().battle.containsKey("problem")).isFalse()
         assertThat(cli("battle", "status").battle.containsKey("problem")).isFalse()
     }
@@ -351,7 +351,7 @@ class CliBattleProcessTest {
     @Tag("Integration")
     @Tag("Negative")
     @Test
-    fun `the server of a battle closes the connection of a client without its secret`() {
+    fun testBCL009_IntegrationNegative_theServerOfABattleClosesTheConnectionOfAClientWithoutItsSecret() {
         val url = startSlow().battle.getValue("server").jsonObject.getValue("url").jsonPrimitive.content
         val closed = CompletableFuture<String>()
         val received = mutableListOf<String>()
@@ -389,7 +389,7 @@ class CliBattleProcessTest {
     @Tag("Integration")
     @Tag("Positive")
     @Test
-    fun `the bots and the server are stopped when the service is killed`() {
+    fun testBCL010_IntegrationPositive_theBotsAndTheServerAreStoppedWhenTheServiceIsKilled() {
         startSlow()
         val running = started()
         assertThat(running.size).isGreaterThanOrEqualTo(4)
@@ -402,7 +402,7 @@ class CliBattleProcessTest {
     @Tag("Integration")
     @Tag("Positive")
     @Test
-    fun `the bots are stopped and the battle has failed when the program that starts the bots is killed`() {
+    fun testBCL010_IntegrationPositive_theBotsAreStoppedAndTheBattleHasFailedWhenTheProgramThatStartsTheBotsIsKilled() {
         startSlow()
         val running = started()
         // The service has started the server and the booter. The booter is the one that has started programs itself.
@@ -422,7 +422,7 @@ class CliBattleProcessTest {
     @Tag("Integration")
     @Tag("Negative")
     @Test
-    fun `a command that is killed leaves the battle running`() {
+    fun testBCL010_IntegrationNegative_aCommandThatIsKilledLeavesTheBattleRunning() {
         startSlow()
         val running = started()
         val (waiting, _) = process("battle", "result", "--wait")
