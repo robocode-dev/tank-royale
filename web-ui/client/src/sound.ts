@@ -35,11 +35,17 @@ export class Sound {
     document.addEventListener('keydown', wake, {capture: true});
   }
 
+  /** Some browsers have no sound for pages at all. The battle is then shown without it. */
+  get isSupported() {
+    return typeof AudioContext !== 'undefined';
+  }
+
   get isReady() {
     return this.context?.state === 'running';
   }
 
   start() {
+    if (!this.isSupported) return;
     if (!this.context) {
       const context = new AudioContext();
       const output = context.createGain();

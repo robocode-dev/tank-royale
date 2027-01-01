@@ -30,6 +30,9 @@ You can now run battles with commands from a terminal, a script or an AI agent.
   - A bot was often told of a skipped turn after it had been sent the next turn. The `SkippedTurnEvent` now always comes first.
   - A bot got two `SkippedTurnEvent`s for one turn, one of them with a wrong turn number, when breakpoint mode was turned off while the server waited for the bot. It now gets one.
 
+- Web client:
+  - The page stopped working in a browser that has no sound for web pages. It now shows the battle without sound.
+
 - Bot API (Java):
   - `setEventPriority(ScannedBotEvent.class, 50)` did not compile, and neither did `getEventPriority` with the class of an event. Both now accept the class of any event.
 

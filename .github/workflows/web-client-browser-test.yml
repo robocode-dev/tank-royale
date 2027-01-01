@@ -1,0 +1,54 @@
+# The web client in real browsers on macOS: a real battle and a recording in WebKit, which is the engine of Safari, in
+# Chrome and in Firefox. The browsers run on a machine without a graphics card, so the run says whether the page works
+# and not how fast it is. The pictures it takes are kept, so that a person can look at them. The job runs on every pull
+# request to main and every push to main, with no path or branch filter, so it always reports a result.
+name: Web client browser test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # A newer push to the same pull request replaces a run that is still going; runs on main always finish.
+  group: web-client-browser-test-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  browsers:
+    name: Web client in WebKit, Chrome and Firefox (macOS)
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            11
+            17
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Build the web client, the server and the Java sample bots
+        run: ./gradlew :web-ui:client:npmBuild :server:assemble :sample-bots:java:build --console=plain
+      - name: Install the browsers
+        working-directory: web-ui/client
+        run: npx playwright-core install webkit firefox
+      - name: Try the web client in the browsers
+        working-directory: web-ui/client
+        run: node scripts/check-browsers.mjs webkit chrome firefox
+      - name: Keep the pictures
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-client-browser-pictures
+          retention-days: 14
+          path: web-ui/client/out/

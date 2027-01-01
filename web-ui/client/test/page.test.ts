@@ -31,6 +31,7 @@ vi.mock('../src/sound.js', () => ({
     volume = -1;
     constructor() { shown.sound = this; }
     get isReady() { return shown.hasSound; }
+    get isSupported() { return true; }
     start() { shown.hasSound = true; }
     silence() {
       shown.silenced++;

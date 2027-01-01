@@ -657,7 +657,7 @@ function updateSound() {
 
 /** Asks for a click only while there is a battle to hear, which is not the case behind the cover. */
 function updateSoundHelp() {
-  find('sound-help').hidden = !sound.isOn || sound.isReady || !isBattleShown() || !find('cover').hidden;
+  find('sound-help').hidden = !sound.isOn || sound.isReady || !sound.isSupported || !isBattleShown() || !find('cover').hidden;
 }
 
 // ---- Drawing

@@ -16,6 +16,7 @@ Load only files relevant to your task.
 | `architecture.md`       | ~30   | architecture, ADR, design decision, C4, protocol design                         |
 | `debugging.md`          | ~140  | debug, bug, reproduce, hanging test, Battle Runner, three-layer, intent diagnostics |
 | `encrypted-connections.md` | ~75 | wss, TLS, SSL, certificate, reverse proxy, Caddy, nginx, remote server, truststore |
+| `web-client.md`         | ~35   | web client, browser, Safari, WebKit, Chrome, Edge, Firefox, Playwright, macOS, sound |
 
 ## AI Learning Loop
 

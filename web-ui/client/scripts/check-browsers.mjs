@@ -1,14 +1,17 @@
 // Tries the built web client in real browsers on a real battle, and leaves pictures in `out`.
 // Build the web client, the server and the Java sample bots first.
 //
-//   node scripts/check-browsers.mjs [chrome | msedge | path of a Chrome or Firefox made for Playwright ...]
+//   node scripts/check-browsers.mjs [chrome | msedge | firefox | webkit | path of a Chrome or Firefox made for Playwright ...]
+//
+// `firefox` and `webkit` are the ones Playwright has installed (`npx playwright-core install firefox webkit`). WebKit is
+// the engine of Safari, so it is the nearest to Safari that runs without a person, also on Windows and Linux.
 import {gzipSync} from 'node:zlib';
 import {fork} from 'node:child_process';
 import {mkdirSync} from 'node:fs';
 import {connect} from 'node:net';
 import {createServer} from 'node:tls';
 import {fileURLToPath} from 'node:url';
-import {chromium, firefox} from 'playwright-core';
+import {chromium, firefox, webkit} from 'playwright-core';
 import {makeCertificate} from './certificate.mjs';
 import {standIn} from './stand-in.mjs';
 
@@ -66,10 +69,13 @@ function check(what, isRight) {
 
 async function tryBrowser(name) {
   const isFirefox = /firefox/i.test(name);
-  const which = /[\\/]/.test(name) ? {executablePath: name} : {channel: name};
-  const browser = isFirefox ? await firefox.launch(which)
+  const isWebKit = /webkit/i.test(name);
+  const hasPath = /[\\/]/.test(name);
+  // A bare `firefox` or `webkit` is the one Playwright has installed. Other bare names are browsers of the computer.
+  const which = hasPath ? {executablePath: name} : isFirefox || isWebKit ? {} : {channel: name};
+  const browser = isWebKit ? await webkit.launch(which) : isFirefox ? await firefox.launch(which)
     : await chromium.launch({...which, args: ['--enable-gpu', '--ignore-gpu-blocklist']});
-  const label = isFirefox ? 'firefox' : which.channel ?? 'chrome';
+  const label = isWebKit ? 'webkit' : isFirefox ? 'firefox' : which.channel ?? 'chrome';
   console.log(`${label} ${browser.version()}`);
   const desktop = await standIn({url: `ws://localhost:${PORT}`});
   const page = await (await browser.newContext({viewport: {width: 1440, height: 900}, locale: 'en-US'})).newPage();
@@ -83,7 +89,10 @@ async function tryBrowser(name) {
     await page.goto(desktop.address);
     // Playwright counts as a player who clicks as soon as it runs something on the page, so it only waits here.
     await page.waitForTimeout(3000);
-    check('a button asks for a click to hear the battle', await page.isVisible('#sound-help'));
+    // Playwright's WebKit for Windows and Linux has no sound for pages. Safari and Playwright's WebKit for macOS have.
+    const hasSound = await page.evaluate(() => typeof AudioContext !== 'undefined');
+    if (hasSound) check('a button asks for a click to hear the battle', await page.isVisible('#sound-help'));
+    else console.log('         this browser has no sound for pages, so the sound is not checked');
     await picture('silent');
     await page.waitForFunction(() => document.querySelectorAll('.bot').length > 1, null, {timeout: 15000});
     await encrypted;
@@ -152,7 +161,7 @@ async function tryBrowser(name) {
     await page.click('[data-camera=follow]');
     await page.waitForTimeout(1500);
     await picture('follow');
-    check('a click starts the sound', await page.isHidden('#sound-help'));
+    if (hasSound) check('a click starts the sound', await page.isHidden('#sound-help'));
     const pace = await page.evaluate(() => new Promise(resolve => {
       const start = performance.now();
       let pictures = 0;

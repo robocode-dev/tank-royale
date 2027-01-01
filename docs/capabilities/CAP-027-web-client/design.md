@@ -51,6 +51,8 @@ The server is counted as connected at its first message after the greeting, beca
 
 Turns arrive unevenly, and often several at a time. `Playhead` shows a moment a little behind the newest turn and moves at the measured speed of the turns, so that the view can glide between two of them. Sounds are played when the shown moment passes the turn they belong to. The first turn of a new round can arrive before the last turn of the old one has been shown, so the page holds the new round back until then. Otherwise the shot that decided the round would be neither seen nor heard.
 
+A browser can lack sound for pages altogether. The page then shows the battle without sound and does not ask for a click.
+
 Shadows cost the most to draw. The page turns them off and says so when more than one picture in twenty takes too long over three seconds. The player's own choice is never overruled.
 
 ## Recorded battles
