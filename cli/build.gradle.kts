@@ -37,8 +37,21 @@ tasks {
         filesMatching("tankroyale-cli.properties") { expand("version" to project.version.toString()) }
     }
 
+    // The web client, which the service hands out so that a running battle can be watched in a browser. It is put into
+    // the folder the Kotlin compiler writes its classes to, and a compile from nothing empties that folder, so it runs after it.
+    val copyWebClient by registering(Sync::class) {
+        dependsOn(":web-ui:client:npmBuild", "compileKotlin")
+
+        from(project(":web-ui:client").file("dist"))
+        into(layout.buildDirectory.dir("classes/kotlin/main/web-client"))
+    }
+
+    classes {
+        dependsOn(copyWebClient)
+    }
+
     val fatJar by registering(FatJar::class) {
-        dependsOn(classes, ":runner:jar")
+        dependsOn(classes, copyWebClient, ":runner:jar")
         destinationDirectory.set(layout.buildDirectory.dir("libs"))
         archiveFileName.set(fatJarName)
         title.set("Robocode Tank Royale Command Line")

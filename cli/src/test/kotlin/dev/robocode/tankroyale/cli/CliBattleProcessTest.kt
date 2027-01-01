@@ -166,6 +166,12 @@ class CliBattleProcessTest {
         val standings = cli("battle", "status").battle.getValue("standings").jsonObject
         assertThat(standings.getValue("afterRound").jsonPrimitive.int).isZero()
         assertThat(standings.getValue("rows").jsonArray).isEmpty()
+
+        // The battle has the speed that was asked for: at 30 turns a second it is still early in its first round.
+        Thread.sleep(3000)
+        val later = cli("battle", "status").battle
+        assertThat(later.getValue("round").jsonPrimitive.int).isEqualTo(1)
+        assertThat(later.getValue("turn").jsonPrimitive.int).isBetween(30, 250)
     }
 
     // ---- BCL-004 --------------------------------------------------------------------------------------------------

@@ -2,6 +2,7 @@ package dev.robocode.tankroyale.cli
 
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
+import dev.robocode.tankroyale.common.util.Version
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -27,7 +28,13 @@ import java.util.concurrent.Executors
  * listens on this computer only and answers only a request that names it as its host, comes from no web page and carries
  * the [key].
  */
-internal class Service(private val operations: BattleOperations, private val key: String, port: Int = 0) : AutoCloseable {
+internal class Service(
+    private val operations: BattleOperations,
+    private val key: String,
+    port: Int = 0,
+    /** The key of the page that shows the battle. It is another than the key of the commands, because it is in an address. */
+    private val pageKey: String = newKey(),
+) : AutoCloseable {
 
     private val http = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), port), 0)
 
@@ -55,9 +62,13 @@ internal class Service(private val operations: BattleOperations, private val key
 
     override fun close() = http.stop(0)
 
+    /** The address that shows the running battle in a browser. The key is after the `#`, which a browser never sends to a server. */
+    val watchUrl: String get() = "http://127.0.0.1:$port/?version=${Version.version}#$pageKey"
+
     private fun handle(exchange: HttpExchange) {
         // Read also when the request is refused, or the caller sees a broken connection instead of the refusal.
         val body = exchange.requestBody.readNBytes(MAX_BODY_BYTES)
+        if (exchange.requestURI.path !in COMMAND_PATHS) return page(exchange)
         refusal(exchange)?.let { return send(exchange, 403, Answer("refused", message = it)) }
         lastRequestNanos = System.nanoTime()
         val path = exchange.requestURI.path
@@ -86,6 +97,77 @@ internal class Service(private val operations: BattleOperations, private val key
         return null
     }
 
+    // ---- the page that shows the battle -------------------------------------------------------------------------------
+
+    /**
+     * Hands out the web client and tells it which server the battle is on, the way the Swing client does. The files are
+     * public. The server and its secret are given only to a page that has the key from the address it was opened with.
+     */
+    private fun page(exchange: HttpExchange) {
+        val headers = exchange.responseHeaders
+        headers["X-Content-Type-Options"] = "nosniff"
+        headers["Referrer-Policy"] = "no-referrer"
+        headers["Cache-Control"] = "no-store"
+        headers["Content-Security-Policy"] = "default-src 'self'; connect-src 'self' ws: wss:; " +
+            "style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+
+        // Another name for this computer means that a foreign web page has pointed its own name here.
+        if (exchange.requestHeaders.getFirst("Host") != "127.0.0.1:$port") return exchange.sendResponseHeaders(403, -1)
+        val path = exchange.requestURI.path
+        if (path != "/session" && path != "/show") {
+            return if (exchange.requestMethod == "GET") sendFile(exchange, path) else exchange.sendResponseHeaders(405, -1)
+        }
+        val given = exchange.requestHeaders.getFirst("Authorization").orEmpty().toByteArray()
+        if (!MessageDigest.isEqual(given, "Bearer $pageKey".toByteArray())) return exchange.sendResponseHeaders(403, -1)
+        lastRequestNanos = System.nanoTime()
+        when {
+            // Only this page shows the battle, so it never has to wait for another place to let go of it.
+            path == "/show" && exchange.requestMethod == "POST" -> exchange.sendResponseHeaders(204, -1)
+            path == "/session" && exchange.requestMethod == "GET" -> follow(exchange)
+            else -> exchange.sendResponseHeaders(405, -1)
+        }
+    }
+
+    /** Tells the page which server to follow, and again when the next battle has another one, until the page is closed. */
+    private fun follow(exchange: HttpExchange) {
+        var told = operations.watched() ?: return exchange.sendResponseHeaders(404, -1)
+        fun message(type: String, server: Pair<String, String>) = buildJsonObject {
+            put("type", type)
+            if (type == "hello") put("page", 1)
+            put("server", buildJsonObject {
+                put("url", server.first)
+                put("secret", server.second)
+            })
+        }
+        try {
+            exchange.responseHeaders["Content-Type"] = "application/x-ndjson"
+            exchange.sendResponseHeaders(200, 0)
+            var line = message("hello", told).toString()
+            while (true) {
+                // Without news it sends an empty line, which fails when the page is gone.
+                exchange.responseBody.write("$line\n".toByteArray())
+                exchange.responseBody.flush()
+                Thread.sleep(PAGE_HEARTBEAT_MILLIS)
+                lastRequestNanos = System.nanoTime()
+                val now = operations.watched()
+                line = if (now != null && now != told) message("server", now).toString().also { told = now } else ""
+            }
+        } catch (_: java.io.IOException) {
+            // The page has been closed.
+        }
+    }
+
+    private fun sendFile(exchange: HttpExchange, requested: String) {
+        val path = if (requested == "/") "/index.html" else requested
+        val type = CONTENT_TYPES[path.substringAfterLast('.')]
+        val content = if (type == null || !SAFE_PATH.matches(path)) null
+        else javaClass.getResourceAsStream("/web-client$path")?.use { it.readBytes() }
+        if (content == null) return exchange.sendResponseHeaders(404, -1)
+        exchange.responseHeaders["Content-Type"] = type
+        exchange.sendResponseHeaders(200, content.size.toLong())
+        exchange.responseBody.write(content)
+    }
+
     private fun start(body: ByteArray): Answer = try {
         val request = runCatching { Json.parseToJsonElement(String(body, Charsets.UTF_8)).jsonObject }
             .getOrElse { throw BadInput("The request is not JSON.") }
@@ -105,18 +187,30 @@ internal class Service(private val operations: BattleOperations, private val key
         val bytes = buildJsonObject {
             put("outcome", answer.outcome)
             answer.message?.let { put("message", it) }
-            put("battle", answer.battle ?: kotlinx.serialization.json.JsonNull)
+            put("battle", answer.battle?.let(::withWatch) ?: kotlinx.serialization.json.JsonNull)
         }.toString().toByteArray()
         exchange.responseHeaders.set("Content-Type", "application/json")
         exchange.sendResponseHeaders(status, bytes.size.toLong())
         exchange.responseBody.use { it.write(bytes) }
     }
 
+    /** A battle that runs is given the address that shows it in a browser. */
+    private fun withWatch(battle: JsonObject): JsonObject =
+        if ((battle["state"] as? JsonPrimitive)?.content != BattleState.RUNNING.text) battle
+        else JsonObject(battle + ("watch" to buildJsonObject { put("url", watchUrl) }))
+
     companion object {
         const val KEY_HEADER = "X-Tank-Royale-Key"
         const val DEFAULT_CONNECT_SECONDS = 30
         const val MAX_CONNECT_SECONDS = 600
         private const val MAX_BODY_BYTES = 1_000_000
+        private const val PAGE_HEARTBEAT_MILLIS = 1000L
+        private val COMMAND_PATHS = setOf("/ping", "/status", "/result", "/stop", "/start")
+        private val SAFE_PATH = Regex("(/\\w[\\w.-]*)+")
+        private val CONTENT_TYPES = mapOf(
+            "html" to "text/html; charset=utf-8", "js" to "text/javascript; charset=utf-8", "css" to "text/css; charset=utf-8",
+            "woff2" to "font/woff2", "wav" to "audio/wav", "txt" to "text/plain; charset=utf-8",
+        )
 
         fun newKey(): String = Base64.getUrlEncoder().withoutPadding().encodeToString(ByteArray(32).also { SecureRandom().nextBytes(it) })
 

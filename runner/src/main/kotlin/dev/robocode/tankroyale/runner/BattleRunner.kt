@@ -247,6 +247,10 @@ class BattleRunner private constructor(
             logger.fine("Waiting for game to start...")
             waitForGameStarted(conn)
 
+            // The server keeps the speed it was started with, or that an earlier battle was given, so each battle is
+            // given its own. The timing diagnostics choose the speed themselves.
+            if (!turnTimingDiagnosticsEnabled) conn.changeTps(setup.defaultTurnsPerSecond)
+
             logger.info("Battle started successfully")
             return handle
 

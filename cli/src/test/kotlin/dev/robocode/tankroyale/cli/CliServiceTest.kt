@@ -27,10 +27,12 @@ class CliServiceTest {
         override fun status() = Answer("status")
         override fun stop() = Answer("stopped").also { stops++ }
         override fun result() = Answer("no-battle")
+        var server: Pair<String, String>? = null
+        override fun watched() = server
     }
 
     private val operations = Counting()
-    private val service = Service(operations, "the-key").also { it.start() }
+    private val service = Service(operations, "the-key", pageKey = "the-page-key").also { it.start() }
 
     @AfterEach
     fun close() = service.close()
@@ -92,6 +94,63 @@ class CliServiceTest {
             val reached = runCatching { Socket().use { it.connect(InetSocketAddress(address, service.port), 1500) } }.isSuccess
             assertThat(reached).describedAs("reached through $address").isFalse()
         }
+    }
+
+    /** Asks as the page does, and returns the status and the first line of the answer. */
+    private fun page(path: String, method: String = "GET", key: String? = "the-page-key", host: String? = null): Pair<Int, String> {
+        Socket("127.0.0.1", service.port).use { socket ->
+            socket.soTimeout = 5000
+            val head = buildString {
+                append("$method $path HTTP/1.1\r\n")
+                append("Host: ${host ?: "127.0.0.1:${service.port}"}\r\n")
+                key?.let { append("Authorization: Bearer $it\r\n") }
+                append("Content-Length: 0\r\n\r\n")
+            }
+            socket.getOutputStream().apply { write(head.toByteArray()); flush() }
+            val reader = socket.getInputStream().bufferedReader()
+            val status = reader.readLine().split(" ")[1].toInt()
+            if (status != 200 || !path.startsWith("/session")) return status to ""
+            while (reader.readLine().isNotEmpty()) Unit // the headers
+            // The answer comes in chunks: the length of each, then its content.
+            return status to generateSequence { reader.readLine() }.first { it.startsWith("{") }
+        }
+    }
+
+    @Tag("BCL-003")
+    @Tag("Integration")
+    @Tag("Positive")
+    @Test
+    fun `the address of the status opens the web client, and the page is told the server of the running battle and its secret`() {
+        operations.server = "ws://localhost:7001" to "the-secret"
+        assertThat(service.watchUrl).startsWith("http://127.0.0.1:${service.port}/").endsWith("#the-page-key")
+
+        assertThat(page("/", key = null).first).isEqualTo(200)
+        assertThat(page("/app.js", key = null).first).isEqualTo(200)
+
+        val (status, hello) = page("/session")
+        assertThat(status).isEqualTo(200)
+        val message = kotlinx.serialization.json.Json.parseToJsonElement(hello) as JsonObject
+        assertThat(message.getValue("type").toString()).isEqualTo("\"hello\"")
+        assertThat(message.getValue("server").toString()).isEqualTo("""{"url":"ws://localhost:7001","secret":"the-secret"}""")
+        assertThat(page("/show?page=1", "POST").first).isEqualTo(204)
+    }
+
+    @Tag("BCL-003")
+    @Tag("Integration")
+    @Tag("Negative")
+    @Test
+    fun `the server and its secret are not given without the key of the page, to another host, or with the key of the commands`() {
+        operations.server = "ws://localhost:7001" to "the-secret"
+        assertThat(page("/session", key = null).first).isEqualTo(403)
+        assertThat(page("/session", key = "the-key").first).isEqualTo(403)
+        assertThat(page("/session", host = "evil.example:${service.port}").first).isEqualTo(403)
+        assertThat(page("/", key = null, host = "evil.example:${service.port}").first).isEqualTo(403)
+        assertThat(page("/show?page=1", "POST", key = null).first).isEqualTo(403)
+        // A file outside the web client is not handed out.
+        assertThat(page("/../tankroyale-cli.properties", key = null).first).isEqualTo(404)
+
+        operations.server = null
+        assertThat(page("/session").first).describedAs("no battle runs").isEqualTo(404)
     }
 
     @Tag("Unit")

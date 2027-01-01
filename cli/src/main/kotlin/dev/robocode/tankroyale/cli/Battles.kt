@@ -41,6 +41,9 @@ internal interface BattleOperations {
 
     /** True while a battle starts or runs, so the service must stay. */
     val isBusy: Boolean
+
+    /** The address and the secret of the server the running battle is on, for the page that shows it; null when none runs. */
+    fun watched(): Pair<String, String>? = null
 }
 
 /**
@@ -62,6 +65,7 @@ internal class Battles(private val home: Home, private val now: () -> Instant = 
         @Volatile var handle: BattleHandle? = null
         @Volatile var stopRequested = false
         @Volatile var serverUrl: String? = null
+        @Volatile var serverSecret: String? = null
     }
 
     private val lock = Any()
@@ -94,6 +98,7 @@ internal class Battles(private val home: Home, private val now: () -> Instant = 
             val handle = runner.startBattleAsync(setup, participants.map { BotEntry.of(it.folder) })
             battle.handle = handle
             battle.serverUrl = runner.serverUrl
+            battle.serverSecret = runner.controllerSecret
             handle.onTickEvent.on(battle) {
                 battle.round = it.roundNumber
                 battle.turn = it.turnNumber
@@ -158,6 +163,10 @@ internal class Battles(private val home: Home, private val now: () -> Instant = 
         battle.ended = now()
         battle.state = state
         runCatching { home.writeLastBattle(json(battle)) }
+    }
+
+    override fun watched(): Pair<String, String>? = battle?.takeIf { it.state == BattleState.RUNNING }?.let { battle ->
+        battle.serverUrl?.let { url -> battle.serverSecret?.let { secret -> url to secret } }
     }
 
     override fun status(): Answer = Answer("status", battle?.let(::json) ?: home.lastBattle())
