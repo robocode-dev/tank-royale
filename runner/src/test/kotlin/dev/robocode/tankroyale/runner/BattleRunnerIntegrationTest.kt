@@ -403,18 +403,23 @@ class BattleRunnerIntegrationTest {
 
     @Tag("Unit")
     @Test
-    fun `runBattle with invalid bot directory throws`() {
-        BattleRunner.create { embeddedServer() }.use { runner ->
+    fun `runBattle with a folder that holds no bot fails when the bot has not connected in time`() {
+        BattleRunner.create {
+            embeddedServer()
+            botConnectTimeout(Duration.ofSeconds(8))
+        }.use { runner ->
             val fakeBot = tempDir.resolve("FakeBot")
             fakeBot.toFile().mkdirs()
 
+            // A bot needs no bot file, so an empty folder is only found out when nothing connects from it. The battle
+            // must not start with the other bot alone.
             assertThatThrownBy {
                 runner.runBattle(
                     setup = BattleSetup.oneVsOne(),
                     bots = listOf(BotEntry.of(fakeBot), BotEntry.of(botDir("Walls")))
                 )
             }.isInstanceOf(BattleException::class.java)
-                .hasMessageContaining("configuration file")
+                .hasMessageContaining("Bot connect timeout")
         }
     }
 
@@ -1074,7 +1079,7 @@ class BattleRunnerIntegrationTest {
             )
             assertThat(results1.results).hasSize(2)
             assertThat(results1.results.map { it.name }.toSet())
-                .containsExactlyInAnyOrder("Walls", "SpinBot")
+                .containsExactlyInAnyOrder("Walls", "Spin Bot")
 
             Thread.sleep(2000)
 
