@@ -495,6 +495,11 @@ claims:
       state: reserved
       prefix: AN
       component: "30"
+    - id: AN-031
+      kind: numeric
+      state: reserved
+      prefix: AN
+      component: "31"
     - id: ARCH-001
       kind: numeric
       state: reserved
@@ -4710,6 +4715,16 @@ claims:
       state: reserved
       prefix: SND
       component: "5"
+    - id: STALE-001
+      kind: numeric
+      state: reserved
+      prefix: STALE
+      component: "1"
+    - id: STALE-002
+      kind: numeric
+      state: reserved
+      prefix: STALE
+      component: "2"
     - id: TASKS-001
       kind: numeric
       state: reserved
@@ -5906,11 +5921,11 @@ high-water:
       state: reserved
       prefix: C
       component: "4"
-    - id: CAP-033
+    - id: CAP-034
       kind: numeric
       state: reserved
       prefix: CAP
-      component: "33"
+      component: "34"
     - id: CH-167
       kind: numeric
       state: reserved
@@ -6066,6 +6081,11 @@ high-water:
       state: reserved
       prefix: SND
       component: "5"
+    - id: STALE-002
+      kind: numeric
+      state: reserved
+      prefix: STALE
+      component: "2"
     - id: TASKS-013
       kind: numeric
       state: reserved
