@@ -89,9 +89,11 @@ async function tryBrowser(name) {
     await page.goto(desktop.address);
     // Playwright counts as a player who clicks as soon as it runs something on the page, so it only waits here.
     await page.waitForTimeout(3000);
+    const asksForClick = await page.isVisible('#sound-help');
     // Playwright's WebKit for Windows and Linux has no sound for pages. Safari and Playwright's WebKit for macOS have.
+    // It is asked after the look at the button, because asking counts as the player's first touch of the page.
     const hasSound = await page.evaluate(() => typeof AudioContext !== 'undefined');
-    if (hasSound) check('a button asks for a click to hear the battle', await page.isVisible('#sound-help'));
+    if (hasSound) check('a button asks for a click to hear the battle', asksForClick);
     else console.log('         this browser has no sound for pages, so the sound is not checked');
     await picture('silent');
     await page.waitForFunction(() => document.querySelectorAll('.bot').length > 1, null, {timeout: 15000});

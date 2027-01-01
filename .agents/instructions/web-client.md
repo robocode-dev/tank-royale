@@ -27,7 +27,9 @@ Look at the pictures in `web-ui/client/out` after a run. A check that passes say
 - **Nobody hears the sound.** The check knows that the sound has started, and not how it sounds.
 - **Gestures on a trackpad** are not tried.
 
-The check is sometimes wrong about a bot that is destroyed just as it is looked at. Run it again before looking for a fault.
+Some checks look at the page at a certain moment, and are now and then wrong on a slow machine or about a bot that is destroyed just as it is looked at. Run the check again before looking for a fault. The macOS workflow tries a browser once more before it counts as failed. A check that fails twice in a row is a fault.
+
+In the check, look at the page before asking it anything with `page.evaluate`: Playwright counts the question as the player's first touch, and the page then starts its sound.
 
 ## Rules
 

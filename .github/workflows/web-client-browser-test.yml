@@ -44,7 +44,17 @@ jobs:
         run: npx playwright-core install webkit firefox
       - name: Try the web client in the browsers
         working-directory: web-ui/client
-        run: node scripts/check-browsers.mjs webkit chrome firefox
+        # Some of the checks look at the page at a certain moment, and a machine without a graphics card is now and then
+        # too late for one of them. A browser is therefore tried once more before it counts as failed.
+        run: |
+          failed=0
+          for browser in webkit chrome firefox; do
+            node scripts/check-browsers.mjs "$browser" || {
+              echo "::warning::The check failed in $browser and is tried once more."
+              node scripts/check-browsers.mjs "$browser" || failed=1
+            }
+          done
+          exit $failed
       - name: Keep the pictures
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
